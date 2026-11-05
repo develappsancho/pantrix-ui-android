@@ -3,8 +3,11 @@ package com.pantrixui.android.plugins
 import com.android.build.api.dsl.LibraryExtension
 import com.pantrixui.android.plugins.abi.AbiTasks
 import com.pantrixui.android.plugins.utils.alias
+import com.pantrixui.android.plugins.utils.debugImplementation
+import com.pantrixui.android.plugins.utils.implementation
 import com.pantrixui.android.plugins.utils.libraryNamespace
 import com.pantrixui.android.plugins.utils.libs
+import com.pantrixui.android.plugins.utils.testImplementation
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -65,15 +68,15 @@ class AndroidLibraryPlugin : Plugin<Project> {
 
         dependencies {
             val bom = platform(libs.androidx.compose.bom)
-            "implementation"(bom)
-            "testImplementation"(bom)
-            "debugImplementation"(bom)
-            "testImplementation"(libs.junit)
-            "testImplementation"(libs.kotlin.test)
-            "testImplementation"(libs.kotlinx.coroutines.test)
-            "testImplementation"(libs.robolectric)
-            "testImplementation"(libs.androidx.compose.ui.test.junit4)
-            "debugImplementation"(libs.androidx.compose.ui.test.manifest)
+            implementation(bom)
+            testImplementation(bom)
+            debugImplementation(bom)
+            testImplementation(libs.junit)
+            testImplementation(libs.kotlin.test)
+            testImplementation(libs.kotlinx.coroutines.test)
+            testImplementation(libs.robolectric)
+            testImplementation(libs.androidx.compose.ui.test.junit4)
+            debugImplementation(libs.androidx.compose.ui.test.manifest)
         }
     }
 }

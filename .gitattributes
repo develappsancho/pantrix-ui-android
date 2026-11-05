@@ -1,0 +1,5 @@
+# The Gradle wrapper's line endings, as Gradle's own template keeps them: the POSIX script with LF, the Windows one with
+# CRLF, which cmd needs to find its labels, and the wrapper's jar as it is.
+/gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

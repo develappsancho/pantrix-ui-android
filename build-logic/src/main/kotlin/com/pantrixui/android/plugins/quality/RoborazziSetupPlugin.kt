@@ -2,6 +2,7 @@ package com.pantrixui.android.plugins.quality
 
 import com.pantrixui.android.plugins.utils.alias
 import com.pantrixui.android.plugins.utils.libs
+import com.pantrixui.android.plugins.utils.testImplementation
 import io.github.takahirom.roborazzi.RoborazziExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -26,8 +27,8 @@ class RoborazziSetupPlugin : Plugin<Project> {
         }
 
         dependencies {
-            "testImplementation"(libs.roborazzi)
-            "testImplementation"(libs.roborazzi.compose)
+            testImplementation(libs.roborazzi)
+            testImplementation(libs.roborazzi.compose)
         }
 
         // A file name given to captureRoboImage lands in the output directory; left to its default, the JVM puts it in

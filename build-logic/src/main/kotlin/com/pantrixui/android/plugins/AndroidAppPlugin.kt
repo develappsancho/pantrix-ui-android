@@ -4,6 +4,8 @@ import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import com.android.build.api.variant.HostTestBuilder
 import com.pantrixui.android.plugins.utils.alias
+import com.pantrixui.android.plugins.utils.debugImplementation
+import com.pantrixui.android.plugins.utils.implementation
 import com.pantrixui.android.plugins.utils.libs
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
@@ -58,13 +60,13 @@ class AndroidAppPlugin : Plugin<Project> {
         }
 
         dependencies {
-            "implementation"(platform(libs.androidx.compose.bom))
-            "debugImplementation"(platform(libs.androidx.compose.bom))
-            "implementation"(libs.androidx.activity.compose)
-            "implementation"(libs.androidx.compose.foundation)
-            "implementation"(libs.androidx.lifecycle.runtime.compose)
-            "implementation"(libs.androidx.compose.ui.tooling.preview)
-            "debugImplementation"(libs.androidx.compose.ui.tooling)
+            implementation(platform(libs.androidx.compose.bom))
+            debugImplementation(platform(libs.androidx.compose.bom))
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.compose.foundation)
+            implementation(libs.androidx.lifecycle.runtime.compose)
+            implementation(libs.androidx.compose.ui.tooling.preview)
+            debugImplementation(libs.androidx.compose.ui.tooling)
         }
     }
 }

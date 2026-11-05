@@ -1,6 +1,7 @@
 package com.pantrixui.android.plugins.quality
 
 import com.pantrixui.android.plugins.utils.alias
+import com.pantrixui.android.plugins.utils.detektPlugins
 import com.pantrixui.android.plugins.utils.libs
 import io.gitlab.arturbosch.detekt.Detekt
 import io.gitlab.arturbosch.detekt.extensions.DetektExtension
@@ -50,7 +51,7 @@ private fun Project.setUpDetekt(configFile: String) {
     // its own detekt classpath is a cycle. A project dependency, not the Project itself: Gradle 9 deprecates a Project
     // object as a dependency.
     if (path != RULES_MODULE_PATH) {
-        dependencies.add("detektPlugins", dependencyFactory.createProjectDependency(RULES_MODULE_PATH))
+        dependencies.detektPlugins(dependencyFactory.createProjectDependency(RULES_MODULE_PATH))
     }
 
     tasks.withType<Detekt>().configureEach {
