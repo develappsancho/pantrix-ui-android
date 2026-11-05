@@ -1,0 +1,66 @@
+package com.pantrixui.android.detekt
+
+import com.pantrixui.android.detekt.rules.RawTestTag
+import com.pantrixui.android.detekt.rules.TagFromVisibleText
+import com.pantrixui.android.detekt.rules.UntaggedControl
+import io.gitlab.arturbosch.detekt.test.TestConfig
+import io.gitlab.arturbosch.detekt.test.lint
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** The rules about automation tags: where they come from, how they are set, and the controls that need one. */
+class TagRulesTest {
+    @Test
+    fun `a tag is not made from text a person reads`() {
+        val rule = TagFromVisibleText()
+        assertTrue("made from 'label'" in rule.lint("val t = rememberPantrixTestTag(\"Button\", label)").single().message)
+        assertEquals(1, rule.lint("val k = title.asTagKey()").size)
+        assertEquals(1, rule.lint("fun f() { PantrixChip(label = name, tagKey = label.lowercase()) }").size)
+        assertEquals(0, rule.lint("val t = rememberPantrixTestTag(\"Button\", tagKey)").size)
+        assertEquals(0, rule.lint("fun f() { PantrixButton(text = text, onClick = {}, tagKey = \"save\") }").size)
+        assertEquals(1, TagFromVisibleText(TestConfig("textNames" to listOf("name"))).lint("val k = name.asTagKey()").size)
+    }
+
+    @Test
+    fun `a component's tag goes through pantrixTestTag`() {
+        val rule = RawTestTag()
+        assertEquals(1, rule.lint("val m = Modifier.testTag(\"x\")").size)
+        assertEquals(0, rule.lint("val m = Modifier.pantrixTestTag(tag)").size)
+    }
+
+    @Test
+    fun `a control is given a tagKey, a form field or a modifier that tags it`() {
+        val rule = UntaggedControl()
+        val finding = rule.lint("fun f() { PantrixButton(text = strings.save, onClick = {}) }").single()
+        assertTrue("PantrixButton is given no tagKey" in finding.message)
+        assertEquals(1, rule.lint("fun f() { PantrixTextArea(state = comment) }").size)
+        assertEquals(1, rule.lint("fun f() { PantrixButton(onClick = {}) { PantrixText(text, Modifier.testTag(\"x\")) } }").size)
+        val tagged =
+            """
+            fun f() {
+                PantrixButton(text = strings.save, onClick = {}, tagKey = "save")
+                PantrixTextField(field = form.email)
+                PantrixSwitchButton(checked = on, onCheckedChange = {}, modifier = Modifier.testTag("wifi"))
+                PantrixCheckbox(checked, {}, Modifier.testTag("terms"))
+                PantrixChip(label = strings.examples, onClick = null)
+                PantrixText(text = strings.title)
+            }
+            """.trimIndent()
+        assertEquals(0, rule.lint(tagged).size)
+    }
+
+    @Test
+    fun `a list row is a control only where it is pressed`() {
+        val rule = UntaggedControl()
+        assertEquals(1, rule.lint("fun f() { PantrixListItem(headline = name, onClick = { open(id) }) }").size)
+        assertEquals(0, rule.lint("fun f() { PantrixListItem(headline = name) }").size)
+    }
+
+    @Test
+    fun `it looks at the controls it is told of`() {
+        val told = UntaggedControl(TestConfig("components" to listOf("AppButton")))
+        assertEquals(1, told.lint("fun f() { AppButton(onClick = {}) }").size)
+        assertEquals(0, told.lint("fun f() { PantrixButton(onClick = {}) }").size)
+    }
+}

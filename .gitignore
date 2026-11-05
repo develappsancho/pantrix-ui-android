@@ -1,0 +1,15 @@
+*.iml
+.kotlin
+.gradle
+**/build/
+!src/**/build/
+local.properties
+# Signing keys never go into the repository: their paths and passwords are in local.properties.
+signing/
+*.jks
+*.keystore
+.idea
+.DS_Store
+captures
+.externalNativeBuild
+.cxx

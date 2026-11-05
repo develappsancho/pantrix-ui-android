@@ -1,0 +1,205 @@
+# 🤖 Jetpack Compose Kütüphanesi: Kurgu
+
+Bu belge, Pantrix UI'ın yalnızca Android için, Google'ın Compose kütüphaneleri (`androidx.compose.*`) üzerinde yazılacak yerel sürümünün kurgusudur: ne için olduğu, sahibinin kararları, bugünkü kütüphanede ölçülenler, projenin düzeni ve adımları. Pantrix UI'ın Compose Multiplatform kütüphanesinin yol haritasında (`pantrix-ui-cmp`'nin `docs/ROADMAP.md`'si) 12. bölümdür; bu belge o bölümün 12.1 adımıdır. Aynı belge o kütüphanenin `docs/` klasöründe de durur; ikisi birlikte değiştirilir.
+
+## 1. Ne İçin
+
+*   Kotlin Multiplatform kullanmayan, yalnızca Android olan bir proje Pantrix'i Google'ın Compose kütüphaneleriyle kullanabilsin. Bileşenler aynı adlarla, aynı parametrelerle, aynı token'lar, preset'ler ve otomasyon etiketleriyle gelsin.
+*   Bir geliştirici kütüphaneyi projesinin türüne göre seçer: Compose Multiplatform projesi bugünkü kütüphaneyi (`com.pantrixui:…`), yerel bir Android projesi bunu (`com.pantrixui.android:…`), yerel bir iOS projesi Compose Multiplatform kütüphanesinin `docs/ROADMAP.md`'sinin 13. bölümündekini alır.
+*   Bugünkü kütüphaneyi yerli bir Android uygulaması da ekleyebilir. Bu kütüphanenin ona göre getirdikleri: daha düşük bir minSdk (24, bugünkü 30), bağımlılık ağacında JetBrains'in paketleri olmaması ve Android'in `R` kaynakları.
+
+## 2. Sahibinin Kararları
+
+2026-10-27:
+
+*   Ayrı bir kod tabanıdır, bu deponun dışında, kendi projesinde yazılır.
+*   Google'ın Compose kütüphaneleri üzerine kurulur. Material yok; JetBrains'in Compose paketleri yok.
+*   Web sitesinde "Later" olarak görünür; sürümü kurguyla belli olur.
+
+2026-11-05, kurgunun on bir sorusuna:
+
+| # | Soru | Karar |
+| :--- | :--- | :--- |
+| 1 | Kod nasıl kurulur | **Elle, sıfırdan yazılır.** Bugünkü kütüphaneden araçla taşınmaz. |
+| 2 | API'nin ayrılmaması | **Her derlemede bir eşitlik denetimi:** ABI dökümü ve ekran görüntüleri bugünkü kütüphaneninkilerle karşılaştırılır (6. bölüm). |
+| 3 | Paketler ve koordinatlar | **Ayrı paketler:** `com.pantrixui.android.…`. İki kütüphane aynı uygulamada bir arada durabilir. |
+| 4 | En düşük Android sürümü | **API 24.** |
+| 5 | Kaynaklar | **Yazı tipleri `res/font`'ta, lisanslar `assets`'te; `PantrixStrings` kodda kalır.** |
+| 6 | Modüller | **annotations, foundation, components, testing, Material 3 köprüsü ve detekt kuralları yazılır.** Bugünkü kütüphanenin hiçbir modülü kullanılmaz: `com.pantrixui:annotations` yerine `com.pantrixui.android:annotations`, `com.pantrixui:detekt-rules` yerine `com.pantrixui.android:detekt-rules` (sahibi, 2026-11-05). |
+| 7 | Testler | **JVM'de Robolectric ve Google'ın `runComposeUiTest`'i; Roborazzi ile açık ve koyu ekran görüntüleri; aynı Maestro akışları.** |
+| 8 | Demo | **Bugünkü demo'nun sayfaları ve örnekleri, kendi Maestro akışlarıyla;** kabuk Android'e özgü. |
+| 9 | Sürümler | **Kendi numaraları ve bir eşleme tablosu.** |
+| 10 | Yayın | **Yeni bir paket deposu.** |
+| 11 | Başlangıç noktası | **Bugünkü kütüphanenin başı, bir commit'e sabitlenir.** |
+
+*   **Bir ilke (sahibi, 2026-11-05):** "android kütüphane projemizde cmp kütüphanemize ait modül kütüphane kullanmıyoruz. android kütüphanemize taşıyoruz." Yeni proje bugünkü kütüphanenin hiçbir modülüne ve yayınına dayanmaz: ne kodu, ne araçları, ne testleri. İhtiyacı olan her şey, detekt kuralları dahil, kendi içinde elle yazılır. Bugünkü kütüphaneden okunan tek şey eşitlik denetiminin karşılaştırdığı dosyalardır, `git show` ile (6. bölüm).
+
+## 3. Bugünkü Kütüphanede Ölçülenler
+
+2026-11-05'te `14642830` üzerinde ölçüldü.
+
+| Ne | Ölçülen |
+| :--- | :--- |
+| Ortak kod | `ui/foundation` 89 dosya, 12.842 satır; `ui/components` 539 dosya, 112.343 satır; `ui/testing` 699, `ui/material3` 357 satır |
+| Ortak testler | `ui/foundation` 64 dosya, 11.990 satır; `ui/components` 369 dosya, 145.174 satır |
+| Android'e özgü kod | `ui/foundation` 21 dosya, 730 satır; `ui/components` 5 dosya, 190 satır |
+| Bileşenler | 102 (97 dosyada `@PantrixComponent`): elements 20, inputs 8, date 7, container 14, navigation 4, overlay 11, data 12, chart 21 |
+| Ortak kodun dayandıkları | Yalnızca `androidx.compose.*`, `androidx.navigationevent`, `kotlin.*`, `kotlinx.coroutines` |
+| Compose Multiplatform'a özgü | Yalnızca `PantrixTypeface.kt` (iki yazı tipi, `Res.font`). Örneklerin ve KDoc'un içinde 337 `Res.string`; bunlar yazıdır, kod değil. |
+| Platforma göre ayrılan | 26 dosyada 41 `expect` bildirimi; Android tarafları yazılı |
+| Android sürüm denetimi | `androidMain`'de bir tane: pano için API 33 (`TIRAMISU`) |
+| Google'ın en düşük sürümleri | `androidx.compose.foundation`/`ui` 1.12.1: API 23; `navigationevent` 1.2.0: API 24; `window` 1.5.1: API 23 |
+| Google'ın Compose'u | Kararlı 1.12.1, BOM 2026.09.00 (bugünkü kütüphanenin dayandığı sürüm); 1.13.0 rc01'de |
+| Bugünkü kütüphaneyi ekleyen yerli uygulamanın aldıkları | `org.jetbrains.compose.*` (Android'de Google'ınkilere yönlenir), `org.jetbrains.compose.components:components-resources`, minSdk 30 |
+| Eşitlik denetiminin dayanakları | Android ABI dökümleri (`ui/foundation/api/android/foundation.api` 2.108 satır, `ui/components/api/android/components.api` 5.340 satır); Android ekran görüntüleri (`ui/components/screenshots/androidHostTest`, 240 görüntü) |
+| Bileşen gruplarının birbirine dayanışı | elements → inputs → container, navigation ve overlay (üçü birbirine dayanır) → date, data, chart |
+| Demo | 121 örnek dosyası, 127 Maestro akışı |
+| detekt kuralları | Hiçbiri Pantrix'in paket adlarını sabit yazmıyor; bileşen adlarına ve çağrılara bakıyorlar |
+
+## 4. Proje
+
+| Ne | Değer |
+| :--- | :--- |
+| Proje | `pantrix-ui-android`, `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android` |
+| Depo | `develappsancho/pantrix-ui-android`: ayrı ve bu kütüphaneninki gibi özel |
+| Demo uygulaması | `:app`, paketi ve uygulama kimliği `com.pantrixui.android.demo`, adı "Pantrix UI Android" |
+| Android | minSdk 24, compileSdk 37, targetSdk 36 |
+| Araçlar | AGP 9.5.0, Kotlin 2.4.21, Gradle 9.8.2, Compose BOM 2026.09.00 (Compose 1.12.1); sürümler bu deponunkilere eşit tutulur |
+| Yapı | `build-logic`'te Kotlin sınıfı olarak eklentiler (`Plugin<Project>`), önceden derlenen `.gradle.kts` eklentisi yok; sürümler `gradle/libs.versions.toml`'da |
+
+Modüller ve koordinatlar:
+
+| Modül | Kotlin paketi | Yayın | Bugünkü kütüphanedeki karşılığı |
+| :--- | :--- | :--- | :--- |
+| `:ui:annotations` | `com.pantrixui.android.annotations` | `com.pantrixui.android:annotations` | `com.pantrixui:annotations` |
+| `:ui:foundation` | `com.pantrixui.android.foundation` | `com.pantrixui.android:foundation` | `com.pantrixui:foundation` |
+| `:ui:components` | `com.pantrixui.android.components` | `com.pantrixui.android:components` | `com.pantrixui:components` |
+| `:ui:testing` | `com.pantrixui.android.testing` | `com.pantrixui.android:testing` | `com.pantrixui:testing` |
+| `:ui:material3` | `com.pantrixui.android.material3` | `com.pantrixui.android:material3` | `com.pantrixui:material3` |
+| `:tooling:detekt-rules` | `com.pantrixui.android.detekt` | `com.pantrixui.android:detekt-rules` | `com.pantrixui:detekt-rules` |
+
+*   Alt paketler bugünkünün aynısıdır: `com.pantrixui.components.elements.button` burada `com.pantrixui.android.components.elements.button`'dır. Bir uygulamanın kodu iki kütüphane arasında yalnızca import'larıyla ayrılır.
+*   Android'in ad alanları (`namespace`) paketlerin aynısıdır.
+*   Yeni projenin hiçbir modülü, testi ya da aracı bugünkü kütüphanenin bir yayınına dayanmaz. `@PantrixComponent`, `@PantrixExample` ve `@PantrixComponentPart` kendi `:ui:annotations`'ındadır: öbür modüller gibi bir Android kütüphanesi, Kotlin Multiplatform değil. detekt kuralları `:tooling:detekt-rules`'tadır: bir JVM modülü, çünkü detekt'in kuralları JVM'de çalışır.
+*   Paketler ayrı olduğu için iki kütüphane bir uygulamada bir arada durabilir.
+*   Material 3 köprüsü Material'a dayanan tek modüldür; başka hiçbir modül ona dayanmaz.
+*   Android Studio'nun "Empty Activity" şablonu Material 3 ve bir `ui/theme` ekler. İskelet bunları kaldırır: demo Material kullanmaz.
+
+## 5. Kodun Yazılışı
+
+*   **Elle, sıfırdan:** bileşenler ve temel bu projede yeniden yazılır. Bugünkü kütüphanenin dosyaları kopyalanmaz, araçla dönüştürülmez.
+*   **Ölçü bugünkü kütüphanedir:**
+    *   genel API'si: adlar, parametreler ve sıraları, varsayılan değerler, dosyaların adları (ABI dökümündeki `ButtonKt` gibi sınıflar onlardan gelir);
+    *   KDoc'u: ne için olduğu, parametreleri;
+    *   davranışı: testleri;
+    *   görünüşü: ekran görüntüleri;
+    *   token'larının ve preset'lerinin değerleri, `PantrixStrings`'in üç dili, `Component_key` etiketleri.
+*   **Android'in kendi yolları:** kaynaklar `R`'den gelir; pano, titreşim, dosyalar, sistem ayarları, katlanma (WindowManager) Android'in API'leriyle yazılır. Bugünkü kütüphanede `expect` olan her şey burada doğrudan yazılmış Android işlevidir.
+*   **Düşen parçalar** (yalnızca web, iOS ya da masaüstünde anlamlı olanlar):
+    *   web yazı tipi kapısı (`areFontsLoaded`, `areFallbacksInstalled`);
+    *   tarayıcının yapıştırması ve kendi kısayolları (`pasteFromBrowser`, `pasteAsTheBrowser`, `guardFromBrowser`);
+    *   sayfanın dili (`DocumentLanguage`);
+    *   iOS'un katlanma köprüsü;
+    *   masaüstünün pencereleri (`PlatformModalWindow`).
+
+    Hangilerinin düştüğü, eşitlik denetiminin bilinen farklar listesinde gerekçesiyle yazılıdır.
+*   **Örnekler Android'in:** `@PantrixExample`'larda ve KDoc'ta `stringResource(Res.string.x)` yerine `stringResource(R.string.x)` (`androidx.compose.ui.res`), import'lar `com.pantrixui.android.…`.
+*   **Kurallar:** bu deponun `CONTRIBUTING.md`'si o projenin başlangıç noktasıdır: Material yok, metinler Pantrix'in sarmalayıcılarından, yeni parametre sona, `PantrixStrings` yalnızca sözcük, KDoc tam cümle, ölçüler ve renkler token'lardan. Kendi `CONTRIBUTING.md`'si iskelette yazılır.
+
+## 6. Eşitlik Denetimi
+
+Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen farklar listesinde değilse derlemeyi durdurur.
+
+*   **İzlenen sürüm:** bugünkü kütüphanenin bir commit'i, tek bir yerde (`gradle/libs.versions.toml`'da `pantrix-cmp`). Kütüphane bu commit'te `/Users/developersancho/AndroidStudioProjects/pantrix-ui-cmp`'den okunur, yalnızca okuyan git'le (`git show <commit>:<yol>`).
+*   **ABI:** yeni kütüphanenin her modülünün (annotations da) Android ABI dökümü, izlenen commit'teki `ui/<modül>/api/android/<modül>.api`'yle karşılaştırılır; önce `com/pantrixui/` → `com/pantrixui/android/` eşlemesi yapılır.
+    *   Eksik bir sınıf ya da imza, henüz yazılmamış bir parçadır: denetim, her aşamanın iş listesini de verir.
+    *   Fazlası ya da farklısı ya bir hatadır ya da `parity/known-differences.txt`'de gerekçesiyle durur. Örnekler: düşen web parçaları, Android'e özgü bir aşırı yükleme.
+*   **Ekran görüntüleri:** her sahne, bugünkü kütüphanenin aynı sahnesinin Android görüntüsüyle (`ui/components/screenshots/androidHostTest`, `ui/foundation/screenshots/androidHostTest`), açık ve koyu temada, piksel piksel karşılaştırılır. Fark bir bulgudur: düzeltilir ya da gerekçesiyle listeye girer.
+*   **Token'lar:** bir test, yeni kütüphanenin değerlerini bugünkü kütüphanenin tasarım sisteminin `tooling/design-system/project/tokens.json`'uyla karşılaştırır, izlenen commit'te `git show` ile okunan: renkler (iki tema), paletler, tipografi, aralık, köşe, yükselti, gölge, yoğunluk, süre. O dosyanın değerleri bugünkü kütüphanenin kendisinden yazılır ve onun `DesignSystemTest`'i bunu denetler.
+*   **Sözcükler:** `PantrixStrings`'in üç dilinin her alanını yeni projenin kendi `PantrixStringsTest`'i sabitler, bugünkü kütüphanenin aynı adlı testindeki sözlerle. Bugünkü kütüphanede sözcüklerin okunacak bir veri dosyası yok; görünen sözcükleri ekran görüntüleri de karşılaştırır.
+*   **İzlenen commit ilerleyince:** eski ve yeni commit'in ABI dökümleri arasındaki fark, yeni kütüphanenin yapılacaklar listesidir. Bugünkü kütüphanedeki değişiklikler yeni kütüphaneye **her aşamanın sonunda** geçirilir: sabitleme o zaman bilerek ilerletilir ve aradaki fark aynı aşamanın teslimine girer (sahibi, 2026-11-05).
+
+## 7. Kaynaklar
+
+*   **Yazı tipleri:** Plus Jakarta Sans ve Pantrix Symbols `ui/foundation/src/main/res/font`'ta, `Font(R.font.…)` ile. Android'de yazı tipi beklenmeden yüklenir; web'deki yazı tipi kapısı yoktur.
+*   **Lisanslar:** OFL metinleri `assets/licenses`'ta.
+*   **Sözcükler:** `PantrixStrings` kodda kalır: aynı alanlar, İngilizce, Türkçe ve Arapça paketler, `PantrixStringsTest`. Bir uygulama kendi paketini bugünkü gibi verir.
+*   **İkonlar:** `PantrixIcons` kodda çizilmiş vektörlerdir, kaynak değildir; olduğu gibi yazılır.
+
+## 8. Testler
+
+*   **Davranış:** bugünkü kütüphanenin ortak testleri, bu projenin JVM testleri olarak yazılır: Robolectric 4.17 ve Google'ın `runComposeUiTest`'i (`androidx.compose.ui:ui-test`, etkinliği `ui-test-manifest` verir).
+*   **Renkler:** `TOLD_APART`'ta, bugünkü gibi.
+*   **Ekran görüntüleri:** Roborazzi, açık ve koyu tema; sahneler bugünkü kütüphanenin sahneleriyle aynı adda (6. bölümdeki karşılaştırma için).
+*   **Cihaz:** Android emülatöründe (Pixel 7 Pro) dokunarak deneme, her aşamanın sonunda.
+*   **Maestro:** bugünkü akışlar aynı etiketlerle koşar. Değişen, uygulama kimliği (`com.pantrixui.android.demo`) ve sayfaları açan bağlantı (`pantrixui-android://page/<anahtar>`). İki demo aynı cihazda dururken bağlantıları çakışmasın diye şema ayrıdır.
+
+## 9. Demo
+
+*   `:app` modülü, sihirbazın açtığı uygulama.
+*   Bugünkü demo'nun sayfaları ve örnekleri, aynı sırayla: bileşen başına bir sayfa, `@DemoPage` ve `@DemoExample` ile.
+*   Metinler Türkçe yazılır, İngilizceleri yanında; bugünkü demo'nun Türkçe metinleri ve İngilizce çevirileri olduğu gibi kullanılır.
+*   Kabuk Android'e özgüdür: liste ve sayfa, sistem çubukları, geri hareketi, katlanabilirler.
+*   Her sayfanın bir Maestro akışı vardır; bugünkü `MaestroFlowsTest`'in karşılığı, bir sayfanın ya da örneğin akışsız kalmasını yakalar.
+
+## 10. Araçlar ve Belgeler
+
+*   **Statik analiz:** detekt 1.23.8 ve projenin kendi kural takımı `:tooling:detekt-rules` (`com.pantrixui.android:detekt-rules`): bugünkü kütüphanenin on beş kuralı, adları ve yapılandırmalarıyla aynı, testleriyle, elle yazılır. Kotlinter 5.7.0; Android lint, özellikle `NewApi` (minSdk 24'ü o tutar).
+*   **Genel API:** `checkKotlinAbi` ve `updateKotlinAbi`, dökümler modülün `api/`'sinde. Kotlin 2.4.21'in kendi ABI denetimi (`abiValidation()`) AGP 9'un yerleşik Kotlin'iyle bir Android kütüphanesinin sınıflarını bulamıyor; bu yüzden `build-logic` dökümü kendisi yazar: sınıfları AGP'nin `release` değişkesinden alır, Kotlin'in ABI araçlarını (`org.jetbrains.kotlin:abi-tools`) kullanır. Döküm biçimi bugünkü kütüphanenin Android dökümleriyle aynıdır.
+*   **Boyut ve kapsama:** her modülün AAR'ı bir bütçeyle tartılır (`checkBundleSize`); Kover alt sınırı.
+*   **Rehberler:** uygulamalar için olanların çoğu iki kütüphanede aynıdır; ayrılanlar yazılır, iki dilde: kurulum, yazı tipleri ve kaynaklar, yerli Android'e özgü konular.
+*   **Web sitesi:** Kurulum sayfasında bir "Android (Jetpack Compose)" sekmesi; yol haritasında bu maddenin durumu.
+*   **Kodlama asistanları:** MCP sunucusu ve beceri yerli kütüphaneyi tanır: koordinatları, import eşlemesi (`com.pantrixui.…` → `com.pantrixui.android.…`). Nasıl tanıyacağı 12.7'de karara bağlanır: yerli projenin kendi `pantrix-ui-android.json`'u mu, sunucuya bir kütüphane seçimi mi.
+
+## 11. Sürümler
+
+*   Yeni kütüphanenin kendi numaraları vardır; `0.1.0`'dan başlar.
+*   Her sürüm hangi bugünkü kütüphane sürümünün (ve commit'inin) API'sini izlediğini söyler. Eşleme tablosu `README.md`'de ve `CHANGELOG.md`'nin her sürümündedir.
+
+| pantrix-ui-android | pantrix-ui-cmp |
+| :--- | :--- |
+| 0.1.0 | izlenen commit'in sürümü (bugün `0.1.2-SNAPSHOT`, `14642830`) |
+
+## 12. Yayın
+
+*   mavenLocal ve GitHub Packages, eşit iki kanal; Maven Central sonra.
+*   GitHub Packages yeni bir paket deposundan: `develappsancho/pantrix-ui-android-package`. Kuralları bugünkü paket deposununkiler gibidir: `main`'e zorla gönderim yok, sürüm etiketleri yerinden oynamaz. Sürümün sayfasında demo'nun APK'sı da durur.
+*   Yayın betiği yeni projede, bugünkü `tooling/release/release.sh`'in (`prepare`, `publish`, `next`) yerli kütüphaneye göre yazılmışıdır.
+
+## 13. Adımlar
+
+| # | Adım | İçindekiler | Denetimi |
+| :--- | :--- | :--- | :--- |
+| 12.1 | Kurgu | Bu belge ve sahibinin cevapları | Tamamlandı (2026-11-05) |
+| 12.2 | İskelet | Sihirbazın projesinden: Material'sız şablon, `build-logic`, boş modüller, projenin kendi detekt kuralları (`:tooling:detekt-rules`, on beş kural ve testleri), denetimler, kök dosyalar, eşitlik denetiminin kendisi | `./gradlew build`, detekt, `lintKotlin`, Android lint; eşitlik denetimi koşar ve her şeyi "eksik" diye listeler |
+| 12.3 | Temel | `:ui:annotations` ve `:ui:foundation`'ın tamamı | İkisinin ABI'si eşit; token ve sözcük testleri; foundation'ın testleri ve görüntüleri; emülatör |
+| 12.4 | Bileşenler | Altı aşama, bileşenlerin birbirine dayanışının sırasıyla | Her aşamada o aşamanın ABI'si eşit; testler; görüntüler bugünkülerle aynı; detekt'in `UntaggedControl` listesi; emülatör |
+| 12.5 | Test yardımcıları ve Material 3 köprüsü | `:ui:testing`, `:ui:material3` | ABI'leri eşit; testleri |
+| 12.6 | Demo | Sayfalar, örnekler, kabuk, Maestro akışları | Her sayfa iki dilde çizilir; her sayfanın akışı emülatörde |
+| 12.7 | Belgeler | README, rehberler, web sitesi, MCP ve beceri | İki dil; sitenin ve MCP'nin kendi testleri |
+| 12.8 | Yayın | Sürüm, eşleme tablosu, paket deposu, yayın betiği | mavenLocal'den ve GitHub Packages'tan çeken bir deneme uygulaması |
+
+12.4'ün aşamaları:
+
+| Aşama | Gruplar | Bileşen |
+| :--- | :--- | :--- |
+| 1 | `common` ve `elements` | 20 |
+| 2 | `inputs` | 8 |
+| 3 | `container`, `navigation`, `overlay` (üçü birbirine dayanır) | 29 |
+| 4 | `date` | 7 |
+| 5 | `data` | 12 |
+| 6 | `chart` | 21 |
+
+*   Her aşama bir teslimdir, tek bir commit mesajıyla. Bileşenler KDoc'ları, `@PantrixComponent` ve `@PantrixExample`'ları, önizlemeleri, testleri ve ekran görüntüleriyle gelir. Değişiklik günlüğü aşamanın satırını alır.
+*   Bir aşama, eşitlik denetimi o aşamanın sınıflarında temiz olmadan bitmez.
+*   12.2–12.3 ve 12.5 orta, 12.4 çok büyük, 12.6 büyük, 12.7–12.8 orta büyüklükte.
+
+## 14. Açık Kalanlar
+
+Kurgunun açık soruları kapandı (sahibi, 2026-11-05):
+
+*   **Depo:** `develappsancho/pantrix-ui-android`, ayrı ve bu kütüphanenin deposu gibi özel.
+*   **Paket deposu:** `develappsancho/pantrix-ui-android-package`.
+*   **Bugünkü kütüphanedeki değişiklikler:** her aşamanın sonunda geçirilir (6. bölüm).
+
+Proje `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android`'de açıldı (2026-11-05); 12.2 başladı.

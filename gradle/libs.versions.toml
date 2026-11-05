@@ -1,0 +1,67 @@
+[versions]
+agp = "9.5.0"
+android-compileSdk = "37"
+# Google's Compose works from API 23 and navigationevent from API 24 (docs/JETPACK_COMPOSE_LIBRARY.md, 3).
+android-minSdk = "24"
+#noinspection OldTargetApi
+android-targetSdk = "36"
+kotlin = "2.4.21"
+# Google's Compose: 1.12.1, the release Pantrix UI's Compose Multiplatform library builds on.
+composeBom = "2026.09.00"
+androidx-activity = "1.13.0"
+# The activity and Compose bring lifecycle 2.9.4, whose lint checks AGP 9.5's lint cannot load: the demo asks for 2.11.0,
+# and lifecycle's libraries keep to one version among themselves.
+androidx-lifecycle = "2.11.0"
+kotlinx-coroutines = "1.11.0"
+junit = "4.13.2"
+robolectric = "4.17"
+roborazzi = "1.77.0"
+detekt = "1.23.8"
+kotlinter = "5.7.0"
+kover = "0.9.11"
+# Pantrix UI's Compose Multiplatform library, the one this library follows (docs/JETPACK_COMPOSE_LIBRARY.md, 6): the
+# commit whose files the parity check reads. Nothing of that library is a dependency of this project.
+pantrix-cmpCommit = "14642830"
+
+[libraries]
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+androidx-compose-runtime = { module = "androidx.compose.runtime:runtime" }
+androidx-compose-ui = { module = "androidx.compose.ui:ui" }
+androidx-compose-foundation = { module = "androidx.compose.foundation:foundation" }
+androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
+androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+junit = { module = "junit:junit", version.ref = "junit" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+# Kotlin's ABI tools, which write a module's dump from its classes (build-logic's checkKotlinAbi): the API that
+# build-logic compiles against, and the tools themselves, loaded apart when the dump is written.
+kotlin-abiTools = { module = "org.jetbrains.kotlin:abi-tools", version.ref = "kotlin" }
+kotlin-abiToolsApi = { module = "org.jetbrains.kotlin:abi-tools-api", version.ref = "kotlin" }
+# The project's own detekt rules (tooling/detekt-rules) are built on detekt's API and tested with its test kit.
+detekt-api = { module = "io.gitlab.arturbosch.detekt:detekt-api", version.ref = "detekt" }
+detekt-test = { module = "io.gitlab.arturbosch.detekt:detekt-test", version.ref = "detekt" }
+
+[plugins]
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+androidLibrary = { id = "com.android.library", version.ref = "agp" }
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+kotlinter = { id = "org.jmailen.kotlinter", version.ref = "kotlinter" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
+# Convention plugins, from build-logic
+pantrix-android-app = { id = "pantrix.android.app" }
+pantrix-android-library = { id = "pantrix.android.library" }
+pantrix-codequality = { id = "pantrix.codequality" }
+pantrix-coverage = { id = "pantrix.coverage" }
+pantrix-demo-detekt = { id = "pantrix.demo.detekt" }
+pantrix-lint = { id = "pantrix.lint" }
+pantrix-parity = { id = "pantrix.parity" }

@@ -1,0 +1,34 @@
+# Pantrix UI's rules as an app built on the library finds them, where detekt builds upon its default configuration.
+# The library's own conventions are off here: an app turns any of them on in its own configuration.
+PantrixUIRule:
+  active: true
+  NoMaterialImport:
+    active: false
+  NoFoundationPrimitive:
+    active: false
+  UnmarkedComponent:
+    active: false
+  SettingInStrings:
+    active: false
+  TagFromVisibleText:
+    active: false
+  RawTestTag:
+    active: false
+  EmptyComposableDefault:
+    active: false
+  KDocNotASentence:
+    active: false
+  UndocumentedParameter:
+    active: false
+  LiteralTextInLibrary:
+    active: false
+  FixedSideLayout:
+    active: true
+  SizeOutsideStyle:
+    active: false
+  ColorOutsideTokens:
+    active: false
+  ImageWithoutDescription:
+    active: true
+  UntaggedControl:
+    active: true

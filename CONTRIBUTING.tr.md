@@ -1,0 +1,137 @@
+# Pantrix UI Android'e Katkı
+
+English: [CONTRIBUTING.md](./CONTRIBUTING.md)
+
+Bu dosya, bir değişikliğin Pantrix UI Android'e nasıl geldiğini, neyi taşıdığını ve nasıl denetlendiğini söyler.
+Kuralları projenin kendisinindir; her değişiklik, kim yazarsa yazsın, onlara uyar.
+
+## Başlamadan önce
+
+- Bir hata ya da bir fikir bir issue'yla başlar: ne görüldüğü ya da istendiği, hangi Android sürümlerinde ve
+  cihazlarda, nasıl görüleceği.
+- Daha büyük bir değişiklik koddan önce, issue'sunda bir kurgu önerisiyle başlar: yeni bir bileşen, yeni bir modül ya da
+  genel API'de bir değişiklik. Öneri, değişikliğin ne için olduğunu, API'sinin bir taslağını ve yerini, tartılan
+  seçenekleri ve açık soruları söyler. Kod, öneri üzerinde anlaşılınca gelir.
+- Bir açık hiçbir zaman bir issue'da bildirilmez: [SECURITY.tr.md](./SECURITY.tr.md) nasıl bildirileceğini söyler.
+- Katılan herkes [davranış kurallarına](./CODE_OF_CONDUCT.tr.md) uyar.
+
+## Kurulum
+
+- JDK 21 ya da üstü, platform 37'li Android SDK. Kütüphane API 24 ve üstünde çalışır.
+- Pantrix UI'ın Compose Multiplatform kütüphanesi bunun yanında, `../pantrix-ui-cmp`'de: eşitlik denetimi onun
+  dosyalarını okur (`gradle.properties`, `pantrix.cmp.dir`).
+- Gradle sarmalayıcısı (`./gradlew`) kendi Gradle'ını getirir.
+
+## Kütüphanenin ölçüsü
+
+- **Elle yazılır.** Pantrix UI'ın Compose Multiplatform kütüphanesi bunun ölçüsüdür: genel API'si (adlar, parametreler
+  ve sıraları, varsayılanlar, dosya adları), KDoc'u, testleri, ekran görüntüleri, token'ları, sözcükleri ve etiketleri.
+  Dosyaları hiçbir zaman kopyalanmaz, bir araçla dönüştürülmez.
+- **Hiçbir şeyi bir bağımlılık değildir.** O kütüphanenin hiçbir modülü, yayını, aracı ya da testi burada kullanılmaz;
+  bu projenin ihtiyacı olanı bu proje yazar. Eşitlik denetimi onun sabitlenen commit'teki dosyalarını okur, başka bir
+  şeyini değil.
+- **Değişiklikleri bir aşamanın sonunda gelir.** Sabitlenen commit (`gradle/libs.versions.toml`'da `pantrix-cmpCommit`)
+  o zaman bilerek ilerletilir; iki commit'in dökümleri arasındaki fark, o aşamanın teslimine giren iştir.
+
+## Kütüphanenin kuralları
+
+- **Kütüphanede Material yok.** detekt'in `NoMaterialImport`'u onun bir import'unu bildirir. Onu kullanan tek modül
+  köprüdür, `ui/material3`; başka hiçbir modül ona dayanmaz. Demo da Material kullanmaz.
+- **Metin Pantrix'in kendi sarmalayıcılarından geçer**, `BasicText`, `BasicTextField` ya da `BasicSecureTextField`'dan
+  değil. detekt'in `NoFoundationPrimitive`'i onları bildirir.
+- **Yeni bir genel parametre ya da alan en sona gider,** `tagKey`'den sonra; böylece sırayla verilen çağrılar çalışmayı
+  sürdürür.
+- **`PantrixStrings` yalnızca sözcük tutar.** Bir ayar bir bileşenin parametresidir; bir sözcük işlevi seçimi alır. Yeni
+  bir alanın her yerleşik pakette, İngilizce, Türkçe ve Arapçada, sözcükleri vardır ve `PantrixStringsTest` her birinin
+  ne dediğini tutar.
+- **Otomasyon etiketleri `Component_key`'dir,** `tagKey`'den, test kapsamıyla nitelenir. Görünen metin hiçbir zaman bir
+  etiketin kaynağı değildir.
+- **KDoc bir şeyin ne için olduğunu tam cümlelerle söyler,** nasıl çizildiğini değil, ve her parametreyi ve özelliği
+  anlatır.
+- **Ölçüler ve renkler token'lardan ve stillerden gelir.** Bir bileşenin ölçüleri stilinde ya da kendi geometrisinin
+  adlı bir sabitindedir; renkleri temadan ya da kendi renklerinden gelir.
+- **Kardeş bileşenlerin ortak kodu** yanlarındaki bir `common` paketine gider.
+- **Android'in kendi yolları:** kaynaklar `R`'den; pano, titreşim, dosyalar, sistem ayarları ve katlanma Android'in
+  API'leriyle. API 24'ün üstündeki bir API denetimsiz çağrılmaz: Android lint'in `NewApi`'si derlemeyi durdurur.
+
+detekt bu kuralların çoğunu projenin kendi kural takımıyla tutar, `tooling/detekt-rules`. Bir bulgu düzeltilir ya da
+durduğu yerde, aynı satırda nedeniyle bastırılır. Taban çizgisi yok.
+
+## Yeni bir bileşen
+
+Aynı değişiklikte şunlarla gelir:
+
+- Birincil aşırı yüklemesinde `@PantrixComponent`, iki ya da daha çok `@PantrixExample` ile; bir bileşenin parçası
+  bunların yerine `@PantrixComponentPart(of = …)` taşır.
+- Testleri ve açık ve koyu ekran görüntüleri, Compose Multiplatform kütüphanesinin aynı sahneye verdiği adla.
+- Önizlemeleri, dosyasının yanındaki bir `…Previews.kt`'de: açık temada `…Preview`, koyu temada `…DarkPreview`.
+- Rolleri ayırt eden renk testleri: açık tema birkaç role aynı rengi verir, yanlış rolü okuyan kod orada geçer.
+- Demo'da bir sayfa, Maestro akışıyla.
+- `UntaggedControl`'ün denetimlerinde (`tooling/detekt-rules`) yeri, bir kişinin eylediği bir denetim için, testinde
+  bir durumla.
+
+## Bir pull request açmadan önce
+
+Değişikliğin etkileyebileceğini koşturun; pull request'te neyin doğrulandığını, hangi cihazlarda, neyin doğrulanmadığını
+söyleyin.
+
+- **Hepsi:** `./gradlew build`: derleme, testler, Android lint (uyarılar hata sayılır), detekt, ktlint, `checkKotlinAbi`
+  ve `checkParity`.
+- **Biçim ve statik analiz:** `./gradlew detekt lintKotlin`. `tooling/detekt-rules`'ta bir değişiklikten sonra detekt'i
+  `--no-daemon` ile koşturun; sıcak bir daemon eski kuralları tutmasın.
+- **Genel API:** genel bir bildirim değiştiyse `./gradlew checkKotlinAbi`; `./gradlew updateKotlinAbi` yalnızca değişiklik
+  isteniyorsa, yeniden yazılan `api/<modül>.api` aynı değişiklikte.
+- **Eşitlik:** `./gradlew checkParity`. İstenen bir fark modülün `parity/known-differences.txt`'sinde nedeniyle bir satır
+  alır; biten bir paket `parity/complete.txt`'de satırını alır.
+- **Yapının kodu ve kurallar:** `./gradlew :build-logic:test :tooling:detekt-rules:test`.
+- **Cihazda:** görülen ya da dokunulan bir değişiklik Android emülatöründe denenir.
+
+## Açık maddeler
+
+- Bir değişiklik sırasında göze çarpan ve onun dışında kalan şey, bir hata, bir risk, bir tutarsızlık, denetlenemeyen
+  bir şey, [docs/OPEN_ITEMS.md](./docs/OPEN_ITEMS.md)'de başlığının altına girer: nerede olduğu, ne olduğu ve önerilen
+  düzeltme. Pull request onu anar.
+- Değişikliğin içindeki küçük bir şey onun yerine o değişiklikte düzeltilir.
+- Kapanan bir madde işaretlenir ve neyle kapandığıyla tarihlenir; hiçbir zaman silinmez.
+
+## Değişiklik günlüğü
+
+[CHANGELOG.md](./CHANGELOG.md) ve Türkçe kopyası [CHANGELOG.tr.md](./CHANGELOG.tr.md), kütüphaneyi kullanan biri için
+neyin değiştiğini söyler.
+
+- **Neyin satır aldığı:** kütüphanenin bir kullanıcısının görebileceği bir değişiklik, aynı commit'te `Unreleased`
+  altında bir satır alır: yeni ya da değişen bir genel API, davranışta ya da görünüşte bir değişiklik, bir kullanıcının
+  fark edeceği bir düzeltme. Yalnızca yapı mantığı, testler, demo ve belgeler satır almaz.
+- **Nereye:** satır türünün bölümüne gider: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` ya da `Security`.
+- **Nasıl:** ilgili genel API'yi anar ve kullanıcı için neyin değiştiğini bir cümleyle söyler. Bir çağrıyı ya da bir
+  davranışı kıran bir değişiklik **Kıran:** ile başlar.
+- **İki dosya:** aynı satır Türkçe kopyaya, kendi bölümüne gider.
+
+## Commit'ler
+
+Bir commit mesajı tek satırdır, `[TYPE][Summary]`, başka hiçbir şey değil: gövde ve imza yok.
+
+| Tür | Ne için |
+| :--- | :--- |
+| `DEV` | Yeni ya da değişen davranış: özellikler, API, yeniden düzenlemeler, yapı mantığı, bağımlılıklar, araçlar, demo |
+| `FIX` | Yanlış olup şimdi doğru olan davranış |
+| `TEST` | Yalnızca testler ve koştukları kurulum |
+| `DOCS` | Yalnızca belgeler |
+| `CI` | Yalnızca CI hizmetinin koşturdukları |
+| `RELEASE` | Bir sürümü hazırlamak ya da işaretlemek |
+
+- Karışık bir commit ana amacının türünü alır; bir kerede teslim edilen iş tek mesajlı tek bir commit'tir.
+- Özet İngilizcedir, emir kipindedir ve büyük harfle başlayan bir fiille başlar; bileşenleri ve API'leri genel adlarıyla
+  anar; birkaç değişiklik, her biri kendi fiiliyle, virgüllerle ve sonuncusundan önce `and` ile sıralanır. Nokta almaz.
+
+## Diller
+
+- **Kod, KDoc ve commit mesajları** İngilizcedir.
+- **Kökteki dosyalar** (bu dosya, README, değişiklik günlüğü, güvenlik politikası ve davranış kuralları) İngilizcedir,
+  her birinin yanında bir Türkçe kopyası vardır (`*.tr.md`); ikisi birlikte değiştirilir.
+- **`docs/`'taki kurgu ve açık maddeler** Türkçedir.
+
+## Lisans
+
+Pantrix UI Android [Apache License 2.0](./LICENSE) ile lisanslanır. Bir katkı aynı lisansla yapılır: imzalanacak ayrı bir
+sözleşme ve commit'lerde bir onay satırı yoktur.

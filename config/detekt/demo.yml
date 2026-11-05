@@ -1,0 +1,43 @@
+# Demo'nun detekt ayarı. Demo, kütüphaneyi kullanan bir uygulama gibi denetlenir: yalnızca Pantrix'in bir uygulamanın
+# da uyduğu kuralları çalışır, detekt'in kendi kuralları kapalı. NoMaterialImport, demo'nun Material kullanmamasını
+# tutar (CONTRIBUTING.md).
+
+build:
+  # Bu ikisi bildirir ama derlemeyi durdurmaz: ağırlığı sıfır olan bulgu maxIssues'a sayılmaz.
+  weights:
+    UntaggedControl: 0
+    ImageWithoutDescription: 0
+
+comments:
+  active: false
+complexity:
+  active: false
+coroutines:
+  active: false
+empty-blocks:
+  active: false
+exceptions:
+  active: false
+naming:
+  active: false
+performance:
+  active: false
+potential-bugs:
+  active: false
+style:
+  active: false
+
+PantrixUIRule:
+  active: true
+  NoMaterialImport:
+    active: true
+  FixedSideLayout:
+    active: true
+  ImageWithoutDescription:
+    active: true
+    excludes: &tests
+      - '**/test/**'
+      - '**/androidTest/**'
+  UntaggedControl:
+    active: true
+    excludes: *tests
