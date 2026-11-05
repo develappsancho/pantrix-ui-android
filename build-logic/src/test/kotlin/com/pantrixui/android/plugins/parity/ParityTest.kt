@@ -22,7 +22,7 @@ class ParityTest {
         }
         """.trimIndent()
 
-    private val expected = AbiDump.parse(Parity.toAndroidPackages(cmp))
+    private val expected = AbiDump.parse(Parity.toAndroidNames(cmp))
 
     @Test
     fun `a dump is read as classes with their members, by name`() {
@@ -37,8 +37,26 @@ class ParityTest {
 
     @Test
     fun `the other library's packages are moved into this library's, in names and in signatures alike`() {
-        val moved = Parity.toAndroidPackages("fun f (Lcom/pantrixui/foundation/Theme;)Lcom/pantrixui/components/X;")
+        val moved = Parity.toAndroidNames("fun f (Lcom/pantrixui/foundation/Theme;)Lcom/pantrixui/components/X;")
         assertEquals("fun f (Lcom/pantrixui/android/foundation/Theme;)Lcom/pantrixui/android/components/X;", moved)
+    }
+
+    @Test
+    fun `the class of an Android file of the other library is the class of a file of this one, merged with its own`() {
+        val dump = Parity.toAndroidNames(
+            """
+            public final class com/pantrixui/foundation/platform/HapticTypeKt {
+            	public static final fun getLocalPantrixHaptics ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+            }
+
+            public final class com/pantrixui/foundation/platform/HapticType_androidKt {
+            	public static final fun rememberPlatformHaptics (Landroidx/compose/runtime/Composer;I)Lcom/pantrixui/foundation/platform/PantrixHaptics;
+            }
+            """.trimIndent()
+        )
+        val haptics = AbiDump.parse(dump).classes.values.single()
+        assertEquals("com/pantrixui/android/foundation/platform/HapticTypeKt", haptics.name)
+        assertEquals(2, haptics.members.size)
     }
 
     @Test
@@ -92,6 +110,21 @@ class ParityTest {
         val report = Parity.compare(expected, AbiDump.parse(""), known, emptySet())
         assertEquals(1, report.stale.size)
         assertTrue(report.fails)
+    }
+
+    @Test
+    fun `a star stands for any run of characters, in the class and in the member`() {
+        val platform = Declaration(
+            "com/pantrixui/android/foundation/token/style/PantrixStyleKey",
+            "public final fun resolve (Lcom/pantrixui/android/foundation/platform/PlatformType;)V",
+            "public final fun resolve (Lcom/pantrixui/android/foundation/platform/PlatformType;)V"
+        )
+        val other = Declaration("com/pantrixui/android/foundation/Theme", "public final fun dark ()Z", "")
+        val header = Declaration("com/pantrixui/android/foundation/Theme", null, "public final class Theme {")
+        val known = KnownDifferences.parse("* :: *platform/PlatformType;* # One platform only")
+        assertTrue(known.covers(platform))
+        assertFalse(known.covers(other))
+        assertFalse(known.covers(header))
     }
 
     @Test

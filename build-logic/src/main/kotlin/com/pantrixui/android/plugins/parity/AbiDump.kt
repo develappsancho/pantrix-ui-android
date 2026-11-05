@@ -4,7 +4,8 @@ package com.pantrixui.android.plugins.parity
  * An ABI dump as Kotlin's ABI validation writes it, read as declarations: each class by its name in the JVM's form
  * (`com/pantrixui/android/foundation/theme/PantrixTheme`), with the line that declares it and the lines of its members.
  *
- * The dump is one block a class: a line that ends in `{`, the members a tab in, and `}`.
+ * The dump is one block a class: a line that ends in `{`, the members a tab in, and `}`. Two blocks of one class, as
+ * [Parity.toAndroidNames] makes of a file's common and Android classes, are read as one.
  */
 internal class AbiDump(
     val classes: Map<String, AbiClass>
@@ -28,7 +29,8 @@ internal class AbiDump(
                     header != null && line.trim() == "}" -> {
                         val open = checkNotNull(header)
                         val name = nameOf(open)
-                        classes[name] = AbiClass(name, open, members.toList())
+                        val before = classes[name]?.members.orEmpty()
+                        classes[name] = AbiClass(name, open, before + members)
                         header = null
                         members.clear()
                     }

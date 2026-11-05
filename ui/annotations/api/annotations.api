@@ -1,0 +1,20 @@
+public abstract interface annotation class com/pantrixui/android/annotations/PantrixComponent : java/lang/annotation/Annotation {
+	public abstract fun category ()Ljava/lang/String;
+	public abstract fun description ()Ljava/lang/String;
+	public abstract fun keywords ()[Ljava/lang/String;
+	public abstract fun name ()Ljava/lang/String;
+}
+
+public abstract interface annotation class com/pantrixui/android/annotations/PantrixComponentPart : java/lang/annotation/Annotation {
+	public abstract fun of ()Ljava/lang/String;
+}
+
+public abstract interface annotation class com/pantrixui/android/annotations/PantrixExample : java/lang/annotation/Annotation {
+	public abstract fun code ()Ljava/lang/String;
+	public abstract fun title ()Ljava/lang/String;
+}
+
+public abstract interface annotation class com/pantrixui/android/annotations/PantrixExample$Container : java/lang/annotation/Annotation {
+	public abstract fun value ()[Lcom/pantrixui/android/annotations/PantrixExample;
+}
+

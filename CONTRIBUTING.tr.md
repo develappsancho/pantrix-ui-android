@@ -81,8 +81,16 @@ söyleyin.
   `--no-daemon` ile koşturun; sıcak bir daemon eski kuralları tutmasın.
 - **Genel API:** genel bir bildirim değiştiyse `./gradlew checkKotlinAbi`; `./gradlew updateKotlinAbi` yalnızca değişiklik
   isteniyorsa, yeniden yazılan `api/<modül>.api` aynı değişiklikte.
+  - `updateKotlinAbi` önce yeni bir parametrenin sona gittiğini denetler (`checkParameterOrder`): yerini aldığı dökümün
+    her fonksiyonunun parametreleriyle başlayan bir fonksiyon hâlâ vardır. İstenen bir kırılma
+    `-Ppantrix.abi.acceptBreakingSignatures=true` ile kabul edilir.
 - **Eşitlik:** `./gradlew checkParity`. İstenen bir fark modülün `parity/known-differences.txt`'sinde nedeniyle bir satır
-  alır; biten bir paket `parity/complete.txt`'de satırını alır.
+  alır; biten bir paket `parity/complete.txt`'de satırını alır. Token'ları aynı commit'teki tasarım sisteminin
+  `tokens.json`'una `:ui:foundation`'ın testlerindeki `DesignTokensTest` bağlar.
+- **Paket boyutu:** bir kütüphane modülü değiştiyse `./gradlew checkBundleSize`: her modülün release AAR'ını kendi
+  `size-budget.txt`'sindeki bütçeyle tartar. `build`'in parçası değildir; pull request her modülün ne kadar büyüdüğünü
+  söyler. Bir bütçeyi `updateBundleSize` ile yükseltmek sahibinin kararıdır; yeni `size-budget.txt` o zaman aynı
+  değişikliğe girer.
 - **Yapının kodu ve kurallar:** `./gradlew :build-logic:test :tooling:detekt-rules:test`.
 - **Cihazda:** görülen ya da dokunulan bir değişiklik Android emülatöründe denenir.
 

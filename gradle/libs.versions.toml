@@ -13,6 +13,9 @@ androidx-activity = "1.13.0"
 # and lifecycle's libraries keep to one version among themselves.
 androidx-lifecycle = "2.11.0"
 kotlinx-coroutines = "1.11.0"
+# Jetpack WindowManager: a foldable's folds for the window's posture. Compose UI depends on it already, to tell the
+# window's size, so the library adds no library to an app; window-testing hands a Robolectric test a fold of its own.
+androidx-window = "1.5.1"
 junit = "4.13.2"
 robolectric = "4.17"
 roborazzi = "1.77.0"
@@ -21,7 +24,7 @@ kotlinter = "5.7.0"
 kover = "0.9.11"
 # Pantrix UI's Compose Multiplatform library, the one this library follows (docs/JETPACK_COMPOSE_LIBRARY.md, 6): the
 # commit whose files the parity check reads. Nothing of that library is a dependency of this project.
-pantrix-cmpCommit = "14642830"
+pantrix-cmpCommit = "65ec1d8e"
 
 [libraries]
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -33,9 +36,15 @@ androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-activity = { module = "androidx.activity:activity", version.ref = "androidx-activity" }
+androidx-compose-animation-core = { module = "androidx.compose.animation:animation-core" }
+androidx-window = { module = "androidx.window:window", version.ref = "androidx-window" }
+androidx-window-testing = { module = "androidx.window:window-testing", version.ref = "androidx-window" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+# kotlin.test's annotations as JUnit 4's, which Android's tests run on.
+kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
@@ -59,9 +68,11 @@ kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 # Convention plugins, from build-logic
 pantrix-android-app = { id = "pantrix.android.app" }
+pantrix-android-compose = { id = "pantrix.android.compose" }
 pantrix-android-library = { id = "pantrix.android.library" }
 pantrix-codequality = { id = "pantrix.codequality" }
 pantrix-coverage = { id = "pantrix.coverage" }
 pantrix-demo-detekt = { id = "pantrix.demo.detekt" }
 pantrix-lint = { id = "pantrix.lint" }
 pantrix-parity = { id = "pantrix.parity" }
+pantrix-parity-tokens = { id = "pantrix.parity.tokens" }

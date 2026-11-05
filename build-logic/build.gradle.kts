@@ -55,6 +55,11 @@ gradlePlugin {
             implementationClass = "com.pantrixui.android.plugins.AndroidLibraryPlugin"
         }
 
+        register("pantrixAndroidCompose") {
+            id = "pantrix.android.compose"
+            implementationClass = "com.pantrixui.android.plugins.AndroidComposePlugin"
+        }
+
         register("pantrixAndroidApp") {
             id = "pantrix.android.app"
             implementationClass = "com.pantrixui.android.plugins.AndroidAppPlugin"
@@ -83,6 +88,11 @@ gradlePlugin {
         register("pantrixParity") {
             id = "pantrix.parity"
             implementationClass = "com.pantrixui.android.plugins.parity.ParityPlugin"
+        }
+
+        register("pantrixParityTokens") {
+            id = "pantrix.parity.tokens"
+            implementationClass = "com.pantrixui.android.plugins.parity.TokenParityPlugin"
         }
     }
 }

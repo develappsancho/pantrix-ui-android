@@ -1,0 +1,685 @@
+package com.pantrixui.android.foundation.icons
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.PathNode
+import androidx.compose.ui.graphics.vector.group
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+
+/**
+ * The icons a component library cannot do without, as [ImageVector]s: a select's chevron, a dialog's close, an alert's
+ * status marks. Without them those components are broken, not unstyled, and an alert whose tone only its colour tells
+ * says nothing to anyone who cannot see the colour (WCAG 1.4.1). A few more are for an app's own screens: [Inbox],
+ * [Star], [Folder], [Person], [Search] and [Copy]. [Eye] and [EyeOff] are a secure text field's: the button that shows
+ * what was typed, and hides it again. [Pause] and [Play] are a carousel's: the button that stops what turns by itself,
+ * and lets it turn again. [Download] is a chart's: the button that takes it out of the app as a file. [Upload] and
+ * [File] are a drop zone's: the zone that takes a file into the app, and a file it took. [Calendar] and [Clock] are a
+ * date's and a time's: the fields and the buttons that open a calendar and a time picker. [Image] and [ExternalLink]
+ * are a value's: a picture, and a link that opens outside the app.
+ *
+ * Drawn on a 24-unit grid with a 2-unit stroke, round at its ends and corners, the geometry most icon sets use, so an
+ * app's own icons sit beside these without looking a different weight. Every path is black: `PantrixIcon` tints the
+ * whole icon in the colour it resolves, the content colour of where it sits unless it is given one.
+ *
+ * The six that point back or forward set [ImageVector.autoMirror] and flip in right-to-left layouts:
+ * [ChevronForward], [ChevronBack], [FirstPage], [LastPage], [ArrowBack] and [ArrowForward]. The rest never do: a
+ * tick, a lens or a turn to the right reads the same in every language, and so does [Play], which is drawn as a
+ * player's button is everywhere.
+ */
+public object PantrixIcons {
+    /** Confirmation. Symmetrical in meaning, so it never mirrors. */
+    public val Check: ImageVector = icon("Check") {
+        stroke {
+            moveTo(5f, 12.5f)
+            lineTo(10f, 17.5f)
+            lineTo(19f, 6.5f)
+        }
+    }
+
+    /** Closing or dismissing: a dialog, a sheet, a chip. */
+    public val Close: ImageVector = icon("Close") {
+        stroke {
+            moveTo(6f, 6f)
+            lineTo(18f, 18f)
+            moveTo(18f, 6f)
+            lineTo(6f, 18f)
+        }
+    }
+
+    /** What opens below: a select's or an accordion's chevron. Never mirrors. */
+    public val ChevronDown: ImageVector = icon("ChevronDown") {
+        stroke {
+            moveTo(6f, 9.5f)
+            lineTo(12f, 15.5f)
+            lineTo(18f, 9.5f)
+        }
+    }
+
+    /** Points along the reading direction, so it mirrors in RTL. */
+    public val ChevronForward: ImageVector = icon("ChevronForward", autoMirror = true) {
+        stroke {
+            moveTo(9.5f, 6f)
+            lineTo(15.5f, 12f)
+            lineTo(9.5f, 18f)
+        }
+    }
+
+    /** Points against the reading direction, so it mirrors in RTL: a pagination's previous page. */
+    public val ChevronBack: ImageVector = icon("ChevronBack", autoMirror = true) {
+        stroke {
+            moveTo(14.5f, 6f)
+            lineTo(8.5f, 12f)
+            lineTo(14.5f, 18f)
+        }
+    }
+
+    /** Back to where a row of pages starts: [ChevronBack] against a bar, a pagination's first page. Mirrors in RTL. */
+    public val FirstPage: ImageVector = icon("FirstPage", autoMirror = true) {
+        stroke {
+            moveTo(7f, 6f)
+            lineTo(7f, 18f)
+            moveTo(17f, 6f)
+            lineTo(11f, 12f)
+            lineTo(17f, 18f)
+        }
+    }
+
+    /** On to where a row of pages ends: [ChevronForward] against a bar, a pagination's last page. Mirrors in RTL. */
+    public val LastPage: ImageVector = icon("LastPage", autoMirror = true) {
+        stroke {
+            moveTo(17f, 6f)
+            lineTo(17f, 18f)
+            moveTo(7f, 6f)
+            lineTo(13f, 12f)
+            lineTo(7f, 18f)
+        }
+    }
+
+    /** Back to the previous screen, as Android draws it; mirrors in RTL. */
+    public val ArrowBack: ImageVector = icon("ArrowBack", autoMirror = true) {
+        stroke {
+            moveTo(19f, 12f)
+            lineTo(5f, 12f)
+            moveTo(11f, 6f)
+            lineTo(5f, 12f)
+            lineTo(11f, 18f)
+        }
+    }
+
+    /** On to what comes next, as [ArrowBack] returns: the arrow between a range's two ends. Mirrors in RTL. */
+    public val ArrowForward: ImageVector = icon("ArrowForward", autoMirror = true) {
+        stroke {
+            moveTo(5f, 12f)
+            lineTo(19f, 12f)
+            moveTo(13f, 6f)
+            lineTo(19f, 12f)
+            lineTo(13f, 18f)
+        }
+    }
+
+    /** A page of a calendar: a date picker's field. Never mirrors. */
+    public val Calendar: ImageVector = icon("Calendar") {
+        stroke {
+            moveTo(4f, 5f)
+            lineTo(20f, 5f)
+            lineTo(20f, 20f)
+            lineTo(4f, 20f)
+            close()
+        }
+        stroke {
+            moveTo(4f, 10f)
+            lineTo(20f, 10f)
+            moveTo(8f, 3f)
+            lineTo(8f, 7f)
+            moveTo(16f, 3f)
+            lineTo(16f, 7f)
+        }
+    }
+
+    /**
+     * A clock's face, its hands at the hour and a little past it: a time picker's field. A clock turns the same way in
+     * every language, so it never mirrors.
+     */
+    public val Clock: ImageVector = icon("Clock") {
+        ring(12f, 12f, CIRCLE_RADIUS)
+        stroke {
+            moveTo(12f, 7f)
+            lineTo(12f, 12f)
+            lineTo(15f, 14f)
+        }
+    }
+
+    /**
+     * Doing it again: a three-quarter turn, clockwise from the right and around to its head at the top right. A turn to
+     * the right reads the same in every language, so it never mirrors.
+     */
+    public val Refresh: ImageVector = icon("Refresh") {
+        stroke {
+            moveTo(20f, 12f)
+            lineTo(19.39f, 15.06f)
+            lineTo(17.66f, 17.66f)
+            lineTo(15.06f, 19.39f)
+            lineTo(12f, 20f)
+            lineTo(8.94f, 19.39f)
+            lineTo(6.34f, 17.66f)
+            lineTo(4.61f, 15.06f)
+            lineTo(4f, 12f)
+            lineTo(4.61f, 8.94f)
+            lineTo(6.34f, 6.34f)
+            lineTo(8.94f, 4.61f)
+            lineTo(12f, 4f)
+            lineTo(15.06f, 4.61f)
+            lineTo(17.66f, 6.34f)
+            lineTo(20f, 8.44f)
+            moveTo(20f, 4f)
+            lineTo(20f, 8.44f)
+            lineTo(15.56f, 8.44f)
+        }
+    }
+
+    /**
+     * Showing more: a lens with a minus in it, which widens a range. A lens is held the same way in every language, so
+     * it never mirrors.
+     */
+    public val ZoomOut: ImageVector = lens("ZoomOut", plus = false)
+
+    /** Showing less: [ZoomOut]'s lens with a plus, which narrows the range. Never mirrors. */
+    public val ZoomIn: ImageVector = lens("ZoomIn", plus = true)
+
+    /** Something folded away: the pages a breadcrumb trail or a pagination leaves out. Never mirrors. */
+    public val MoreHorizontal: ImageVector = icon("MoreHorizontal") {
+        dot(6f, 12f, MORE_DOT_RADIUS)
+        dot(12f, 12f, MORE_DOT_RADIUS)
+        dot(18f, 12f, MORE_DOT_RADIUS)
+    }
+
+    /** Indeterminate or partly selected. */
+    public val Minus: ImageVector = icon("Minus") {
+        stroke {
+            moveTo(6f, 12f)
+            lineTo(18f, 12f)
+        }
+    }
+
+    /** The menu a drawer opens: three lines, the mark it is known by. */
+    public val Menu: ImageVector = icon("Menu") {
+        stroke {
+            moveTo(4f, 7f)
+            lineTo(20f, 7f)
+            moveTo(4f, 12f)
+            lineTo(20f, 12f)
+            moveTo(4f, 17f)
+            lineTo(20f, 17f)
+        }
+    }
+
+    /** Add. [Minus]'s line with the upright it is missing. */
+    public val Plus: ImageVector = icon("Plus") {
+        stroke {
+            moveTo(6f, 12f)
+            lineTo(18f, 12f)
+            moveTo(12f, 6f)
+            lineTo(12f, 18f)
+        }
+    }
+
+    /** Information: an "i" in a circle, its dot at the top, the mark [Error] turns upside down. */
+    public val Info: ImageVector = icon("Info") {
+        ring(12f, 12f, CIRCLE_RADIUS)
+        stroke {
+            moveTo(12f, 11f)
+            lineTo(12f, 16f)
+        }
+        dot(12f, 7.75f, DOT_RADIUS)
+    }
+
+    /** Success: a tick in a circle. */
+    public val Success: ImageVector = icon("Success") {
+        ring(12f, 12f, CIRCLE_RADIUS)
+        stroke {
+            moveTo(8f, 12.5f)
+            lineTo(11f, 15.5f)
+            lineTo(16f, 9.5f)
+        }
+    }
+
+    /** Warning: an exclamation mark in a triangle, the one status icon with a different outline. */
+    public val Warning: ImageVector = icon("Warning") {
+        stroke {
+            moveTo(12f, 3.5f)
+            lineTo(21.5f, 20f)
+            lineTo(2.5f, 20f)
+            close()
+        }
+        stroke {
+            moveTo(12f, 9.5f)
+            lineTo(12f, 14f)
+        }
+        dot(12f, 17f, DOT_RADIUS)
+    }
+
+    /** Error: an exclamation mark in a circle, its dot at the bottom. */
+    public val Error: ImageVector = icon("Error") {
+        ring(12f, 12f, CIRCLE_RADIUS)
+        stroke {
+            moveTo(12f, 7.5f)
+            lineTo(12f, 12.75f)
+        }
+        dot(12f, 16.25f, DOT_RADIUS)
+    }
+
+    /** A tray with a notch in its rim: an inbox. */
+    public val Inbox: ImageVector = icon("Inbox") {
+        stroke {
+            moveTo(4f, 13f)
+            lineTo(7f, 5f)
+            lineTo(17f, 5f)
+            lineTo(20f, 13f)
+            lineTo(20f, 19f)
+            lineTo(4f, 19f)
+            close()
+            moveTo(4f, 13f)
+            lineTo(9f, 13f)
+            lineTo(10f, 15.5f)
+            lineTo(14f, 15.5f)
+            lineTo(15f, 13f)
+            lineTo(20f, 13f)
+        }
+    }
+
+    /** A five-pointed star: something marked as a favourite. */
+    public val Star: ImageVector = icon("Star") {
+        stroke {
+            moveTo(12f, 3.5f)
+            lineTo(14.35f, 9.26f)
+            lineTo(20.56f, 9.72f)
+            lineTo(15.8f, 13.74f)
+            lineTo(17.29f, 19.78f)
+            lineTo(12f, 16.5f)
+            lineTo(6.71f, 19.78f)
+            lineTo(8.2f, 13.74f)
+            lineTo(3.44f, 9.72f)
+            lineTo(9.65f, 9.26f)
+            close()
+        }
+    }
+
+    /** A folder. */
+    public val Folder: ImageVector = icon("Folder") {
+        stroke {
+            moveTo(3.5f, 6f)
+            lineTo(9.5f, 6f)
+            lineTo(11.5f, 8.5f)
+            lineTo(20.5f, 8.5f)
+            lineTo(20.5f, 18.5f)
+            lineTo(3.5f, 18.5f)
+            close()
+        }
+    }
+
+    /** A head and shoulders: a person, an account. */
+    public val Person: ImageVector = icon("Person") {
+        ring(12f, 8f, HEAD_RADIUS)
+        curve {
+            moveTo(5f, 20f)
+            curveTo(5f, 15.5f, 8.5f, 13f, 12f, 13f)
+            curveTo(15.5f, 13f, 19f, 15.5f, 19f, 20f)
+        }
+    }
+
+    /** A lens and its handle: a search. A lens is held the same way in every language, so it never mirrors. */
+    public val Search: ImageVector = icon("Search") {
+        ring(LENS_CENTRE, LENS_CENTRE, LENS_RADIUS)
+        stroke {
+            moveTo(15.5f, 15.5f)
+            lineTo(20f, 20f)
+        }
+    }
+
+    /** An arrow down onto a line: taking something out of the app as a file. Never mirrors. */
+    public val Download: ImageVector = icon("Download") {
+        stroke {
+            moveTo(12f, 4f)
+            lineTo(12f, 15f)
+            moveTo(7f, 10f)
+            lineTo(12f, 15f)
+            lineTo(17f, 10f)
+            moveTo(5f, 20f)
+            lineTo(19f, 20f)
+        }
+    }
+
+    /** An arrow up from a line: taking a file into the app. Never mirrors. */
+    public val Upload: ImageVector = icon("Upload") {
+        stroke {
+            moveTo(12f, 15f)
+            lineTo(12f, 4f)
+            moveTo(7f, 9f)
+            lineTo(12f, 4f)
+            lineTo(17f, 9f)
+            moveTo(5f, 20f)
+            lineTo(19f, 20f)
+        }
+    }
+
+    /**
+     * A sheet with its upper corner folded: a file. The fold is at the upper right in every language, as a page's is
+     * in a file manager, so it never mirrors.
+     */
+    public val File: ImageVector = icon("File") {
+        stroke {
+            moveTo(6f, 3f)
+            lineTo(14f, 3f)
+            lineTo(19f, 8f)
+            lineTo(19f, 21f)
+            lineTo(6f, 21f)
+            close()
+            moveTo(14f, 3f)
+            lineTo(14f, 8f)
+            lineTo(19f, 8f)
+        }
+    }
+
+    /**
+     * Two sheets, one behind the other: copying, of a code block or of a link. The sheet behind shows at the upper
+     * left in every language, so it never mirrors.
+     */
+    public val Copy: ImageVector = icon("Copy") {
+        // The sheet in front. Its corners are arcs its edges run into, so it has no corner for a join to draw.
+        curve {
+            moveTo(COPY_FRONT + COPY_CORNER, COPY_FRONT)
+            lineTo(COPY_END - COPY_CORNER, COPY_FRONT)
+            arcToRelative(COPY_CORNER, COPY_CORNER, 0f, false, true, COPY_CORNER, COPY_CORNER)
+            lineTo(COPY_END, COPY_END - COPY_CORNER)
+            arcToRelative(COPY_CORNER, COPY_CORNER, 0f, false, true, -COPY_CORNER, COPY_CORNER)
+            lineTo(COPY_FRONT + COPY_CORNER, COPY_END)
+            arcToRelative(COPY_CORNER, COPY_CORNER, 0f, false, true, -COPY_CORNER, -COPY_CORNER)
+            lineTo(COPY_FRONT, COPY_FRONT + COPY_CORNER)
+            arcToRelative(COPY_CORNER, COPY_CORNER, 0f, false, true, COPY_CORNER, -COPY_CORNER)
+            close()
+        }
+        // What shows of the sheet behind it: its top edge, its corner and its start edge.
+        curve {
+            moveTo(COPY_BACK_END, COPY_BACK)
+            lineTo(COPY_BACK - 1f + COPY_CORNER, COPY_BACK)
+            arcToRelative(COPY_CORNER, COPY_CORNER, 0f, false, false, -COPY_CORNER, COPY_CORNER)
+            lineTo(COPY_BACK - 1f, COPY_BACK_END)
+        }
+    }
+
+    /** An eye: showing what is hidden, the text of a secure text field. It is the same eye in every language. */
+    public val Eye: ImageVector = icon("Eye") {
+        eye()
+    }
+
+    /**
+     * [Eye] with a line through it: hiding the text again. The eye stops short of the line on either side, so that
+     * the line is read as one drawn across the eye and not as part of it.
+     */
+    public val EyeOff: ImageVector = icon("EyeOff") {
+        group(clipPathData = besideTheSlash) { eye() }
+        stroke {
+            moveTo(SLASH_START, SLASH_START)
+            lineTo(SLASH_END, SLASH_END)
+        }
+    }
+
+    /** Two upright bars: stopping what moves by itself for a while. */
+    public val Pause: ImageVector = icon("Pause") {
+        stroke {
+            moveTo(9f, 6f)
+            lineTo(9f, 18f)
+            moveTo(15f, 6f)
+            lineTo(15f, 18f)
+        }
+    }
+
+    /**
+     * A triangle that points to the right: letting what was stopped move again. A player's button points the same
+     * way in every language, so it never mirrors.
+     */
+    public val Play: ImageVector = icon("Play") {
+        stroke {
+            moveTo(8f, 5.5f)
+            lineTo(18.5f, 12f)
+            lineTo(8f, 18.5f)
+            close()
+        }
+    }
+
+    /**
+     * A picture in a frame, a sun over a hill: an image, or a value that is one, as a picture's address in a
+     * document. It is the same picture in every language, so it never mirrors.
+     */
+    public val Image: ImageVector = icon("Image") {
+        // The frame. Its corners are arcs its edges run into, as [Copy]'s sheets are.
+        curve {
+            moveTo(IMAGE_START + IMAGE_CORNER, IMAGE_START)
+            lineTo(IMAGE_END - IMAGE_CORNER, IMAGE_START)
+            arcToRelative(IMAGE_CORNER, IMAGE_CORNER, 0f, false, true, IMAGE_CORNER, IMAGE_CORNER)
+            lineTo(IMAGE_END, IMAGE_END - IMAGE_CORNER)
+            arcToRelative(IMAGE_CORNER, IMAGE_CORNER, 0f, false, true, -IMAGE_CORNER, IMAGE_CORNER)
+            lineTo(IMAGE_START + IMAGE_CORNER, IMAGE_END)
+            arcToRelative(IMAGE_CORNER, IMAGE_CORNER, 0f, false, true, -IMAGE_CORNER, -IMAGE_CORNER)
+            lineTo(IMAGE_START, IMAGE_START + IMAGE_CORNER)
+            arcToRelative(IMAGE_CORNER, IMAGE_CORNER, 0f, false, true, IMAGE_CORNER, -IMAGE_CORNER)
+            close()
+        }
+        ring(9f, 9f, SUN_RADIUS)
+        // The hill, from the frame's end edge down to its foot.
+        stroke {
+            moveTo(21f, 15f)
+            lineTo(16f, 10f)
+            lineTo(5f, 21f)
+        }
+    }
+
+    /**
+     * An arrow out of the upper corner of a box: a link that opens outside the app, in a browser or another app. It
+     * points to the upper right in every language, as a link's mark does on a page, so it never mirrors.
+     */
+    public val ExternalLink: ImageVector = icon("ExternalLink") {
+        stroke {
+            // The box, open where the arrow leaves it.
+            moveTo(18f, 14f)
+            lineTo(18f, 20f)
+            lineTo(4f, 20f)
+            lineTo(4f, 6f)
+            lineTo(10f, 6f)
+            // The arrow: its head, and its shaft from the head into the box.
+            moveTo(14f, 3f)
+            lineTo(21f, 3f)
+            lineTo(21f, 10f)
+            moveTo(21f, 3f)
+            lineTo(11f, 13f)
+        }
+    }
+
+    private const val GRID = 24f
+    private const val STROKE = 2f
+    private const val CIRCLE_RADIUS = 9f
+    private const val DOT_RADIUS = 1.25f
+
+    /** The three dots of [MoreHorizontal]: as wide as the stroke of the others, so they read at the same weight. */
+    private const val MORE_DOT_RADIUS = 1.5f
+    private const val LENS_CENTRE = 10.5f
+    private const val LENS_RADIUS = 6.5f
+    private const val HEAD_RADIUS = 3.5f
+    private const val PUPIL_RADIUS = 3f
+
+    /** [Copy]'s two sheets: where the one in front starts and ends, how round its corners are, and the one behind. */
+    private const val COPY_FRONT = 9f
+    private const val COPY_END = 20f
+    private const val COPY_CORNER = 2.5f
+    private const val COPY_BACK = 5f
+    private const val COPY_BACK_END = 15f
+
+    /** [Image]'s frame: where it starts and ends, both ways, and how round its corners are; and its sun. */
+    private const val IMAGE_START = 3f
+    private const val IMAGE_END = 21f
+    private const val IMAGE_CORNER = 2f
+    private const val SUN_RADIUS = 2f
+
+    /** The line through [EyeOff], from the upper left to the lower right. */
+    private const val SLASH_START = 4f
+    private const val SLASH_END = 20f
+
+    /**
+     * How far from a corner of the grid the band around that line reaches along an edge. The band is the line and a
+     * gap of a unit and a quarter on either side of it, four and a half units across, and an edge crosses it at 45
+     * degrees. A wider gap leaves too little of the pupil to be read at 18 pixels.
+     */
+    private const val SLASH_BAND = 3.2f
+
+    /**
+     * The grid without the band around [EyeOff]'s line: the corner above the line and the corner below it. It is
+     * worked out when it is asked for and not kept: kept down here, it would not yet be set when the icon above reads
+     * it.
+     */
+    private val besideTheSlash: List<PathNode>
+        get() = PathBuilder().apply {
+            moveTo(SLASH_BAND, 0f)
+            lineTo(GRID, 0f)
+            lineTo(GRID, GRID - SLASH_BAND)
+            close()
+            moveTo(0f, SLASH_BAND)
+            lineTo(GRID - SLASH_BAND, GRID)
+            lineTo(0f, GRID)
+            close()
+        }.nodes
+
+    /**
+     * An eye: its two lids and its pupil. Each lid is a line of its own, so that the corners where they meet are the
+     * round ends of the two, as every corner here is ([asSegments]).
+     */
+    private fun ImageVector.Builder.eye() {
+        curve {
+            moveTo(2.5f, 12f)
+            curveTo(5f, 7.5f, 8.5f, 5.5f, 12f, 5.5f)
+            curveTo(15.5f, 5.5f, 19f, 7.5f, 21.5f, 12f)
+        }
+        curve {
+            moveTo(2.5f, 12f)
+            curveTo(5f, 16.5f, 8.5f, 18.5f, 12f, 18.5f)
+            curveTo(15.5f, 18.5f, 19f, 16.5f, 21.5f, 12f)
+        }
+        ring(12f, 12f, PUPIL_RADIUS)
+    }
+
+    /** The zoom icons: a lens, its handle out to the lower right from the rim at 45 degrees, and a minus or a plus. */
+    private fun lens(
+        name: String,
+        plus: Boolean
+    ): ImageVector = icon(name) {
+        ring(LENS_CENTRE, LENS_CENTRE, LENS_RADIUS)
+        stroke {
+            moveTo(15.1f, 15.1f)
+            lineTo(20f, 20f)
+            moveTo(7.5f, 10.5f)
+            lineTo(13.5f, 10.5f)
+            if (plus) {
+                moveTo(10.5f, 7.5f)
+                lineTo(10.5f, 13.5f)
+            }
+        }
+    }
+
+    private fun icon(
+        name: String,
+        autoMirror: Boolean = false,
+        content: ImageVector.Builder.() -> Unit
+    ): ImageVector = ImageVector.Builder(
+        name = name,
+        defaultWidth = GRID.dp,
+        defaultHeight = GRID.dp,
+        viewportWidth = GRID,
+        viewportHeight = GRID,
+        autoMirror = autoMirror
+    ).apply(content).build()
+
+    /**
+     * Lines in the stroke every icon here is drawn with: two units wide, round at their ends and corners. Each line is
+     * drawn on its own, so the corners are its round caps: see [asSegments].
+     */
+    private fun ImageVector.Builder.stroke(lines: PathBuilder.() -> Unit) {
+        stroked(PathBuilder().apply(lines).nodes.asSegments())
+    }
+
+    /** A smooth line in the same stroke, a curve or a circle. It has no corners, so it is drawn as it is. */
+    private fun ImageVector.Builder.curve(line: PathBuilder.() -> Unit) {
+        stroked(PathBuilder().apply(line).nodes)
+    }
+
+    /** A circle's outline, in the same stroke. */
+    private fun ImageVector.Builder.ring(
+        centreX: Float,
+        centreY: Float,
+        radius: Float
+    ) {
+        curve { circle(centreX, centreY, radius) }
+    }
+
+    private fun ImageVector.Builder.stroked(nodes: List<PathNode>) {
+        addPath(
+            pathData = nodes,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round
+        )
+    }
+
+    /**
+     * The same lines, each one a contour of its own, so that where two meet their round caps cover exactly what a round
+     * join would. A corner is then the caps of the lines that meet at it, drawn alike by every renderer of vectors, and
+     * the icons are drawn here as Pantrix's own screenshots record them.
+     */
+    private fun List<PathNode>.asSegments(): List<PathNode> {
+        val segments = mutableListOf<PathNode>()
+        var start = Offset.Zero
+        var current = Offset.Zero
+        for (node in this) {
+            if (node is PathNode.MoveTo) {
+                start = Offset(node.x, node.y)
+                current = start
+                continue
+            }
+            val next = when (node) {
+                is PathNode.LineTo -> Offset(node.x, node.y)
+                PathNode.Close -> start
+                else -> error("Only straight lines are drawn a line at a time: $node")
+            }
+            segments += PathNode.MoveTo(current.x, current.y)
+            segments += PathNode.LineTo(next.x, next.y)
+            current = next
+        }
+        return segments
+    }
+
+    /** A filled circle: the dot of an "i" or of an exclamation mark. */
+    private fun ImageVector.Builder.dot(
+        centreX: Float,
+        centreY: Float,
+        radius: Float
+    ) {
+        path(fill = SolidColor(Color.Black)) { circle(centreX, centreY, radius) }
+    }
+
+    /** A circle as two half turns, the way an SVG path draws one. */
+    private fun PathBuilder.circle(
+        centreX: Float,
+        centreY: Float,
+        radius: Float
+    ) {
+        moveTo(centreX - radius, centreY)
+        arcToRelative(radius, radius, 0f, isMoreThanHalf = false, isPositiveArc = true, dx1 = radius * 2, dy1 = 0f)
+        arcToRelative(radius, radius, 0f, isMoreThanHalf = false, isPositiveArc = true, dx1 = -radius * 2, dy1 = 0f)
+        close()
+    }
+}

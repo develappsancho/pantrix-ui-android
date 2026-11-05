@@ -1,0 +1,2 @@
+# The packages written in full: the parity check fails on anything missing in them (docs/JETPACK_COMPOSE_LIBRARY.md, 6).
+com.pantrixui.android.annotations

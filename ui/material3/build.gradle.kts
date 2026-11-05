@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.pantrix.android.library)
+    alias(libs.plugins.pantrix.android.compose)
     alias(libs.plugins.pantrix.codequality)
     alias(libs.plugins.pantrix.parity)
 }

@@ -44,7 +44,7 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
 | `ui/material3` | `com.pantrixui.android.material3`: the bridge between Pantrix's theme and Material 3's, the one module that may use Material |
 | `tooling/detekt-rules` | `com.pantrixui.android.detekt`: the rule set `PantrixUIRule`, the library's rules and the ones an app keeps |
 | `app` | The demo: `com.pantrixui.android.demo` |
-| `build-logic` | The convention plugins: `pantrix.android.library`, `pantrix.android.app`, `pantrix.codequality` (detekt, ktlint, Kover, Roborazzi), `pantrix.demo.detekt`, `pantrix.lint`, `pantrix.coverage`, `pantrix.parity`; the ABI dump (`abi/`) and the parity check (`parity/`), with their tests |
+| `build-logic` | The convention plugins: `pantrix.android.library`, `pantrix.android.compose`, `pantrix.android.app`, `pantrix.codequality` (detekt, ktlint, Kover, Roborazzi), `pantrix.demo.detekt`, `pantrix.lint`, `pantrix.coverage`, `pantrix.parity`, `pantrix.parity.tokens`; the ABI dump and the parameter order (`abi/`), the size budgets (`size/`) and the parity checks (`parity/`), with their tests |
 | `config/detekt` | `detekt.yml` for the library, `demo.yml` for the demo |
 | `docs` | `JETPACK_COMPOSE_LIBRARY.md`, the design; `OPEN_ITEMS.md` |
 
@@ -57,10 +57,16 @@ Android: minSdk 24, compileSdk 37, targetSdk 36. Versions in `gradle/libs.versio
 - `./gradlew :build-logic:test` and `./gradlew :tooling:detekt-rules:test`.
 - **Public API:** `checkKotlinAbi`; `updateKotlinAbi` when a change is meant, the new `api/<module>.api` in the same
   change. Kotlin's own ABI validation does not see an Android library under AGP 9's built-in Kotlin, so build-logic
-  writes the dump itself, with Kotlin's ABI tools (`abi/AbiTasks.kt`).
+  writes the dump itself, with Kotlin's ABI tools (`abi/AbiTasks.kt`). `updateKotlinAbi` first runs
+  `checkParameterOrder`: a new parameter goes last (`-Ppantrix.abi.acceptBreakingSignatures=true` for a break that is
+  meant).
 - **Parity:** `checkParity` compares each module's dump with the Compose Multiplatform library's module of the same name,
   at `pantrix-cmpCommit` in the version catalogue, read from `pantrix.cmp.dir` (gradle.properties). What is still to
   write is listed in `build/reports/parity/parity.txt`; anything extra, a stale known difference
-  (`parity/known-differences.txt`) or a gap in a package declared complete (`parity/complete.txt`) fails.
+  (`parity/known-differences.txt`) or a gap in a package declared complete (`parity/complete.txt`) fails. The tokens:
+  `:ui:foundation`'s `DesignTokensTest`, against the design system's `tokens.json` at the same commit, which
+  `cmpDesignTokens` (`pantrix.parity.tokens`) writes into the build.
+- **Bundle size:** `checkBundleSize`, by hand, not part of `build`: each module's release AAR against its
+  `size-budget.txt`. Raising a budget (`updateBundleSize`) is the owner's decision.
 - Never `./gradlew --stop`: it stops the IDE's daemon too.
 - Say what was verified, on which device, and what was not.

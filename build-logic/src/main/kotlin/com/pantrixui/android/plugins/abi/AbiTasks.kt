@@ -50,9 +50,19 @@ internal object AbiTasks {
             reference.from(layout.projectDirectory.file("api/$dumpFile"))
             modulePath.set(module)
         }
+        val order = tasks.register<CheckParameterOrderTask>("checkParameterOrder") {
+            group = "verification"
+            description = "Fails when a function of the dump in api/ has no function that starts with its parameters"
+            reference.set(layout.projectDirectory.file("api/$dumpFile"))
+            current.set(dump.flatMap { it.dump })
+            acceptBreaking.set(
+                providers.gradleProperty(CheckParameterOrderTask.ACCEPT_PROPERTY).map(String::toBoolean).orElse(false)
+            )
+        }
         tasks.register<Copy>("updateKotlinAbi") {
             group = "verification"
-            description = "Writes the module's ABI dump into api/"
+            description = "Writes the module's ABI dump into api/, once checkParameterOrder has passed"
+            dependsOn(order)
             from(dump.flatMap { it.dump })
             into(layout.projectDirectory.dir("api"))
         }

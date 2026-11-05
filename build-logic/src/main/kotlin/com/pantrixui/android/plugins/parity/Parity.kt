@@ -4,7 +4,7 @@ package com.pantrixui.android.plugins.parity
  * The comparison of this library's ABI with the Compose Multiplatform library's, apart from Gradle so that it can be
  * tested (docs/JETPACK_COMPOSE_LIBRARY.md, 6).
  *
- * The Compose Multiplatform library's dump is first moved into this library's packages ([toAndroidPackages]). Then:
+ * The Compose Multiplatform library's dump is first written in this library's names ([toAndroidNames]). Then:
  *
  * - a declaration it has and this library has not is **missing**: a part not yet written, and the work still to do. It
  *   fails the check only in a package the module has declared complete.
@@ -18,8 +18,19 @@ internal object Parity {
     const val CMP_ROOT: String = "com/pantrixui/"
     const val ANDROID_ROOT: String = "com/pantrixui/android/"
 
-    /** [dump], the Compose Multiplatform library's, written with this library's packages. */
-    fun toAndroidPackages(dump: String): String = dump.replace(CMP_ROOT, ANDROID_ROOT)
+    /**
+     * [dump], the Compose Multiplatform library's, written with this library's names: its packages, and the classes of
+     * its Android files.
+     *
+     * The other library keeps a top-level declaration of its Android source set in a file named `X.android.kt`, and
+     * the JVM puts it in a class `X_androidKt`. This library is an Android library alone and names its files `X.kt`:
+     * such a class is read as `XKt`, and where the other library has an `XKt` of its common code too, the two are one
+     * class here.
+     */
+    fun toAndroidNames(dump: String): String = dump.replace(CMP_ROOT, ANDROID_ROOT).replace(ANDROID_FILE, "$1Kt")
+
+    /** The class of a top-level declaration of the other library's Android source set: `PlatformDetection_androidKt`. */
+    private val ANDROID_FILE = Regex("([A-Za-z0-9]+)_androidKt\\b")
 
     /**
      * How [actual], this library's dump, stands against [expected], the Compose Multiplatform library's already in this
@@ -104,6 +115,10 @@ internal class ParityReport(
  * (`com/pantrixui/android/foundation/Foo :: public static final fun bar ()V`), and says why after ` # `. A line
  * without a reason is refused: a difference is a decision, and its reason is part of it. Blank lines and lines that
  * start with `#` are comments.
+ *
+ * A `*` in either part stands for any run of characters, so that one decision that reaches many classes is one line:
+ * `* :: *Lcom/pantrixui/android/foundation/platform/PlatformType;* # …` is every member that takes or gives a
+ * platform, in every class.
  */
 internal class KnownDifferences(
     val entries: List<KnownDifference>
@@ -131,7 +146,8 @@ internal class KnownDifferences(
 }
 
 /**
- * A line of [KnownDifferences]: a class, all of whose declarations it accounts for, or one [member] of it.
+ * A line of [KnownDifferences]: a class, all of whose declarations it accounts for, or one [member] of it. Either may
+ * hold `*`, any run of characters.
  *
  * @property owner the class's name, in a dump's form.
  * @property member the member's line, or null for the whole class.
@@ -142,9 +158,18 @@ internal data class KnownDifference(
     val member: String?,
     val line: String
 ) {
-    /** Whether it accounts for [declaration]. */
-    fun covers(declaration: Declaration): Boolean =
-        declaration.owner == owner && (member == null || declaration.member == member)
+    private val ownerPattern = patternOf(owner)
+    private val memberPattern = member?.let(::patternOf)
+
+    /** Whether it accounts for [declaration]. A member's line accounts for no class's own line. */
+    fun covers(declaration: Declaration): Boolean {
+        if (!ownerPattern.matches(declaration.owner)) return false
+        if (memberPattern == null) return true
+        val declared = declaration.member ?: return false
+        return memberPattern.matches(declared)
+    }
+
+    private fun patternOf(text: String): Regex = Regex(text.split('*').joinToString(".*") { Regex.escape(it) })
 }
 
 /** The packages a module has declared complete: one a line, in a Kotlin package's form, `#` starting a comment. */

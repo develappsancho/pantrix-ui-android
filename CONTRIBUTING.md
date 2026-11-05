@@ -76,8 +76,17 @@ Run what the change can affect, and say in the pull request what was verified, o
   with `--no-daemon`, so that a warm daemon does not keep the old rules.
 - **Public API:** `./gradlew checkKotlinAbi` when a public declaration changed; `./gradlew updateKotlinAbi` only when
   the change is meant, with the rewritten `api/<module>.api` in the same change.
+  - `updateKotlinAbi` first checks that a new parameter went last (`checkParameterOrder`): every function of the dump it
+    replaces still has one that starts with its parameters. A break that is meant is accepted with
+    `-Ppantrix.abi.acceptBreakingSignatures=true`.
 - **Parity:** `./gradlew checkParity`. A difference that is meant gets a line in the module's
   `parity/known-differences.txt` with its reason; a package that is finished gets its line in `parity/complete.txt`.
+  The tokens are held to the design system's `tokens.json` at the same commit by `DesignTokensTest`, in
+  `:ui:foundation`'s tests.
+- **Bundle size:** `./gradlew checkBundleSize` when a library module changed: it weighs each module's release AAR
+  against the budget in its `size-budget.txt`. It is not part of `build`, and the pull request says how much each
+  module grew. Raising a budget with `updateBundleSize` is the owner's decision; the new `size-budget.txt` then goes in
+  the same change.
 - **The build's code and the rules:** `./gradlew :build-logic:test :tooling:detekt-rules:test`.
 - **On a device:** a change that is seen or touched is tried on the Android emulator.
 

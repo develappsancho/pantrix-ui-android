@@ -1,0 +1,60 @@
+# What this library has in another form than Pantrix UI's Compose Multiplatform library, or has not, and why
+# (docs/JETPACK_COMPOSE_LIBRARY.md, 5 and 6). A line names a class, or a member of one after " :: ", and its reason
+# after " # "; a star stands for any run of characters.
+
+# No platform concept: this is an Android library alone, and a theme follows Android's conventions (the owner,
+# 2026-11-05). A style has one preset, an override one style, and a shortcut leads with Ctrl.
+com/pantrixui/android/foundation/platform/PlatformType # No platform concept: an Android library alone
+com/pantrixui/android/foundation/platform/OperatingSystem # No platform concept: the system is always Android
+com/pantrixui/android/foundation/platform/OperatingSystemKt # No platform concept: the system is always Android
+com/pantrixui/android/foundation/token/style/PlatformPresets # No platform concept: a style has one preset
+* :: *Lcom/pantrixui/android/foundation/platform/PlatformType;* # No platform concept: nothing takes or gives a platform
+* :: *Lcom/pantrixui/android/foundation/platform/OperatingSystem;* # No platform concept: nothing takes or gives a system
+* :: *Lcom/pantrixui/android/foundation/token/style/PlatformPresets;* # No platform concept: a style has one preset
+com/pantrixui/android/foundation/token/style/PantrixStyleKey :: public abstract fun getPreset ()* # One preset in the place of four
+com/pantrixui/android/foundation/token/style/PantrixStyleKey :: public final fun override (* # An override is one style, not one a platform
+com/pantrixui/android/foundation/token/style/PantrixStyleKey :: public static synthetic fun override$default (* # An override is one style, not one a platform
+com/pantrixui/android/foundation/token/style/PantrixStyleKey :: public final fun resolve (* # A style resolves with no platform
+com/pantrixui/android/foundation/token/style/PantrixStyleKey :: public static synthetic fun resolve$default (* # A style resolves with no platform
+com/pantrixui/android/foundation/token/style/PantrixStyles :: public final fun overrideFor (* # An override is asked for with no platform
+com/pantrixui/android/foundation/a11y/PantrixPlatform # The conventions have no platform type and no isTouch: Android is used by touch
+com/pantrixui/android/foundation/a11y/PantrixPlatform$Companion # The conventions are made by of(highContrast), not forType(platform)
+com/pantrixui/android/foundation/platform/PlatformDetectionKt :: public static final fun systemPointerIsTouch (* # Always true on Android
+com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun getCommand ()Z # A shortcut leads with Ctrl, Android's key: ctrl, not command
+com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun getCtrl ()Z # A shortcut leads with Ctrl, Android's key: ctrl, not command
+com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun isPressedBy-* # A shortcut is pressed on Android, with no system given
+com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun keys ()* # A shortcut is written as Android writes it: keys(), not keysOn(system)
+com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun written ()* # A shortcut is written as Android writes it: written(), not writtenOn(system)
+
+# APIs that do nothing on Android, for the web, the desktop or iOS alone (the owner, 2026-11-05).
+com/pantrixui/android/foundation/platform/PantrixWindowTitleKt # Android shows its user no window's title
+com/pantrixui/android/foundation/platform/PantrixWindowTitleFormat # Android shows its user no window's title
+com/pantrixui/android/foundation/platform/PantrixWindowTitleFormat$Companion # Android shows its user no window's title
+com/pantrixui/android/foundation/keyboard/KeepFromBrowserKt # No browser has an Android app's keys before it
+com/pantrixui/android/foundation/overlay/PortalKt # A dialog or a popup is a window of its own on Android, harmed by no measuring pass
+com/pantrixui/android/foundation/token/typography/PantrixTypefaceGateKt # Android reads a font where it is asked for: there is nothing to wait for
+com/pantrixui/android/foundation/token/typography/PantrixTypefaceKt :: public static final fun areTypefacesLoaded (* # Android reads a font where it is asked for
+com/pantrixui/android/foundation/token/typography/PantrixTypefaceKt :: public static final fun isPantrixTypefaceLoaded (* # Android reads a font where it is asked for
+com/pantrixui/android/foundation/token/typography/PantrixTypeface # No fallbacks: Android draws what a typeface lacks in the system's fonts
+com/pantrixui/android/foundation/adaptive/WindowVerticalBar # The iPhone Duo's column: Android keeps no vertical bar
+com/pantrixui/android/foundation/adaptive/WindowVerticalBarKt # The iPhone Duo's column: Android keeps no vertical bar
+com/pantrixui/android/foundation/adaptive/VerticalBarInNode # The iPhone Duo's column: Android keeps no vertical bar
+com/pantrixui/android/foundation/adaptive/PantrixWindow$DefaultImpls # Its one default was the vertical bar's
+com/pantrixui/android/foundation/adaptive/PantrixWindow :: public fun getVerticalBar ()* # Android keeps no vertical bar
+com/pantrixui/android/foundation/adaptive/PantrixWindow :: public abstract fun isSizeKnown ()Z # Android tells the window's size from the first composition
+com/pantrixui/android/foundation/adaptive/PantrixWindowKt :: public static final fun PantrixWindow-* # A window has no vertical bar
+com/pantrixui/android/foundation/adaptive/PantrixWindowKt :: public static synthetic fun PantrixWindow-* # A window has no vertical bar
+com/pantrixui/android/foundation/adaptive/PantrixWindowKt :: public static final fun rememberPantrixWindow (* # A window has no vertical bar
+com/pantrixui/android/foundation/adaptive/WindowFold # No clearance: Android asks for no margin around a fold, which is its bounds
+com/pantrixui/android/foundation/files/FileSaveResult :: public static final field Started * # The browser's download alone: Android's window saves or not
+com/pantrixui/android/foundation/l10n/PantrixStrings :: public final fun getDropFilesHere ()* # Android's drop zone puts the picker first: its words are chooseFiles
+com/pantrixui/android/foundation/l10n/PantrixStrings :: public final fun getOrChooseFiles ()* # Android's drop zone puts the picker first: its words are orDropHere
+com/pantrixui/android/foundation/l10n/PantrixStrings :: public final fun getSaveFile ()* # The desktop's save window alone: Android's has its own title
+com/pantrixui/android/foundation/l10n/PantrixStrings :: public fun <init> (* # Three fewer fields: dropFilesHere, orChooseFiles, saveFile
+com/pantrixui/android/foundation/l10n/PantrixStrings :: public synthetic fun <init> (* # Three fewer fields: dropFilesHere, orChooseFiles, saveFile
+com/pantrixui/android/foundation/l10n/PantrixStrings :: public final fun copy (* # Three fewer fields: dropFilesHere, orChooseFiles, saveFile
+com/pantrixui/android/foundation/l10n/PantrixStrings :: public static synthetic fun copy$default (* # Three fewer fields: dropFilesHere, orChooseFiles, saveFile
+com/pantrixui/android/foundation/l10n/PantrixStrings :: public final fun component* # Three fewer fields move the components after them
+
+# Android's own resources: a font is a resource id of R, not a Compose resource.
+com/pantrixui/android/foundation/token/typography/PantrixFont # A font is R.font's resource id, an Int, not a FontResource

@@ -54,7 +54,7 @@ abstract class CheckParityTask : DefaultTask() {
     fun check() {
         val known = KnownDifferences.parse(knownDifferences.files.filter { it.isFile }.joinToString("\n") { it.readText() })
         val complete = CompletePackages.parse(completePackages.files.filter { it.isFile }.joinToString("\n") { it.readText() })
-        val expected = AbiDump.parse(Parity.toAndroidPackages(expectedDump.get()))
+        val expected = AbiDump.parse(Parity.toAndroidNames(expectedDump.get()))
         val actual = AbiDump.parse(actualDump.get().asFile.readText())
         val result = Parity.compare(expected, actual, known, complete)
         val module = modulePath.get()
