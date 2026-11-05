@@ -43,3 +43,26 @@ What changed in Pantrix UI Android, for someone who uses the library.
   windows, files dropped from another app, the system bars' icons and the pointer icons.
 - Automation tags (`Modifier.pantrixTestTag`, `TestTagPolicy`), shown to UI automation as resource ids, the diagnostics
   of a running screen (`PantrixDiagnostics`), the components' events (`PantrixAnalytics`) and `PantrixIcons`.
+
+#### Components
+
+`com.pantrixui.android:components`
+
+- The elements, each as Pantrix UI's Compose Multiplatform library draws it on Android: `PantrixText` with its roles,
+  `PantrixAutoText`, `PantrixLink`, `PantrixIcon`, `PantrixImage`, `PantrixDivider`, `PantrixSpinner`,
+  `PantrixSkeleton` and `PantrixSkeletonText`, `PantrixSurface`, `PantrixAvatar`, `PantrixBadge` and
+  `PantrixBadgedBox`; the buttons, `PantrixButton`, `PantrixIconButton`, `PantrixButtonGroup` and
+  `PantrixSegmentButton`; the choices, `PantrixCheckbox`, `PantrixTriStateCheckbox`, `PantrixRadioButton`,
+  `PantrixRadioGroup`, `PantrixSwitchButton` and `PantrixChip`, controlled or bound to a form's field
+  (`rememberFormState`, `Rules`); `PantrixFileDrop` and `PantrixFileItem`; and the scroll bar of a column or a list
+  (`Modifier.pantrixVerticalScroll`, `Modifier.pantrixScrollBar`). A link is always underlined, as Android has it.
+
+#### Testing
+
+`com.pantrixui.android:testing`
+
+- `PantrixTestTheme`, finding by tag (`onPantrixNode`, `hasPantrixTag`), doubles of the device's services
+  (`TestClipboard`, `TestFilePicker`, `TestFileSaver`, `RecordingAnalytics`, `RecordingHaptics`, `TestClock`), assertions
+  (`assertNoFindings`, `assertTouchTargetOf`, `performShortcut`, `performPaste`), and `advanceTimeBy` and
+  `advanceTimeByFrame`, which tell the composition what the test changed before the clock moves, as Robolectric does
+  not.

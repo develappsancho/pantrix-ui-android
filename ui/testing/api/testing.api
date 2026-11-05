@@ -1,0 +1,96 @@
+public final class com/pantrixui/android/testing/MainClockKt {
+	public static final fun advanceTimeBy (Landroidx/compose/ui/test/ComposeUiTest;J)V
+	public static final fun advanceTimeByFrame (Landroidx/compose/ui/test/ComposeUiTest;)V
+}
+
+public final class com/pantrixui/android/testing/PantrixAssertionsKt {
+	public static final fun assertHasName (Landroidx/compose/ui/test/SemanticsNodeInteraction;Ljava/lang/String;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+	public static final fun assertNoFindings (Landroidx/compose/ui/test/ComposeUiTest;Lcom/pantrixui/android/foundation/diagnostics/PantrixFindings;)V
+	public static final fun assertTouchTargetOf (Landroidx/compose/ui/test/SemanticsNodeInteraction;Lcom/pantrixui/android/foundation/a11y/PantrixPlatform;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+	public static synthetic fun assertTouchTargetOf$default (Landroidx/compose/ui/test/SemanticsNodeInteraction;Lcom/pantrixui/android/foundation/a11y/PantrixPlatform;ILjava/lang/Object;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+	public static final fun performPaste (Landroidx/compose/ui/test/SemanticsNodeInteraction;Ljava/lang/String;Lcom/pantrixui/android/testing/TestClipboard;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+	public static final fun performShortcut (Landroidx/compose/ui/test/SemanticsNodeInteraction;Lcom/pantrixui/android/foundation/keyboard/PantrixShortcut;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+	public static final fun readText (Landroidx/compose/ui/test/SemanticsNodeInteraction;)Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/testing/PantrixTagsKt {
+	public static final fun hasPantrixTag (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroidx/compose/ui/test/SemanticsMatcher;
+	public static synthetic fun hasPantrixTag$default (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Landroidx/compose/ui/test/SemanticsMatcher;
+	public static final fun onAllPantrixNodes (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Landroidx/compose/ui/test/SemanticsNodeInteractionCollection;
+	public static synthetic fun onAllPantrixNodes$default (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Landroidx/compose/ui/test/SemanticsNodeInteractionCollection;
+	public static final fun onPantrixNode (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+	public static synthetic fun onPantrixNode$default (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+	public static final fun pantrixTags (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;Z)Ljava/util/List;
+	public static synthetic fun pantrixTags$default (Landroidx/compose/ui/test/SemanticsNodeInteractionsProvider;ZILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class com/pantrixui/android/testing/PantrixTestThemeKt {
+	public static final fun PantrixTestTheme (ZLcom/pantrixui/android/foundation/l10n/PantrixLocale;Lcom/pantrixui/android/foundation/token/density/PantrixDensity;FLcom/pantrixui/android/foundation/adaptive/PantrixWindow;Lcom/pantrixui/android/foundation/diagnostics/PantrixFindings;Lcom/pantrixui/android/foundation/analytics/PantrixAnalytics;Lcom/pantrixui/android/foundation/platform/PantrixHaptics;Lcom/pantrixui/android/testing/TestClipboard;Lcom/pantrixui/android/foundation/files/FilePicker;Lcom/pantrixui/android/testing/TestClock;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/pantrixui/android/testing/RecordingAnalytics : com/pantrixui/android/foundation/analytics/PantrixAnalytics {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun clear ()V
+	public final fun eventsOf (Ljava/lang/String;)Ljava/util/List;
+	public final fun getEvents ()Ljava/util/List;
+	public fun track (Lcom/pantrixui/android/foundation/analytics/PantrixUiEvent;)V
+}
+
+public final class com/pantrixui/android/testing/RecordingHaptics : com/pantrixui/android/foundation/platform/PantrixHaptics {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun clear ()V
+	public final fun getPlayed ()Ljava/util/List;
+	public fun perform (Lcom/pantrixui/android/foundation/platform/HapticType;)V
+}
+
+public final class com/pantrixui/android/testing/TestClipboard : androidx/compose/ui/platform/Clipboard {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/pantrixui/android/foundation/platform/ClipboardTraits;)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/platform/ClipboardTraits;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun clear ()V
+	public fun getClipEntry (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getEntries ()Ljava/util/List;
+	public fun getNativeClipboard ()Landroid/content/ClipboardManager;
+	public final fun getTraits ()Lcom/pantrixui/android/foundation/platform/ClipboardTraits;
+	public final fun putText (Ljava/lang/String;)V
+	public fun setClipEntry (Landroidx/compose/ui/platform/ClipEntry;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun text (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun texts (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/pantrixui/android/testing/TestClock : kotlin/time/Clock {
+	public static final field $stable I
+	public fun <init> (Lkotlin/time/Instant;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lkotlin/time/Instant;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun advanceBy-LRDsOJo (J)V
+	public final fun getNow ()Lkotlin/time/Instant;
+	public final fun getUtcOffset ()Lkotlin/jvm/functions/Function1;
+	public fun now ()Lkotlin/time/Instant;
+	public final fun setNow (Lkotlin/time/Instant;)V
+}
+
+public final class com/pantrixui/android/testing/TestFilePicker : com/pantrixui/android/foundation/files/FilePicker {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getRequests ()Ljava/util/List;
+	public fun pick (Lcom/pantrixui/android/foundation/files/FilePickRequest;Lkotlin/jvm/functions/Function1;)V
+	public final fun setFiles (Ljava/util/List;)V
+}
+
+public final class com/pantrixui/android/testing/TestFileSaver : com/pantrixui/android/foundation/files/FileSaver {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/pantrixui/android/foundation/files/FileSaveResult;)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/files/FileSaveResult;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getResult ()Lcom/pantrixui/android/foundation/files/FileSaveResult;
+	public fun save (Lcom/pantrixui/android/foundation/files/PantrixFile;Lkotlin/jvm/functions/Function1;)V
+	public final fun setResult (Lcom/pantrixui/android/foundation/files/FileSaveResult;)V
+}
+

@@ -91,6 +91,8 @@ söyleyin.
   `size-budget.txt`'sindeki bütçeyle tartar. `build`'in parçası değildir; pull request her modülün ne kadar büyüdüğünü
   söyler. Bir bütçeyi `updateBundleSize` ile yükseltmek sahibinin kararıdır; yeni `size-budget.txt` o zaman aynı
   değişikliğe girer.
+- **Kapsama:** kütüphane kodu değiştiyse `./gradlew :koverVerify`: birleşik modüllerin satır kapsaması en az yüzde 94'te
+  tutulur. `build`'in parçası değildir.
 - **Yapının kodu ve kurallar:** `./gradlew :build-logic:test :tooling:detekt-rules:test`.
 - **Cihazda:** görülen ya da dokunulan bir değişiklik Android emülatöründe denenir.
 

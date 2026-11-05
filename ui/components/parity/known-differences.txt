@@ -1,0 +1,14 @@
+# What this library has in another form than Pantrix UI's Compose Multiplatform library, or has not, and why
+# (docs/JETPACK_COMPOSE_LIBRARY.md, 5 and 6). A line names a class, or a member of one after " :: ", and its reason
+# after " # "; a star stands for any run of characters.
+
+# No platform concept: this is an Android library alone, and a theme follows Android's conventions (the owner,
+# 2026-11-05). A style has one preset, Android's.
+* :: public fun getPresets ()Lcom/pantrixui/android/foundation/token/style/PlatformPresets; # No platform concept: a style has one preset
+*Style$Companion :: public fun getPreset ()* # One preset in the place of four: Android's
+*Style$Companion :: public synthetic fun getPreset ()* # One preset in the place of four: Android's
+
+# APIs that do nothing on Android, for the web, the desktop or iOS alone (the owner, 2026-11-05).
+com/pantrixui/android/components/elements/link/LinkUnderline # Android underlines every link: a link under a pointer alone is the web's and the desktop's
+com/pantrixui/android/components/elements/link/LinkKt :: public static final fun PantrixLink-NpZTi58 (* # A link takes no underline: Android underlines every link
+com/pantrixui/android/components/elements/link/LinkKt :: public static final fun PantrixLink-3f6hBDE (* # A link takes no underline: Android underlines every link

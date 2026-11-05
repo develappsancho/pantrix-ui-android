@@ -43,3 +43,25 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
   kaydedici, başka bir uygulamadan bırakılan dosyalar, sistem çubuklarının ikonları ve işaretçi ikonları.
 - Otomasyon etiketleri (`Modifier.pantrixTestTag`, `TestTagPolicy`), UI otomasyonuna kaynak kimliği olarak gösterilir;
   çalışan bir ekranın tanılaması (`PantrixDiagnostics`), bileşenlerin olayları (`PantrixAnalytics`) ve `PantrixIcons`.
+
+#### Bileşenler
+
+`com.pantrixui.android:components`
+
+- Öğeler, her biri Pantrix UI'ın Compose Multiplatform kütüphanesinin Android'de çizdiği gibi: rolleriyle `PantrixText`,
+  `PantrixAutoText`, `PantrixLink`, `PantrixIcon`, `PantrixImage`, `PantrixDivider`, `PantrixSpinner`,
+  `PantrixSkeleton` ve `PantrixSkeletonText`, `PantrixSurface`, `PantrixAvatar`, `PantrixBadge` ve `PantrixBadgedBox`;
+  düğmeler, `PantrixButton`, `PantrixIconButton`, `PantrixButtonGroup` ve `PantrixSegmentButton`; seçimler,
+  `PantrixCheckbox`, `PantrixTriStateCheckbox`, `PantrixRadioButton`, `PantrixRadioGroup`, `PantrixSwitchButton` ve
+  `PantrixChip`, denetimli ya da bir formun alanına bağlı (`rememberFormState`, `Rules`); `PantrixFileDrop` ve
+  `PantrixFileItem`; ve bir sütunun ya da listenin kaydırma çubuğu (`Modifier.pantrixVerticalScroll`,
+  `Modifier.pantrixScrollBar`). Bir bağlantının altı, Android'deki gibi hep çizilidir.
+
+#### Testler
+
+`com.pantrixui.android:testing`
+
+- `PantrixTestTheme`, etiketle bulma (`onPantrixNode`, `hasPantrixTag`), cihazın hizmetlerinin yerine geçenler
+  (`TestClipboard`, `TestFilePicker`, `TestFileSaver`, `RecordingAnalytics`, `RecordingHaptics`, `TestClock`), doğrulamalar
+  (`assertNoFindings`, `assertTouchTargetOf`, `performShortcut`, `performPaste`) ve testin değiştirdiğini saat
+  ilerlemeden önce kompozisyona bildiren `advanceTimeBy` ile `advanceTimeByFrame`: Robolectric bunu bildirmez.

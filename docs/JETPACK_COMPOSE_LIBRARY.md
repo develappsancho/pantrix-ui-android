@@ -117,7 +117,7 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 *   **ABI:** yeni kütüphanenin her modülünün (annotations da) Android ABI dökümü, izlenen commit'teki `ui/<modül>/api/android/<modül>.api`'yle karşılaştırılır; önce `com/pantrixui/` → `com/pantrixui/android/` eşlemesi yapılır.
     *   Eksik bir sınıf ya da imza, henüz yazılmamış bir parçadır: denetim, her aşamanın iş listesini de verir.
     *   Fazlası ya da farklısı ya bir hatadır ya da `parity/known-differences.txt`'de gerekçesiyle durur. Örnekler: düşen web parçaları, Android'e özgü bir aşırı yükleme.
-*   **Ekran görüntüleri:** her sahne, bugünkü kütüphanenin aynı sahnesinin Android görüntüsüyle (`ui/components/screenshots/androidHostTest`, `ui/foundation/screenshots/androidHostTest`), açık ve koyu temada, piksel piksel karşılaştırılır. Fark bir bulgudur: düzeltilir ya da gerekçesiyle listeye girer.
+*   **Ekran görüntüleri:** her sahne, bugünkü kütüphanenin aynı sahnesinin Android görüntüsüyle (`ui/components/screenshots/androidHostTest`, `ui/foundation/screenshots/androidHostTest`), açık ve koyu temada, piksel piksel karşılaştırılır (`checkImageParity`, `check`'in parçası). Fark bir bulgudur: düzeltilir ya da gerekçesiyle listeye girer (`parity/known-image-differences.txt`).
 *   **Token'lar:** bir test, yeni kütüphanenin değerlerini bugünkü kütüphanenin tasarım sisteminin `tooling/design-system/project/tokens.json`'uyla karşılaştırır, izlenen commit'te `git show` ile okunan: renkler (iki tema), paletler, tipografi, aralık, köşe, yükselti, gölge, yoğunluk, süre, eğriler. O dosyanın değerleri bugünkü kütüphanenin kendisinden yazılır ve onun `DesignSystemTest`'i bunu denetler. Dosyayı `pantrix.parity.tokens` eklentisinin `cmpDesignTokens` görevi build'e yazar ve birim testlerine adını verir; karşılaştıran `:ui:foundation`'ın `DesignTokensTest`'idir. Durum opaklıkları bileşenlerin kendi sabitleridir, karşılaştırılmaz; dosyada yeni bir aile çıkarsa test durur.
 *   **Sözcükler:** `PantrixStrings`'in üç dilinin her alanını yeni projenin kendi `PantrixStringsTest`'i sabitler, bugünkü kütüphanenin aynı adlı testindeki sözlerle. Bugünkü kütüphanede sözcüklerin okunacak bir veri dosyası yok; görünen sözcükleri ekran görüntüleri de karşılaştırır.
 *   **İzlenen commit ilerleyince:** eski ve yeni commit'in ABI dökümleri arasındaki fark, yeni kütüphanenin yapılacaklar listesidir. Bugünkü kütüphanedeki değişiklikler yeni kütüphaneye **her aşamanın sonunda** geçirilir: sabitleme o zaman bilerek ilerletilir ve aradaki fark aynı aşamanın teslimine girer (sahibi, 2026-11-05).
@@ -149,7 +149,7 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 
 *   **Statik analiz:** detekt 1.23.8 ve projenin kendi kural takımı `:tooling:detekt-rules` (`com.pantrixui.android:detekt-rules`): bugünkü kütüphanenin on beş kuralı, adları ve yapılandırmalarıyla aynı, testleriyle, elle yazılır. Kotlinter 5.7.0; Android lint, özellikle `NewApi` (minSdk 24'ü o tutar).
 *   **Genel API:** `checkKotlinAbi` ve `updateKotlinAbi`, dökümler modülün `api/`'sinde. Kotlin 2.4.21'in kendi ABI denetimi (`abiValidation()`) AGP 9'un yerleşik Kotlin'iyle bir Android kütüphanesinin sınıflarını bulamıyor; bu yüzden `build-logic` dökümü kendisi yazar: sınıfları AGP'nin `release` değişkesinden alır, Kotlin'in ABI araçlarını (`org.jetbrains.kotlin:abi-tools`) kullanır. Döküm biçimi bugünkü kütüphanenin Android dökümleriyle aynıdır.
-*   **Boyut ve kapsama:** her modülün release AAR'ı modülün `size-budget.txt`'sindeki bütçeyle tartılır (`checkBundleSize`, `updateBundleSize`); bugünkü kütüphanedeki gibi `check`'in parçası değildir, elle koşulur. Kover alt sınırı.
+*   **Boyut ve kapsama:** her modülün release AAR'ı modülün `size-budget.txt`'sindeki bütçeyle tartılır (`checkBundleSize`, `updateBundleSize`); bugünkü kütüphanedeki gibi `check`'in parçası değildir, elle koşulur. Kover'ın alt sınırı birleşik raporda satırların yüzde 94'üdür (sahibi, 2026-11-05), `./gradlew :koverVerify` ile.
 *   **Parametre sırası:** `updateKotlinAbi` önce `checkParameterOrder`'ı koşturur: yerini aldığı dökümün her fonksiyonunun parametreleriyle başlayan bir fonksiyon hâlâ vardır; istenen kırılma `-Ppantrix.abi.acceptBreakingSignatures=true` ile.
 *   **Rehberler:** uygulamalar için olanların çoğu iki kütüphanede aynıdır; ayrılanlar yazılır, iki dilde: kurulum, yazı tipleri ve kaynaklar, yerli Android'e özgü konular.
 *   **Web sitesi:** Kurulum sayfasında bir "Android (Jetpack Compose)" sekmesi; yol haritasında bu maddenin durumu.
@@ -178,7 +178,7 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 | 12.2 | İskelet | Sihirbazın projesinden: Material'sız şablon, `build-logic`, boş modüller, projenin kendi detekt kuralları (`:tooling:detekt-rules`, on beş kural ve testleri), denetimler, kök dosyalar, eşitlik denetiminin kendisi | `./gradlew build`, detekt, `lintKotlin`, Android lint; eşitlik denetimi koşar ve her şeyi "eksik" diye listeler |
 | 12.3 | Temel | `:ui:annotations` ve `:ui:foundation`'ın tamamı | İkisinin ABI'si eşit; token ve sözcük testleri; foundation'ın testleri ve görüntüleri; emülatör |
 | 12.4 | Bileşenler | Altı aşama, bileşenlerin birbirine dayanışının sırasıyla | Her aşamada o aşamanın ABI'si eşit; testler; görüntüler bugünkülerle aynı; detekt'in `UntaggedControl` listesi; emülatör |
-| 12.5 | Test yardımcıları ve Material 3 köprüsü | `:ui:testing`, `:ui:material3` | ABI'leri eşit; testleri |
+| 12.5 | Material 3 köprüsü | `:ui:material3` | ABI'si eşit; testleri |
 | 12.6 | Demo | Sayfalar, örnekler, kabuk, Maestro akışları | Her sayfa iki dilde çizilir; her sayfanın akışı emülatörde |
 | 12.7 | Belgeler | README, rehberler, web sitesi, MCP ve beceri | İki dil; sitenin ve MCP'nin kendi testleri |
 | 12.8 | Yayın | Sürüm, eşleme tablosu, paket deposu, yayın betiği | mavenLocal'den ve GitHub Packages'tan çeken bir deneme uygulaması |
@@ -187,7 +187,7 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 
 | Aşama | Gruplar | Bileşen |
 | :--- | :--- | :--- |
-| 1 | `common` ve `elements` | 20 |
+| 1 | `common`, `container.surface` ve `elements`; başında `:ui:testing`'in tamamı (sahibi, 2026-11-05), bileşenlerin testleri onun üzerinde koştuğu için | 25 |
 | 2 | `inputs` | 8 |
 | 3 | `container`, `navigation`, `overlay` (üçü birbirine dayanır) | 29 |
 | 4 | `date` | 7 |

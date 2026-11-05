@@ -1,0 +1,16 @@
+# What this library has in another form than Pantrix UI's Compose Multiplatform library, or has not, and why
+# (docs/JETPACK_COMPOSE_LIBRARY.md, 5 and 6). A line names a class, or a member of one after " :: ", and its reason
+# after " # "; a star stands for any run of characters.
+
+# No platform concept: this is an Android library alone (the owner, 2026-11-05).
+* :: *Lcom/pantrixui/android/foundation/platform/PlatformType;* # No platform concept: nothing takes or gives a platform
+* :: *Lcom/pantrixui/android/foundation/platform/OperatingSystem;* # No platform concept: nothing takes or gives a system
+com/pantrixui/android/testing/PantrixTestThemeKt :: public static final fun PantrixTestTheme (ZL* # The test theme has neither a platform nor a system: Android's conventions, typed with Ctrl
+com/pantrixui/android/testing/PantrixAssertionsKt :: public static final fun assertTouchTargetOf (*PantrixPlatform;* # A touch target is held to the conventions a theme has, Android's by default, not to a platform's
+com/pantrixui/android/testing/PantrixAssertionsKt :: public static synthetic fun assertTouchTargetOf$default (* # A touch target is held to the conventions a theme has, Android's by default, not to a platform's
+com/pantrixui/android/testing/PantrixAssertionsKt :: public static final fun performPaste (*TestClipboard;)* # A paste is Ctrl+V, with no system given
+com/pantrixui/android/testing/PantrixAssertionsKt :: public static final fun performShortcut (*PantrixShortcut;)* # A shortcut is pressed with Ctrl, with no system given
+com/pantrixui/android/testing/PantrixTestThemeKt :: public static final fun onEachPlatform (* # No platform concept: a test looks at the screen on Android alone
+
+# What Android's tests need of their own.
+com/pantrixui/android/testing/MainClockKt # Robolectric tells a test's state changes only when its main looper is idled: the clock is moved after they are told

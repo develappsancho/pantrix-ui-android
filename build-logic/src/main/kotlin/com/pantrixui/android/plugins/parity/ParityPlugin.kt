@@ -6,8 +6,9 @@ import org.gradle.kotlin.dsl.register
 
 /**
  * The parity check of a library module (docs/JETPACK_COMPOSE_LIBRARY.md, 6): `checkParity` compares the module's ABI
- * dump with the Compose Multiplatform library's module of the same name, at the commit the version catalogue pins
- * ([cmpCommit]), and `check` runs it. The library is read as [cmpFile] reads it.
+ * dump with the Compose Multiplatform library's module of the same name, and `checkImageParity` its screenshots with
+ * that module's Android images, at the commit the version catalogue pins ([cmpCommit]). `check` runs both. The library
+ * is read as [cmpFile] reads it.
  */
 class ParityPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
@@ -29,10 +30,25 @@ class ParityPlugin : Plugin<Project> {
             this.modulePath.set(modulePath)
             report.set(layout.buildDirectory.file("reports/parity/parity.txt"))
         }
-        tasks.named("check") { dependsOn(checkParity) }
+        val checkImageParity = tasks.register<CheckImageParityTask>("checkImageParity") {
+            group = "verification"
+            description = "Compares the module's screenshots with Pantrix UI's Compose Multiplatform library's at $commit"
+            images.from(layout.projectDirectory.dir(SCREENSHOTS).asFileTree.matching { include("*.png") })
+            checkout.set(cmpCheckout.path)
+            this.commit.set(commit)
+            imagesPath.set("ui/$module/$SCREENSHOTS/$CMP_ANDROID_IMAGES")
+            knownDifferences.from(layout.projectDirectory.file(KnownImageDifferences.FILE))
+            this.modulePath.set(modulePath)
+            report.set(layout.buildDirectory.file("reports/parity/images.txt"))
+        }
+        tasks.named("check") { dependsOn(checkParity, checkImageParity) }
     }
 
     private companion object {
         const val ABI_CHECK = "checkKotlinAbi"
+        const val SCREENSHOTS = "screenshots"
+
+        /** Where the other library keeps the images its Android tests record, in a module's screenshots. */
+        const val CMP_ANDROID_IMAGES = "androidHostTest"
     }
 }

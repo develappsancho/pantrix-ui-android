@@ -8,5 +8,11 @@ plugins {
 description = "Pantrix UI's helpers for an Android app's tests: finding by tag, a test theme, doubles of the services."
 
 dependencies {
+    // Components are named by their names alone, so that the module needs nothing of ui:components.
     api(projects.ui.foundation)
+    // A helper takes and gives Compose's own test types, a SemanticsMatcher, a ComposeUiTest: whoever calls one compiles
+    // against them, so the artifact is exported.
+    api(libs.androidx.compose.ui.test)
+    // The activity a Compose test starts, declared for an app's tests, which need no manifest of their own then.
+    implementation(libs.androidx.compose.ui.test.manifest)
 }

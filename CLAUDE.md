@@ -39,12 +39,12 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
 | :--- | :--- |
 | `ui/annotations` | `com.pantrixui.android.annotations`: `@PantrixComponent`, `@PantrixExample`, `@PantrixComponentPart` |
 | `ui/foundation` | `com.pantrixui.android.foundation`: the theme and presets, the tokens, accessibility, the adaptive window, languages, the platform's services |
-| `ui/components` | `com.pantrixui.android.components`: the components, in `elements`, `inputs`, `date`, `container`, `navigation`, `overlay`, `data` and `chart` |
-| `ui/testing` | `com.pantrixui.android.testing`: helpers for an app's tests |
+| `ui/components` | `com.pantrixui.android.components`: 25 of the 102 components so far, in `elements` and `container.surface`, with what siblings share in `common`; the rest come in `inputs`, `date`, `container`, `navigation`, `overlay`, `data` and `chart`, as the design's stages bring them. `screenshots/` holds each scene's two images |
+| `ui/testing` | `com.pantrixui.android.testing`: helpers for an app's tests: finding by tag, `PantrixTestTheme`, doubles of the platform's services, assertions, and a test clock that announces what the test changed |
 | `ui/material3` | `com.pantrixui.android.material3`: the bridge between Pantrix's theme and Material 3's, the one module that may use Material |
 | `tooling/detekt-rules` | `com.pantrixui.android.detekt`: the rule set `PantrixUIRule`, the library's rules and the ones an app keeps |
 | `app` | The demo: `com.pantrixui.android.demo` |
-| `build-logic` | The convention plugins: `pantrix.android.library`, `pantrix.android.compose`, `pantrix.android.app`, `pantrix.codequality` (detekt, ktlint, Kover, Roborazzi), `pantrix.demo.detekt`, `pantrix.lint`, `pantrix.coverage`, `pantrix.parity`, `pantrix.parity.tokens`; the ABI dump and the parameter order (`abi/`), the size budgets (`size/`) and the parity checks (`parity/`), with their tests |
+| `build-logic` | The convention plugins: `pantrix.android.library`, `pantrix.android.compose`, `pantrix.android.app`, `pantrix.codequality` (detekt, ktlint, Kover, Roborazzi), `pantrix.demo.detekt`, `pantrix.lint`, `pantrix.coverage`, `pantrix.parity`, `pantrix.parity.tokens`; the ABI dump and the parameter order (`abi/`), the size budgets (`size/`) and the parity checks of the ABI and of the screenshots (`parity/`, `checkParity` and `checkImageParity`), with their tests |
 | `config/detekt` | `detekt.yml` for the library, `demo.yml` for the demo |
 | `docs` | `JETPACK_COMPOSE_LIBRARY.md`, the design; `OPEN_ITEMS.md` |
 
@@ -68,5 +68,6 @@ Android: minSdk 24, compileSdk 37, targetSdk 36. Versions in `gradle/libs.versio
   `cmpDesignTokens` (`pantrix.parity.tokens`) writes into the build.
 - **Bundle size:** `checkBundleSize`, by hand, not part of `build`: each module's release AAR against its
   `size-budget.txt`. Raising a budget (`updateBundleSize`) is the owner's decision.
+- **Coverage:** `:koverVerify`, by hand: the merged modules' lines at 94 percent at the least (owner, 2026-11-05).
 - Never `./gradlew --stop`: it stops the IDE's daemon too.
 - Say what was verified, on which device, and what was not.

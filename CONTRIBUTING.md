@@ -87,6 +87,8 @@ Run what the change can affect, and say in the pull request what was verified, o
   against the budget in its `size-budget.txt`. It is not part of `build`, and the pull request says how much each
   module grew. Raising a budget with `updateBundleSize` is the owner's decision; the new `size-budget.txt` then goes in
   the same change.
+- **Coverage:** `./gradlew :koverVerify` when library code changed: the merged modules' line coverage is held to 94
+  percent at the least. It is not part of `build`.
 - **The build's code and the rules:** `./gradlew :build-logic:test :tooling:detekt-rules:test`.
 - **On a device:** a change that is seen or touched is tried on the Android emulator.
 
