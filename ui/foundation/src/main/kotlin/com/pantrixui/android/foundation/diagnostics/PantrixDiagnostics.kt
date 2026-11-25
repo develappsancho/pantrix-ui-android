@@ -29,7 +29,13 @@ public enum class PantrixCheck {
     NoStringsForLanguage,
 
     /** A keyboard shortcut is heard first by a node around the one it is on, and never runs there. */
-    ShadowedShortcut
+    ShadowedShortcut,
+
+    /**
+     * A graph's links run in a circle: the link that closes it is drawn backwards and lays nothing out, where the
+     * graph was most likely meant to have none.
+     */
+    GraphCycle
 }
 
 /**

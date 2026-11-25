@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** A language's direction and the day its calendars start a week on. */
@@ -39,5 +40,23 @@ class PantrixLocaleTest {
             PantrixLocale("en", LayoutDirection.Ltr, firstDayOfWeek = 9)
         }
         assertTrue("9" in refusal.message.orEmpty(), "the refusal names the day: ${refusal.message}")
+    }
+
+    /** A text is folded a letter for a letter, the dotted and the dotless I as the language has them. */
+    @Test
+    fun a_text_is_folded_as_its_language_writes_its_small_letters() {
+        assertEquals("izmir ısparta", PantrixLocale.Turkish.fold("İzmir ISPARTA"))
+        assertEquals("izmir isparta", PantrixLocale.English.fold("İzmir ISPARTA"))
+        assertEquals("ısparta", PantrixLocale.forLanguageTag("az").fold("ISPARTA"))
+        assertEquals("İzmir".length, PantrixLocale.Turkish.fold("İzmir").length)
+    }
+
+    /** One text holds another where their folded letters do. */
+    @Test
+    fun a_text_holds_another_as_its_language_compares_their_letters() {
+        assertTrue(PantrixLocale.Turkish.contains("İzmir", "izm"))
+        assertFalse(PantrixLocale.Turkish.contains("Isparta", "is"))
+        assertTrue(PantrixLocale.English.contains("Isparta", "is"))
+        assertTrue(PantrixLocale.English.contains("anything", ""))
     }
 }

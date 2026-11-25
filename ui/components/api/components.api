@@ -150,8 +150,8 @@ public final class com/pantrixui/android/components/elements/button/ButtonColors
 }
 
 public final class com/pantrixui/android/components/elements/button/ButtonKt {
-	public static final fun PantrixButton (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/button/ButtonVariant;Lcom/pantrixui/android/components/elements/button/ButtonSize;ZZZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/elements/button/ButtonStyle;Landroidx/compose/ui/graphics/Shape;Lcom/pantrixui/android/components/elements/button/ButtonColors;Ljava/lang/String;Lcom/pantrixui/android/components/elements/form/FormState;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;III)V
-	public static final fun PantrixButton (Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/button/ButtonVariant;Lcom/pantrixui/android/components/elements/button/ButtonSize;ZZZLcom/pantrixui/android/components/elements/button/ButtonStyle;Landroidx/compose/ui/graphics/Shape;Lcom/pantrixui/android/components/elements/button/ButtonColors;Lcom/pantrixui/android/components/elements/form/FormState;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixButton (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/button/ButtonVariant;Lcom/pantrixui/android/components/elements/button/ButtonSize;ZZZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/elements/button/ButtonStyle;Landroidx/compose/ui/graphics/Shape;Lcom/pantrixui/android/components/elements/button/ButtonColors;Ljava/lang/String;Lcom/pantrixui/android/components/elements/form/FormState;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixButton (Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/button/ButtonVariant;Lcom/pantrixui/android/components/elements/button/ButtonSize;ZZZLcom/pantrixui/android/components/elements/button/ButtonStyle;Landroidx/compose/ui/graphics/Shape;Lcom/pantrixui/android/components/elements/button/ButtonColors;Lcom/pantrixui/android/components/elements/form/FormState;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/elements/button/ButtonSize : java/lang/Enum {
@@ -298,8 +298,8 @@ public final class com/pantrixui/android/components/elements/checkbox/CheckboxCo
 
 public final class com/pantrixui/android/components/elements/checkbox/CheckboxKt {
 	public static final fun PantrixCheckbox (Lcom/pantrixui/android/components/elements/form/FormField;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/components/elements/checkbox/CheckboxStyle;Lcom/pantrixui/android/components/elements/checkbox/CheckboxColors;Ljava/lang/String;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Landroidx/compose/runtime/Composer;II)V
-	public static final fun PantrixCheckbox (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/checkbox/CheckboxStyle;Lcom/pantrixui/android/components/elements/checkbox/CheckboxColors;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Landroidx/compose/runtime/Composer;III)V
-	public static final fun PantrixTriStateCheckbox (Landroidx/compose/ui/state/ToggleableState;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/checkbox/CheckboxStyle;Lcom/pantrixui/android/components/elements/checkbox/CheckboxColors;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixCheckbox (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/checkbox/CheckboxStyle;Lcom/pantrixui/android/components/elements/checkbox/CheckboxColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixTriStateCheckbox (Landroidx/compose/ui/state/ToggleableState;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/checkbox/CheckboxStyle;Lcom/pantrixui/android/components/elements/checkbox/CheckboxColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/elements/checkbox/CheckboxStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
@@ -352,8 +352,8 @@ public final class com/pantrixui/android/components/elements/chip/ChipColors {
 }
 
 public final class com/pantrixui/android/components/elements/chip/ChipKt {
-	public static final fun PantrixChip (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function0;ZLcom/pantrixui/android/components/elements/chip/ChipStyle;Lcom/pantrixui/android/components/elements/chip/ChipColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;II)V
-	public static final fun PantrixChip (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/pantrixui/android/components/elements/chip/ChipStyle;Lcom/pantrixui/android/components/elements/chip/ChipColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;II)V
+	public static final fun PantrixChip (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function0;ZLcom/pantrixui/android/components/elements/chip/ChipStyle;Lcom/pantrixui/android/components/elements/chip/ChipColors;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun PantrixChip (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/pantrixui/android/components/elements/chip/ChipStyle;Lcom/pantrixui/android/components/elements/chip/ChipColors;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/pantrixui/android/components/elements/chip/ChipStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
@@ -440,7 +440,7 @@ public final class com/pantrixui/android/components/elements/filedrop/FileDropCo
 }
 
 public final class com/pantrixui/android/components/elements/filedrop/FileDropKt {
-	public static final fun PantrixFileDrop (Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/util/List;ZLjava/lang/Long;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;ZZLcom/pantrixui/android/foundation/files/FilePicker;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/filedrop/FileDropStyle;Lcom/pantrixui/android/components/elements/filedrop/FileDropColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixFileDrop (Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/util/List;ZLjava/lang/Long;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;ZZLcom/pantrixui/android/foundation/files/FilePicker;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/filedrop/FileDropStyle;Lcom/pantrixui/android/components/elements/filedrop/FileDropColors;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/elements/filedrop/FileDropStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
@@ -604,8 +604,8 @@ public final class com/pantrixui/android/components/elements/icon/IconStyle$Comp
 }
 
 public final class com/pantrixui/android/components/elements/iconbutton/IconButtonKt {
-	public static final fun PantrixIconButton (Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/button/ButtonVariant;Lcom/pantrixui/android/components/elements/button/ButtonSize;ZLandroidx/compose/ui/graphics/Shape;Lcom/pantrixui/android/components/elements/button/ButtonColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/button/ButtonStyle;Landroidx/compose/runtime/Composer;III)V
-	public static final fun PantrixIconButton (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/button/ButtonVariant;Lcom/pantrixui/android/components/elements/button/ButtonSize;ZLandroidx/compose/ui/graphics/Shape;Lcom/pantrixui/android/components/elements/button/ButtonColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/button/ButtonStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixIconButton (Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/button/ButtonVariant;Lcom/pantrixui/android/components/elements/button/ButtonSize;ZLandroidx/compose/ui/graphics/Shape;Lcom/pantrixui/android/components/elements/button/ButtonColors;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/button/ButtonStyle;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixIconButton (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/button/ButtonVariant;Lcom/pantrixui/android/components/elements/button/ButtonSize;ZLandroidx/compose/ui/graphics/Shape;Lcom/pantrixui/android/components/elements/button/ButtonColors;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/button/ButtonStyle;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/elements/image/ImageKt {
@@ -614,15 +614,89 @@ public final class com/pantrixui/android/components/elements/image/ImageKt {
 	public static final fun PantrixImage-_kETKwk (Landroidx/compose/ui/graphics/ImageBitmap;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/graphics/ColorFilter;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/layout/ContentScale;FILjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/pantrixui/android/components/elements/keycaps/KeycapSizeStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
+	public static final field $stable I
+	public fun <init> ()V
+	public synthetic fun <init> (FFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHorizontalPadding-D9Ej5fM ()F
+	public final fun getMinWidth-D9Ej5fM ()F
+	public final fun getVerticalPadding-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun merge (Lcom/pantrixui/android/components/elements/keycaps/KeycapSizeStyle;)Lcom/pantrixui/android/components/elements/keycaps/KeycapSizeStyle;
+	public synthetic fun merge (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun scaled (F)Lcom/pantrixui/android/components/elements/keycaps/KeycapSizeStyle;
+	public synthetic fun scaled (F)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/components/elements/keycaps/KeycapsColors {
+	public static final field $stable I
+	public fun <init> ()V
+	public synthetic fun <init> (JJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2-0d7_KjU ()J
+	public final fun component3-0d7_KjU ()J
+	public final fun copy-ysEtTa8 (JJJ)Lcom/pantrixui/android/components/elements/keycaps/KeycapsColors;
+	public static synthetic fun copy-ysEtTa8$default (Lcom/pantrixui/android/components/elements/keycaps/KeycapsColors;JJJILjava/lang/Object;)Lcom/pantrixui/android/components/elements/keycaps/KeycapsColors;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorder-0d7_KjU ()J
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getContent-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/components/elements/keycaps/KeycapsKt {
+	public static final fun PantrixKeycaps (Lcom/pantrixui/android/foundation/keyboard/PantrixShortcut;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/keycaps/KeycapsSize;Lcom/pantrixui/android/components/elements/keycaps/KeycapsStyle;Lcom/pantrixui/android/components/elements/keycaps/KeycapsColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/pantrixui/android/components/elements/keycaps/KeycapsSize : java/lang/Enum {
+	public static final field Medium Lcom/pantrixui/android/components/elements/keycaps/KeycapsSize;
+	public static final field Small Lcom/pantrixui/android/components/elements/keycaps/KeycapsSize;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/elements/keycaps/KeycapsSize;
+	public static fun values ()[Lcom/pantrixui/android/components/elements/keycaps/KeycapsSize;
+}
+
+public final class com/pantrixui/android/components/elements/keycaps/KeycapsStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
+	public static final field $stable I
+	public static final field Companion Lcom/pantrixui/android/components/elements/keycaps/KeycapsStyle$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFLcom/pantrixui/android/components/elements/keycaps/KeycapSizeStyle;Lcom/pantrixui/android/components/elements/keycaps/KeycapSizeStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFLcom/pantrixui/android/components/elements/keycaps/KeycapSizeStyle;Lcom/pantrixui/android/components/elements/keycaps/KeycapSizeStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorderWidth-D9Ej5fM ()F
+	public final fun getGap-D9Ej5fM ()F
+	public final fun getMedium ()Lcom/pantrixui/android/components/elements/keycaps/KeycapSizeStyle;
+	public final fun getShape ()Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;
+	public final fun getSmall ()Lcom/pantrixui/android/components/elements/keycaps/KeycapSizeStyle;
+	public fun hashCode ()I
+	public fun merge (Lcom/pantrixui/android/components/elements/keycaps/KeycapsStyle;)Lcom/pantrixui/android/components/elements/keycaps/KeycapsStyle;
+	public synthetic fun merge (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun scaled (F)Lcom/pantrixui/android/components/elements/keycaps/KeycapsStyle;
+	public synthetic fun scaled (F)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/components/elements/keycaps/KeycapsStyle$Companion : com/pantrixui/android/foundation/token/style/PantrixStyleKey {
+	public fun brandOverride (Lcom/pantrixui/android/foundation/token/style/ComponentTokenOverrides;)Lcom/pantrixui/android/components/elements/keycaps/KeycapsStyle;
+	public synthetic fun brandOverride (Lcom/pantrixui/android/foundation/token/style/ComponentTokenOverrides;)Lcom/pantrixui/android/foundation/token/style/PantrixStyle;
+	public fun getPreset ()Lcom/pantrixui/android/components/elements/keycaps/KeycapsStyle;
+	public synthetic fun getPreset ()Lcom/pantrixui/android/foundation/token/style/PantrixStyle;
+}
+
 public final class com/pantrixui/android/components/elements/link/LinkKt {
 	public static final fun PantrixLink-3f6hBDE (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;JZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 	public static final fun PantrixLink-3f6hBDE (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;JZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/pantrixui/android/components/elements/radiobutton/RadioButtonKt {
-	public static final fun PantrixRadioButton (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/radiobutton/RadioStyle;Lcom/pantrixui/android/components/elements/radiobutton/RadioColors;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixRadioButton (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/radiobutton/RadioStyle;Lcom/pantrixui/android/components/elements/radiobutton/RadioColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 	public static final fun PantrixRadioGroup (Lcom/pantrixui/android/components/elements/form/FormField;Ljava/util/List;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/gestures/Orientation;ZLjava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/components/elements/radiobutton/RadioStyle;Lcom/pantrixui/android/components/elements/radiobutton/RadioColors;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Landroidx/compose/runtime/Composer;II)V
-	public static final fun PantrixRadioGroup (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/gestures/Orientation;ZLjava/lang/String;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/radiobutton/RadioStyle;Lcom/pantrixui/android/components/elements/radiobutton/RadioColors;Ljava/lang/String;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixRadioGroup (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/gestures/Orientation;ZLjava/lang/String;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/radiobutton/RadioStyle;Lcom/pantrixui/android/components/elements/radiobutton/RadioColors;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/elements/radiobutton/RadioColors {
@@ -706,7 +780,7 @@ public final class com/pantrixui/android/components/elements/segmentbutton/Segme
 }
 
 public final class com/pantrixui/android/components/elements/segmentbutton/SegmentButtonKt {
-	public static final fun PantrixSegmentButton (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZLcom/pantrixui/android/components/elements/segmentbutton/SegmentButtonStyle;Lcom/pantrixui/android/components/elements/segmentbutton/SegmentButtonColors;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/runtime/Composer;II)V
+	public static final fun PantrixSegmentButton (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZLcom/pantrixui/android/components/elements/segmentbutton/SegmentButtonStyle;Lcom/pantrixui/android/components/elements/segmentbutton/SegmentButtonColors;Landroidx/compose/ui/text/TextStyle;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/elements/segmentbutton/SegmentButtonStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
@@ -809,7 +883,7 @@ public final class com/pantrixui/android/components/elements/spinner/SpinnerStyl
 
 public final class com/pantrixui/android/components/elements/switchbutton/SwitchButtonKt {
 	public static final fun PantrixSwitchButton (Lcom/pantrixui/android/components/elements/form/FormField;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/components/elements/switchbutton/SwitchStyle;Lcom/pantrixui/android/components/elements/switchbutton/SwitchColors;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Landroidx/compose/runtime/Composer;II)V
-	public static final fun PantrixSwitchButton (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/switchbutton/SwitchStyle;Lcom/pantrixui/android/components/elements/switchbutton/SwitchColors;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixSwitchButton (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/switchbutton/SwitchStyle;Lcom/pantrixui/android/components/elements/switchbutton/SwitchColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/elements/switchbutton/SwitchColors {
@@ -906,5 +980,194 @@ public final class com/pantrixui/android/components/elements/text/TextRole$Parag
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/components/inputs/autoresizetextfield/AutoResizeTextFieldKt {
+	public static final fun PantrixAutoResizeTextField-5Vr8LQg (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/foundation/text/input/TextFieldLineLimits;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixAutoResizeTextField-6JSwxBw (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZLandroidx/compose/ui/text/TextStyle;JZIILandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;Landroidx/compose/ui/text/input/VisualTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixAutoResizeTextField-qOVWjsg (Lcom/pantrixui/android/components/elements/form/FormField;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/form/FormState;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/foundation/text/input/TextFieldLineLimits;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;IIII)V
+}
+
+public final class com/pantrixui/android/components/inputs/common/TextLimit : java/lang/Enum {
+	public static final field Allow Lcom/pantrixui/android/components/inputs/common/TextLimit;
+	public static final field Block Lcom/pantrixui/android/components/inputs/common/TextLimit;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/inputs/common/TextLimit;
+	public static fun values ()[Lcom/pantrixui/android/components/inputs/common/TextLimit;
+}
+
+public final class com/pantrixui/android/components/inputs/filledautoresizetextfield/FilledAutoResizeTextFieldKt {
+	public static final fun PantrixFilledAutoResizeTextField-5Vr8LQg (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/foundation/text/input/TextFieldLineLimits;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixFilledAutoResizeTextField-6JSwxBw (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZLandroidx/compose/ui/text/TextStyle;JZIILandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;Landroidx/compose/ui/text/input/VisualTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixFilledAutoResizeTextField-qOVWjsg (Lcom/pantrixui/android/components/elements/form/FormField;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/form/FormState;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZLandroidx/compose/ui/text/TextStyle;JLandroidx/compose/foundation/text/input/TextFieldLineLimits;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;IIII)V
+}
+
+public final class com/pantrixui/android/components/inputs/filledsecuretextfield/FilledSecureTextFieldKt {
+	public static final fun PantrixFilledSecureTextField-JlMv0kw (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZZLjava/lang/Integer;ZICLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixFilledSecureTextField-h2nyKEY (Lcom/pantrixui/android/components/elements/form/FormField;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/form/FormState;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZZLjava/lang/Integer;ZICLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;IIII)V
+}
+
+public final class com/pantrixui/android/components/inputs/filledtextarea/FilledTextAreaKt {
+	public static final fun PantrixFilledTextArea (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZIILjava/lang/Integer;Lcom/pantrixui/android/components/inputs/common/TextLimit;ZLkotlin/jvm/functions/Function0;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixFilledTextArea (Lcom/pantrixui/android/components/elements/form/FormField;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/form/FormState;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZIILjava/lang/Integer;Lcom/pantrixui/android/components/inputs/common/TextLimit;ZLkotlin/jvm/functions/Function0;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixFilledTextArea (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZIILjava/lang/Integer;Lcom/pantrixui/android/components/inputs/common/TextLimit;ZLkotlin/jvm/functions/Function0;Landroidx/compose/foundation/text/KeyboardOptions;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+}
+
+public final class com/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors {
+	public static final field $stable I
+	public fun <init> ()V
+	public synthetic fun <init> (JJJJJJJJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component10-0d7_KjU ()J
+	public final fun component11-0d7_KjU ()J
+	public final fun component12-0d7_KjU ()J
+	public final fun component2-0d7_KjU ()J
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun component5-0d7_KjU ()J
+	public final fun component6-0d7_KjU ()J
+	public final fun component7-0d7_KjU ()J
+	public final fun component8-0d7_KjU ()J
+	public final fun component9-0d7_KjU ()J
+	public final fun copy-2qZNXz8 (JJJJJJJJJJJJ)Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;
+	public static synthetic fun copy-2qZNXz8$default (Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;JJJJJJJJJJJJILjava/lang/Object;)Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getCursor-0d7_KjU ()J
+	public final fun getError-0d7_KjU ()J
+	public final fun getFocusedContainer-0d7_KjU ()J
+	public final fun getFocusedOutline-0d7_KjU ()J
+	public final fun getHoveredOutline-0d7_KjU ()J
+	public final fun getIcon-0d7_KjU ()J
+	public final fun getLabel-0d7_KjU ()J
+	public final fun getPlaceholder-0d7_KjU ()J
+	public final fun getScrollBar-0d7_KjU ()J
+	public final fun getSupportingText-0d7_KjU ()J
+	public final fun getText-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldKt {
+	public static final fun PantrixFilledTextField (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZLandroidx/compose/foundation/text/input/TextFieldLineLimits;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixFilledTextField (Lcom/pantrixui/android/components/elements/form/FormField;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/form/FormState;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZLandroidx/compose/foundation/text/input/TextFieldLineLimits;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixFilledTextField (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZZIILandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;Landroidx/compose/ui/text/input/VisualTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+}
+
+public final class com/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
+	public static final field $stable I
+	public static final field Companion Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFLcom/pantrixui/android/foundation/token/typography/TypeRole;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFLcom/pantrixui/android/foundation/token/typography/TypeRole;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorderWidth-D9Ej5fM ()F
+	public final fun getHeight-D9Ej5fM ()F
+	public final fun getHorizontalPadding-D9Ej5fM ()F
+	public final fun getIconPadding-D9Ej5fM ()F
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getMinWidth-D9Ej5fM ()F
+	public final fun getShape ()Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;
+	public final fun getTextRole ()Lcom/pantrixui/android/foundation/token/typography/TypeRole;
+	public final fun getVerticalPadding-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun merge (Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;)Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;
+	public synthetic fun merge (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun scaled (F)Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;
+	public synthetic fun scaled (F)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle$Companion : com/pantrixui/android/foundation/token/style/PantrixStyleKey {
+	public fun brandOverride (Lcom/pantrixui/android/foundation/token/style/ComponentTokenOverrides;)Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;
+	public synthetic fun brandOverride (Lcom/pantrixui/android/foundation/token/style/ComponentTokenOverrides;)Lcom/pantrixui/android/foundation/token/style/PantrixStyle;
+	public fun getPreset ()Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;
+	public synthetic fun getPreset ()Lcom/pantrixui/android/foundation/token/style/PantrixStyle;
+}
+
+public final class com/pantrixui/android/components/inputs/securetextfield/SecureTextFieldKt {
+	public static final fun PantrixSecureTextField-JlMv0kw (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZZLjava/lang/Integer;ZICLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixSecureTextField-h2nyKEY (Lcom/pantrixui/android/components/elements/form/FormField;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/form/FormState;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZZLjava/lang/Integer;ZICLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;IIII)V
+}
+
+public final class com/pantrixui/android/components/inputs/textarea/TextAreaKt {
+	public static final fun PantrixTextArea (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZIILjava/lang/Integer;Lcom/pantrixui/android/components/inputs/common/TextLimit;ZLkotlin/jvm/functions/Function0;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixTextArea (Lcom/pantrixui/android/components/elements/form/FormField;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/form/FormState;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZIILjava/lang/Integer;Lcom/pantrixui/android/components/inputs/common/TextLimit;ZLkotlin/jvm/functions/Function0;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixTextArea (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZIILjava/lang/Integer;Lcom/pantrixui/android/components/inputs/common/TextLimit;ZLkotlin/jvm/functions/Function0;Landroidx/compose/foundation/text/KeyboardOptions;Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+}
+
+public final class com/pantrixui/android/components/inputs/textfield/TextFieldColors {
+	public static final field $stable I
+	public fun <init> ()V
+	public synthetic fun <init> (JJJJJJJJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component10-0d7_KjU ()J
+	public final fun component11-0d7_KjU ()J
+	public final fun component12-0d7_KjU ()J
+	public final fun component2-0d7_KjU ()J
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun component5-0d7_KjU ()J
+	public final fun component6-0d7_KjU ()J
+	public final fun component7-0d7_KjU ()J
+	public final fun component8-0d7_KjU ()J
+	public final fun component9-0d7_KjU ()J
+	public final fun copy-2qZNXz8 (JJJJJJJJJJJJ)Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;
+	public static synthetic fun copy-2qZNXz8$default (Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;JJJJJJJJJJJJILjava/lang/Object;)Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorder-0d7_KjU ()J
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getCursor-0d7_KjU ()J
+	public final fun getError-0d7_KjU ()J
+	public final fun getFocusedBorder-0d7_KjU ()J
+	public final fun getHoveredBorder-0d7_KjU ()J
+	public final fun getIcon-0d7_KjU ()J
+	public final fun getLabel-0d7_KjU ()J
+	public final fun getPlaceholder-0d7_KjU ()J
+	public final fun getScrollBar-0d7_KjU ()J
+	public final fun getSupportingText-0d7_KjU ()J
+	public final fun getText-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/components/inputs/textfield/TextFieldKt {
+	public static final fun PantrixTextField (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZLandroidx/compose/foundation/text/input/TextFieldLineLimits;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixTextField (Lcom/pantrixui/android/components/elements/form/FormField;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/form/FormState;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZLandroidx/compose/foundation/text/input/TextFieldLineLimits;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixTextField (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;ZZIILandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;Landroidx/compose/ui/text/input/VisualTransformation;Landroidx/compose/ui/autofill/ContentType;Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;Lcom/pantrixui/android/components/inputs/textfield/TextFieldColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+}
+
+public final class com/pantrixui/android/components/inputs/textfield/TextFieldStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
+	public static final field $stable I
+	public static final field Companion Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFFLcom/pantrixui/android/foundation/token/typography/TypeRole;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFFLcom/pantrixui/android/foundation/token/typography/TypeRole;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorderWidth-D9Ej5fM ()F
+	public final fun getFocusedBorderWidth-D9Ej5fM ()F
+	public final fun getHeight-D9Ej5fM ()F
+	public final fun getHorizontalPadding-D9Ej5fM ()F
+	public final fun getIconPadding-D9Ej5fM ()F
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getMinWidth-D9Ej5fM ()F
+	public final fun getShape ()Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;
+	public final fun getTextRole ()Lcom/pantrixui/android/foundation/token/typography/TypeRole;
+	public final fun getVerticalPadding-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun merge (Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;)Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;
+	public synthetic fun merge (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun scaled (F)Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;
+	public synthetic fun scaled (F)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/components/inputs/textfield/TextFieldStyle$Companion : com/pantrixui/android/foundation/token/style/PantrixStyleKey {
+	public fun brandOverride (Lcom/pantrixui/android/foundation/token/style/ComponentTokenOverrides;)Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;
+	public synthetic fun brandOverride (Lcom/pantrixui/android/foundation/token/style/ComponentTokenOverrides;)Lcom/pantrixui/android/foundation/token/style/PantrixStyle;
+	public fun getPreset ()Lcom/pantrixui/android/components/inputs/textfield/TextFieldStyle;
+	public synthetic fun getPreset ()Lcom/pantrixui/android/foundation/token/style/PantrixStyle;
 }
 

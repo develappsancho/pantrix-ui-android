@@ -12,6 +12,7 @@ import com.pantrixui.android.detekt.rules.RawTestTag
 import com.pantrixui.android.detekt.rules.SettingInStrings
 import com.pantrixui.android.detekt.rules.SizeOutsideStyle
 import com.pantrixui.android.detekt.rules.TagFromVisibleText
+import com.pantrixui.android.detekt.rules.TagKeyLast
 import com.pantrixui.android.detekt.rules.UndocumentedParameter
 import com.pantrixui.android.detekt.rules.UnmarkedComponent
 import com.pantrixui.android.detekt.rules.UntaggedControl
@@ -42,6 +43,7 @@ class PantrixRuleSetProvider : RuleSetProvider {
             EmptyComposableDefault(config),
             KDocNotASentence(config),
             UndocumentedParameter(config),
+            TagKeyLast(config),
             LiteralTextInLibrary(config),
             FixedSideLayout(config),
             SizeOutsideStyle(config),

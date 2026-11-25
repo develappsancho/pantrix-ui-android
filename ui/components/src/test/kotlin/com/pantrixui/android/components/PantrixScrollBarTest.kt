@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -111,6 +112,39 @@ class PantrixScrollBarTest {
         assertTrue(first > 0, "dragging the thumb scrolled the list: $first")
     }
 
+    /**
+     * A far drag of a long list's thumb puts the list where the thumb is and builds the rows on the screen there: a
+     * list scrolled by pixels builds every row it passes, tens of thousands in a frame for one drag of this one.
+     */
+    @Test
+    fun a_far_drag_of_a_long_list_s_thumb_puts_it_there_and_builds_only_the_rows_on_the_screen() = runComposeUiTest {
+        lateinit var state: LazyListState
+        val built = mutableSetOf<Int>()
+        setContent {
+            TestTheme {
+                state = rememberLazyListState()
+                LazyColumn(Modifier.size(200.dp, 300.dp).testTag(LIST).pantrixScrollBar(state), state = state) {
+                    items(LONG) { index ->
+                        SideEffect { built += index }
+                        Row(index)
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        built.clear()
+        onNodeWithTag(LIST).performMouseInput {
+            moveTo(Offset(width - THUMB_FROM_THE_EDGE_PX.toFloat(), 8f))
+            press()
+            moveBy(Offset(0f, height / 2f))
+            release()
+        }
+        waitForIdle()
+        val first = state.firstVisibleItemIndex
+        assertTrue(first in LONG * 4 / 10..LONG * 6 / 10, "half way down the track, half way down the list: $first")
+        assertTrue(built.size < 40, "the rows built on the way: ${built.size}")
+    }
+
     /** Presses the thumb near the top of the node tagged [tag], at its end, and drags it down. */
     private fun ComposeUiTest.dragTheThumb(tag: String) {
         onNodeWithTag(tag).performMouseInput {
@@ -146,6 +180,9 @@ private fun Row(index: Int) {
 private const val PAGE = "page"
 private const val LIST = "list"
 private const val ROWS = 30
+
+/** The rows of a list too long to scroll by pixels across. */
+private const val LONG = 100_000
 
 /** Where the thumb is drawn, in pixels from the window's end: its inset and half its width. */
 private const val THUMB_FROM_THE_EDGE_PX = 4

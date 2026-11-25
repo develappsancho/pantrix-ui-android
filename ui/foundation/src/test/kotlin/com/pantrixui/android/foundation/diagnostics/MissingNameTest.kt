@@ -28,7 +28,7 @@ class MissingNameTest {
     fun a_blank_name_is_a_finding() = runComposeUiTest {
         val findings = PantrixFindings()
         setContent { PantrixTheme(diagnostics = findings) { TestScope(TOOLBAR) { Named(" ") } } }
-        advanceTimeBy(A_SECOND)
+        advanceTimeBy(LONG_ENOUGH)
         val finding = findings.all.single()
         assertEquals(PantrixCheck.MissingName, finding.check)
         assertEquals("IconButton", finding.component)
@@ -47,8 +47,30 @@ class MissingNameTest {
                 }
             }
         }
-        advanceTimeBy(A_SECOND)
+        advanceTimeBy(LONG_ENOUGH)
         assertEquals(emptyList(), findings.all)
+    }
+
+    /**
+     * A name that comes a moment late, as one an app loads after its first frame does, is no finding; one that is
+     * still blank after a second and a half is, and a blank name that changes keeps its time.
+     */
+    @Test
+    fun a_name_that_comes_a_moment_late_is_no_finding() = runComposeUiTest {
+        // The clock is driven by hand: a suspicion waits on frames, which a test's own clock would run through.
+        mainClock.autoAdvance = false
+        val findings = PantrixFindings()
+        var name by mutableStateOf("")
+        setContent { PantrixTheme(diagnostics = findings) { Named(name) } }
+        advanceTimeBy(A_SECOND)
+        name = "Close"
+        advanceTimeBy(LONG_ENOUGH)
+        assertEquals(emptyList(), findings.all, "named within the wait")
+        name = ""
+        advanceTimeBy(A_SECOND)
+        name = " "
+        advanceTimeBy(A_SECOND)
+        assertEquals(1, findings.all.size, "blank the whole while, though it changed")
     }
 
     @Test
@@ -58,11 +80,11 @@ class MissingNameTest {
         setContent { PantrixTheme(diagnostics = PantrixDiagnostics { told += it }) { Named(name) } }
         advanceTimeBy(A_SECOND)
         name = ""
-        advanceTimeBy(A_SECOND)
+        advanceTimeBy(LONG_ENOUGH)
         name = "Close"
         advanceTimeBy(A_SECOND)
         name = ""
-        advanceTimeBy(A_SECOND)
+        advanceTimeBy(LONG_ENOUGH)
         assertEquals(2, told.size, "told each time the name was emptied")
     }
 
@@ -79,6 +101,9 @@ class MissingNameTest {
         const val TOOLBAR = "Toolbar"
         const val TAG = "Toolbar.IconButton_close"
         const val A_SECOND = 1_000L
+
+        /** Longer than a blank name is waited for before it is reported. */
+        const val LONG_ENOUGH = 2_000L
         val SIDE = 20.dp
     }
 }

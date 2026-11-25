@@ -20,6 +20,8 @@ PantrixUIRule:
     active: false
   UndocumentedParameter:
     active: false
+  TagKeyLast:
+    active: false
   LiteralTextInLibrary:
     active: false
   FixedSideLayout:

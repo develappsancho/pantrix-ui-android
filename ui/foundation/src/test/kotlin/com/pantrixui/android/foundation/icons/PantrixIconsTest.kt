@@ -24,6 +24,7 @@ class PantrixIconsTest {
             Refresh,
             ZoomOut,
             ZoomIn,
+            FitScreen,
             MoreHorizontal,
             Minus,
             Menu,
@@ -46,7 +47,16 @@ class PantrixIconsTest {
             Pause,
             Play,
             Image,
-            ExternalLink
+            ExternalLink,
+            ChevronUp,
+            Code,
+            Settings,
+            Sun,
+            Moon,
+            Clipboard,
+            History,
+            Delete,
+            Share
         )
     }
 

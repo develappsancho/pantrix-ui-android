@@ -1,8 +1,10 @@
 package com.pantrixui.android.testing
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -19,6 +21,7 @@ import com.pantrixui.android.foundation.files.LocalFilePicker
 import com.pantrixui.android.foundation.files.LocalFileSaver
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.platform.LocalClipboardTraits
+import com.pantrixui.android.foundation.platform.LocalShareSheet
 import com.pantrixui.android.foundation.platform.PantrixHaptics
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.Dark
@@ -38,7 +41,9 @@ import com.pantrixui.android.foundation.token.motion.PantrixMotion
  * them where the test gives recorders, [clipboard] keeps what it copies, [filePicker] answers its pickers and [clock]
  * is the time it reads. Left out, the clipboard and the picker are the theme's own, so that nothing of the device's
  * is written to or opened; the clock is the device's. The screen's file saver is always the theme's own, a
- * [TestFileSaver]: a test that reads what was saved gives its own through `LocalFileSaver`, inside the theme.
+ * [TestFileSaver]: a test that reads what was saved gives its own through `LocalFileSaver`, inside the theme. So is
+ * its sheet for sending a text to another app, a [TestShareSheet]: a test gives its own through `LocalShareSheet`, or
+ * none for a screen shown as if it had no sheet.
  *
  * ```
  * val findings = PantrixFindings()
@@ -54,7 +59,8 @@ import com.pantrixui.android.foundation.token.motion.PantrixMotion
  * @param density how close together the screen's controls stand.
  * @param fontScale how much larger the system writes than the theme's sizes: `2f` for Android's largest.
  * @param window the window the screen is told it is in, its size and its folds: a phone's, a tablet's, one half of a
- *   foldable; null for the one the test draws in.
+ *   foldable; null for the one the test draws in. It stands over the whole room the test draws in, so that a dialog
+ *   or a sheet opened in it covers that room, whatever the screen under it measures.
  * @param findings where the diagnostics' findings are kept; null to write them to Logcat.
  * @param analytics what the screen's components report to.
  * @param haptics what the screen's components play their feedback with.
@@ -83,6 +89,7 @@ public fun PantrixTestTheme(
     val ownClipboard = remember { TestClipboard() }
     val ownPicker = remember { TestFilePicker() }
     val ownSaver = remember { TestFileSaver() }
+    val ownShareSheet = remember { TestShareSheet() }
     val board = clipboard ?: ownClipboard
     val screenClock = remember(clock) { clock?.let { PantrixClock(it, it.utcOffset) } }
     val drawn = LocalDensity.current
@@ -92,6 +99,7 @@ public fun PantrixTestTheme(
         LocalClipboardTraits provides board.traits,
         LocalFilePicker provides (filePicker ?: ownPicker),
         LocalFileSaver provides ownSaver,
+        LocalShareSheet provides ownShareSheet,
         LocalPantrixClock provides (screenClock ?: LocalPantrixClock.current)
     ) {
         PantrixTheme(
@@ -105,8 +113,10 @@ public fun PantrixTestTheme(
             haptics = haptics,
             diagnostics = findings ?: PantrixDiagnostics.Log
         ) {
-            // Always the frame, given a window or not: a test that changes its window keeps the screen's state.
-            PantrixWindowFrame(window, content = content)
+            // Always the frame, given a window or not: a test that changes its window keeps the screen's state. An
+            // overlay opened in a frame covers the frame, which fills the test's room and does not wrap the screen.
+            val room = if (window != null) Modifier.fillMaxSize() else Modifier
+            PantrixWindowFrame(window, modifier = room, content = content)
         }
     }
 }

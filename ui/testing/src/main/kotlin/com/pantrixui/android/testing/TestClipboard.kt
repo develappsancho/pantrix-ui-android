@@ -61,6 +61,7 @@ public class TestClipboard(
      * None: Android's `ClipboardManager` is the system's, and a test's clipboard stands for no object of it. Asking for
      * it throws, so that nothing reads the device's clipboard through this one.
      */
+    @Deprecated("Use platform-specific extension to get platform reference")
     override val nativeClipboard: NativeClipboard
         get() = throw NotImplementedError("A test's clipboard stands for no ClipboardManager of Android's")
 }

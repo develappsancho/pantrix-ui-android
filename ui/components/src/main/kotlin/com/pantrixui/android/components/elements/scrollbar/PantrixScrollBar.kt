@@ -80,13 +80,7 @@ public fun Modifier.pantrixScrollBar(
     state: LazyListState,
     color: Color = Color.Unspecified
 ): Modifier {
-    val bar = remember(state) {
-        ScrollBar(
-            span = { state.span() },
-            scrollBy = { state.dispatchRawDelta(it) },
-            moving = { state.isScrollInProgress }
-        )
-    }
+    val bar = remember(state) { state.scrollBar() }
     val thumb = color.takeOrElse { PantrixTheme.colors.textSecondary }
     return scrollBars(down = bar, across = null, color = thumb, topRoom = 0.dp)
 }

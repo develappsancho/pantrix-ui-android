@@ -58,6 +58,17 @@ class TagRulesTest {
     }
 
     @Test
+    fun `a graph, a toolbar and a status bar are controls`() {
+        val rule = UntaggedControl()
+        assertEquals(1, rule.lint("fun f() { PantrixGraph(nodes = cards, links = links) { Card(it) } }").size)
+        assertEquals(0, rule.lint("fun f() { PantrixGraph(cards, links, tagKey = \"doc\") { Card(it) } }").size)
+        assertEquals(1, rule.lint("fun f() { PantrixToolbar(start = actions) }").size)
+        assertEquals(0, rule.lint("fun f() { PantrixToolbar(actions, tagKey = \"document\") }").size)
+        assertEquals(1, rule.lint("fun f() { PantrixStatusBar(start = { text(\"caret\", caret) }) }").size)
+        assertEquals(0, rule.lint("fun f() { PantrixStatusBar(start = { }, tagKey = \"document\") }").size)
+    }
+
+    @Test
     fun `it looks at the controls it is told of`() {
         val told = UntaggedControl(TestConfig("components" to listOf("AppButton")))
         assertEquals(1, told.lint("fun f() { AppButton(onClick = {}) }").size)

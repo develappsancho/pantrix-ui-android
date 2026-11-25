@@ -49,6 +49,8 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -146,12 +148,15 @@ public class SegmentOption<out T>(
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
  * @param colors this control's own colours: the ones it sets, with the theme's for the rest. A disabled control's
  *   track and a segment that cannot be chosen keep the theme's.
+ * @param labelStyle the type the labels are set in: the theme's `label` unless given. A label set larger than the
+ *   track makes it taller, as a large font scale does.
+ * @param contentDescription what a screen reader calls the group of segments, as a radio group is called by what it
+ *   chooses: `Indentation`. Where words beside the control say it, the same words; null for a group heard by its
+ *   segments alone.
  * @param tagKey the control's automation key: the control is `SegmentButton_<tagKey>`, and its segments are named
  *   inside it, `SegmentButton_<tagKey>.Segment_<key>`, so that two controls with the same options are told apart. A
  *   choice is reported as a `SegmentButton` event, `select`, which carries the segment's key, or its place without one,
  *   and never its label.
- * @param labelStyle the type the labels are set in: the theme's `label` unless given. A label set larger than the
- *   track makes it taller, as a large font scale does.
  */
 @PantrixComponent(
     name = "SegmentButton",
@@ -225,8 +230,9 @@ public fun <T> PantrixSegmentButton(
     fullWidth: Boolean = true,
     style: SegmentButtonStyle? = null,
     colors: SegmentButtonColors? = null,
-    tagKey: String? = null,
-    labelStyle: TextStyle = PantrixTheme.typography.label
+    labelStyle: TextStyle = PantrixTheme.typography.label,
+    contentDescription: String? = null,
+    tagKey: String? = null
 ) {
     if (options.isEmpty()) return
     val resolved = PantrixTheme.style(SegmentButtonStyle, style)
@@ -287,7 +293,10 @@ public fun <T> PantrixSegmentButton(
             .padding(resolved.trackPadding)
             // After the padding, so that the pill is drawn where the segments are placed.
             .pill(slide, chosen, pill, own.pill)
-            .selectableGroup(),
+            .selectableGroup()
+            .thenIf(contentDescription != null) {
+                semantics { this.contentDescription = contentDescription.orEmpty() }
+            },
         measurePolicy = remember(fullWidth, resolved, slide) { SegmentsMeasurePolicy(fullWidth, resolved, slide) }
     )
 }

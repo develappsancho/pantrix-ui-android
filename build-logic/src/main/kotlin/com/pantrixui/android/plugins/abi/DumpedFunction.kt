@@ -37,23 +37,46 @@ internal fun functionsOf(dump: String): List<DumpedFunction> {
         if (" synthetic " in line || name.endsWith("\$default")) return@forEach
         val parameters = descriptors(function.groupValues[2])
         val given = parameters.indexOf(COMPOSER).takeIf { it >= 0 }?.let { parameters.take(it) } ?: parameters
-        functions += DumpedFunction(checkNotNull(owner) { "a function outside a class: $line" }, name, given)
+        // A function that takes a value class carries a hash of those parameters after its name: `PantrixLink-NpZTi58`.
+        val owner = checkNotNull(owner) { "a function outside a class: $line" }
+        functions += DumpedFunction(owner, name.substringBefore('-'), given)
     }
     return functions
 }
 
 /**
- * The functions of [before] that no function of [after] starts with the parameters of, by class and name: a call to
- * one of them that gives its arguments by position no longer compiles, or calls something else.
+ * The functions of [before] that a call written against them no longer reaches in [after], by class and name: no
+ * function there starts with their parameters, or takes them with more right before its `tagKey`, where [tags] says
+ * it has one. A parameter added at the end, or before a `tagKey`, keeps a call that gives its arguments by position
+ * working, but for the key itself, which a call names; one put in among the others, taken away, or changed in its
+ * type breaks it, and so does a function taken away.
  */
 internal fun brokenCalls(
     before: List<DumpedFunction>,
-    after: List<DumpedFunction>
+    after: List<DumpedFunction>,
+    tags: TagPlaces = TagPlaces.NONE
 ): List<DumpedFunction> {
     val now = after.groupBy { it.owner to it.name }
     return before.filter { old ->
-        now[old.owner to old.name].orEmpty().none { new -> new.parameters.take(old.parameters.size) == old.parameters }
+        now[old.owner to old.name].orEmpty().none { new ->
+            new.parameters.take(old.parameters.size) == old.parameters ||
+                tags.of(new).any { tag -> new.addsBefore(tag, old) }
+        }
     }
+}
+
+/**
+ * Whether this function takes [old]'s parameters with more put in right before the `tagKey` it takes at [tag]: what
+ * comes before them and what comes from the key on are [old]'s.
+ */
+private fun DumpedFunction.addsBefore(
+    tag: Int,
+    old: DumpedFunction
+): Boolean {
+    val added = parameters.size - old.parameters.size
+    if (added <= 0 || tag < added) return false
+    val from = tag - added
+    return parameters.take(from) == old.parameters.take(from) && parameters.drop(tag) == old.parameters.drop(from)
 }
 
 /** The descriptors of a list of JVM parameters, `ILjava/lang/String;[J` as `I`, `Ljava/lang/String;` and `[J`. */

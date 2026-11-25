@@ -102,6 +102,8 @@ import com.pantrixui.android.components.elements.filedrop.orTheme
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
 import com.pantrixui.android.components.elements.image.PantrixImage
+import com.pantrixui.android.components.elements.keycaps.KeycapsSize
+import com.pantrixui.android.components.elements.keycaps.PantrixKeycaps
 import com.pantrixui.android.components.elements.link.PantrixLink
 import com.pantrixui.android.components.elements.radiobutton.PantrixRadioButton
 import com.pantrixui.android.components.elements.radiobutton.PantrixRadioGroup
@@ -114,6 +116,16 @@ import com.pantrixui.android.components.elements.spinner.PantrixSpinner
 import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
+import com.pantrixui.android.components.inputs.autoresizetextfield.PantrixAutoResizeTextField
+import com.pantrixui.android.components.inputs.filledautoresizetextfield.PantrixFilledAutoResizeTextField
+import com.pantrixui.android.components.inputs.filledsecuretextfield.PantrixFilledSecureTextField
+import com.pantrixui.android.components.inputs.filledtextarea.PantrixFilledTextArea
+import com.pantrixui.android.components.inputs.filledtextfield.FilledTextFieldStyle
+import com.pantrixui.android.components.inputs.filledtextfield.PantrixFilledTextField
+import com.pantrixui.android.components.inputs.securetextfield.PantrixSecureTextField
+import com.pantrixui.android.components.inputs.textarea.PantrixTextArea
+import com.pantrixui.android.components.inputs.textfield.PantrixTextField
+import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
 import com.pantrixui.android.foundation.adaptive.FoldOrientation
 import com.pantrixui.android.foundation.adaptive.PantrixBreakpoints
 import com.pantrixui.android.foundation.adaptive.PantrixWindow
@@ -435,6 +447,33 @@ internal fun BadgeScene() {
             PantrixBadge(count = BADGE_COUNT, style = BADGE_LARGE)
             PantrixBadge(count = BADGE_MANY, style = BADGE_LARGE)
             PantrixBadge(style = BADGE_LARGE)
+        }
+    }
+}
+
+/**
+ * Shortcuts of two, three and four keys at the end of a row, as Android writes them; then the small caps in a sentence,
+ * on the line of its words.
+ */
+@Composable
+internal fun KeycapsScene() {
+    ScreenshotFrame {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PantrixKeycaps(shortcut = PantrixShortcut(Key.K, ctrl = true))
+            PantrixKeycaps(shortcut = PantrixShortcut(Key.C, ctrl = true, shift = true))
+            PantrixKeycaps(shortcut = PantrixShortcut(Key.F, ctrl = true, shift = true, alt = true))
+        }
+        Row {
+            PantrixText(text = "or press ", modifier = Modifier.alignByBaseline())
+            PantrixKeycaps(
+                shortcut = PantrixShortcut(Key.V, ctrl = true),
+                modifier = Modifier.alignByBaseline(),
+                size = KeycapsSize.Small
+            )
+            PantrixText(text = " anywhere", modifier = Modifier.alignByBaseline())
         }
     }
 }
@@ -928,6 +967,633 @@ private fun rememberCheckerboard(
     }
 }
 
+/**
+ * Text fields on the page: empty under its label with a placeholder, filled with an icon and a clear button, in error,
+ * of several lines with a count, a search field named by its description and as wide as its style makes it, disabled,
+ * read-only, and one that holds its text as a `String` and shows it as a password's dots.
+ */
+@Composable
+internal fun TextFieldScene() {
+    PageFrame {
+        PantrixTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Email",
+            placeholder = "name@example.com"
+        )
+        PantrixTextField(
+            state = rememberTextFieldState("Ada Lovelace"),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Name",
+            supportingText = "As it is on your card",
+            leadingIcon = { TextFieldIcon(PantrixIcons.Person) },
+            showClearButton = true
+        )
+        PantrixTextField(
+            state = rememberTextFieldState("ada@"),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Email",
+            supportingText = "Enter a valid email",
+            error = true
+        )
+        PantrixTextField(
+            state = rememberTextFieldState(TEXT_FIELD_NOTE),
+            modifier = Modifier.fillMaxWidth(),
+            label = "About you",
+            supportingText = "Shown on your profile",
+            maxLength = TEXT_FIELD_NOTE_LIMIT,
+            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3)
+        )
+        PantrixTextField(
+            state = rememberTextFieldState(),
+            placeholder = "Search orders",
+            leadingIcon = { TextFieldIcon(PantrixIcons.Search) },
+            contentDescription = "Search orders"
+        )
+        TextFieldsThatAreNotTypedInto()
+        PantrixTextField(
+            value = "correct horse",
+            onValueChange = {},
+            modifier = Modifier.fillMaxWidth(),
+            label = "Password",
+            supportingText = "Held as a String, shown as dots",
+            visualTransformation = PasswordVisualTransformation()
+        )
+    }
+}
+
+/** A disabled text field and a read-only one, for [TextFieldScene]. */
+@Composable
+private fun TextFieldsThatAreNotTypedInto() {
+    PantrixTextField(
+        state = rememberTextFieldState("Pantrix Ltd"),
+        modifier = Modifier.fillMaxWidth(),
+        enabled = false,
+        label = "Disabled",
+        supportingText = "Its label and its help are disabled with it"
+    )
+    PantrixTextField(
+        state = rememberTextFieldState("ORD-2026-0914"),
+        modifier = Modifier.fillMaxWidth(),
+        readOnly = true,
+        label = "Read-only"
+    )
+}
+
+/**
+ * Filled text fields on the page, none of them with the focus: empty with its label at rest in the text's place,
+ * holding a text under its label, in error with a text and without one, disabled, with an icon and a clear button,
+ * and with no label; then a box of several lines at rest, and one whose text runs past its lines and shows the bar.
+ */
+@Composable
+internal fun FilledTextFieldScene() {
+    PageFrame {
+        PantrixFilledTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Label"
+        )
+        PantrixFilledTextField(
+            state = rememberTextFieldState("Input text"),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Label"
+        )
+        PantrixFilledTextField(
+            state = rememberTextFieldState("ada@"),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Email",
+            supportingText = "Enter a valid email",
+            error = true
+        )
+        PantrixFilledTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Label",
+            error = true
+        )
+        PantrixFilledTextField(
+            state = rememberTextFieldState("Input text"),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = false,
+            label = "Disabled"
+        )
+        FilledTextFieldsWithSlotsAndLines()
+    }
+}
+
+/** The filled text fields with an icon, with no label and of several lines, for [FilledTextFieldScene]. */
+@Composable
+private fun FilledTextFieldsWithSlotsAndLines() {
+    PantrixFilledTextField(
+        state = rememberTextFieldState("Ada Lovelace"),
+        modifier = Modifier.fillMaxWidth(),
+        label = "Name",
+        leadingIcon = { FilledTextFieldIcon(PantrixIcons.Person) },
+        showClearButton = true
+    )
+    PantrixFilledTextField(
+        state = rememberTextFieldState(),
+        placeholder = "Search orders",
+        leadingIcon = { FilledTextFieldIcon(PantrixIcons.Search) },
+        contentDescription = "Search orders"
+    )
+    PantrixFilledTextField(
+        state = rememberTextFieldState(),
+        modifier = Modifier.fillMaxWidth(),
+        label = "Label",
+        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 3)
+    )
+    PantrixFilledTextField(
+        state = rememberTextFieldState(FILLED_TEXT_FIELD_NOTE),
+        modifier = Modifier.fillMaxWidth(),
+        label = "About you",
+        supportingText = "Shown on your profile",
+        maxLength = FILLED_TEXT_FIELD_NOTE_LIMIT,
+        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 3)
+    )
+}
+
+/**
+ * Secure text fields on the page, each with the button that shows its text unless it says otherwise: empty under its
+ * label with a placeholder, holding a password as dots, in error, with a clear button and an icon of the caller's
+ * beside the button, a PIN that has no button and counts its digits, disabled, read-only, and one whose caller shows
+ * the text itself.
+ */
+@Composable
+internal fun SecureTextFieldScene() {
+    PageFrame {
+        PantrixSecureTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Password",
+            placeholder = "At least 8 characters"
+        )
+        PantrixSecureTextField(
+            state = rememberTextFieldState(SECURE_PASSWORD),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Password",
+            supportingText = "Drawn as dots, kept as typed"
+        )
+        PantrixSecureTextField(
+            state = rememberTextFieldState("horse"),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Password",
+            supportingText = "Use at least 8 characters",
+            error = true
+        )
+        PantrixSecureTextField(
+            state = rememberTextFieldState("123"),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Security code",
+            trailingIcon = { TextFieldIcon(PantrixIcons.Info) },
+            showClearButton = true
+        )
+        PantrixSecureTextField(
+            state = rememberTextFieldState("1234"),
+            modifier = Modifier.fillMaxWidth(),
+            label = "PIN",
+            showRevealButton = false,
+            maxLength = SECURE_PIN_LENGTH,
+            textObfuscationMode = TextObfuscationMode.Hidden
+        )
+        SecureTextFieldsThatAreNotTypedInto()
+        PantrixSecureTextField(
+            state = rememberTextFieldState(SECURE_PASSWORD),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Shown by its caller",
+            showRevealButton = false,
+            textObfuscationMode = TextObfuscationMode.Visible
+        )
+    }
+}
+
+/** A disabled secure text field, which has no button, and a read-only one, which has, for [SecureTextFieldScene]. */
+@Composable
+private fun SecureTextFieldsThatAreNotTypedInto() {
+    PantrixSecureTextField(
+        state = rememberTextFieldState(SECURE_PASSWORD),
+        modifier = Modifier.fillMaxWidth(),
+        enabled = false,
+        label = "Disabled",
+        supportingText = "It has no button to show its text"
+    )
+    PantrixSecureTextField(
+        state = rememberTextFieldState(SECURE_PASSWORD),
+        modifier = Modifier.fillMaxWidth(),
+        readOnly = true,
+        label = "Read-only"
+    )
+}
+
+/**
+ * Filled secure text fields on the page, none of them with the focus: empty with its label at rest in the text's
+ * place, holding a password as dots under its label, in error, with a clear button and an icon of the caller's beside
+ * the button that shows the text, a PIN that has no button and counts its digits, and disabled.
+ */
+@Composable
+internal fun FilledSecureTextFieldScene() {
+    PageFrame {
+        PantrixFilledSecureTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Password"
+        )
+        PantrixFilledSecureTextField(
+            state = rememberTextFieldState(SECURE_PASSWORD),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Password",
+            supportingText = "Drawn as dots, kept as typed"
+        )
+        PantrixFilledSecureTextField(
+            state = rememberTextFieldState("horse"),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Password",
+            supportingText = "Use at least 8 characters",
+            error = true
+        )
+        PantrixFilledSecureTextField(
+            state = rememberTextFieldState("123"),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Security code",
+            trailingIcon = { FilledTextFieldIcon(PantrixIcons.Info) },
+            showClearButton = true
+        )
+        PantrixFilledSecureTextField(
+            state = rememberTextFieldState("1234"),
+            modifier = Modifier.fillMaxWidth(),
+            label = "PIN",
+            showRevealButton = false,
+            maxLength = SECURE_PIN_LENGTH,
+            textObfuscationMode = TextObfuscationMode.Hidden
+        )
+        PantrixFilledSecureTextField(
+            state = rememberTextFieldState(SECURE_PASSWORD),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = false,
+            label = "Disabled"
+        )
+    }
+}
+
+/**
+ * Text fields that shrink their text, on the page and as wide as it: an amount at its size, the same box around an
+ * amount too long for it, which is drawn smaller, a number too long for the smallest size, which scrolls, a
+ * placeholder too long for the box, drawn smaller as a text would be, a number in the body's style between a slot
+ * and a clear button, an amount in error, and one that is disabled.
+ */
+@Composable
+internal fun AutoResizeTextFieldScene() {
+    val large = PantrixTheme.typography.headline
+    PageFrame {
+        PantrixAutoResizeTextField(
+            state = rememberTextFieldState(FIT_AMOUNT),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Amount",
+            trailingIcon = { PantrixText(text = FIT_CURRENCY) },
+            textStyle = large
+        )
+        PantrixAutoResizeTextField(
+            state = rememberTextFieldState(FIT_LONG_AMOUNT),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Amount",
+            supportingText = "The same box, and a text drawn smaller",
+            trailingIcon = { PantrixText(text = FIT_CURRENCY) },
+            textStyle = large
+        )
+        PantrixAutoResizeTextField(
+            state = rememberTextFieldState(FIT_LONGEST),
+            modifier = Modifier.fillMaxWidth(),
+            label = "At its smallest",
+            supportingText = "It scrolls from here",
+            textStyle = large
+        )
+        PantrixAutoResizeTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Reference",
+            placeholder = "The code on your receipt",
+            textStyle = large
+        )
+        PantrixAutoResizeTextField(
+            state = rememberTextFieldState(FIT_IBAN),
+            modifier = Modifier.fillMaxWidth(),
+            label = "IBAN",
+            leadingIcon = { TextFieldIcon(PantrixIcons.Info) },
+            showClearButton = true,
+            maxLength = FIT_IBAN.length
+        )
+        AutoResizeTextFieldsThatAreNotTypedInto()
+    }
+}
+
+/** A text field that shrinks its text in error, and a disabled one, for [AutoResizeTextFieldScene]. */
+@Composable
+private fun AutoResizeTextFieldsThatAreNotTypedInto() {
+    val large = PantrixTheme.typography.headline
+    PantrixAutoResizeTextField(
+        state = rememberTextFieldState(FIT_LONG_AMOUNT),
+        modifier = Modifier.fillMaxWidth(),
+        label = "Amount",
+        supportingText = "More than the account holds",
+        error = true,
+        textStyle = large
+    )
+    PantrixAutoResizeTextField(
+        state = rememberTextFieldState(FIT_LONG_AMOUNT),
+        modifier = Modifier.fillMaxWidth(),
+        enabled = false,
+        label = "Disabled",
+        textStyle = large
+    )
+}
+
+/**
+ * Filled text fields that shrink their text, on the page, none of them with the focus: empty, its label at rest in
+ * the middle of a box that a large style makes taller, an amount at its size under its label, the same box around an
+ * amount too long for it, a number too long for the smallest size, a number in the field's own style between a slot
+ * and a clear button, an amount in error, and one that is disabled.
+ */
+@Composable
+internal fun FilledAutoResizeTextFieldScene() {
+    val large = PantrixTheme.typography.headline
+    PageFrame {
+        PantrixFilledAutoResizeTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Amount",
+            textStyle = large
+        )
+        PantrixFilledAutoResizeTextField(
+            state = rememberTextFieldState(FIT_AMOUNT),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Amount",
+            trailingIcon = { PantrixText(text = FIT_CURRENCY) },
+            textStyle = large
+        )
+        PantrixFilledAutoResizeTextField(
+            state = rememberTextFieldState(FIT_LONG_AMOUNT),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Amount",
+            supportingText = "The same box, and a text drawn smaller",
+            trailingIcon = { PantrixText(text = FIT_CURRENCY) },
+            textStyle = large
+        )
+        PantrixFilledAutoResizeTextField(
+            state = rememberTextFieldState(FIT_LONGEST),
+            modifier = Modifier.fillMaxWidth(),
+            label = "At its smallest",
+            supportingText = "It scrolls from here",
+            textStyle = large
+        )
+        PantrixFilledAutoResizeTextField(
+            state = rememberTextFieldState(FIT_IBAN),
+            modifier = Modifier.fillMaxWidth(),
+            label = "IBAN",
+            leadingIcon = { FilledTextFieldIcon(PantrixIcons.Info) },
+            showClearButton = true,
+            maxLength = FIT_IBAN.length
+        )
+        FilledAutoResizeTextFieldsThatAreNotTypedInto()
+    }
+}
+
+/** A filled text field that shrinks its text in error, and a disabled one, for [FilledAutoResizeTextFieldScene]. */
+@Composable
+private fun FilledAutoResizeTextFieldsThatAreNotTypedInto() {
+    val large = PantrixTheme.typography.headline
+    PantrixFilledAutoResizeTextField(
+        state = rememberTextFieldState(FIT_LONG_AMOUNT),
+        modifier = Modifier.fillMaxWidth(),
+        label = "Amount",
+        supportingText = "More than the account holds",
+        error = true,
+        textStyle = large
+    )
+    PantrixFilledAutoResizeTextField(
+        state = rememberTextFieldState(FIT_LONG_AMOUNT),
+        modifier = Modifier.fillMaxWidth(),
+        enabled = false,
+        label = "Disabled",
+        textStyle = large
+    )
+}
+
+/**
+ * Text fields that shrink a text of several lines, on the page and as wide as it: a note at its size in a box that
+ * grew to hold its two lines, the same style around a note too long for the box's three lines, which is set smaller
+ * with its lines as much closer, a placeholder too long for a box of three lines, set as a text would be, and a note
+ * too long for the smallest size, which scrolls.
+ */
+@Composable
+internal fun AutoResizeTextFieldLinesScene() {
+    val title = PantrixTheme.typography.title
+    PageFrame {
+        PantrixAutoResizeTextField(
+            state = rememberTextFieldState(FIT_NOTE),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Note",
+            supportingText = "At its size, on the lines it takes",
+            textStyle = title,
+            lineLimits = FIT_UP_TO_THREE_LINES
+        )
+        PantrixAutoResizeTextField(
+            state = rememberTextFieldState(FILLED_TEXT_FIELD_NOTE),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Note",
+            supportingText = "As tall as three lines, and a text set smaller",
+            textStyle = title,
+            lineLimits = FIT_UP_TO_THREE_LINES
+        )
+        PantrixAutoResizeTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Message",
+            placeholder = FILLED_TEXT_FIELD_NOTE,
+            textStyle = title,
+            lineLimits = FIT_THREE_LINES
+        )
+        PantrixAutoResizeTextField(
+            state = rememberTextFieldState(FILLED_TEXT_FIELD_NOTE),
+            modifier = Modifier.fillMaxWidth(),
+            label = "At its smallest",
+            supportingText = "It scrolls from here",
+            lineLimits = FIT_TWO_LINES
+        )
+    }
+}
+
+/**
+ * Filled text fields that shrink a text of several lines, on the page, none of them with the focus: a note at its
+ * size under its label, in a box that grew to hold its two lines, the same style around a note too long for the
+ * box's three lines, which is set smaller, a placeholder too long for a box of three lines with no label, and a note
+ * too long for the smallest size, which scrolls and shows how far.
+ */
+@Composable
+internal fun FilledAutoResizeTextFieldLinesScene() {
+    val title = PantrixTheme.typography.title
+    PageFrame {
+        PantrixFilledAutoResizeTextField(
+            state = rememberTextFieldState(FIT_NOTE),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Note",
+            supportingText = "At its size, on the lines it takes",
+            textStyle = title,
+            lineLimits = FIT_UP_TO_THREE_LINES
+        )
+        PantrixFilledAutoResizeTextField(
+            state = rememberTextFieldState(FILLED_TEXT_FIELD_NOTE),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Note",
+            supportingText = "As tall as three lines, and a text set smaller",
+            textStyle = title,
+            lineLimits = FIT_UP_TO_THREE_LINES
+        )
+        PantrixFilledAutoResizeTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = FILLED_TEXT_FIELD_NOTE,
+            textStyle = title,
+            lineLimits = FIT_THREE_LINES
+        )
+        PantrixFilledAutoResizeTextField(
+            state = rememberTextFieldState(FILLED_TEXT_FIELD_NOTE),
+            modifier = Modifier.fillMaxWidth(),
+            label = "At its smallest",
+            supportingText = "It scrolls from here, and shows how far",
+            lineLimits = FIT_TWO_LINES
+        )
+    }
+}
+
+/**
+ * Text areas on the page, none of them with the focus: empty under its label at its three least lines, holding a
+ * comment with its count, an icon and a clear button at the first line, past its soft limit with the count in words,
+ * one whose text runs past its most lines and shows the bar, disabled, and read-only.
+ */
+@Composable
+internal fun TextAreaScene() {
+    PageFrame {
+        PantrixTextArea(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Comment",
+            placeholder = "What did you think of it?"
+        )
+        PantrixTextArea(
+            state = rememberTextFieldState(TEXT_AREA_COMMENT),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Comment",
+            supportingText = "Seen by the whole team",
+            leadingIcon = { TextFieldIcon(PantrixIcons.Person) },
+            showClearButton = true,
+            maxLength = TEXT_AREA_LIMIT
+        )
+        PantrixTextArea(
+            state = rememberTextFieldState(TEXT_AREA_TOO_LONG),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Summary",
+            minLines = 2,
+            maxLength = TEXT_AREA_SHORT_LIMIT
+        )
+        PantrixTextArea(
+            state = rememberTextFieldState(TEXT_AREA_LINES),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Notes",
+            maxLines = 3
+        )
+        TextAreasThatAreNotTypedInto()
+    }
+}
+
+/** A disabled text area and a read-only one, for [TextAreaScene]. */
+@Composable
+private fun TextAreasThatAreNotTypedInto() {
+    PantrixTextArea(
+        state = rememberTextFieldState(TEXT_AREA_KEPT),
+        modifier = Modifier.fillMaxWidth(),
+        enabled = false,
+        label = "Disabled",
+        minLines = 2
+    )
+    PantrixTextArea(
+        state = rememberTextFieldState(TEXT_AREA_KEPT),
+        modifier = Modifier.fillMaxWidth(),
+        readOnly = true,
+        label = "Read-only",
+        minLines = 2
+    )
+}
+
+/**
+ * Filled text areas on the page, none of them with the focus: empty with its label at rest in the first line's place,
+ * holding a comment under its label with its count, an icon and a clear button at the first line, past its soft limit
+ * with the count in words, one whose text runs past its most lines and shows the bar, disabled, and read-only.
+ */
+@Composable
+internal fun FilledTextAreaScene() {
+    PageFrame {
+        PantrixFilledTextArea(state = rememberTextFieldState(), modifier = Modifier.fillMaxWidth(), label = "Comment")
+        PantrixFilledTextArea(
+            state = rememberTextFieldState(TEXT_AREA_COMMENT),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Comment",
+            supportingText = "Seen by the whole team",
+            leadingIcon = { FilledTextFieldIcon(PantrixIcons.Person) },
+            showClearButton = true,
+            maxLength = TEXT_AREA_LIMIT
+        )
+        PantrixFilledTextArea(
+            state = rememberTextFieldState(TEXT_AREA_TOO_LONG),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Summary",
+            minLines = 2,
+            maxLength = TEXT_AREA_SHORT_LIMIT
+        )
+        PantrixFilledTextArea(
+            state = rememberTextFieldState(TEXT_AREA_LINES),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Notes",
+            maxLines = 3
+        )
+        FilledTextAreasThatAreNotTypedInto()
+    }
+}
+
+/** A disabled filled text area and a read-only one, for [FilledTextAreaScene]. */
+@Composable
+private fun FilledTextAreasThatAreNotTypedInto() {
+    PantrixFilledTextArea(
+        state = rememberTextFieldState(TEXT_AREA_KEPT),
+        modifier = Modifier.fillMaxWidth(),
+        enabled = false,
+        label = "Disabled",
+        minLines = 2
+    )
+    PantrixFilledTextArea(
+        state = rememberTextFieldState(TEXT_AREA_KEPT),
+        modifier = Modifier.fillMaxWidth(),
+        readOnly = true,
+        label = "Read-only",
+        minLines = 2
+    )
+}
+
+/** An icon at the size a filled text field's slot is made for. */
+@Composable
+private fun FilledTextFieldIcon(icon: ImageVector) {
+    PantrixIcon(
+        imageVector = icon,
+        contentDescription = null,
+        size = PantrixTheme.style(FilledTextFieldStyle).iconSize
+    )
+}
+
+/** An icon at the size a text field's slot is made for. */
+@Composable
+private fun TextFieldIcon(icon: ImageVector) {
+    PantrixIcon(imageVector = icon, contentDescription = null, size = PantrixTheme.style(TextFieldStyle).iconSize)
+}
+
 private val FRAME_WIDTH = 360.dp
 
 private val IMAGE_SIZE = 48.dp
@@ -975,7 +1641,17 @@ private val ICONS = listOf(
     PantrixIcons.Upload,
     PantrixIcons.File,
     PantrixIcons.Image,
-    PantrixIcons.ExternalLink
+    PantrixIcons.ExternalLink,
+    PantrixIcons.FitScreen,
+    PantrixIcons.ChevronUp,
+    PantrixIcons.Code,
+    PantrixIcons.Settings,
+    PantrixIcons.Sun,
+    PantrixIcons.Moon,
+    PantrixIcons.Clipboard,
+    PantrixIcons.History,
+    PantrixIcons.Delete,
+    PantrixIcons.Share
 )
 
 /** A pair of initials for each tone, with the marks Turkish writes above and under its letters among them. */
@@ -1060,10 +1736,49 @@ private val RADIO_SIZES = listOf("XS", "S", "M", "L", "XL", "XXL").map { size ->
 
 private val RADIO_PAYMENTS = listOf(RadioOption("card", "Card"), RadioOption("transfer", "Bank transfer"))
 
+/** The text field scene's note, long enough to run on to a second line, and the limit its count runs to. */
+private const val TEXT_FIELD_NOTE = "Mathematician, and the author of the first program written for a machine."
+private const val TEXT_FIELD_NOTE_LIMIT = 120
+
 /** The filled text field scene's note, which runs past the three lines of its box, and the limit its count runs to. */
 private const val FILLED_TEXT_FIELD_NOTE =
     "Mathematician, and the author of the first program written for a machine: a way to compute the numbers of " +
         "Bernoulli on the engine that Charles Babbage designed and never finished building."
+private const val FILLED_TEXT_FIELD_NOTE_LIMIT = 280
+
+/**
+ * The text areas' scenes: a comment and the limit its count runs to, a summary past its shorter limit by twelve, notes
+ * that run past three lines, and what a disabled and a read-only area hold.
+ */
+private const val TEXT_AREA_COMMENT = "The new checkout reads well. Could the total stay in view while it scrolls?"
+private const val TEXT_AREA_LIMIT = 500
+private const val TEXT_AREA_TOO_LONG = "Ships in two days, and the box is recyclable."
+private const val TEXT_AREA_SHORT_LIMIT = 33
+private const val TEXT_AREA_LINES = "Call before noon\nLeave it with the porter\nThe lift is out on Fridays\nRing twice"
+private const val TEXT_AREA_KEPT = "Approved by the finance team on 14 September."
+
+/** The password the secure text fields' scenes hold, and how many digits their PIN may have. */
+private const val SECURE_PASSWORD = "correct horse"
+private const val SECURE_PIN_LENGTH = 6
+
+/**
+ * What the scenes of the text fields that shrink their text hold: an amount that fits a box in the headline style,
+ * one too long for it, digits too many for the smallest size, the sign after an amount, and an IBAN.
+ */
+private const val FIT_AMOUNT = "1250"
+private const val FIT_LONG_AMOUNT = "1250000000000000,00"
+private const val FIT_LONGEST = "31415926535897932384626433832795028841971693993751058209749445923078"
+private const val FIT_CURRENCY = "TL"
+private const val FIT_IBAN = "TR330006100519786457841326"
+
+/**
+ * What the scenes of the fields that shrink a text of several lines hold: a note that takes two lines in the title
+ * style, and the lines of their boxes. The long note is the filled text field scene's.
+ */
+private const val FIT_NOTE = "Leave it with the neighbour at number 12"
+private val FIT_UP_TO_THREE_LINES = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 3)
+private val FIT_THREE_LINES = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 3)
+private val FIT_TWO_LINES = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 2)
 
 /**
  * What the scene of the text that shrinks holds: an amount that fits a line in the display style, one too long for

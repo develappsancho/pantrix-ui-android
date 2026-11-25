@@ -88,12 +88,12 @@ import com.pantrixui.android.foundation.token.style.toShape
  *   error keep the theme's.
  * @param contentDescription what a screen reader says for the checkbox: its name where it has no [label], as in a
  *   table's row, or in place of the label.
- * @param tagKey the checkbox's automation key: the row is `Checkbox_<tagKey>`. A toggle is reported as a `Checkbox`
- *   event that carries the state the box had, and never its label.
  * @param interactionSource the checkbox's interactions, hoisted. It keeps a source of its own when this is null.
  * @param controlPosition where the box stands: before the label, as a list of choices has it, or after it. After it,
  *   the box is at the end of the width the row is given, `Modifier.fillMaxWidth()` lining it up with the others, or
  *   right after the label where the row is given none; the label wraps in what the box leaves.
+ * @param tagKey the checkbox's automation key: the row is `Checkbox_<tagKey>`. A toggle is reported as a `Checkbox`
+ *   event that carries the state the box had, and never its label.
  */
 @PantrixComponent(
     name = "Checkbox",
@@ -159,9 +159,9 @@ public fun PantrixCheckbox(
     style: CheckboxStyle? = null,
     colors: CheckboxColors? = null,
     contentDescription: String? = null,
-    tagKey: String? = null,
     interactionSource: MutableInteractionSource? = null,
-    controlPosition: ControlPosition = ControlPosition.Start
+    controlPosition: ControlPosition = ControlPosition.Start,
+    tagKey: String? = null
 ) {
     PantrixTriStateCheckbox(
         state = if (checked) ToggleableState.On else ToggleableState.Off,
@@ -255,11 +255,11 @@ public fun PantrixCheckbox(
  * @param colors this checkbox's own colours: the ones it sets, with the theme's for the rest. A disabled box and one in
  *   error keep the theme's.
  * @param contentDescription what a screen reader says for the checkbox where it has no [label], or in place of it.
- * @param tagKey the checkbox's automation key: the row is `Checkbox_<tagKey>`.
  * @param interactionSource the checkbox's interactions, hoisted. It keeps a source of its own when this is null.
  * @param controlPosition where the box stands: before the label, as a list of choices has it, or after it. After it,
  *   the box is at the end of the width the row is given, `Modifier.fillMaxWidth()` lining it up with the others, or
  *   right after the label where the row is given none; the label wraps in what the box leaves.
+ * @param tagKey the checkbox's automation key: the row is `Checkbox_<tagKey>`.
  */
 @PantrixComponent(
     name = "TriStateCheckbox",
@@ -299,9 +299,9 @@ public fun PantrixTriStateCheckbox(
     style: CheckboxStyle? = null,
     colors: CheckboxColors? = null,
     contentDescription: String? = null,
-    tagKey: String? = null,
     interactionSource: MutableInteractionSource? = null,
-    controlPosition: ControlPosition = ControlPosition.Start
+    controlPosition: ControlPosition = ControlPosition.Start,
+    tagKey: String? = null
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val theme = PantrixTheme.colors

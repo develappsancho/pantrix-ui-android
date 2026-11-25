@@ -84,10 +84,10 @@ import com.pantrixui.android.foundation.token.style.toShape
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
  * @param colors this chip's own colours: the ones it sets, with the theme's for the rest. A disabled chip keeps the
  *   theme's.
- * @param tagKey the chip's automation key: the chip is `Chip_<tagKey>` and its remove button `ChipRemove_<tagKey>`.
- *   A press is reported as a `Chip` event, `click` or `remove`, which never carries the label.
  * @param interactionSource the chip's interactions, hoisted. It keeps a source of its own when this is null, and the
  *   remove button always has its own.
+ * @param tagKey the chip's automation key: the chip is `Chip_<tagKey>` and its remove button `ChipRemove_<tagKey>`.
+ *   A press is reported as a `Chip` event, `click` or `remove`, which never carries the label.
  */
 @PantrixComponent(
     name = "Chip",
@@ -157,8 +157,8 @@ public fun PantrixChip(
     enabled: Boolean = true,
     style: ChipStyle? = null,
     colors: ChipColors? = null,
-    tagKey: String? = null,
-    interactionSource: MutableInteractionSource? = null
+    interactionSource: MutableInteractionSource? = null,
+    tagKey: String? = null
 ) {
     val resolved = PantrixTheme.style(ChipStyle, style)
     val source = interactionSource ?: remember { MutableInteractionSource() }
@@ -216,9 +216,9 @@ public fun PantrixChip(
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
  * @param colors this chip's own colours: the ones it sets, with the theme's for the rest. A disabled chip keeps the
  *   theme's.
+ * @param interactionSource the chip's interactions, hoisted. It keeps a source of its own when this is null.
  * @param tagKey the chip's automation key: the chip is `Chip_<tagKey>`. A change is reported as a `Chip` event,
  *   `toggle`, which carries the value asked for and never the label.
- * @param interactionSource the chip's interactions, hoisted. It keeps a source of its own when this is null.
  */
 @Composable
 public fun PantrixChip(
@@ -230,8 +230,8 @@ public fun PantrixChip(
     enabled: Boolean = true,
     style: ChipStyle? = null,
     colors: ChipColors? = null,
-    tagKey: String? = null,
-    interactionSource: MutableInteractionSource? = null
+    interactionSource: MutableInteractionSource? = null,
+    tagKey: String? = null
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val theme = PantrixTheme.colors

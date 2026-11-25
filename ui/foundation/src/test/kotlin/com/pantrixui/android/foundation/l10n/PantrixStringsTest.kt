@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 class PantrixStringsTest {
     private companion object {
         /** How many things a pack says. A new one is added here, and to the two packs that are not English. */
-        const val FIELDS = 203
+        const val FIELDS = 220
     }
 
     @Test
@@ -817,6 +817,97 @@ class PantrixStringsTest {
         )
     }
 
+    /** What the button that fits a view's content to it is called, and where a graph's card stands, in every pack. */
+    @Test
+    fun a_fit_and_an_item_s_place_are_said_in_every_pack() {
+        val packs = listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic)
+        assertEquals(listOf("Fit to view", "Görünüme sığdır", "ملاءمة للعرض"), packs.map { it.fitToView })
+        assertEquals(listOf("2 of 4", "4 öğeden 2.", "٢ من ٤"), packs.map { it.itemPosition(2, 4) })
+    }
+
+    /** What a screen reader calls a status bar that has no name of its own, in every pack. */
+    @Test
+    fun a_status_bar_is_named_in_every_pack() {
+        val packs = listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic)
+        assertEquals(listOf("Status", "Durum", "الحالة"), packs.map { it.statusBar })
+    }
+
+    /** What a comparison of two texts says of its lines and its changes, in every pack, with its numbers in place. */
+    @Test
+    fun a_comparison_is_said_in_every_pack() {
+        val packs = listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic)
+        assertEquals(listOf("Removed, line 4", "Çıkan, satır 4", "محذوف، السطر ٤"), packs.map { it.diffRemoved(4) })
+        assertEquals(listOf("Added, line 7", "Eklenen, satır 7", "مضاف، السطر ٧"), packs.map { it.diffAdded(7) })
+        assertEquals(
+            listOf("Unchanged lines: 42", "Değişmeyen satır: 42", "أسطر دون تغيير: ٤٢"),
+            packs.map { it.diffUnchangedLines(42) }
+        )
+        assertEquals(
+            listOf("Added: 12, removed: 4", "Eklenen: 12, çıkan: 4", "المضاف: ١٢، المحذوف: ٤"),
+            packs.map { it.diffSummary(added = 12, removed = 4) }
+        )
+        assertEquals(listOf("No changes", "Değişiklik yok", "لا تغييرات"), packs.map { it.diffNoChanges })
+        assertEquals(listOf("Change", "Değişiklik", "تغيير"), packs.map { it.diffChange })
+    }
+
+    /** A day with its month's full name and no weekday, in every pack, its numbers in the pack's digits. */
+    @Test
+    fun a_full_date_is_written_in_every_pack() {
+        val packs = listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic)
+        assertEquals(
+            listOf("October 28, 2026", "28 Ekim 2026", "٢٨ أكتوبر ٢٠٢٦"),
+            packs.map { it.fullDate(day = 28, month = 10, year = 2026) }
+        )
+    }
+
+    /** Names joined as each language joins them, from none to many. */
+    @Test
+    fun names_are_joined_as_each_pack_s_language_joins_them() {
+        val packs = listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic)
+        assertEquals(listOf("", "", ""), packs.map { it.list(emptyList()) })
+        assertEquals(listOf("a", "a", "a"), packs.map { it.list(listOf("a")) })
+        assertEquals(
+            listOf("createdAt and eta", "createdAt ve eta", "createdAt وeta"),
+            packs.map {
+                it.list(listOf("createdAt", "eta"))
+            }
+        )
+        assertEquals(listOf("a, b, and c", "a, b ve c", "a، b، وc"), packs.map { it.list(listOf("a", "b", "c")) })
+    }
+
+    /** What a screen reader hears of a tab whose changes are not saved, in every pack. */
+    @Test
+    fun an_unsaved_tab_is_told_in_every_pack() {
+        assertEquals(
+            listOf("Unsaved", "Kaydedilmedi", "غير محفوظ"),
+            listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic).map { it.unsaved }
+        )
+    }
+
+    /** Names of which one is meant, joined with each language's "or", and a list that counts the names it leaves. */
+    @Test
+    fun names_are_joined_with_or_and_a_list_counts_the_names_it_does_not_say() {
+        val packs = listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic)
+        val or = ListConjunction.Or
+        assertEquals(listOf("a", "a", "a"), packs.map { it.list(listOf("a"), or) })
+        assertEquals(
+            listOf("a string or null", "a string veya null", "a string أو null"),
+            packs.map { it.list(listOf("a string", "null"), or) }
+        )
+        assertEquals(listOf("a, b, or c", "a, b veya c", "a، b أو c"), packs.map { it.list(listOf("a", "b", "c"), or) })
+        assertEquals(
+            listOf("a, b, and 3 more", "a, b ve 3 tane daha", "a، b، و٣ أخرى"),
+            packs.map { it.listWithMore(listOf("a", "b"), more = 3) }
+        )
+        assertEquals(
+            listOf("a or 12 more", "a veya 12 tane daha", "a أو ١٢ أخرى"),
+            packs.map {
+                it.listWithMore(listOf("a"), more = 12, conjunction = or)
+            }
+        )
+        assertEquals(listOf("a and b", "a ve b", "a وb"), packs.map { it.listWithMore(listOf("a", "b"), more = 0) })
+    }
+
     /**
      * A pack that names no field is English, and one that names a few is English for the rest: an app's own pack
      * goes on compiling when a component brings a new field.
@@ -845,8 +936,9 @@ class PantrixStringsTest {
             val years = setOf("digits", "monthYearTemplate", "longMonthYearTemplate")
             // Arabic writes the half of the day after the time, as English does.
             val clocks = setOf("twelveHourTemplate")
-            // A date field's pattern writes a year as YYYY in Turkish, as English does.
-            val patterns = setOf("yearLetters")
+            // A date field's pattern writes a year as YYYY in Turkish, as English does, and a list's names stand
+            // apart by the same comma.
+            val patterns = setOf("yearLetters", "listSeparator")
             val alike = years + if (pack == PantrixStrings.Turkish) sizes + patterns else clocks
             val same = fieldsOf(pack).filter { (field, words) -> english[field] == words }.keys - alike
             assertEquals(emptySet(), same, "the fields $name says in English")

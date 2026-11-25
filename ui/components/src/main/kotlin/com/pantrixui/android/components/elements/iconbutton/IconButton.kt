@@ -73,11 +73,11 @@ import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentCo
  * @param enabled whether the button can be pressed: one that cannot is drawn in the disabled colours and does nothing.
  * @param shape the button's corners: fully round unless told.
  * @param colors this call's own colours, in place of [variant]'s.
- * @param tagKey the button's automation key: the button is `IconButton_<tagKey>`, and without one a key of where it is
- *   called. Visible text is never the key.
  * @param interactionSource the button's interactions, hoisted: its focus, its hover and its presses. It keeps a source
  *   of its own when this is null.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
+ * @param tagKey the button's automation key: the button is `IconButton_<tagKey>`, and without one a key of where it is
+ *   called. Visible text is never the key.
  */
 @PantrixComponent(
     name = "IconButton",
@@ -121,9 +121,9 @@ public fun PantrixIconButton(
     enabled: Boolean = true,
     shape: Shape = PantrixTheme.shapes.full,
     colors: ButtonColors = variant.colors(),
-    tagKey: String? = null,
     interactionSource: MutableInteractionSource? = null,
-    style: ButtonStyle? = null
+    style: ButtonStyle? = null,
+    tagKey: String? = null
 ) {
     IconOnlyButton(
         imageVector = imageVector,
@@ -204,11 +204,11 @@ internal fun IconOnlyButton(
  * @param enabled whether the button can be pressed: one that cannot is drawn in the disabled colours and does nothing.
  * @param shape the button's corners: fully round unless told.
  * @param colors this call's own colours, in place of [variant]'s.
- * @param tagKey the button's automation key: the button is `IconButton_<tagKey>`, and without one a key of where it is
- *   called. Visible text is never the key.
  * @param interactionSource the button's interactions, hoisted: its focus, its hover and its presses. It keeps a source
  *   of its own when this is null.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
+ * @param tagKey the button's automation key: the button is `IconButton_<tagKey>`, and without one a key of where it is
+ *   called. Visible text is never the key.
  */
 @Composable
 public fun PantrixIconButton(
@@ -220,9 +220,9 @@ public fun PantrixIconButton(
     enabled: Boolean = true,
     shape: Shape = PantrixTheme.shapes.full,
     colors: ButtonColors = variant.colors(),
-    tagKey: String? = null,
     interactionSource: MutableInteractionSource? = null,
     style: ButtonStyle? = null,
+    tagKey: String? = null,
     content: @Composable () -> Unit
 ) {
     PantrixIconButtonLayout(

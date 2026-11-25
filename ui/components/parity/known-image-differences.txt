@@ -1,0 +1,6 @@
+# The screenshots that differ from the Android images of Pantrix UI's Compose Multiplatform library, and why
+# (docs/JETPACK_COMPOSE_LIBRARY.md, 6). A line names an image, a star standing for any run of characters, and its reason
+# after " # ".
+
+# No platform concept: a shortcut is written as Android writes it (the owner, 2026-11-05).
+PantrixKeycaps*.png # Android writes a shortcut's keys as Ctrl, Alt and Shift alone; the other scene shows Apple's marks in a row of their own too

@@ -39,6 +39,42 @@ class ComponentScreenshotTest {
     fun switch_button() = capture("PantrixSwitchButton") { SwitchButtonScene() }
 
     @Test
+    fun text_field() = capture("PantrixTextField") { TextFieldScene() }
+
+    @Test
+    fun filled_text_field() = capture("PantrixFilledTextField") { FilledTextFieldScene() }
+
+    @Test
+    fun secure_text_field() = capture("PantrixSecureTextField") { SecureTextFieldScene() }
+
+    @Test
+    fun filled_secure_text_field() = capture("PantrixFilledSecureTextField") { FilledSecureTextFieldScene() }
+
+    @Test
+    fun auto_resize_text_field() = capture("PantrixAutoResizeTextField") { AutoResizeTextFieldScene() }
+
+    @Test
+    fun filled_auto_resize_text_field() = capture("PantrixFilledAutoResizeTextField") {
+        FilledAutoResizeTextFieldScene()
+    }
+
+    @Test
+    fun auto_resize_text_field_lines() = capture("PantrixAutoResizeTextFieldLines") {
+        AutoResizeTextFieldLinesScene()
+    }
+
+    @Test
+    fun filled_auto_resize_text_field_lines() = capture("PantrixFilledAutoResizeTextFieldLines") {
+        FilledAutoResizeTextFieldLinesScene()
+    }
+
+    @Test
+    fun text_area() = capture("PantrixTextArea") { TextAreaScene() }
+
+    @Test
+    fun filled_text_area() = capture("PantrixFilledTextArea") { FilledTextAreaScene() }
+
+    @Test
     fun text() = capture("PantrixText") { TextScene() }
 
     @Test
@@ -55,6 +91,9 @@ class ComponentScreenshotTest {
 
     @Test
     fun badge() = capture("PantrixBadge") { BadgeScene() }
+
+    @Test
+    fun keycaps() = capture("PantrixKeycaps") { KeycapsScene() }
 
     @Test
     fun badged_box() = capture("PantrixBadgedBox") { BadgedBoxScene() }

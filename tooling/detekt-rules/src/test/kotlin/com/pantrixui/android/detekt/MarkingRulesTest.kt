@@ -2,6 +2,7 @@ package com.pantrixui.android.detekt
 
 import com.pantrixui.android.detekt.rules.EmptyComposableDefault
 import com.pantrixui.android.detekt.rules.SettingInStrings
+import com.pantrixui.android.detekt.rules.TagKeyLast
 import com.pantrixui.android.detekt.rules.UnmarkedComponent
 import io.gitlab.arturbosch.detekt.test.TestConfig
 import io.gitlab.arturbosch.detekt.test.lint
@@ -9,7 +10,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The rules about how a component is declared: its marks, its strings pack, the defaults of its slots. */
+/**
+ * The rules about how a component is declared: its marks, its strings pack, the defaults of its slots, where its key
+ * stands.
+ */
 class MarkingRulesTest {
     @Test
     fun `a public Pantrix composable is a component with two examples, or a part`() {
@@ -64,5 +68,96 @@ class MarkingRulesTest {
         assertEquals(0, rule.lint("@Composable fun C(content: (@Composable () -> Unit)? = null) {}").size)
         assertEquals(0, rule.lint("@Composable fun C(onClick: () -> Unit = {}) {}").size)
         assertEquals(0, rule.lint("@Composable fun C(content: @Composable () -> Unit = { Box() }) {}").size)
+    }
+
+    @Test
+    fun `a component's tagKey is followed only by the content it draws`() {
+        val rule = TagKeyLast()
+        val twoPane =
+            """
+            @Composable
+            public fun PantrixTwoPane(
+                first: @Composable () -> Unit,
+                tagKey: String? = null,
+                onFirstSizeChange: ((PaneSize) -> Unit)? = null,
+                handleColors: PaneHandleColors? = null
+            ) {}
+            """.trimIndent()
+        val finding = rule.lint(twoPane).single()
+        assertTrue("`PantrixTwoPane` is followed by `onFirstSizeChange`, `handleColors`" in finding.message)
+        val popover =
+            """
+            @Composable
+            public fun PantrixPopover(
+                expanded: Boolean,
+                tagKey: String? = null,
+                presentation: OverlayPresentation = OverlayPresentation.Popover,
+                content: @Composable ColumnScope.() -> Unit
+            ) {}
+            """.trimIndent()
+        assertTrue("followed by `presentation`:" in rule.lint(popover).single().message)
+        val item = "public class TabItem(public val key: String, public val tagKey: String? = null, public val badge: String? = null)"
+        assertEquals(1, rule.lint(item).size)
+        val action =
+            "@Composable public fun PantrixTreeView(nodes: List<TreeNode>, tagKey: String? = null, " +
+                "rowAction: ((TreeNode) -> TreeRowAction?)? = null) {}"
+        assertEquals(1, rule.lint(action).size, "a lambda that draws nothing")
+    }
+
+    @Test
+    fun `a tagKey that is last, or that one content lambda follows, is where it belongs`() {
+        val code =
+            """
+            @Composable
+            public fun PantrixButton(text: String, tagKey: String? = null) {}
+
+            @Composable
+            public fun PantrixCard(onClick: () -> Unit, tagKey: String? = null, content: @Composable () -> Unit) {}
+
+            @Composable
+            public fun PantrixAvatar(name: String, tagKey: String? = null, image: (@Composable () -> Unit)? = null) {}
+
+            @Composable
+            public fun PantrixLazyPageScaffold(title: String, tagKey: String? = null, content: LazyListScope.() -> Unit) {}
+
+            public class AccordionSection(
+                public val key: String,
+                public val tagKey: String? = null,
+                public val content: @Composable ColumnScope.() -> Unit
+            )
+            """.trimIndent()
+        assertEquals(0, TagKeyLast().lint(code).size)
+    }
+
+    @Test
+    fun `what works on a key, and what a module keeps to itself, is no component`() {
+        val code =
+            """
+            public fun pantrixTestTagOf(component: String, tagKey: String?, scope: TestScope? = null): String = ""
+
+            @Composable
+            internal fun PopoverFrame(tagKey: String?, padding: Dp) {}
+
+            internal class SlidesParts(val tagKey: String?, val overlaid: Boolean)
+
+            public class Strip internal constructor(public val tagKey: String?, public val wide: Boolean)
+
+            internal interface Field {
+                @Composable
+                fun Picker(modifier: Modifier, tagKey: String?, closes: () -> Unit)
+            }
+
+            internal object DateField : Field {
+                @Composable
+                override fun Picker(modifier: Modifier, tagKey: String?, closes: () -> Unit) {}
+            }
+
+            @Composable
+            public fun Page() {
+                @Composable
+                fun Row(tagKey: String?, wide: Boolean) {}
+            }
+            """.trimIndent()
+        assertEquals(0, TagKeyLast().lint(code).size)
     }
 }

@@ -39,7 +39,7 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
 | :--- | :--- |
 | `ui/annotations` | `com.pantrixui.android.annotations`: `@PantrixComponent`, `@PantrixExample`, `@PantrixComponentPart` |
 | `ui/foundation` | `com.pantrixui.android.foundation`: the theme and presets, the tokens, accessibility, the adaptive window, languages, the platform's services |
-| `ui/components` | `com.pantrixui.android.components`: 25 of the 102 components so far, in `elements` and `container.surface`, with what siblings share in `common`; the rest come in `inputs`, `date`, `container`, `navigation`, `overlay`, `data` and `chart`, as the design's stages bring them. `screenshots/` holds each scene's two images |
+| `ui/components` | `com.pantrixui.android.components`: 34 of the 108 components so far, in `elements`, `container.surface` and `inputs`, with what siblings share in `common`; the rest come in `date`, `container`, `navigation`, `overlay`, `data` and `chart`, as the design's stages bring them. `screenshots/` holds each scene's two images |
 | `ui/testing` | `com.pantrixui.android.testing`: helpers for an app's tests: finding by tag, `PantrixTestTheme`, doubles of the platform's services, assertions, and a test clock that announces what the test changed |
 | `ui/material3` | `com.pantrixui.android.material3`: the bridge between Pantrix's theme and Material 3's, the one module that may use Material |
 | `tooling/detekt-rules` | `com.pantrixui.android.detekt`: the rule set `PantrixUIRule`, the library's rules and the ones an app keeps |

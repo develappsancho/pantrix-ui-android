@@ -54,6 +54,14 @@ yarım kalan ya da doğrulanamayan bir şey.
         görüntüsünü bugünkü kütüphanenin aynı adlı Android görüntüsüyle (`ui/<modül>/screenshots/androidHostTest`,
         izlenen commit'ten `git show` ile) piksel piksel karşılaştırıyor; fark, `parity/known-image-differences.txt`
         gerekçesiyle söylemiyorsa düşürüyor. Aşamanın 23 sahnesinin 46 görüntüsü piksel piksel aynı, dosya yok.
+*   [ ] **Görüntü denetimi, bugünkü kütüphanede olup burada olmayan bir sahneyi görmüyor (2026-11-25).**
+    *   Nerede: `build-logic/.../parity/CheckImageParityTask.kt`.
+    *   Ne: denetim bu modülün görüntülerinden yola çıkıyor; bitmiş bir paketin bileşeninin sahnesi burada hiç yoksa
+        (0.2.1'le gelen `PantrixKeycaps`'inki yazılmasaydı) bir şey söylemiyor. Önizlemeleri `ComponentPreviewsTest`,
+        ABI'yi `checkParity` tutuyor; sahneyi tutan yok.
+    *   Öneri: denetim, izlenen commit'in Android görüntülerinden adı `Pantrix<Ad>` olup ABI dökümünde `Pantrix<Ad>`
+        fonksiyonu `parity/complete.txt`'deki bir pakette duranları da okusun; burada karşılığı olmayan her biri bir
+        bulgu olsun.
 
 ## 3. Temel
 
@@ -90,21 +98,59 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Nerede: bugünkü kütüphanenin `ui/components/src/commonTest`'i; bu projenin `ui/components/src/test`'i.
     *   Ne: 1. aşamada bugünkü kütüphanenin `common`, `container.surface` ve `elements` testlerinin hepsi geldi; birkaç
         test ise henüz yazılmamış bileşenlerle birlikte sınıyor ve dosyasının o testleri sonraya kaldı:
-        *   bütünüyle: `IntrinsicHeightTest` (liste satırı, metin alanları), `PointerOverTest` (kart, sekmeler,
-            sayfalama), `TypedTextIsNeverReportedTest` (alanlar, seçiciler, komut paleti, JSON görünümü);
-        *   `BadgeColorsTest`'in sekmedeki rozeti, `ComponentDiagnosticsTest`'in metin alanlı iki testi,
-            `ContentColorTest`'in karttaki ikonu, `EdgeOfNoWidthTest`'in metin alanı, `TextSpansTest`'in alandaki
-            vurgusu, `TextColorTest`'in dokuz testinden yedisi (kart, iskele, sekmeler, alanlar);
+        *   bütünüyle: `PointerOverTest` (kart, sekmeler, sayfalama);
+        *   `IntrinsicHeightTest`'in liste satırı; `TypedTextIsNeverReportedTest`'in tarih ve saat alanları,
+            seçicileri, komut paleti, esnek tarih seçicisi ve JSON görünümü;
+        *   `BadgeColorsTest`'in sekmedeki rozeti, `ContentColorTest`'in karttaki ikonu, `TextColorTest`'in dokuz
+            testinden beşi (kart, iskele, sekmeler);
         *   `FocusRingColorTest`'in kenar çubuğu, menü ve kendi dolgusu olan denetim testleri, `STANDING`'in kart,
             sekme ve katlanan iz örnekleri;
         *   ekran görüntülerinde `LinesOnAFillScene` (kart, sekmeler, menü).
     *   Öneri: her aşama, getirdiği bileşenlerin kullandığı bu parçaları da getirir; sonuncusu kapanınca madde kapanır.
-*   [ ] **Bileşenlerin ve `ui/testing`'in boyut bütçesi boş modülünki (2026-11-05).**
+    *   Kısmen (2026-11-25, 2. aşama): metin alanlarını bekleyen parçalar geldi: `IntrinsicHeightTest` liste satırı
+        dışında, `TypedTextIsNeverReportedTest`'in altı alanı, `ComponentDiagnosticsTest`'in iki testi,
+        `EdgeOfNoWidthTest`'in metin alanı, `TextSpansTest`'in alandaki vurgusu ve `TextColorTest`'in iki testi.
+*   [ ] **0.2.1'in 1. aşamaya getirdiği iç parçaların bir kısmı, onları kullanan bileşenlerle gelir (2026-11-25).**
+    *   Nerede: bugünkü kütüphanenin `components/common/PressReach.kt`'si; `LabelledButton`'ın ve `IconOnlyButton`'ın
+        `inner` parametresi (`elements/button`, `elements/iconbutton`).
+    *   Ne: ikisi de 1. aşamanın paketlerinde, ama onları yalnızca sonraki aşamaların bileşenleri kullanıyor:
+        `PressReach`'i durum çubuğu (3. aşama) ve basılabilen etiket (5. aşama), `inner`'ı araç çubuğu (3. aşama).
+        Kullanılmayan iç kod olarak şimdi yazılmadılar.
+    *   Öneri: 3. ve 5. aşama onları bileşenleriyle birlikte yazar; sonuncusu gelince madde kapanır.
+*   [x] **Bileşenlerin ve `ui/testing`'in boyut bütçesi boş modülünki (2026-11-05).** Kapandı (2026-11-05): sahibinin
+    kararıyla `updateBundleSize`, bileşenler 835113 bayt, `ui/testing` 34111 bayt; `e98927a`'yla girdi.
     *   Nerede: `ui/components/size-budget.txt`, `ui/testing/size-budget.txt`.
     *   Ne: `checkBundleSize` iki modülde düşüyor: bileşenler 741,3 KB (bütçe 0,8 KB), `ui/testing` 30,3 KB (0,8 KB).
         Bütçeler 12.3'te modüller boşken yazılmıştı.
     *   Öneri: `./gradlew :ui:components:updateBundleSize :ui:testing:updateBundleSize`; bütçeyi yükseltmek sahibinin
         kararı.
+*   [x] **`ui/testing` 0.2.1'le bütçesini aştı (2026-11-25).** Kapandı (2026-11-25): sahibinin kararıyla
+    `updateBundleSize`, 38285 bayt (37,4 KB); 2. aşamanın teslimine girdi.
+    *   Nerede: `ui/testing/size-budget.txt`.
+    *   Ne: `TestShareSheet` ve `SharedText` modülü 34,0 KB'a çıkardı, bütçe 33,3 KB (694 bayt fazla; ilk ölçümde 568).
+        Bugünkü kütüphane aynı ikiliyle kendi bütçesini 0.2.1'de yükseltti.
+    *   Öneri: `./gradlew :ui:testing:updateBundleSize`; bütçeyi yükseltmek sahibinin kararı.
+*   [ ] **Bugünkü kütüphanenin metin alanı testlerinden altısı Android'de tutmuyordu (2026-11-25, 2. aşamada).**
+    *   Nerede: bugünkü kütüphanenin `ui/components/src/commonTest`'i: `SecureTextFieldTest`'in iki,
+        `FilledSecureTextFieldTest`'in iki, `SecureTextFieldFormTest`'in bir testi ve `FilledTextFieldTest`'in
+        `a_large_font_scale_makes_the_box_taller_and_keeps_the_room_around_its_lines`'ı; aynı dosyada kullanılmayan
+        `ONE_INK` (`FilledAutoResizeTextFieldTest`).
+    *   Ne: ortak testler orada Android'de hiç koşmaz. Beşi Tab'la gösterme düğmesine varmayı dokunma kipindeki bir
+        pencerede bekliyor; Android'de tıklanabilir bir şey yalnızca klavye kipinde odak alır. Biri yazı ölçeğini
+        doğrusal sayıyor; Android 14'ten bu yana büyük bir boyut küçükten az büyür. Bileşen doğru, testler Android'i
+        bilmiyor. Burada ilk beşi `setKeyboardContent`'le, sonuncusu ölçeğin kendi çevirisiyle yazıldı; `ONE_INK`
+        silindi. `commonTest`'in detekt görevi olmadığından ölü sabiti orada kimse görmüyor.
+    *   Öneri: bugünkü kütüphanede `ONE_INK`'i silmek; altı testin beklentisini platformdan bağımsız yazmak (klavye
+        kipini istemek, satır yüksekliğini yoğunluktan okumak) ya da olduğu gibi bırakmak, sahibinin kararı.
+*   [x] **Bileşenler 12.4'ün 2. aşamasıyla bütçesini aştı (2026-11-25).** Kapandı (2026-11-25): sahibinin kararıyla
+    `updateBundleSize`, 1265064 bayt (1235,4 KB); 2. aşamanın teslimine girdi.
+    *   Nerede: `ui/components/size-budget.txt`.
+    *   Ne: release AAR'ı 1123,0 KB, bütçe 815,5 KB (307,4 KB fazla). 1. aşamanın sonunda 741,3 KB'tı; artışın çoğu
+        sekiz metin alanı (ortak motorları, stilleri, renkleri ve önizlemeleriyle), kalanı 0.2.1'in getirdikleri
+        (`PantrixKeycaps`, kaydırma çubuğu, `FileDrop`'un yeni sözleri). Bütçe 1. aşamada yüzde 10 payla yazılmıştı; her
+        aşama yeni bileşen getirdikçe aşılacak.
+    *   Öneri: `./gradlew :ui:components:updateBundleSize`; bütçeyi yükseltmek sahibinin kararı. Bütçenin her aşamanın
+        sonunda yeniden yazılması da bir seçenek.
 
 ## 5. Demo
 

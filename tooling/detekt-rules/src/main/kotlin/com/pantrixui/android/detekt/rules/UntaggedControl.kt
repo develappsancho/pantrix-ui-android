@@ -102,7 +102,10 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
             "PantrixDataTable",
             "PantrixCarousel",
             "PantrixListItem",
-            "PantrixCodeEditor"
+            "PantrixCodeEditor",
+            "PantrixGraph",
+            "PantrixToolbar",
+            "PantrixStatusBar"
         )
 
         /** The controls that are pressed only where an `onClick` is given: without one they are read, not pressed. */

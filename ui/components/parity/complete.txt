@@ -2,3 +2,4 @@
 com.pantrixui.android.components.common
 com.pantrixui.android.components.container.surface
 com.pantrixui.android.components.elements
+com.pantrixui.android.components.inputs

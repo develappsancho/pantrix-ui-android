@@ -19,6 +19,7 @@ com/pantrixui/android/foundation/token/style/PantrixStyleKey :: public static sy
 com/pantrixui/android/foundation/token/style/PantrixStyles :: public final fun overrideFor (* # An override is asked for with no platform
 com/pantrixui/android/foundation/a11y/PantrixPlatform # The conventions have no platform type and no isTouch: Android is used by touch
 com/pantrixui/android/foundation/a11y/PantrixPlatform$Companion # The conventions are made by of(highContrast), not forType(platform)
+com/pantrixui/android/foundation/theme/PantrixPreviewThemeKt :: public static final fun PantrixPreviewTheme (ZL* # The preview theme has no platform: Android's conventions
 com/pantrixui/android/foundation/platform/PlatformDetectionKt :: public static final fun systemPointerIsTouch (* # Always true on Android
 com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun getCommand ()Z # A shortcut leads with Ctrl, Android's key: ctrl, not command
 com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun getCtrl ()Z # A shortcut leads with Ctrl, Android's key: ctrl, not command

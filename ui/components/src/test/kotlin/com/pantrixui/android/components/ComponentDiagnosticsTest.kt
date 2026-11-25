@@ -20,6 +20,7 @@ import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.checkbox.PantrixCheckbox
 import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
+import com.pantrixui.android.components.inputs.textfield.PantrixTextField
 import com.pantrixui.android.foundation.diagnostics.PantrixCheck
 import com.pantrixui.android.foundation.diagnostics.PantrixFinding
 import com.pantrixui.android.foundation.diagnostics.PantrixFindings
@@ -38,6 +39,28 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class ComponentDiagnosticsTest {
+    @Test
+    fun controls_in_pantrix_s_own_colours_are_no_finding_in_either_mode() = runComposeUiTest {
+        val findings = PantrixFindings()
+        var dark by mutableStateOf(false)
+        setContent {
+            TestTheme(dark = dark, diagnostics = findings) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    PantrixButton(text = "Save", onClick = {}, tagKey = "save")
+                    PantrixButton(text = "Cancel", onClick = {}, variant = ButtonVariant.Outline, tagKey = "cancel")
+                    PantrixIconButton(PantrixIcons.Close, contentDescription = "Close", onClick = {}, tagKey = "close")
+                    PantrixCheckbox(checked = true, onCheckedChange = {}, label = "Remember me", tagKey = "remember")
+                    PantrixTextField(state = rememberTextFieldState(), label = "Name", tagKey = "name")
+                }
+            }
+        }
+        advanceTimeBy(LONG_ENOUGH)
+        assertEquals(emptyList(), findings.all, "light")
+        dark = true
+        advanceTimeBy(LONG_ENOUGH)
+        assertEquals(emptyList(), findings.all, "dark")
+    }
+
     @Test
     fun a_button_in_colours_that_do_not_read_is_found_by_its_tag() = runComposeUiTest {
         val findings = PantrixFindings()
@@ -69,6 +92,27 @@ class ComponentDiagnosticsTest {
         }
         advanceTimeBy(LONG_ENOUGH)
         assertEquals(emptyList(), findings.all)
+    }
+
+    @Test
+    fun an_icon_button_with_a_blank_name_and_a_field_with_no_name_at_all_are_found() = runComposeUiTest {
+        val findings = PantrixFindings()
+        setContent {
+            TestTheme(diagnostics = findings) {
+                Column {
+                    PantrixIconButton(PantrixIcons.Close, contentDescription = " ", onClick = {}, tagKey = "close")
+                    PantrixTextField(state = rememberTextFieldState(), tagKey = "query")
+                }
+            }
+        }
+        advanceTimeBy(LONG_ENOUGH)
+        assertEquals(
+            listOf(
+                listOf(PantrixCheck.MissingName, "IconButton", "IconButton_close"),
+                listOf(PantrixCheck.MissingName, "TextField", "TextField_query")
+            ),
+            findings.all.map { it.where() }
+        )
     }
 
     @Test

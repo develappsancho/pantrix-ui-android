@@ -18,6 +18,9 @@ import com.pantrixui.android.components.elements.chip.PantrixChip
 import com.pantrixui.android.components.elements.radiobutton.PantrixRadioButton
 import com.pantrixui.android.components.elements.radiobutton.RadioColors
 import com.pantrixui.android.components.elements.radiobutton.RadioStyle
+import com.pantrixui.android.components.inputs.textfield.PantrixTextField
+import com.pantrixui.android.components.inputs.textfield.TextFieldColors
+import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -47,6 +50,21 @@ class EdgeOfNoWidthTest {
             }
         }
         assertDrawnTheSameIn("Chip_kotlin")
+    }
+
+    @Test
+    fun a_text_field_s_edge_of_no_width_is_not_drawn() = runComposeUiTest {
+        setContent {
+            ColorPage(colors = TOLD_APART) {
+                PantrixTextField(
+                    state = rememberTextFieldState("Ada"),
+                    style = TextFieldStyle(borderWidth = 0.dp, focusedBorderWidth = 0.dp),
+                    colors = TextFieldColors(border = edge),
+                    tagKey = "name"
+                )
+            }
+        }
+        assertDrawnTheSameIn("TextField_name")
     }
 
     @Test

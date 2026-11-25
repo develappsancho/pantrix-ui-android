@@ -12,9 +12,11 @@ import androidx.compose.ui.platform.InspectorInfo
 import com.pantrixui.android.foundation.testing.LocalTestScope
 
 /**
- * Tells the theme's diagnostics, while they are on, what a screen reader says for [component]: a blank [name] is
- * reported as [PantrixCheck.MissingName]. A null name is no name given here, as for a picture that is only decoration
- * or a control that is named by its text, and is not reported; a control that has no other name passes a blank one.
+ * Tells the theme's diagnostics, while they are on, what a screen reader says for [component]: a [name] that stays
+ * blank for a second and a half is reported as [PantrixCheck.MissingName]. A name that comes a moment late, as one an
+ * app loads after its first frame does, is not. A null name is no name given here, as for a picture that is only
+ * decoration or a control that is named by its text, and is not reported; a control that has no other name passes a
+ * blank one.
  *
  * @param component The component's name in a finding, e.g. `IconButton`.
  * @param name What a screen reader says for it: its `contentDescription`, its `label` or its `title`.
@@ -43,7 +45,8 @@ private data class NameElement(
 
 /**
  * Holds a suspicion while the diagnostics where it stands are on and the name it is told is blank, named after the
- * nearest automation tag at it or around it.
+ * nearest automation tag at it or around it. A name that changes and stays blank keeps the suspicion it raised, so
+ * that the time it has lasted is not started again.
  */
 private class NameNode(
     private var component: String,
@@ -56,7 +59,7 @@ private class NameNode(
         private set
 
     override val reportAfterNanos: Long
-        get() = 0L
+        get() = MISSING_NAME_NANOS
 
     private var desk: DiagnosticsDesk? = null
 
@@ -82,7 +85,6 @@ private class NameNode(
     }
 
     private fun look() {
-        withdraw()
         var diagnostics = PantrixDiagnostics.Off
         var window: DiagnosticsDesk? = null
         observeReads {
@@ -90,7 +92,8 @@ private class NameNode(
             window = currentValueOf(LocalDiagnosticsDesk)
         }
         val blank = name?.isBlank() == true
-        if (!diagnostics.isOn || !blank) return
+        if (!diagnostics.isOn || !blank || window != desk) withdraw()
+        if (!diagnostics.isOn || !blank || desk != null) return
         sink = diagnostics
         desk = window?.also { it.raise(this, this) }
     }
@@ -115,3 +118,9 @@ private class NameNode(
 
     override fun boundsInWindow(): Rect? = boundsInWindowOrNull()
 }
+
+/**
+ * How long a blank name has to last before it is reported: as long as a tag two nodes carry. A name an app loads after
+ * its first frame is blank until then.
+ */
+internal const val MISSING_NAME_NANOS: Long = 1_500_000_000L

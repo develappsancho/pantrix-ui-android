@@ -39,8 +39,10 @@ Kuralları projenin kendisinindir; her değişiklik, kim yazarsa yazsın, onlara
   köprüdür, `ui/material3`; başka hiçbir modül ona dayanmaz. Demo da Material kullanmaz.
 - **Metin Pantrix'in kendi sarmalayıcılarından geçer**, `BasicText`, `BasicTextField` ya da `BasicSecureTextField`'dan
   değil. detekt'in `NoFoundationPrimitive`'i onları bildirir.
-- **Yeni bir genel parametre ya da alan en sona gider,** `tagKey`'den sonra; böylece sırayla verilen çağrılar çalışmayı
-  sürdürür.
+- **`tagKey` bir bileşenin son parametresidir.** Yeni bir genel parametre ya da alan onun hemen önüne girer; ondan sonra
+  yalnızca bileşenin çizdiği içerik lambdası gelir, onu da çağrı parantezlerinin dışına yazar. Argümanlarını sırayla
+  veren bir çağrı anahtara kadar çalışmayı sürdürür, anahtarı adıyla verir; anahtar almayan bir bildirimde yeni
+  parametre sona gelir. detekt'in `TagKeyLast`'ı son olmayan bir anahtarı bildirir.
 - **`PantrixStrings` yalnızca sözcük tutar.** Bir ayar bir bileşenin parametresidir; bir sözcük işlevi seçimi alır. Yeni
   bir alanın her yerleşik pakette, İngilizce, Türkçe ve Arapçada, sözcükleri vardır ve `PantrixStringsTest` her birinin
   ne dediğini tutar.
@@ -81,8 +83,10 @@ söyleyin.
   `--no-daemon` ile koşturun; sıcak bir daemon eski kuralları tutmasın.
 - **Genel API:** genel bir bildirim değiştiyse `./gradlew checkKotlinAbi`; `./gradlew updateKotlinAbi` yalnızca değişiklik
   isteniyorsa, yeniden yazılan `api/<modül>.api` aynı değişiklikte.
-  - `updateKotlinAbi` önce yeni bir parametrenin sona gittiğini denetler (`checkParameterOrder`): yerini aldığı dökümün
-    her fonksiyonunun parametreleriyle başlayan bir fonksiyon hâlâ vardır. İstenen bir kırılma
+  - `updateKotlinAbi` önce yeni bir parametrenin `tagKey`'in hemen önüne, anahtar almayan bir bildirimde sona gittiğini
+    denetler (`checkParameterOrder`): yerini aldığı dökümün her fonksiyonunun, parametreleriyle başlayan ya da onları
+    anahtarının hemen önünde yenileriyle birlikte alan bir karşılığı hâlâ vardır. Bir fonksiyonun anahtarını nerede
+    aldığı modülün kaynaklarından okunur, çünkü döküm parametrelerin adını yazmaz. İstenen bir kırılma
     `-Ppantrix.abi.acceptBreakingSignatures=true` ile kabul edilir.
 - **Eşitlik:** `./gradlew checkParity`. İstenen bir fark modülün `parity/known-differences.txt`'sinde nedeniyle bir satır
   alır; biten bir paket `parity/complete.txt`'de satırını alır. Token'ları aynı commit'teki tasarım sisteminin

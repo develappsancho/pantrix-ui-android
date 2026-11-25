@@ -90,10 +90,10 @@ import com.pantrixui.android.foundation.token.style.toShape
  * @param contentDescription what a screen reader hears in place of [text]; null for the label itself.
  * @param form the form the button submits: a press validates it first, and the button takes no press while it is
  *   submitting.
- * @param tagKey the button's automation key: the button is `Button_<tagKey>`, and without one a key of where it is
- *   called. Visible text is never the key.
  * @param interactionSource the button's interactions, hoisted: its focus, its hover and its presses. It keeps a source
  *   of its own when this is null.
+ * @param tagKey the button's automation key: the button is `Button_<tagKey>`, and without one a key of where it is
+ *   called. Visible text is never the key.
  */
 @PantrixComponent(
     name = "Button",
@@ -170,8 +170,8 @@ public fun PantrixButton(
     colors: ButtonColors = variant.colors(),
     contentDescription: String? = null,
     form: FormState? = null,
-    tagKey: String? = null,
-    interactionSource: MutableInteractionSource? = null
+    interactionSource: MutableInteractionSource? = null,
+    tagKey: String? = null
 ) {
     LabelledButton(
         text = text,
@@ -274,10 +274,10 @@ internal fun LabelledButton(
  * @param colors this call's own colours, in place of [variant]'s.
  * @param form the form the button submits: a press validates it first, and the button takes no press while it is
  *   submitting.
- * @param tagKey the button's automation key: the button is `Button_<tagKey>`, and without one a key of where it is
- *   called. Visible text is never the key.
  * @param interactionSource the button's interactions, hoisted: its focus, its hover and its presses. It keeps a source
  *   of its own when this is null.
+ * @param tagKey the button's automation key: the button is `Button_<tagKey>`, and without one a key of where it is
+ *   called. Visible text is never the key.
  */
 @Composable
 public fun PantrixButton(
@@ -293,8 +293,8 @@ public fun PantrixButton(
     shape: Shape = PantrixTheme.style(ButtonStyle, style).shape.toShape(),
     colors: ButtonColors = variant.colors(),
     form: FormState? = null,
-    tagKey: String? = null,
     interactionSource: MutableInteractionSource? = null,
+    tagKey: String? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     PantrixButtonLayout(

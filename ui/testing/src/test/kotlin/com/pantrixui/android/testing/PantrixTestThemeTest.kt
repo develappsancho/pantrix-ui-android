@@ -18,14 +18,20 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.pantrixui.android.foundation.a11y.PantrixPlatform
+import com.pantrixui.android.foundation.adaptive.OverlayWindow
 import com.pantrixui.android.foundation.adaptive.PantrixWindow
 import com.pantrixui.android.foundation.adaptive.WindowWidthClass
+import com.pantrixui.android.foundation.adaptive.rememberOverlayWindow
 import com.pantrixui.android.foundation.date.PantrixDate
 import com.pantrixui.android.foundation.date.rememberToday
 import com.pantrixui.android.foundation.diagnostics.LocalPantrixDiagnostics
@@ -42,8 +48,11 @@ import com.pantrixui.android.foundation.files.rememberFilePicker
 import com.pantrixui.android.foundation.files.rememberFileSaver
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.platform.ClipboardTraits
+import com.pantrixui.android.foundation.platform.LocalShareSheet
 import com.pantrixui.android.foundation.platform.PantrixClipboard
+import com.pantrixui.android.foundation.platform.ShareSheet
 import com.pantrixui.android.foundation.platform.rememberPantrixClipboard
+import com.pantrixui.android.foundation.platform.rememberShareSheet
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.pantrixTestTagOf
 import com.pantrixui.android.foundation.theme.PantrixTheme
@@ -57,6 +66,8 @@ import org.robolectric.RuntimeEnvironment
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
@@ -163,6 +174,25 @@ class PantrixTestThemeTest {
         assertEquals(1, built, "the screen was built anew")
     }
 
+    /**
+     * An overlay opened in a window given covers the room the test draws in, though the screen under it is of no
+     * size: a dialog drawn alone is drawn whole, and its buttons can be pressed.
+     */
+    @Test
+    fun an_overlay_in_a_window_given_covers_the_test_s_room() = runComposeUiTest {
+        lateinit var overlay: OverlayWindow
+        setContent {
+            PantrixTestTheme(window = PantrixWindow(DpSize(400.dp, 800.dp))) {
+                overlay = rememberOverlayWindow()
+            }
+        }
+        waitForIdle()
+        val frame = assertNotNull(overlay.frame, "the frame is placed")
+        val room = onRoot().getBoundsInRoot()
+        assertEquals(with(density) { room.width.toPx() }, frame.width, 1f, "the frame's width")
+        assertEquals(with(density) { room.height.toPx() }, frame.height, 1f, "the frame's height")
+    }
+
     /** The screen copies to the test's clipboard, and is told the clipboard's traits. */
     @Test
     fun a_copy_lands_on_the_test_s_clipboard() = runComposeUiTest {
@@ -233,6 +263,29 @@ class PantrixTestThemeTest {
         waitForIdle()
         assertSame(given, used)
         assertTrue(own is TestFileSaver, "the system's saver: $own")
+    }
+
+    /**
+     * The screen's sheet for sending a text is the theme's own, which keeps the text: no system sheet opens. A test
+     * gives its own inside, or none for a screen shown as if it had no sheet.
+     */
+    @Test
+    fun the_screen_s_share_sheet_is_the_theme_s_own_or_the_one_the_test_gives_inside_it() = runComposeUiTest {
+        val given = TestShareSheet()
+        var used: ShareSheet? = null
+        var own: ShareSheet? = null
+        var none: ShareSheet? = given
+        setContent {
+            PantrixTestTheme {
+                CompositionLocalProvider(LocalShareSheet provides given) { used = rememberShareSheet() }
+            }
+            PantrixTestTheme { own = rememberShareSheet() }
+            PantrixTestTheme { CompositionLocalProvider(LocalShareSheet provides null) { none = rememberShareSheet() } }
+        }
+        waitForIdle()
+        assertSame(given, used)
+        assertTrue(own is TestShareSheet, "the system's sheet: $own")
+        assertNull(none)
     }
 
     /** The screen reads the test's clock at its offset, and its today turns at that clock's midnight. */

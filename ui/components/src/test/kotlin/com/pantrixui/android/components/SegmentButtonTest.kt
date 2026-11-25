@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -110,6 +111,35 @@ import kotlin.test.assertTrue
 @Suppress("LargeClass") // Every behaviour of the control, its pill and its keys.
 @RunWith(RobolectricTestRunner::class)
 class SegmentButtonTest {
+    /** The group told a name is called so by a screen reader; its segments are read by their labels as before. */
+    @Test
+    fun the_group_is_called_what_it_is_told() = runComposeUiTest {
+        val options = listOf(
+            SegmentOption(2, "2 spaces", tagKey = "two"),
+            SegmentOption(4, "4 spaces", tagKey = "four")
+        )
+        setContent {
+            TestTheme {
+                Column {
+                    PantrixSegmentButton(
+                        options,
+                        selected = 2,
+                        onSelect = {},
+                        contentDescription = "Indentation",
+                        tagKey = "indent"
+                    )
+                    PantrixSegmentButton(options, selected = 2, onSelect = {}, tagKey = "plain")
+                }
+            }
+        }
+
+        fun named(tag: String) =
+            onNodeWithTag(tag).fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription)
+        assertEquals(listOf("Indentation"), named("SegmentButton_indent"))
+        assertEquals(null, named("SegmentButton_plain"), "a group told nothing")
+        onNodeWithTag("SegmentButton_indent.Segment_four").assertExists()
+    }
+
     @Test
     fun the_chosen_segment_is_a_selected_radio_button_and_the_others_are_not() = runComposeUiTest {
         setContent { TestTheme { Sort(initial = "cheapest") } }

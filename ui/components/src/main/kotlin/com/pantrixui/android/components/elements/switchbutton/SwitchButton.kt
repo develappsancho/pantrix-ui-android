@@ -106,8 +106,6 @@ import com.pantrixui.android.foundation.token.color.PantrixColors
  *   the theme's.
  * @param contentDescription what a screen reader says for the switch: its name where it has no [label], as in a row
  *   of the app's own that has the words elsewhere, or in place of the label.
- * @param tagKey the switch's automation key: the row is `SwitchButton_<tagKey>`. A change is reported as a
- *   `SwitchButton` event that carries the new value, and never its label.
  * @param interactionSource the switch's interactions, hoisted: its presses, its drags and its focus. It keeps a
  *   source of its own when this is null.
  * @param labelStyle the type the label is set in: the theme's `label` unless given. The track stands on its first line
@@ -116,6 +114,8 @@ import com.pantrixui.android.foundation.token.color.PantrixColors
  * @param controlPosition where the track stands: before the label, or after it, as a settings screen has it. After
  *   it, the track is at the end of the width the row is given, `Modifier.fillMaxWidth()` lining it up with the
  *   others, or right after the label where the row is given none; the label wraps in what the track leaves.
+ * @param tagKey the switch's automation key: the row is `SwitchButton_<tagKey>`. A change is reported as a
+ *   `SwitchButton` event that carries the new value, and never its label.
  */
 @PantrixComponent(
     name = "SwitchButton",
@@ -184,10 +184,10 @@ public fun PantrixSwitchButton(
     style: SwitchStyle? = null,
     colors: SwitchColors? = null,
     contentDescription: String? = null,
-    tagKey: String? = null,
     interactionSource: MutableInteractionSource? = null,
     labelStyle: TextStyle = PantrixTheme.typography.label,
-    controlPosition: ControlPosition = ControlPosition.Start
+    controlPosition: ControlPosition = ControlPosition.Start,
+    tagKey: String? = null
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val tag = rememberPantrixTestTag("SwitchButton", tagKey = tagKey)

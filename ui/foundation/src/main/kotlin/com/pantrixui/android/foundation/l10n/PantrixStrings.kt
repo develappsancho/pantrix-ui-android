@@ -295,6 +295,38 @@ import kotlin.math.round
  *   where its name goes: that Tab indents, and how the keyboard leaves it. [codeEditorKeys] fills it in.
  * @property paneSize What the handle between two panes is called, which a keyboard and a screen reader make the first
  *   pane larger and smaller by: wider beside the second, taller above it.
+ * @property fitToView What the button is called that shows all of what a view holds at once, as large as it fits: a
+ *   graph's, which looks at all its cards.
+ * @property itemPositionTemplate Where an item stands among those beside it, as a screen reader reads it out, with
+ *   `{position}` and `{count}` where they go: a graph's card among its siblings. [itemPosition] fills it in.
+ * @property statusBar What a screen reader calls the bar at the bottom of a window or a pane that says how things
+ *   stand, a document's lines and its position, where its caller gives it no name of its own.
+ * @property diffRemovedTemplate What a screen reader is told of a line a comparison's second text took out, with
+ *   `{line}` where its number in the first goes. [diffRemoved] fills it in.
+ * @property diffAddedTemplate What a screen reader is told of a line a comparison's second text put in, with `{line}`
+ *   where its number there goes. [diffAdded] fills it in.
+ * @property diffUnchangedLinesTemplate What a comparison's row of folded unchanged lines says, with `{count}` where how
+ *   many it holds goes. [diffUnchangedLines] fills it in.
+ * @property diffSummaryTemplate What a screen reader is told of how many lines a comparison's changes put in and took
+ *   out, with `{added}` and `{removed}` where they go. [diffSummary] fills it in.
+ * @property diffNoChanges What a comparison of two texts that are the same says over them.
+ * @property diffChange What a screen reader calls a change of a comparison, before its place among the changes as it
+ *   is gone to.
+ * @property fullDateTemplate A day written with its month's full name and no day of the week, with `{day}`, `{month}`
+ *   and `{year}`: a date a title or a card shows. [fullDate] fills it in.
+ * @property listPairTemplate Two names in a sentence, with `{first}` and `{second}`: `createdAt and eta`. [list]
+ *   fills it in.
+ * @property listSeparator What stands between the names of a longer list but the last two: the comma and its space.
+ * @property listEndTemplate The last name of a list of three or more after those before it, with `{rest}` and
+ *   `{last}`: `a, b, and c`. [list] fills it in.
+ * @property listOrPairTemplate Two names of which one is meant, with `{first}` and `{second}`: `a string or null`.
+ *   [list] fills it in with [ListConjunction.Or].
+ * @property listOrEndTemplate The last name of a list of three or more of which one is meant, after those before it,
+ *   with `{rest}` and `{last}`: `a, b, or c`. [list] fills it in with [ListConjunction.Or].
+ * @property othersTemplate The names a list does not say, counted, as the last of the list, with `{count}`: `3 more`
+ *   in `a, b, and 3 more`. [listWithMore] fills it in.
+ * @property unsaved What a screen reader hears of a tab whose document has changes that are not saved, after its
+ *   label.
  */
 @Immutable
 @Suppress("TooManyFunctions") // One function for each sentence a value is written into, and the sentences are many.
@@ -502,7 +534,24 @@ public data class PantrixStrings(
     public val caretDown: String = "Move down",
     public val codeEditor: String = "Code editor",
     public val codeEditorKeysTemplate: String = "{label}. Tab indents. Press Escape, then Tab, to leave.",
-    public val paneSize: String = "Pane size"
+    public val paneSize: String = "Pane size",
+    public val fitToView: String = "Fit to view",
+    public val itemPositionTemplate: String = "{position} of {count}",
+    public val statusBar: String = "Status",
+    public val diffRemovedTemplate: String = "Removed, line {line}",
+    public val diffAddedTemplate: String = "Added, line {line}",
+    public val diffUnchangedLinesTemplate: String = "Unchanged lines: {count}",
+    public val diffSummaryTemplate: String = "Added: {added}, removed: {removed}",
+    public val diffNoChanges: String = "No changes",
+    public val diffChange: String = "Change",
+    public val fullDateTemplate: String = "{month} {day}, {year}",
+    public val listPairTemplate: String = "{first} and {second}",
+    public val listSeparator: String = ", ",
+    public val listEndTemplate: String = "{rest}, and {last}",
+    public val listOrPairTemplate: String = "{first} or {second}",
+    public val listOrEndTemplate: String = "{rest}, or {last}",
+    public val othersTemplate: String = "{count} more",
+    public val unsaved: String = "Unsaved"
 ) {
     init {
         require(digits.length == DIGITS) { "Numbers are written with ten digits, nought to nine: \"$digits\"" }
@@ -671,6 +720,20 @@ public data class PantrixStrings(
         position: Int,
         count: Int
     ): String = matchPositionTemplate
+        .replace(POSITION_PLACEHOLDER, number(position))
+        .replace(COUNT_PLACEHOLDER, number(count))
+
+    /**
+     * `{position} of {count}` as `2 of 4`: where an item stands among those beside it, as a screen reader reads it
+     * out, a graph's card among its siblings.
+     *
+     * @param position the item's place among them, counted from one.
+     * @param count how many items stand there together.
+     */
+    public fun itemPosition(
+        position: Int,
+        count: Int
+    ): String = itemPositionTemplate
         .replace(POSITION_PLACEHOLDER, number(position))
         .replace(COUNT_PLACEHOLDER, number(count))
 
@@ -860,6 +923,42 @@ public data class PantrixStrings(
     public fun filesAdded(count: Int): String = filesAddedTemplate.replace(COUNT_PLACEHOLDER, number(count))
 
     /**
+     * `Removed, line {line}` as `Removed, line 4`: what a screen reader is told of a line a comparison took out.
+     *
+     * @param line the line's number in the text before, counted from one.
+     */
+    public fun diffRemoved(line: Int): String = diffRemovedTemplate.replace(LINE_PLACEHOLDER, number(line))
+
+    /**
+     * `Added, line {line}` as `Added, line 4`: what a screen reader is told of a line a comparison put in.
+     *
+     * @param line the line's number in the text after, counted from one.
+     */
+    public fun diffAdded(line: Int): String = diffAddedTemplate.replace(LINE_PLACEHOLDER, number(line))
+
+    /**
+     * `Unchanged lines: {count}` as `Unchanged lines: 42`: what a comparison's row of folded lines says.
+     *
+     * @param count how many lines the row holds.
+     */
+    public fun diffUnchangedLines(count: Int): String =
+        diffUnchangedLinesTemplate.replace(COUNT_PLACEHOLDER, number(count))
+
+    /**
+     * `Added: {added}, removed: {removed}` as `Added: 12, removed: 4`: how many lines a comparison's changes put in and
+     * took out, told to a screen reader.
+     *
+     * @param added how many lines the changes put in, those written otherwise among them.
+     * @param removed how many lines they took out.
+     */
+    public fun diffSummary(
+        added: Int,
+        removed: Int
+    ): String = diffSummaryTemplate
+        .replace(ADDED_PLACEHOLDER, number(added))
+        .replace(REMOVED_PLACEHOLDER, number(removed))
+
+    /**
      * `Files not accepted: {count}` as `Files not accepted: 1`: how many it did not take.
      *
      * @param count how many files it did not take.
@@ -1021,6 +1120,76 @@ public data class PantrixStrings(
         .replace(DAY_PLACEHOLDER, number(day))
         .replace(MONTH_PLACEHOLDER, longMonth(month))
         .replace(YEAR_PLACEHOLDER, number(year))
+
+    /**
+     * A day written with its month's full name and no day of the week: `October 28, 2026`, and `28 Ekim 2026` in
+     * Turkish. What a title or a card shows a date as, where [longDate] would say its weekday too.
+     *
+     * @param day the day of the month, from 1.
+     * @param month the month, from 1 for January.
+     * @param year the year.
+     */
+    public fun fullDate(
+        day: Int,
+        month: Int,
+        year: Int
+    ): String = fullDateTemplate
+        .replace(DAY_PLACEHOLDER, number(day))
+        .replace(MONTH_PLACEHOLDER, longMonth(month))
+        .replace(YEAR_PLACEHOLDER, number(year))
+
+    /**
+     * [items] in a sentence, as the language joins names: `a`, `a and b`, `a, b, and c`, and `a, b ve c` in Turkish;
+     * with [ListConjunction.Or], `a, b, or c` and `a, b veya c`. An empty list is an empty text.
+     *
+     * @param items the names, in the order they are said.
+     * @param conjunction whether the sentence means all of the names or one of them.
+     */
+    public fun list(
+        items: List<String>,
+        conjunction: ListConjunction = ListConjunction.And
+    ): String {
+        val or = conjunction == ListConjunction.Or
+        return when (items.size) {
+            0 -> {
+                ""
+            }
+
+            1 -> {
+                items.single()
+            }
+
+            2 -> {
+                (if (or) listOrPairTemplate else listPairTemplate)
+                    .replace(FIRST_PLACEHOLDER, items[0])
+                    .replace(SECOND_PLACEHOLDER, items[1])
+            }
+
+            else -> {
+                (if (or) listOrEndTemplate else listEndTemplate)
+                    .replace(REST_PLACEHOLDER, items.dropLast(1).joinToString(listSeparator))
+                    .replace(LAST_PLACEHOLDER, items.last())
+            }
+        }
+    }
+
+    /**
+     * [items] in a sentence with the [more] names it does not say counted at its end: `a, b, and 3 more`, `a, b ve 3
+     * tane daha` in Turkish. Where [more] is nought it is [list] alone.
+     *
+     * @param items the names that are said, in their order.
+     * @param more how many names there are besides them.
+     * @param conjunction whether the sentence means all of the names or one of them.
+     */
+    public fun listWithMore(
+        items: List<String>,
+        more: Int,
+        conjunction: ListConjunction = ListConjunction.And
+    ): String = if (more > 0) {
+        list(items + othersTemplate.replace(COUNT_PLACEHOLDER, number(more)), conjunction)
+    } else {
+        list(items, conjunction)
+    }
 
     /** The built-in packs, and [forLocale] to pick one. */
     public companion object {
@@ -1232,6 +1401,23 @@ public data class PantrixStrings(
             codeEditor = "محرر الشيفرة",
             codeEditorKeysTemplate = "{label}. يضيف Tab مسافة بادئة. للخروج اضغط Escape ثم Tab.",
             paneSize = "حجم اللوحة",
+            fitToView = "ملاءمة للعرض",
+            itemPositionTemplate = "{position} من {count}",
+            statusBar = "الحالة",
+            diffRemovedTemplate = "محذوف، السطر {line}",
+            diffAddedTemplate = "مضاف، السطر {line}",
+            diffUnchangedLinesTemplate = "أسطر دون تغيير: {count}",
+            diffSummaryTemplate = "المضاف: {added}، المحذوف: {removed}",
+            diffNoChanges = "لا تغييرات",
+            diffChange = "تغيير",
+            fullDateTemplate = "{day} {month} {year}",
+            listPairTemplate = "{first} و{second}",
+            listSeparator = "، ",
+            listEndTemplate = "{rest}، و{last}",
+            listOrPairTemplate = "{first} أو {second}",
+            listOrEndTemplate = "{rest} أو {last}",
+            othersTemplate = "{count} أخرى",
+            unsaved = "غير محفوظ",
             dayMonthTemplate = "{day} {month}",
             dateTemplate = "{day} {month} {year}",
             digits = "٠١٢٣٤٥٦٧٨٩",
@@ -1450,6 +1636,23 @@ public data class PantrixStrings(
             codeEditor = "Kod düzenleyici",
             codeEditorKeysTemplate = "{label}. Tab girinti ekler. Çıkmak için Escape'e, sonra Tab'a basın.",
             paneSize = "Bölme boyutu",
+            fitToView = "Görünüme sığdır",
+            itemPositionTemplate = "{count} öğeden {position}.",
+            statusBar = "Durum",
+            diffRemovedTemplate = "Çıkan, satır {line}",
+            diffAddedTemplate = "Eklenen, satır {line}",
+            diffUnchangedLinesTemplate = "Değişmeyen satır: {count}",
+            diffSummaryTemplate = "Eklenen: {added}, çıkan: {removed}",
+            diffNoChanges = "Değişiklik yok",
+            diffChange = "Değişiklik",
+            fullDateTemplate = "{day} {month} {year}",
+            listPairTemplate = "{first} ve {second}",
+            listSeparator = ", ",
+            listEndTemplate = "{rest} ve {last}",
+            listOrPairTemplate = "{first} veya {second}",
+            listOrEndTemplate = "{rest} veya {last}",
+            othersTemplate = "{count} tane daha",
+            unsaved = "Kaydedilmedi",
             dayMonthTemplate = "{day} {month}",
             dateTemplate = "{day} {month} {year}",
             decimalSeparator = ",",
@@ -1492,10 +1695,14 @@ private const val MAX_PLACEHOLDER = "{max}"
 private const val LABEL_PLACEHOLDER = "{label}"
 private const val POSITION_PLACEHOLDER = "{position}"
 private const val LINE_PLACEHOLDER = "{line}"
+private const val ADDED_PLACEHOLDER = "{added}"
+private const val REMOVED_PLACEHOLDER = "{removed}"
 private const val COLUMN_PLACEHOLDER = "{column}"
 private const val LEVEL_PLACEHOLDER = "{level}"
 private const val FIRST_PLACEHOLDER = "{first}"
 private const val LAST_PLACEHOLDER = "{last}"
+private const val SECOND_PLACEHOLDER = "{second}"
+private const val REST_PLACEHOLDER = "{rest}"
 private const val DAY_PLACEHOLDER = "{day}"
 private const val MONTH_PLACEHOLDER = "{month}"
 private const val YEAR_PLACEHOLDER = "{year}"

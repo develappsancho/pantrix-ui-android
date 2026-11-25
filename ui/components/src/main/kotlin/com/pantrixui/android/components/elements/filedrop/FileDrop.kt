@@ -98,7 +98,7 @@ import com.pantrixui.android.foundation.token.style.toShape
  * @param multiple whether the zone takes more than one file at a time.
  * @param maxSize the most bytes a file the zone takes may have, or null for any size.
  * @param onRejected handed the files the zone did not take, each with why, at least one.
- * @param label what the zone says first, in place of the theme's words.
+ * @param label what the zone says first, or null for the theme's "Choose files". A screen reader names the zone by it.
  * @param supportingText a line under the zone: what it takes and how large, or what was wrong.
  * @param enabled whether the zone takes anything: a press or a drop. A zone that does not is drawn faint.
  * @param error whether the zone shows that what it was given was not right: its edge and its supporting text in the
@@ -107,6 +107,10 @@ import com.pantrixui.android.foundation.token.style.toShape
  * @param interactionSource the zone's interactions: its press, its hover and its focus.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
  * @param colors this zone's own colours: the ones it sets, with the theme's for the rest.
+ * @param actionLabel what the zone says under its [label], or null for the theme's words: the other way in, "or drop
+ *   them here".
+ * @param dragOverLabel what the zone says in place of its [label] while something is dragged over it, or null for the
+ *   theme's "Drop to add".
  * @param tagKey the zone's automation key: it is `FileDrop_<tagKey>`.
  */
 @PantrixComponent(
@@ -165,6 +169,8 @@ public fun PantrixFileDrop(
     interactionSource: MutableInteractionSource? = null,
     style: FileDropStyle? = null,
     colors: FileDropColors? = null,
+    actionLabel: String? = null,
+    dragOverLabel: String? = null,
     tagKey: String? = null
 ) {
     require(maxSize == null || maxSize >= 0) { "A zone takes files of no fewer than none bytes: $maxSize" }
@@ -178,7 +184,7 @@ public fun PantrixFileDrop(
     Column(modifier) {
         FileDropZone(
             look = DropLook(PantrixTheme.style(FileDropStyle, style), paint, tag),
-            words = dropWordsOf(label),
+            words = dropWordsOf(label, actionLabel, dragOverLabel),
             over = over && enabled,
             enabled = enabled,
             errorWords = if (error) supportingText.orEmpty() else null,
@@ -223,16 +229,21 @@ internal class DropWords(
 )
 
 /**
- * The theme's words for a zone, with [label] in place of its first line where given. A phone's zone is pressed far
- * more often than anything is dropped on it: its words put the picker first.
+ * The theme's words for a zone, with [label], [action] and [over] in place of its first line, its second and its first
+ * while something is over it, where given. A phone's zone is pressed far more often than anything is dropped on it:
+ * its words put the picker first.
  */
 @Composable
-internal fun dropWordsOf(label: String?): DropWords {
+internal fun dropWordsOf(
+    label: String?,
+    action: String? = null,
+    over: String? = null
+): DropWords {
     val strings = PantrixTheme.strings
     return DropWords(
         label = label ?: strings.chooseFiles,
-        action = strings.orDropHere,
-        over = strings.dropToAdd
+        action = action ?: strings.orDropHere,
+        over = over ?: strings.dropToAdd
     )
 }
 

@@ -52,9 +52,11 @@ internal object AbiTasks {
         }
         val order = tasks.register<CheckParameterOrderTask>("checkParameterOrder") {
             group = "verification"
-            description = "Fails when a function of the dump in api/ has no function that starts with its parameters"
+            description = "Fails when a function of the dump in api/ has no function that starts with its parameters, " +
+                "or takes them with more right before its tagKey"
             reference.set(layout.projectDirectory.file("api/$dumpFile"))
             current.set(dump.flatMap { it.dump })
+            sources.from(layout.projectDirectory.dir("src/main/kotlin").asFileTree.matching { include("**/*.kt") })
             acceptBreaking.set(
                 providers.gradleProperty(CheckParameterOrderTask.ACCEPT_PROPERTY).map(String::toBoolean).orElse(false)
             )

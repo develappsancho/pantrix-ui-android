@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * How far a scroller is along what it holds.
@@ -51,6 +53,9 @@ internal data class ScrollSpan(
         val length = (track * shown).coerceIn(minOf(least, track), track)
         return before * (track - length) to length
     }
+
+    /** How long the screen is, in the pixels of [hidden]: what a scroll counts as far when it is longer. */
+    val viewport: Float get() = if (shown < 1f) hidden * shown / (1f - shown) else 0f
 }
 
 /**
@@ -78,6 +83,32 @@ internal fun LazyListState.span(): ScrollSpan? {
     }
 }
 
+/**
+ * Puts this list straight at the place [before] of the way along what is off the screen, as [span] counts it: at the
+ * row there, the rows taken to be as tall as the ones on the screen. A list scrolled by pixels builds every row it
+ * passes, to learn how tall it is; one far drag of a long list's thumb would build thousands of them in one frame.
+ */
+internal fun LazyListState.jumpTo(before: Float) {
+    val info = layoutInfo
+    val seen = info.visibleItemsInfo
+    if (seen.isEmpty() || info.totalItemsCount == 0) return
+    val viewport = (info.viewportEndOffset - info.viewportStartOffset).toFloat()
+    val average = seen.sumOf { it.size }.toFloat() / seen.size
+    if (average <= 0f) return
+    val hidden = average * info.totalItemsCount + info.beforeContentPadding + info.afterContentPadding - viewport
+    val top = before.coerceIn(0f, 1f) * hidden.coerceAtLeast(0f)
+    val index = (top / average).toInt().coerceIn(0, info.totalItemsCount - 1)
+    requestScrollToItem(index, (top - index * average).roundToInt())
+}
+
+/** The bar of a lazy list: moved by pixels for a short drag of its thumb, and put straight where a far one asks. */
+internal fun LazyListState.scrollBar(): ScrollBar = ScrollBar(
+    span = { span() },
+    scrollBy = { dispatchRawDelta(it) },
+    moving = { isScrollInProgress },
+    jumpTo = { jumpTo(it) }
+)
+
 /** How far this scroller is along what it holds, or null while it has nothing to scroll. */
 internal fun ScrollState.span(): ScrollSpan? {
     if (maxValue <= 0 || maxValue == Int.MAX_VALUE) return null
@@ -94,13 +125,18 @@ internal fun ScrollState.span(): ScrollSpan? {
  *
  * @property span How far the scroller is along what it holds, or null while it has nothing to scroll: asked each
  *   time the bar is drawn.
- * @property scrollBy Moves the document by so many pixels: what a mouse that drags the thumb asks for.
+ * @property scrollBy Moves the document by so many pixels: what a mouse that drags the thumb a little asks for.
  * @property moving Whether the document is being scrolled now.
+ * @property jumpTo Puts the document straight at the place that is a share of the way along what is off the screen,
+ *   as [span]'s `before` says it, or null where scrolling by pixels is as good: what a drag of the thumb farther than
+ *   a screen asks for. A lazy list scrolled by pixels builds every row it passes, and a far drag of a long one's thumb
+ *   would build thousands in one frame.
  */
 internal class ScrollBar(
     val span: () -> ScrollSpan?,
     val scrollBy: (Float) -> Unit,
-    val moving: () -> Boolean
+    val moving: () -> Boolean,
+    val jumpTo: ((Float) -> Unit)? = null
 )
 
 /**
@@ -184,8 +220,9 @@ private fun strengthOf(
 private fun Color.faded(strength: Float): Color = copy(alpha = alpha * strength)
 
 /**
- * Follows a mouse that pressed [bar]'s strip until it lets go, moving the document as far as the thumb is moved. The
- * lines under the strip are told nothing of it.
+ * Follows a mouse that pressed [bar]'s strip until it lets go, moving the document as far as the thumb is moved: by
+ * pixels, or straight to its place where that is farther than a screen and the bar can put it there. The lines under
+ * the strip are told nothing of it.
  */
 private suspend fun AwaitPointerEventScope.dragThumb(
     bar: ScrollBar,
@@ -196,7 +233,15 @@ private suspend fun AwaitPointerEventScope.dragThumb(
         val change = awaitPointerEvent(PointerEventPass.Initial).changes.first()
         if (!change.pressed) return
         val along = change.positionChange().let { if (vertical) it.y else it.x }
-        bar.span()?.let { bar.scrollBy(it.scrolledBy(along, bars.track(vertical), bars.least)) }
+        bar.span()?.let { span ->
+            val by = span.scrolledBy(along, bars.track(vertical), bars.least)
+            val jumpTo = bar.jumpTo
+            if (jumpTo != null && abs(by) > span.viewport && span.hidden > 0f) {
+                jumpTo((span.before + by / span.hidden).coerceIn(0f, 1f))
+            } else {
+                bar.scrollBy(by)
+            }
+        }
         change.consume()
     }
 }

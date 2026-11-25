@@ -37,7 +37,10 @@ project's own, and every change follows them, whoever writes it.
   bridge, `ui/material3`, and no other module depends on it. The demo does not use Material either.
 - **Text goes through Pantrix's own wrappers**, not `BasicText`, `BasicTextField` or `BasicSecureTextField`. detekt's
   `NoFoundationPrimitive` reports them.
-- **A new public parameter or field goes last,** after `tagKey`, so calls by position keep working.
+- **`tagKey` is a component's last parameter.** A new public parameter or field goes right before it, and only the
+  content lambda the component draws comes after it, which a call writes outside its brackets. A call that gives its
+  arguments by position keeps working up to the key, which it names; in what takes no key, a new parameter goes last.
+  detekt's `TagKeyLast` reports a key that is not last.
 - **`PantrixStrings` holds words only.** A setting is a component's parameter; a strings function takes the choice. A new
   field has its words in each built-in pack, English, Turkish and Arabic, and `PantrixStringsTest` holds what each says.
 - **Automation tags are `Component_key`,** from `tagKey`, qualified by the test scope. Visible text is never the source
@@ -76,9 +79,10 @@ Run what the change can affect, and say in the pull request what was verified, o
   with `--no-daemon`, so that a warm daemon does not keep the old rules.
 - **Public API:** `./gradlew checkKotlinAbi` when a public declaration changed; `./gradlew updateKotlinAbi` only when
   the change is meant, with the rewritten `api/<module>.api` in the same change.
-  - `updateKotlinAbi` first checks that a new parameter went last (`checkParameterOrder`): every function of the dump it
-    replaces still has one that starts with its parameters. A break that is meant is accepted with
-    `-Ppantrix.abi.acceptBreakingSignatures=true`.
+  - `updateKotlinAbi` first checks that a new parameter went right before `tagKey`, or last in what takes no key
+    (`checkParameterOrder`): every function of the dump it replaces still has one that starts with its parameters, or
+    takes them with more right before its key. Where a function takes its key is read from the module's sources, since
+    the dump names no parameter. A break that is meant is accepted with `-Ppantrix.abi.acceptBreakingSignatures=true`.
 - **Parity:** `./gradlew checkParity`. A difference that is meant gets a line in the module's
   `parity/known-differences.txt` with its reason; a package that is finished gets its line in `parity/complete.txt`.
   The tokens are held to the design system's `tokens.json` at the same commit by `DesignTokensTest`, in

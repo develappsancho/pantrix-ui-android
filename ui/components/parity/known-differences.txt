@@ -12,3 +12,5 @@
 com/pantrixui/android/components/elements/link/LinkUnderline # Android underlines every link: a link under a pointer alone is the web's and the desktop's
 com/pantrixui/android/components/elements/link/LinkKt :: public static final fun PantrixLink-NpZTi58 (* # A link takes no underline: Android underlines every link
 com/pantrixui/android/components/elements/link/LinkKt :: public static final fun PantrixLink-3f6hBDE (* # A link takes no underline: Android underlines every link
+com/pantrixui/android/components/inputs/textarea/TextAreaKt :: public static final fun PantrixTextArea (* # A text area takes no resizable: its handle is for a pointer, and Android is used by touch
+com/pantrixui/android/components/inputs/filledtextarea/FilledTextAreaKt :: public static final fun PantrixFilledTextArea (* # A text area takes no resizable: its handle is for a pointer, and Android is used by touch

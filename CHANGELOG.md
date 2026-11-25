@@ -29,20 +29,26 @@ What changed in Pantrix UI Android, for someone who uses the library.
 
 - `PantrixTheme`, on a `DesignPreset` or in Pantrix's own look, light or dark as the system is, with its colours, type
   scale, shapes, spacing, elevation, motion, density and component styles: the tokens of Pantrix UI's design system,
-  with the values of the Compose Multiplatform library.
+  with the values of the Compose Multiplatform library. `PantrixTheme.isDark` says whether the nearest theme is dark,
+  and `PantrixPreviewTheme` is the theme a preview shows a screen in.
 - Plus Jakarta Sans, the theme's typeface, from the library's resources (`PantrixTypeface.Default`). On Android 7.0
   and 7.1 one file stands for every weight, and Android draws the bold itself.
-- `PantrixStrings` in English, Turkish and Arabic, `PantrixLocale` with its order of texts, its digits and how it writes
-  numbers, and the days and times of `PantrixDate`, `PantrixTime`, `PantrixTimePoint` and `PantrixClock`.
+- `PantrixStrings` in English, Turkish and Arabic, with lists joined as each language joins them
+  (`PantrixStrings.list`, `ListConjunction`); `PantrixLocale` with its order of texts, its digits, how it writes numbers
+  and how a search compares its letters (`fold`, `contains`); and the days and times of `PantrixDate`, `PantrixTime`,
+  `PantrixTimePoint` and `PantrixClock`.
 - The adaptive window: `PantrixTheme.window`, with its width and height classes and its posture from the folds Jetpack
   WindowManager tells, `BoxWithPantrixWindow`, `PantrixLayout`, the panes and `Modifier.keepClearOfFolds`.
 - Accessibility: Android's 48dp touch target, a focus ring a keyboard sees and that thickens with high contrast text,
-  `PantrixModalLayer`, and room for a ring in what scrolls (`Modifier.scrollPadding`).
+  `PantrixModalLayer`, room for a ring in what scrolls (`Modifier.scrollPadding`), and the touch target of a control
+  pressed past what it draws (`Modifier.checkTouchTarget`).
 - The device's services: the clipboard (`PantrixClipboard`), haptics, the keyboard for numbers, paste with Ctrl+V
   (`Modifier.onPaste`), shortcuts written with Ctrl (`PantrixShortcut`), the file picker and saver through the system's
-  windows, files dropped from another app, the system bars' icons and the pointer icons.
+  windows, files dropped from another app, the system's sheet for sending a text to another app (`ShareSheet`,
+  `rememberShareSheet`), the system bars' icons and the pointer icons.
 - Automation tags (`Modifier.pantrixTestTag`, `TestTagPolicy`), shown to UI automation as resource ids, the diagnostics
-  of a running screen (`PantrixDiagnostics`), the components' events (`PantrixAnalytics`) and `PantrixIcons`.
+  of a running screen (`PantrixDiagnostics`, with `Modifier.checkGraphCycles`), the components' events
+  (`PantrixAnalytics`) and `PantrixIcons`.
 
 #### Components
 
@@ -54,15 +60,24 @@ What changed in Pantrix UI Android, for someone who uses the library.
   `PantrixBadgedBox`; the buttons, `PantrixButton`, `PantrixIconButton`, `PantrixButtonGroup` and
   `PantrixSegmentButton`; the choices, `PantrixCheckbox`, `PantrixTriStateCheckbox`, `PantrixRadioButton`,
   `PantrixRadioGroup`, `PantrixSwitchButton` and `PantrixChip`, controlled or bound to a form's field
-  (`rememberFormState`, `Rules`); `PantrixFileDrop` and `PantrixFileItem`; and the scroll bar of a column or a list
-  (`Modifier.pantrixVerticalScroll`, `Modifier.pantrixScrollBar`). A link is always underlined, as Android has it.
+  (`rememberFormState`, `Rules`); `PantrixFileDrop` and `PantrixFileItem`; `PantrixKeycaps`, a shortcut's keys; and
+  the scroll bar of a column or a list (`Modifier.pantrixVerticalScroll`, `Modifier.pantrixScrollBar`). A link is
+  always underlined, as Android has it.
+- The text fields, each as Pantrix UI's Compose Multiplatform library draws it on Android, on a `TextFieldState`, on
+  a value or bound to a form's field: `PantrixTextField` and `PantrixFilledTextField`; `PantrixSecureTextField` and
+  `PantrixFilledSecureTextField`, with the button that shows the text; `PantrixAutoResizeTextField` and
+  `PantrixFilledAutoResizeTextField`, which set a text too long for their box smaller; and `PantrixTextArea` and
+  `PantrixFilledTextArea`, of several lines, whose limit may be passed and counted in words (`TextLimit`). A text
+  area has no handle to drag it taller, as Android is used by touch.
+- A component's `tagKey` is its last parameter, followed only by the content it draws.
 
 #### Testing
 
 `com.pantrixui.android:testing`
 
 - `PantrixTestTheme`, finding by tag (`onPantrixNode`, `hasPantrixTag`), doubles of the device's services
-  (`TestClipboard`, `TestFilePicker`, `TestFileSaver`, `RecordingAnalytics`, `RecordingHaptics`, `TestClock`), assertions
+  (`TestClipboard`, `TestFilePicker`, `TestFileSaver`, `TestShareSheet`, `RecordingAnalytics`, `RecordingHaptics`,
+  `TestClock`), assertions
   (`assertNoFindings`, `assertTouchTargetOf`, `performShortcut`, `performPaste`), and `advanceTimeBy` and
   `advanceTimeByFrame`, which tell the composition what the test changed before the clock moves, as Robolectric does
   not.

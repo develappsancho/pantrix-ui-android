@@ -108,12 +108,12 @@ import com.pantrixui.android.foundation.token.color.PantrixColors
  *   one in error keep the theme's.
  * @param contentDescription what a screen reader says for the radio button: its name where it has no [label], as in
  *   a card that is the option, or in place of the label.
- * @param tagKey the radio button's automation key: the row is `RadioButton_<tagKey>`. A press is reported as a
- *   `RadioButton` event, and never by its label.
  * @param interactionSource the radio button's interactions, hoisted. It keeps a source of its own when this is null.
  * @param controlPosition where the ring stands: before the label, as a list of choices has it, or after it. After it,
  *   the ring is at the end of the width the row is given, `Modifier.fillMaxWidth()` lining it up with the others, or
  *   right after the label where the row is given none; the label wraps in what the ring leaves.
+ * @param tagKey the radio button's automation key: the row is `RadioButton_<tagKey>`. A press is reported as a
+ *   `RadioButton` event, and never by its label.
  */
 @PantrixComponent(
     name = "RadioButton",
@@ -168,9 +168,9 @@ public fun PantrixRadioButton(
     style: RadioStyle? = null,
     colors: RadioColors? = null,
     contentDescription: String? = null,
-    tagKey: String? = null,
     interactionSource: MutableInteractionSource? = null,
-    controlPosition: ControlPosition = ControlPosition.Start
+    controlPosition: ControlPosition = ControlPosition.Start,
+    tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("RadioButton", tagKey = tagKey)
     Radio(
@@ -261,11 +261,11 @@ public class RadioOption<out T>(
  *   density. Only the fields it sets change.
  * @param colors the colours every option is drawn in, where they are not the theme's: the ones set here, with the
  *   theme's for the rest. A disabled option and a group in error keep the theme's.
+ * @param controlPosition where each option's ring stands: before its label, or after it. After it, one under another,
+ *   every option spans the group and the rings line up at its end; side by side, each ring follows its label.
  * @param tagKey the group's automation key: the group is `RadioGroup_<tagKey>`, and its options are named inside it,
  *   `RadioGroup_<tagKey>.RadioButton_<key>`, so that two groups with the same options are told apart. A choice is
  *   reported once, as a `RadioGroup` event that carries the option's index, and never its value or its label.
- * @param controlPosition where each option's ring stands: before its label, or after it. After it, one under another,
- *   every option spans the group and the rings line up at its end; side by side, each ring follows its label.
  */
 @PantrixComponent(
     name = "RadioGroup",
@@ -338,8 +338,8 @@ public fun <T> PantrixRadioGroup(
     error: Boolean = false,
     style: RadioStyle? = null,
     colors: RadioColors? = null,
-    tagKey: String? = null,
-    controlPosition: ControlPosition = ControlPosition.Start
+    controlPosition: ControlPosition = ControlPosition.Start,
+    tagKey: String? = null
 ) {
     val theme = PantrixTheme.colors
     val typography = PantrixTheme.typography

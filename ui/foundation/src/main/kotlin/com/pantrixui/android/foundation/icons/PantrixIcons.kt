@@ -11,6 +11,9 @@ import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.group
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * The icons a component library cannot do without, as [ImageVector]s: a select's chevron, a dialog's close, an alert's
@@ -21,7 +24,10 @@ import androidx.compose.ui.unit.dp
  * and lets it turn again. [Download] is a chart's: the button that takes it out of the app as a file. [Upload] and
  * [File] are a drop zone's: the zone that takes a file into the app, and a file it took. [Calendar] and [Clock] are a
  * date's and a time's: the fields and the buttons that open a calendar and a time picker. [Image] and [ExternalLink]
- * are a value's: a picture, and a link that opens outside the app.
+ * are a value's: a picture, and a link that opens outside the app. The last nine are an app's own: [ChevronUp] for the
+ * previous of a search's matches as [ChevronDown] is the next, [Code] for what is written in a language, [Settings],
+ * [Sun] and [Moon] for a light and a dark appearance, [Clipboard] for a paste, [History] for what was opened before,
+ * [Delete] and [Share].
  *
  * Drawn on a 24-unit grid with a 2-unit stroke, round at its ends and corners, the geometry most icon sets use, so an
  * app's own icons sit beside these without looking a different weight. Every path is black: `PantrixIcon` tints the
@@ -30,8 +36,9 @@ import androidx.compose.ui.unit.dp
  * The six that point back or forward set [ImageVector.autoMirror] and flip in right-to-left layouts:
  * [ChevronForward], [ChevronBack], [FirstPage], [LastPage], [ArrowBack] and [ArrowForward]. The rest never do: a
  * tick, a lens or a turn to the right reads the same in every language, and so does [Play], which is drawn as a
- * player's button is everywhere.
+ * player's button is everywhere. [Code] does not either: code is written from the left in every language.
  */
+@Suppress("LargeClass", "TooManyFunctions") // One set of icons on one grid, each a few lines drawn by the same pens.
 public object PantrixIcons {
     /** Confirmation. Symmetrical in meaning, so it never mirrors. */
     public val Check: ImageVector = icon("Check") {
@@ -191,6 +198,34 @@ public object PantrixIcons {
 
     /** Showing less: [ZoomOut]'s lens with a plus, which narrows the range. Never mirrors. */
     public val ZoomIn: ImageVector = lens("ZoomIn", plus = true)
+
+    /**
+     * Showing all of something at once, as large as it fits: four corners round a frame, as a view that fits what it
+     * holds closes in on it. Never mirrors.
+     */
+    public val FitScreen: ImageVector = icon("FitScreen") {
+        stroke {
+            // The four corners, each out to the edge of the grid's room and back along the other side.
+            moveTo(4f, 9f)
+            lineTo(4f, 4f)
+            lineTo(9f, 4f)
+            moveTo(15f, 4f)
+            lineTo(20f, 4f)
+            lineTo(20f, 9f)
+            moveTo(20f, 15f)
+            lineTo(20f, 20f)
+            lineTo(15f, 20f)
+            moveTo(9f, 20f)
+            lineTo(4f, 20f)
+            lineTo(4f, 15f)
+            // The frame they close in on.
+            moveTo(9f, 9f)
+            lineTo(15f, 9f)
+            lineTo(15f, 15f)
+            lineTo(9f, 15f)
+            lineTo(9f, 9f)
+        }
+    }
 
     /** Something folded away: the pages a breadcrumb trail or a pagination leaves out. Never mirrors. */
     public val MoreHorizontal: ImageVector = icon("MoreHorizontal") {
@@ -501,7 +536,149 @@ public object PantrixIcons {
         }
     }
 
+    /** The previous of a list read from the top: a search's previous match, a list scrolled up. Never mirrors. */
+    public val ChevronUp: ImageVector = icon("ChevronUp") {
+        stroke {
+            moveTo(6f, 14.5f)
+            lineTo(12f, 8.5f)
+            lineTo(18f, 14.5f)
+        }
+    }
+
+    /** What is written in a language: code, a format, a type. Code reads from the left everywhere: it never mirrors. */
+    public val Code: ImageVector = icon("Code") {
+        stroke {
+            moveTo(8f, 7f)
+            lineTo(3.5f, 12f)
+            lineTo(8f, 17f)
+            moveTo(16f, 7f)
+            lineTo(20.5f, 12f)
+            lineTo(16f, 17f)
+            moveTo(13.5f, 5f)
+            lineTo(10.5f, 19f)
+        }
+    }
+
+    /** An app's settings: a wheel with eight teeth round a hole. */
+    public val Settings: ImageVector = icon("Settings") {
+        stroke { gear() }
+        ring(12f, 12f, GEAR_HOLE)
+    }
+
+    /** A light appearance: a sun with eight rays. */
+    public val Sun: ImageVector = icon("Sun") {
+        ring(12f, 12f, SUN_DISC)
+        stroke { rays() }
+    }
+
+    /** A dark appearance: a crescent. */
+    public val Moon: ImageVector = icon("Moon") {
+        // The edge of a disc and the edge of the disc that hides it, each a line of its own, so that the crescent's two
+        // points are their round ends: see asSegments for why a join is not relied on.
+        curve {
+            moveTo(MOON_TOP_X, MOON_TOP_Y)
+            arcToRelative(MOON_RADIUS, MOON_RADIUS, 0f, true, false, MOON_SPAN, MOON_SPAN)
+        }
+        curve {
+            moveTo(MOON_TOP_X + MOON_SPAN, MOON_TOP_Y + MOON_SPAN)
+            arcToRelative(MOON_SHADOW, MOON_SHADOW, 0f, false, true, -MOON_SPAN, -MOON_SPAN)
+        }
+    }
+
+    /** A paste from the clipboard: a board, and the clip at its top. */
+    public val Clipboard: ImageVector = icon("Clipboard") {
+        // The board, open at its top where the clip stands. Its corners are arcs its edges run into.
+        curve {
+            moveTo(16f, 4f)
+            lineTo(17f, 4f)
+            arcToRelative(CORNER, CORNER, 0f, false, true, CORNER, CORNER)
+            lineTo(19f, 19f)
+            arcToRelative(CORNER, CORNER, 0f, false, true, -CORNER, CORNER)
+            lineTo(7f, 21f)
+            arcToRelative(CORNER, CORNER, 0f, false, true, -CORNER, -CORNER)
+            lineTo(5f, 6f)
+            arcToRelative(CORNER, CORNER, 0f, false, true, CORNER, -CORNER)
+            lineTo(8f, 4f)
+        }
+        curve {
+            moveTo(9f, 2f)
+            lineTo(15f, 2f)
+            arcToRelative(1f, 1f, 0f, false, true, 1f, 1f)
+            lineTo(16f, 5f)
+            arcToRelative(1f, 1f, 0f, false, true, -1f, 1f)
+            lineTo(9f, 6f)
+            arcToRelative(1f, 1f, 0f, false, true, -1f, -1f)
+            lineTo(8f, 3f)
+            arcToRelative(1f, 1f, 0f, false, true, 1f, -1f)
+            close()
+        }
+    }
+
+    /**
+     * What was opened or done before: a clock's hands in a face whose edge turns back, against the clock, to an arrow's
+     * head at its upper left. It never mirrors: a clock turns one way in every language.
+     */
+    public val History: ImageVector = icon("History") {
+        curve {
+            moveTo(4f, 12f)
+            arcToRelative(HISTORY_RADIUS, HISTORY_RADIUS, 0f, true, false, 2.34f, -5.66f)
+        }
+        stroke {
+            moveTo(6.34f, 2.34f)
+            lineTo(6.34f, 6.34f)
+            lineTo(10.34f, 6.34f)
+            moveTo(12f, 8f)
+            lineTo(12f, 12f)
+            lineTo(15f, 14f)
+        }
+    }
+
+    /** Throwing away: a bin, its lid and its handle. */
+    public val Delete: ImageVector = icon("Delete") {
+        stroke {
+            moveTo(4f, 6.5f)
+            lineTo(20f, 6.5f)
+            moveTo(10f, 10.5f)
+            lineTo(10f, 17f)
+            moveTo(14f, 10.5f)
+            lineTo(14f, 17f)
+        }
+        curve {
+            moveTo(6f, 6.5f)
+            lineTo(6f, 19f)
+            arcToRelative(CORNER, CORNER, 0f, false, false, CORNER, CORNER)
+            lineTo(16f, 21f)
+            arcToRelative(CORNER, CORNER, 0f, false, false, CORNER, -CORNER)
+            lineTo(18f, 6.5f)
+        }
+        curve {
+            moveTo(9f, 6.5f)
+            lineTo(9f, 4.5f)
+            arcToRelative(HANDLE_CORNER, HANDLE_CORNER, 0f, false, true, HANDLE_CORNER, -HANDLE_CORNER)
+            lineTo(13.5f, 3f)
+            arcToRelative(HANDLE_CORNER, HANDLE_CORNER, 0f, false, true, HANDLE_CORNER, HANDLE_CORNER)
+            lineTo(15f, 6.5f)
+        }
+    }
+
+    /** Sending to another app or person: three points, the first joined to the other two. Never mirrors. */
+    public val Share: ImageVector = icon("Share") {
+        ring(18f, 5.5f, SHARE_POINT)
+        ring(6f, 12f, SHARE_POINT)
+        ring(18f, 18.5f, SHARE_POINT)
+        stroke {
+            moveTo(8.2f, 10.81f)
+            lineTo(15.8f, 6.69f)
+            moveTo(8.2f, 13.19f)
+            lineTo(15.8f, 17.31f)
+        }
+    }
+
     private const val GRID = 24f
+    private const val FULL_TURN = 360f
+    private const val HALF_TURN = 180f
+    private const val QUARTER_TURN = 90f
+    private const val RAYS = 8
     private const val STROKE = 2f
     private const val CIRCLE_RADIUS = 9f
     private const val DOT_RADIUS = 1.25f
@@ -525,6 +702,42 @@ public object PantrixIcons {
     private const val IMAGE_END = 21f
     private const val IMAGE_CORNER = 2f
     private const val SUN_RADIUS = 2f
+
+    /** The round of a corner of [Clipboard]'s board and of [Delete]'s bin, and of [Delete]'s handle. */
+    private const val CORNER = 2f
+    private const val HANDLE_CORNER = 1.5f
+
+    /**
+     * [Settings]' wheel: its teeth, how far out they reach and where they rise from, how wide each is at its top and at
+     * its foot either side of its middle, in degrees, and the hole in its middle.
+     */
+    private const val GEAR_TEETH = 8
+    private const val GEAR_OUTER = 9.5f
+    private const val GEAR_INNER = 7f
+    private const val GEAR_TOP_HALF = 9f
+    private const val GEAR_FOOT_HALF = 15f
+    private const val GEAR_HOLE = 3f
+
+    /** [Sun]'s disc, and where its rays start and end. */
+    private const val SUN_DISC = 4f
+    private const val RAY_START = 7f
+    private const val RAY_END = 9.5f
+
+    /**
+     * [Moon]'s crescent: the upper of its two points, how far the lower one is to the right and down from it, the
+     * disc's radius and the radius of the disc that hides it.
+     */
+    private const val MOON_TOP_X = 11.5f
+    private const val MOON_TOP_Y = 3.5f
+    private const val MOON_SPAN = 9f
+    private const val MOON_RADIUS = 8.5f
+    private const val MOON_SHADOW = 6.5f
+
+    /** [History]'s face. */
+    private const val HISTORY_RADIUS = 8f
+
+    /** [Share]'s three points. */
+    private const val SHARE_POINT = 2.5f
 
     /** The line through [EyeOff], from the upper left to the lower right. */
     private const val SLASH_START = 4f
@@ -571,6 +784,39 @@ public object PantrixIcons {
         }
         ring(12f, 12f, PUPIL_RADIUS)
     }
+
+    /**
+     * [Settings]' wheel as one closed outline: each tooth rises from the foot of the wheel to its top and falls again,
+     * the first straight up from the middle.
+     */
+    private fun PathBuilder.gear() {
+        for (tooth in 0 until GEAR_TEETH) {
+            val middle = tooth * FULL_TURN / GEAR_TEETH - QUARTER_TURN
+            val corners = listOf(
+                middle - GEAR_FOOT_HALF to GEAR_INNER,
+                middle - GEAR_TOP_HALF to GEAR_OUTER,
+                middle + GEAR_TOP_HALF to GEAR_OUTER,
+                middle + GEAR_FOOT_HALF to GEAR_INNER
+            )
+            corners.forEachIndexed { index, (degrees, radius) ->
+                val x = 12f + radius * cos(degrees.toRadians())
+                val y = 12f + radius * sin(degrees.toRadians())
+                if (tooth == 0 && index == 0) moveTo(x, y) else lineTo(x, y)
+            }
+        }
+        close()
+    }
+
+    /** [Sun]'s eight rays, every eighth of a turn from straight up. */
+    private fun PathBuilder.rays() {
+        for (ray in 0 until RAYS) {
+            val angle = (ray * FULL_TURN / RAYS).toRadians()
+            moveTo(12f + RAY_START * cos(angle), 12f + RAY_START * sin(angle))
+            lineTo(12f + RAY_END * cos(angle), 12f + RAY_END * sin(angle))
+        }
+    }
+
+    private fun Float.toRadians(): Float = this * PI.toFloat() / HALF_TURN
 
     /** The zoom icons: a lens, its handle out to the lower right from the rim at 45 degrees, and a minus or a plus. */
     private fun lens(

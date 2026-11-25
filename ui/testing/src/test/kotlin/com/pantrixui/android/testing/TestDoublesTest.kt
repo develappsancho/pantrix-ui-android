@@ -10,6 +10,7 @@ import com.pantrixui.android.foundation.files.PantrixFileType
 import com.pantrixui.android.foundation.platform.ClipboardTraits
 import com.pantrixui.android.foundation.platform.HapticType
 import com.pantrixui.android.foundation.platform.PantrixClipboard
+import com.pantrixui.android.foundation.platform.ShareResult
 import com.pantrixui.android.foundation.platform.rememberPantrixClipboard
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -87,6 +88,18 @@ class TestDoublesTest {
         saver.save(PantrixFile("notes.txt", byteArrayOf(2))) { answers += it }
         assertEquals(listOf("Theme.kt", "notes.txt"), saver.files.map { it.name })
         assertEquals(listOf(FileSaveResult.Saved, FileSaveResult.Cancelled), answers)
+    }
+
+    /** A share sheet keeps every text it is given with its title, in order, and answers what the test tells it to. */
+    @Test
+    fun a_share_sheet_keeps_what_it_is_given_and_answers_what_it_is_told() {
+        val sheet = TestShareSheet()
+        val answers = mutableListOf<ShareResult>()
+        sheet.share("A link", "Orders") { answers += it }
+        sheet.result = ShareResult.Cancelled
+        sheet.share("Another", null) { answers += it }
+        assertEquals(listOf(SharedText("A link", "Orders"), SharedText("Another")), sheet.shared)
+        assertEquals(listOf(ShareResult.Shared, ShareResult.Cancelled), answers)
     }
 
     /** A clock shows what it is set to, moves only when it is moved, and keeps its offset. */

@@ -63,8 +63,11 @@ class ComponentPreviewsTest {
     }
 
     private companion object {
-        /** The components the library has written so far: those of `common`, `container.surface` and `elements`. */
-        const val COMPONENTS = 25
+        /**
+         * The components the library has written so far: those of `common`, `container.surface`, `elements` and
+         * `inputs`.
+         */
+        const val COMPONENTS = 34
 
         val PACKAGE = Regex("""^package ([\w.]+)""", RegexOption.MULTILINE)
         val PREVIEW = Regex("""@Preview\s+@Composable\s+private fun (\w+)\(\)""")

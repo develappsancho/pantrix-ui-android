@@ -436,6 +436,15 @@ public data object PantrixTheme {
         @Composable @ReadOnlyComposable
         get() = LocalPantrixColors.current
 
+    /**
+     * Whether the nearest theme is dark, its colours' ground a dark one; outside every theme, whether the system is in
+     * its dark mode. It is what a theme told nothing of the dark is: an app's own theme that chooses colours of its own
+     * by it, a code editor's syntax, follows a dark theme around it, in a preview or a test as in the app.
+     */
+    public val isDark: Boolean
+        @Composable @ReadOnlyComposable
+        get() = inheritedDarkThemeOrSystem()
+
     /** The type scale in effect: `PantrixTheme.typography.body`. */
     public val typography: PantrixTypography
         @Composable @ReadOnlyComposable

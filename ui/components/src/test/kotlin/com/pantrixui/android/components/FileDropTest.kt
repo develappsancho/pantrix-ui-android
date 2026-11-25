@@ -247,6 +247,24 @@ class FileDropTest {
         assertEquals(listOf("Choose a photo", OR_DROP_HERE), words())
     }
 
+    /** The caller's words take each line in place of the theme's; a line not given keeps its own. */
+    @Test
+    fun the_caller_s_words_take_each_line() = runComposeUiTest {
+        var action by mutableStateOf<String?>("or choose a file")
+        setContent { Zone(label = "Drop a file here", actionLabel = action) }
+        assertEquals(listOf("Drop a file here", "or choose a file"), wordsOf(ZONE))
+        action = null
+        assertEquals(listOf("Drop a file here", OR_DROP_HERE), wordsOf(ZONE))
+    }
+
+    /** The words a zone says while something is over it are the caller's, where given. */
+    @Test
+    fun a_zone_something_is_over_says_the_caller_s_words() = runComposeUiTest {
+        setContent { OverZone(over = true, dragOverLabel = "Let go to open it") }
+        onNodeWithText("Let go to open it", useUnmergedTree = true).assertExists()
+        onNodeWithText("Drop to add", useUnmergedTree = true).assertDoesNotExist()
+    }
+
     /** The words are the language's. */
     @Test
     fun the_words_are_the_language_s() = runComposeUiTest {
@@ -344,6 +362,7 @@ class FileDropTest {
         onFiles: (List<PantrixFile>) -> Unit = {},
         onRejected: (List<RejectedFile>) -> Unit = {},
         label: String? = null,
+        actionLabel: String? = null,
         supportingText: String? = null,
         enabled: Boolean = true,
         error: Boolean = false,
@@ -362,6 +381,7 @@ class FileDropTest {
                 enabled = enabled,
                 error = error,
                 picker = picker,
+                actionLabel = actionLabel,
                 tagKey = KEY
             )
         }
@@ -369,11 +389,14 @@ class FileDropTest {
 
     /** The zone alone, drawn as something [over] it is or not. */
     @Composable
-    private fun OverZone(over: Boolean) {
+    private fun OverZone(
+        over: Boolean,
+        dragOverLabel: String? = null
+    ) {
         TestTheme {
             FileDropZone(
                 look = DropLook(PantrixTheme.style(FileDropStyle), (null as FileDropColors?).orTheme(), OVER),
-                words = dropWordsOf(null),
+                words = dropWordsOf(null, over = dragOverLabel),
                 over = over,
                 enabled = true,
                 errorWords = null,

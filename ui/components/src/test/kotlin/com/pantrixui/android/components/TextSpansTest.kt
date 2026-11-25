@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.components.inputs.textfield.PantrixTextField
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -211,6 +212,39 @@ class TextSpansTest {
         assertLetters(layoutOf("hovered"), "a link under a pointer") { if (it in 4 until 8) half else whole }
     }
 
+    /** What a field of a value shows is a text of spans as well, when its caller's transformation makes it one. */
+    @Test
+    fun a_span_in_what_a_field_of_a_value_shows_is_counted_once_too() = runComposeUiTest {
+        val halved = VisualTransformation { text ->
+            TransformedText(
+                buildAnnotatedString {
+                    append(text.text)
+                    addStyle(HALF, 4, 8)
+                },
+                OffsetMapping.Identity
+            )
+        }
+        setContent {
+            TestTheme {
+                Column {
+                    PantrixTextField(value = LETTERS, onValueChange = {}, visualTransformation = halved, tagKey = "one")
+                    PantrixTextField(
+                        value = LETTERS,
+                        onValueChange = {},
+                        singleLine = false,
+                        visualTransformation = halved,
+                        tagKey = "several"
+                    )
+                }
+            }
+        }
+        listOf("one", "several").forEach { key ->
+            val layout = onNodeWithTag("TextField_$key").textLayout()
+            val share = layout.getBoundingBox(5).width / layout.getBoundingBox(1).width
+            assertEquals(0.5f, share, SHARE_SLACK, "the share of a letter a halved one is, in a field of $key")
+        }
+    }
+
     /** The texts the letters of the others are held to: one in the text's size, one in half of it, one in a quarter. */
     @Composable
     private fun References() {
@@ -325,3 +359,6 @@ private const val PIXEL_SLACK = 1f
 
 /** The window of the test, and the SDK Robolectric draws natively, as the screenshot tests have them. */
 private const val QUALIFIERS = "w400dp-h800dp-mdpi"
+
+/** What whole pixels leave of a share, where letters are whole pixels wide. */
+private const val SHARE_SLACK = 0.07f

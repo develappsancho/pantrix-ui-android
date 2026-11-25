@@ -25,6 +25,12 @@ import com.pantrixui.android.components.elements.segmentbutton.PantrixSegmentBut
 import com.pantrixui.android.components.elements.segmentbutton.SegmentOption
 import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
 import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.components.inputs.autoresizetextfield.PantrixAutoResizeTextField
+import com.pantrixui.android.components.inputs.filledautoresizetextfield.PantrixFilledAutoResizeTextField
+import com.pantrixui.android.components.inputs.filledsecuretextfield.PantrixFilledSecureTextField
+import com.pantrixui.android.components.inputs.filledtextfield.PantrixFilledTextField
+import com.pantrixui.android.components.inputs.securetextfield.PantrixSecureTextField
+import com.pantrixui.android.components.inputs.textfield.PantrixTextField
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
 import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
@@ -64,6 +70,23 @@ class TextColorTest {
     }
 
     @Test
+    fun what_is_typed_in_a_field_is_the_primary_text_colour() = runComposeUiTest {
+        setContent {
+            TestTheme(colors = TOLD_APART) {
+                Column {
+                    PantrixTextField(state = rememberTextFieldState("Ada"), tagKey = "a")
+                    PantrixFilledTextField(state = rememberTextFieldState("Ada"), tagKey = "a")
+                    PantrixSecureTextField(state = rememberTextFieldState("Ada"), tagKey = "a")
+                    PantrixFilledSecureTextField(state = rememberTextFieldState("Ada"), tagKey = "a")
+                    PantrixAutoResizeTextField(state = rememberTextFieldState("Ada"), tagKey = "a")
+                    PantrixFilledAutoResizeTextField(state = rememberTextFieldState("Ada"), tagKey = "a")
+                }
+            }
+        }
+        FIELDS.forEach { field -> assertEquals(TOLD_APART.textPrimary, typedIn("${field}_a"), field) }
+    }
+
+    @Test
     fun a_chip_s_label_is_the_primary_text_colour_and_on_a_fill_the_fill_s_pair() = runComposeUiTest {
         setContent {
             TestTheme(colors = TOLD_APART) {
@@ -93,6 +116,30 @@ class TextColorTest {
         )
         assertEquals(expected, expected.mapValues { (text, _) -> inkOf(text) })
     }
+
+    /** On a surface they took the surface's content colour: the label of a control is a text like any other. */
+    @Test
+    fun the_labels_of_controls_on_a_surface_are_the_primary_text_colour() = runComposeUiTest {
+        setContent {
+            TestTheme(colors = TOLD_APART) {
+                PantrixSurface {
+                    Column {
+                        PantrixCheckbox(checked = false, onCheckedChange = {}, label = "Terms")
+                        PantrixRadioButton(selected = false, onClick = {}, label = "Card")
+                        PantrixSwitchButton(checked = false, onCheckedChange = {}, label = "Wi-Fi")
+                        PantrixRadioGroup(options = PLANS, selected = null, onSelect = {}, label = "Plan")
+                        PantrixTextField(state = rememberTextFieldState(), label = "Name")
+                    }
+                }
+            }
+        }
+        listOf("Terms", "Card", "Wi-Fi", "Plan", "Monthly", "Name").forEach { text ->
+            assertEquals(TOLD_APART.textPrimary, inkOf(text), text)
+        }
+    }
+
+    /** The colour of what was typed in the field tagged [tag]. */
+    private fun ComposeUiTest.typedIn(tag: String): Color = onNodeWithTag(tag).textLayout().layoutInput.style.color
 
     private companion object {
         /** Room for a scaffold, which fills what it is given. */

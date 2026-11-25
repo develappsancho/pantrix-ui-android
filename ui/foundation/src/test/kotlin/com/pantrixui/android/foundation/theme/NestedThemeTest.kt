@@ -175,6 +175,27 @@ class NestedThemeTest {
         assertEquals(PantrixColors.Light, told)
     }
 
+    /**
+     * `PantrixTheme.isDark` is the nearest theme's dark, its own or the one around it, and the system's outside every
+     * theme: an app's theme reads it to choose colours of its own as a dark theme around it is.
+     */
+    @Test
+    fun is_dark_is_the_nearest_theme_s_and_the_system_s_outside_every_theme() = runComposeUiTest {
+        val seen = mutableListOf<Boolean>()
+        var system: Boolean? = null
+        setContent {
+            system = isSystemInDarkTheme()
+            seen += PantrixTheme.isDark
+            PantrixTheme(colors = PantrixColors.Dark.copy(scrim = Color.Red)) {
+                seen += PantrixTheme.isDark
+                PantrixTheme { seen += PantrixTheme.isDark }
+                PantrixTheme(darkTheme = false) { seen += PantrixTheme.isDark }
+            }
+        }
+        waitForIdle()
+        assertEquals(listOf(system == true, true, true, false), seen.take(4))
+    }
+
     /** What the inner theme is given is its own, each by itself: the others stay the outer theme's. */
     @Test
     fun what_a_theme_inside_another_is_given_is_its_own() = runComposeUiTest {

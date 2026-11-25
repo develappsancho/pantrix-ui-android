@@ -15,8 +15,9 @@ Which library to take depends on the project:
 | Android alone, with Jetpack Compose | Pantrix UI Android, `com.pantrixui.android:…` |
 | iOS alone, with SwiftUI | Pantrix UI's SwiftUI library (planned) |
 
-**Status:** the project's skeleton. The library's modules are empty; they are written in the stages of
-[the design](./docs/JETPACK_COMPOSE_LIBRARY.md), 13.
+**Status:** being written, and not published yet. `ui/annotations`, `ui/foundation` and `ui/testing` are written,
+and `ui/components` holds 34 of the 108 components; the rest, the bridge to Material 3 and the demo come in the
+stages of [the design](./docs/JETPACK_COMPOSE_LIBRARY.md), 13.
 
 ## Modules
 
@@ -57,7 +58,7 @@ The library has numbers of its own. Each release follows the API of a release of
 
 | Pantrix UI Android | Pantrix UI (Compose Multiplatform) |
 | :--- | :--- |
-| 0.1.0 (to come) | the pinned commit's (today `14642830`, `0.1.2-SNAPSHOT`) |
+| 0.1.0 (to come) | the pinned commit's (today `7a2606c9`, `0.2.1`) |
 
 ## Licence
 

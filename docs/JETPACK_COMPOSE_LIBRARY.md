@@ -102,12 +102,13 @@ Modüller ve koordinatlar:
     *   iOS'un katlanma köprüsü;
     *   masaüstünün pencereleri (`PlatformModalWindow`);
     *   Android'de hiçbir şey yapmayan web ve masaüstü API'leri (sahibi, 2026-11-05): `PantrixWindowTitle` ve biçimi, `Modifier.keepFromBrowser`, yazı tipi kapısı (`PantrixTypefaceGate`, `areTypefacesLoaded`, `isPantrixTypefaceLoaded`), `PantrixTypeface.fallbacks` ve onunla Pantrix Symbols yazı tipi. İleride çıkacak benzerleri de aynı kurala girer.
+    *   metin alanının kutusunu sürükleyerek uzatan tutamaç, `PantrixTextArea`'nın ve `PantrixFilledTextArea`'nın `resizable`'ı (2026-11-25): bugünkü kütüphane onu yalnızca işaretçiyle kullanılan platformlarda çizer, Android'de hiçbir şey yapmaz.
 
     Hangilerinin düştüğü, eşitlik denetiminin bilinen farklar listesinde gerekçesiyle yazılıdır.
 *   **Platform kavramı yok (sahibi, 2026-11-05):** "compose multiplatform gibi platform bazlı değil sıfırdan android kütüphanesi yazıyoruz." `PlatformType`, `OperatingSystem`, `PlatformPresets`, temanın platform parametresi, `PantrixPlatform`'un `type`'ı ve `isTouch`'ı ve dört platformluk `override(android, ios, desktop, web)` yazılmaz. Her stilin tek bir preset'i olur (`PantrixStyleKey.preset`, bugünkü kütüphanenin Android değerleri) ve `override(style)` tek bir stil alır; kısayollar `Ctrl` ile yazılır (`PantrixShortcut(ctrl = …)`, `written()`). Android'de okunmayan sözcükler de yazılmaz (`dropFilesHere`, `orChooseFiles`, `saveFile`).
 *   **Dosya adları Android'in (sahibi, 2026-11-05):** `X.android.kt` yoktur, dosya `X.kt`'dir. Eşitlik denetimi bugünkü kütüphanenin `X_androidKt` sınıflarını `XKt` diye okur ve aynı dosyanın ortak sınıfıyla birleştirir; KDoc başka platformları anlatmaz.
 *   **Örnekler Android'in:** `@PantrixExample`'larda ve KDoc'ta `stringResource(Res.string.x)` yerine `stringResource(R.string.x)` (`androidx.compose.ui.res`), import'lar `com.pantrixui.android.…`.
-*   **Kurallar:** bu deponun `CONTRIBUTING.md`'si o projenin başlangıç noktasıdır: Material yok, metinler Pantrix'in sarmalayıcılarından, yeni parametre sona, `PantrixStrings` yalnızca sözcük, KDoc tam cümle, ölçüler ve renkler token'lardan. Kendi `CONTRIBUTING.md`'si iskelette yazılır.
+*   **Kurallar:** bu deponun `CONTRIBUTING.md`'si o projenin başlangıç noktasıdır: Material yok, metinler Pantrix'in sarmalayıcılarından, `tagKey` son parametre ve yeni parametre onun hemen önüne, `PantrixStrings` yalnızca sözcük, KDoc tam cümle, ölçüler ve renkler token'lardan. Kendi `CONTRIBUTING.md`'si iskelette yazılır.
 
 ## 6. Eşitlik Denetimi
 
@@ -120,7 +121,7 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 *   **Ekran görüntüleri:** her sahne, bugünkü kütüphanenin aynı sahnesinin Android görüntüsüyle (`ui/components/screenshots/androidHostTest`, `ui/foundation/screenshots/androidHostTest`), açık ve koyu temada, piksel piksel karşılaştırılır (`checkImageParity`, `check`'in parçası). Fark bir bulgudur: düzeltilir ya da gerekçesiyle listeye girer (`parity/known-image-differences.txt`).
 *   **Token'lar:** bir test, yeni kütüphanenin değerlerini bugünkü kütüphanenin tasarım sisteminin `tooling/design-system/project/tokens.json`'uyla karşılaştırır, izlenen commit'te `git show` ile okunan: renkler (iki tema), paletler, tipografi, aralık, köşe, yükselti, gölge, yoğunluk, süre, eğriler. O dosyanın değerleri bugünkü kütüphanenin kendisinden yazılır ve onun `DesignSystemTest`'i bunu denetler. Dosyayı `pantrix.parity.tokens` eklentisinin `cmpDesignTokens` görevi build'e yazar ve birim testlerine adını verir; karşılaştıran `:ui:foundation`'ın `DesignTokensTest`'idir. Durum opaklıkları bileşenlerin kendi sabitleridir, karşılaştırılmaz; dosyada yeni bir aile çıkarsa test durur.
 *   **Sözcükler:** `PantrixStrings`'in üç dilinin her alanını yeni projenin kendi `PantrixStringsTest`'i sabitler, bugünkü kütüphanenin aynı adlı testindeki sözlerle. Bugünkü kütüphanede sözcüklerin okunacak bir veri dosyası yok; görünen sözcükleri ekran görüntüleri de karşılaştırır.
-*   **İzlenen commit ilerleyince:** eski ve yeni commit'in ABI dökümleri arasındaki fark, yeni kütüphanenin yapılacaklar listesidir. Bugünkü kütüphanedeki değişiklikler yeni kütüphaneye **her aşamanın sonunda** geçirilir: sabitleme o zaman bilerek ilerletilir ve aradaki fark aynı aşamanın teslimine girer (sahibi, 2026-11-05).
+*   **İzlenen commit ilerleyince:** eski ve yeni commit'in ABI dökümleri arasındaki fark, yeni kütüphanenin yapılacaklar listesidir. Bugünkü kütüphanedeki değişiklikler yeni kütüphaneye **her aşamanın sonunda** geçirilir: sabitleme o zaman bilerek ilerletilir ve aradaki fark aynı aşamanın teslimine girer (sahibi, 2026-11-05). İlk ilerletme 2. aşamanın başında yapıldı (2026-11-25): `65ec1d8e`'den 0.2.1'e (`7a2606c9`); foundation'ın, testing'in ve 1. aşamanın farkı 2. aşamanın teslimine girer.
 
 ## 7. Kaynaklar
 
@@ -147,10 +148,10 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 
 ## 10. Araçlar ve Belgeler
 
-*   **Statik analiz:** detekt 1.23.8 ve projenin kendi kural takımı `:tooling:detekt-rules` (`com.pantrixui.android:detekt-rules`): bugünkü kütüphanenin on beş kuralı, adları ve yapılandırmalarıyla aynı, testleriyle, elle yazılır. Kotlinter 5.7.0; Android lint, özellikle `NewApi` (minSdk 24'ü o tutar).
+*   **Statik analiz:** detekt 1.23.8 ve projenin kendi kural takımı `:tooling:detekt-rules` (`com.pantrixui.android:detekt-rules`): bugünkü kütüphanenin on altı kuralı (2026-11-25'te `TagKeyLast` eklendi), adları ve yapılandırmalarıyla aynı, testleriyle, elle yazılır. Kotlinter 5.7.0; Android lint, özellikle `NewApi` (minSdk 24'ü o tutar).
 *   **Genel API:** `checkKotlinAbi` ve `updateKotlinAbi`, dökümler modülün `api/`'sinde. Kotlin 2.4.21'in kendi ABI denetimi (`abiValidation()`) AGP 9'un yerleşik Kotlin'iyle bir Android kütüphanesinin sınıflarını bulamıyor; bu yüzden `build-logic` dökümü kendisi yazar: sınıfları AGP'nin `release` değişkesinden alır, Kotlin'in ABI araçlarını (`org.jetbrains.kotlin:abi-tools`) kullanır. Döküm biçimi bugünkü kütüphanenin Android dökümleriyle aynıdır.
 *   **Boyut ve kapsama:** her modülün release AAR'ı modülün `size-budget.txt`'sindeki bütçeyle tartılır (`checkBundleSize`, `updateBundleSize`); bugünkü kütüphanedeki gibi `check`'in parçası değildir, elle koşulur. Kover'ın alt sınırı birleşik raporda satırların yüzde 94'üdür (sahibi, 2026-11-05), `./gradlew :koverVerify` ile.
-*   **Parametre sırası:** `updateKotlinAbi` önce `checkParameterOrder`'ı koşturur: yerini aldığı dökümün her fonksiyonunun parametreleriyle başlayan bir fonksiyon hâlâ vardır; istenen kırılma `-Ppantrix.abi.acceptBreakingSignatures=true` ile.
+*   **Parametre sırası:** `updateKotlinAbi` önce `checkParameterOrder`'ı koşturur: yerini aldığı dökümün her fonksiyonunun parametreleriyle başlayan ya da onları `tagKey`'inin hemen önünde yenileriyle birlikte alan bir fonksiyon hâlâ vardır; bir fonksiyonun anahtarını nerede aldığını modülün kaynaklarından okur. İstenen kırılma `-Ppantrix.abi.acceptBreakingSignatures=true` ile. detekt'in `TagKeyLast`'ı son olmayan bir `tagKey`'i bildirir.
 *   **Rehberler:** uygulamalar için olanların çoğu iki kütüphanede aynıdır; ayrılanlar yazılır, iki dilde: kurulum, yazı tipleri ve kaynaklar, yerli Android'e özgü konular.
 *   **Web sitesi:** Kurulum sayfasında bir "Android (Jetpack Compose)" sekmesi; yol haritasında bu maddenin durumu.
 *   **Kodlama asistanları:** MCP sunucusu ve beceri yerli kütüphaneyi tanır: koordinatları, import eşlemesi (`com.pantrixui.…` → `com.pantrixui.android.…`). Nasıl tanıyacağı 12.7'de karara bağlanır: yerli projenin kendi `pantrix-ui-android.json`'u mu, sunucuya bir kütüphane seçimi mi.
@@ -162,7 +163,7 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 
 | pantrix-ui-android | pantrix-ui-cmp |
 | :--- | :--- |
-| 0.1.0 | izlenen commit'in sürümü (bugün `0.1.2-SNAPSHOT`, `14642830`) |
+| 0.1.0 | izlenen commit'in sürümü (bugün `0.2.1`, `7a2606c9`) |
 
 ## 12. Yayın
 
@@ -187,13 +188,14 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 
 | Aşama | Gruplar | Bileşen |
 | :--- | :--- | :--- |
-| 1 | `common`, `container.surface` ve `elements`; başında `:ui:testing`'in tamamı (sahibi, 2026-11-05), bileşenlerin testleri onun üzerinde koştuğu için | 25 |
+| 1 | `common`, `container.surface` ve `elements`; başında `:ui:testing`'in tamamı (sahibi, 2026-11-05), bileşenlerin testleri onun üzerinde koştuğu için | 26 |
 | 2 | `inputs` | 8 |
-| 3 | `container`, `navigation`, `overlay` (üçü birbirine dayanır) | 29 |
+| 3 | `container`, `navigation`, `overlay` (üçü birbirine dayanır) | 32 |
 | 4 | `date` | 7 |
-| 5 | `data` | 12 |
+| 5 | `data` | 14 |
 | 6 | `chart` | 21 |
 
+*   Sayılar 0.2.1'in (`7a2606c9`) 108 bileşenidir; 1. aşama `PantrixKeycaps`'i, 3. aşama `PantrixToolbar`, `PantrixStatusBar` ve `PantrixEmptyState`'i, 5. aşama `PantrixGraph` ve `PantrixDiffView`'u o sürümle aldı.
 *   Her aşama bir teslimdir, tek bir commit mesajıyla. Bileşenler KDoc'ları, `@PantrixComponent` ve `@PantrixExample`'ları, önizlemeleri, testleri ve ekran görüntüleriyle gelir. Değişiklik günlüğü aşamanın satırını alır.
 *   Bir aşama, eşitlik denetimi o aşamanın sınıflarında temiz olmadan bitmez.
 *   12.2–12.3 ve 12.5 orta, 12.4 çok büyük, 12.6 büyük, 12.7–12.8 orta büyüklükte.
@@ -206,4 +208,4 @@ Kurgunun açık soruları kapandı (sahibi, 2026-11-05):
 *   **Paket deposu:** `develappsancho/pantrix-ui-android-package`.
 *   **Bugünkü kütüphanedeki değişiklikler:** her aşamanın sonunda geçirilir (6. bölüm).
 
-Proje `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android`'de açıldı (2026-11-05); 12.2 başladı.
+Proje `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android`'de açıldı (2026-11-05). 12.2 ve 12.3 tamamlandı; 12.4'ün 1. aşaması 2026-11-05'te, 2. aşaması, sabitlemenin 0.2.1'e ilerletilmesiyle birlikte, 2026-11-25'te tamamlandı. Sırada 3. aşama var.

@@ -56,6 +56,10 @@ public final class com/pantrixui/android/foundation/a11y/ScrollPaddingKt {
 	public static final fun scrollPadding (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/PaddingValues;)Landroidx/compose/ui/Modifier;
 }
 
+public final class com/pantrixui/android/foundation/a11y/TouchReachKt {
+	public static final fun checkTouchTarget-Y5FAWXs (Landroidx/compose/ui/Modifier;FJ)Landroidx/compose/ui/Modifier;
+}
+
 public final class com/pantrixui/android/foundation/a11y/TouchTargetKt {
 	public static final fun minTouchTarget-3ABfNKs (Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
 }
@@ -513,6 +517,10 @@ public final class com/pantrixui/android/foundation/diagnostics/ContrastPair {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/pantrixui/android/foundation/diagnostics/GraphCycleKt {
+	public static final fun checkGraphCycles (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/util/List;)Landroidx/compose/ui/Modifier;
+}
+
 public final class com/pantrixui/android/foundation/diagnostics/LowContrastKt {
 	public static final fun checkContrast (Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Landroidx/compose/ui/Modifier;
 }
@@ -523,6 +531,7 @@ public final class com/pantrixui/android/foundation/diagnostics/MissingNameKt {
 
 public final class com/pantrixui/android/foundation/diagnostics/PantrixCheck : java/lang/Enum {
 	public static final field DuplicateTestTag Lcom/pantrixui/android/foundation/diagnostics/PantrixCheck;
+	public static final field GraphCycle Lcom/pantrixui/android/foundation/diagnostics/PantrixCheck;
 	public static final field LowContrast Lcom/pantrixui/android/foundation/diagnostics/PantrixCheck;
 	public static final field MissingName Lcom/pantrixui/android/foundation/diagnostics/PantrixCheck;
 	public static final field NoStringsForLanguage Lcom/pantrixui/android/foundation/diagnostics/PantrixCheck;
@@ -674,9 +683,13 @@ public final class com/pantrixui/android/foundation/icons/PantrixIcons {
 	public final fun getChevronBack ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getChevronDown ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getChevronForward ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getChevronUp ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getClipboard ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getClock ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getClose ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getCode ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCopy ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getDelete ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getDownload ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getError ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getExternalLink ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -684,13 +697,16 @@ public final class com/pantrixui/android/foundation/icons/PantrixIcons {
 	public final fun getEyeOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFile ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFirstPage ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getFitScreen ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFolder ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getHistory ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getImage ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getInbox ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getInfo ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getLastPage ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMenu ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMinus ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getMoon ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMoreHorizontal ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPause ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPerson ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -698,8 +714,11 @@ public final class com/pantrixui/android/foundation/icons/PantrixIcons {
 	public final fun getPlus ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRefresh ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getSettings ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getShare ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getStar ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSuccess ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getSun ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getUpload ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getWarning ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getZoomIn ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -732,6 +751,14 @@ public final class com/pantrixui/android/foundation/keyboard/ShortcutsKt {
 	public static final fun shortcutRoot (Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
 }
 
+public final class com/pantrixui/android/foundation/l10n/ListConjunction : java/lang/Enum {
+	public static final field And Lcom/pantrixui/android/foundation/l10n/ListConjunction;
+	public static final field Or Lcom/pantrixui/android/foundation/l10n/ListConjunction;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/foundation/l10n/ListConjunction;
+	public static fun values ()[Lcom/pantrixui/android/foundation/l10n/ListConjunction;
+}
+
 public final class com/pantrixui/android/foundation/l10n/PantrixLocale {
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/foundation/l10n/PantrixLocale$Companion;
@@ -740,9 +767,11 @@ public final class com/pantrixui/android/foundation/l10n/PantrixLocale {
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Landroidx/compose/ui/unit/LayoutDirection;
 	public final fun component3 ()I
+	public final fun contains (Ljava/lang/String;Ljava/lang/String;)Z
 	public final fun copy (Ljava/lang/String;Landroidx/compose/ui/unit/LayoutDirection;I)Lcom/pantrixui/android/foundation/l10n/PantrixLocale;
 	public static synthetic fun copy$default (Lcom/pantrixui/android/foundation/l10n/PantrixLocale;Ljava/lang/String;Landroidx/compose/ui/unit/LayoutDirection;IILjava/lang/Object;)Lcom/pantrixui/android/foundation/l10n/PantrixLocale;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun fold (Ljava/lang/String;)Ljava/lang/String;
 	public final fun getFirstDayOfWeek ()I
 	public final fun getLanguage ()Ljava/lang/String;
 	public final fun getLanguageTag ()Ljava/lang/String;
@@ -766,8 +795,8 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/foundation/l10n/PantrixStrings$Companion;
 	public fun <init> ()V
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIIIIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIIIIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun characterCount (II)Ljava/lang/String;
 	public final fun clock (IILjava/lang/Integer;)Ljava/lang/String;
 	public static synthetic fun clock$default (Lcom/pantrixui/android/foundation/l10n/PantrixStrings;IILjava/lang/Integer;ILjava/lang/Object;)Ljava/lang/String;
@@ -892,8 +921,25 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun component201 ()Ljava/lang/String;
 	public final fun component202 ()Ljava/lang/String;
 	public final fun component203 ()Ljava/lang/String;
+	public final fun component204 ()Ljava/lang/String;
+	public final fun component205 ()Ljava/lang/String;
+	public final fun component206 ()Ljava/lang/String;
+	public final fun component207 ()Ljava/lang/String;
+	public final fun component208 ()Ljava/lang/String;
+	public final fun component209 ()Ljava/lang/String;
 	public final fun component21 ()Ljava/lang/String;
+	public final fun component210 ()Ljava/lang/String;
+	public final fun component211 ()Ljava/lang/String;
+	public final fun component212 ()Ljava/lang/String;
+	public final fun component213 ()Ljava/lang/String;
+	public final fun component214 ()Ljava/lang/String;
+	public final fun component215 ()Ljava/lang/String;
+	public final fun component216 ()Ljava/lang/String;
+	public final fun component217 ()Ljava/lang/String;
+	public final fun component218 ()Ljava/lang/String;
+	public final fun component219 ()Ljava/lang/String;
 	public final fun component22 ()Ljava/lang/String;
+	public final fun component220 ()Ljava/lang/String;
 	public final fun component23 ()Ljava/lang/String;
 	public final fun component24 ()Ljava/lang/String;
 	public final fun component25 ()Ljava/lang/String;
@@ -978,8 +1024,8 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun component97 ()Ljava/lang/String;
 	public final fun component98 ()Ljava/lang/String;
 	public final fun component99 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/pantrixui/android/foundation/l10n/PantrixStrings;
-	public static synthetic fun copy$default (Lcom/pantrixui/android/foundation/l10n/PantrixStrings;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIIIIIILjava/lang/Object;)Lcom/pantrixui/android/foundation/l10n/PantrixStrings;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/pantrixui/android/foundation/l10n/PantrixStrings;
+	public static synthetic fun copy$default (Lcom/pantrixui/android/foundation/l10n/PantrixStrings;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIIIIIILjava/lang/Object;)Lcom/pantrixui/android/foundation/l10n/PantrixStrings;
 	public final fun date (III)Ljava/lang/String;
 	public final fun dateBetween (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun dateFormat (Ljava/lang/String;)Ljava/lang/String;
@@ -988,6 +1034,10 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun dayMonth (II)Ljava/lang/String;
 	public final fun decimal (Ljava/lang/Number;IIZ)Ljava/lang/String;
 	public static synthetic fun decimal$default (Lcom/pantrixui/android/foundation/l10n/PantrixStrings;Ljava/lang/Number;IIZILjava/lang/Object;)Ljava/lang/String;
+	public final fun diffAdded (I)Ljava/lang/String;
+	public final fun diffRemoved (I)Ljava/lang/String;
+	public final fun diffSummary (II)Ljava/lang/String;
+	public final fun diffUnchangedLines (I)Ljava/lang/String;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun fileSize (J)Ljava/lang/String;
 	public final fun filesAdded (I)Ljava/lang/String;
@@ -995,6 +1045,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun findingCount (I)Ljava/lang/String;
 	public final fun flowFrom (Ljava/lang/String;)Ljava/lang/String;
 	public final fun flowTo (Ljava/lang/String;)Ljava/lang/String;
+	public final fun fullDate (III)Ljava/lang/String;
 	public final fun getAbsoluteTime ()Ljava/lang/String;
 	public final fun getAm ()Ljava/lang/String;
 	public final fun getApply ()Ljava/lang/String;
@@ -1036,6 +1087,12 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getDayNotAllowed ()Ljava/lang/String;
 	public final fun getDecimalSeparator ()Ljava/lang/String;
 	public final fun getDiagnostics ()Ljava/lang/String;
+	public final fun getDiffAddedTemplate ()Ljava/lang/String;
+	public final fun getDiffChange ()Ljava/lang/String;
+	public final fun getDiffNoChanges ()Ljava/lang/String;
+	public final fun getDiffRemovedTemplate ()Ljava/lang/String;
+	public final fun getDiffSummaryTemplate ()Ljava/lang/String;
+	public final fun getDiffUnchangedLinesTemplate ()Ljava/lang/String;
 	public final fun getDigits ()Ljava/lang/String;
 	public final fun getDropToAdd ()Ljava/lang/String;
 	public final fun getEndDate ()Ljava/lang/String;
@@ -1045,8 +1102,10 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getFilesRejectedTemplate ()Ljava/lang/String;
 	public final fun getFindingCountTemplate ()Ljava/lang/String;
 	public final fun getFirstPage ()Ljava/lang/String;
+	public final fun getFitToView ()Ljava/lang/String;
 	public final fun getFlowFromTemplate ()Ljava/lang/String;
 	public final fun getFlowToTemplate ()Ljava/lang/String;
+	public final fun getFullDateTemplate ()Ljava/lang/String;
 	public final fun getGigabytesTemplate ()Ljava/lang/String;
 	public final fun getGoToPage ()Ljava/lang/String;
 	public final fun getGroupSeparator ()Ljava/lang/String;
@@ -1062,11 +1121,17 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getInvalidInput ()Ljava/lang/String;
 	public final fun getInvalidRegularExpression ()Ljava/lang/String;
 	public final fun getItemCountTemplate ()Ljava/lang/String;
+	public final fun getItemPositionTemplate ()Ljava/lang/String;
 	public final fun getJsonUnreadableTemplate ()Ljava/lang/String;
 	public final fun getKilobytesTemplate ()Ljava/lang/String;
 	public final fun getLastPage ()Ljava/lang/String;
 	public final fun getLastTime ()Ljava/lang/String;
 	public final fun getLevelTemplate ()Ljava/lang/String;
+	public final fun getListEndTemplate ()Ljava/lang/String;
+	public final fun getListOrEndTemplate ()Ljava/lang/String;
+	public final fun getListOrPairTemplate ()Ljava/lang/String;
+	public final fun getListPairTemplate ()Ljava/lang/String;
+	public final fun getListSeparator ()Ljava/lang/String;
 	public final fun getListWidth ()Ljava/lang/String;
 	public final fun getLoading ()Ljava/lang/String;
 	public final fun getLongDateTemplate ()Ljava/lang/String;
@@ -1111,6 +1176,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getOpeningValue ()Ljava/lang/String;
 	public final fun getOrDropHere ()Ljava/lang/String;
 	public final fun getOthers ()Ljava/lang/String;
+	public final fun getOthersTemplate ()Ljava/lang/String;
 	public final fun getOverLimitTemplate ()Ljava/lang/String;
 	public final fun getPageOfTemplate ()Ljava/lang/String;
 	public final fun getPageTemplate ()Ljava/lang/String;
@@ -1168,6 +1234,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getSortedAscending ()Ljava/lang/String;
 	public final fun getSortedDescending ()Ljava/lang/String;
 	public final fun getStartDate ()Ljava/lang/String;
+	public final fun getStatusBar ()Ljava/lang/String;
 	public final fun getSupportingPaneWidth ()Ljava/lang/String;
 	public final fun getThisMonth ()Ljava/lang/String;
 	public final fun getThisWeek ()Ljava/lang/String;
@@ -1188,6 +1255,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getTrillionsTemplate ()Ljava/lang/String;
 	public final fun getTwelveHourTemplate ()Ljava/lang/String;
 	public final fun getUndo ()Ljava/lang/String;
+	public final fun getUnsaved ()Ljava/lang/String;
 	public final fun getUpdate ()Ljava/lang/String;
 	public final fun getWeekToDate ()Ljava/lang/String;
 	public final fun getWeekdayNames ()Ljava/util/List;
@@ -1200,8 +1268,13 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getZoomOut ()Ljava/lang/String;
 	public fun hashCode ()I
 	public final fun itemCount (I)Ljava/lang/String;
+	public final fun itemPosition (II)Ljava/lang/String;
 	public final fun jsonUnreadable (II)Ljava/lang/String;
 	public final fun level (I)Ljava/lang/String;
+	public final fun list (Ljava/util/List;Lcom/pantrixui/android/foundation/l10n/ListConjunction;)Ljava/lang/String;
+	public static synthetic fun list$default (Lcom/pantrixui/android/foundation/l10n/PantrixStrings;Ljava/util/List;Lcom/pantrixui/android/foundation/l10n/ListConjunction;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun listWithMore (Ljava/util/List;ILcom/pantrixui/android/foundation/l10n/ListConjunction;)Ljava/lang/String;
+	public static synthetic fun listWithMore$default (Lcom/pantrixui/android/foundation/l10n/PantrixStrings;Ljava/util/List;ILcom/pantrixui/android/foundation/l10n/ListConjunction;ILjava/lang/Object;)Ljava/lang/String;
 	public final fun longDate (III)Ljava/lang/String;
 	public final fun longMonth (I)Ljava/lang/String;
 	public final fun longMonthYear (II)Ljava/lang/String;
@@ -1363,6 +1436,25 @@ public final class com/pantrixui/android/foundation/platform/PlatformDetectionKt
 	public static final fun systemReduceMotion (Landroidx/compose/runtime/Composer;I)Z
 }
 
+public final class com/pantrixui/android/foundation/platform/ShareResult : java/lang/Enum {
+	public static final field Cancelled Lcom/pantrixui/android/foundation/platform/ShareResult;
+	public static final field Failed Lcom/pantrixui/android/foundation/platform/ShareResult;
+	public static final field Shared Lcom/pantrixui/android/foundation/platform/ShareResult;
+	public static final field Started Lcom/pantrixui/android/foundation/platform/ShareResult;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/foundation/platform/ShareResult;
+	public static fun values ()[Lcom/pantrixui/android/foundation/platform/ShareResult;
+}
+
+public abstract interface class com/pantrixui/android/foundation/platform/ShareSheet {
+	public abstract fun share (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/pantrixui/android/foundation/platform/ShareSheetKt {
+	public static final fun getLocalShareSheet ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+	public static final fun rememberShareSheet (Landroidx/compose/runtime/Composer;I)Lcom/pantrixui/android/foundation/platform/ShareSheet;
+}
+
 public final class com/pantrixui/android/foundation/platform/SystemTimeKt {
 	public static final fun systemUtcOffset (Lkotlin/time/Instant;)J
 }
@@ -1412,6 +1504,10 @@ public final class com/pantrixui/android/foundation/testing/TestTagPolicy : java
 	public static fun values ()[Lcom/pantrixui/android/foundation/testing/TestTagPolicy;
 }
 
+public final class com/pantrixui/android/foundation/theme/PantrixPreviewThemeKt {
+	public static final fun PantrixPreviewTheme (ZLcom/pantrixui/android/foundation/adaptive/PantrixWindow;Lcom/pantrixui/android/foundation/date/PantrixClock;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/pantrixui/android/foundation/theme/PantrixTheme {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/pantrixui/android/foundation/theme/PantrixTheme;
@@ -1433,6 +1529,7 @@ public final class com/pantrixui/android/foundation/theme/PantrixTheme {
 	public final fun getTypography (Landroidx/compose/runtime/Composer;I)Lcom/pantrixui/android/foundation/token/typography/PantrixTypography;
 	public final fun getWindow (Landroidx/compose/runtime/Composer;I)Lcom/pantrixui/android/foundation/adaptive/PantrixWindow;
 	public fun hashCode ()I
+	public final fun isDark (Landroidx/compose/runtime/Composer;I)Z
 	public final fun isUnderModal (Landroidx/compose/runtime/Composer;I)Z
 	public final fun layout (Lcom/pantrixui/android/foundation/adaptive/PantrixWindow;Landroidx/compose/runtime/Composer;I)Lcom/pantrixui/android/foundation/adaptive/PantrixLayout;
 	public final fun style (Lcom/pantrixui/android/foundation/token/style/PantrixStyleKey;Landroidx/compose/runtime/Composer;I)Lcom/pantrixui/android/foundation/token/style/PantrixStyle;

@@ -31,6 +31,30 @@ public data class PantrixLocale(
     public val language: String
         get() = languageTag.substringBefore('-').lowercase()
 
+    /**
+     * [text] as a search in this language compares it, a letter for a letter: each letter in its small form, and the
+     * dotted and the dotless I as this language has them, `İzmir` as `izmir` and, in Turkish and Azerbaijani, `ISPARTA`
+     * as `ısparta`. The folded text is as long as [text], so that a place found in it is the same place in [text].
+     *
+     * @param text the text to fold.
+     */
+    public fun fold(text: String): String {
+        val turkic = language == "tr" || language == "az"
+        return buildString(text.length) { text.forEach { append(it.folded(turkic)) } }
+    }
+
+    /**
+     * Whether [text] holds [part], their letters compared as [fold] gives them: in Turkish `İzmir` holds `izm`, and
+     * `Isparta` does not hold `is`.
+     *
+     * @param text the text to look in.
+     * @param part what to look for; an empty one is in every text.
+     */
+    public fun contains(
+        text: String,
+        part: String
+    ): Boolean = fold(text).contains(fold(part))
+
     /** The locales Pantrix has strings for, and [forLanguageTag] for any other. */
     public companion object {
         /** English, written from left to right, its weeks starting on Sunday. */
@@ -63,6 +87,13 @@ public data class PantrixLocale(
             )
         }
     }
+}
+
+/** This letter as a search compares it: its small form, the dotless I's in a Turkic language. */
+private fun Char.folded(turkic: Boolean): Char = when {
+    this == 'I' && turkic -> 'ı'
+    this == 'İ' -> 'i'
+    else -> lowercaseChar()
 }
 
 /** The day [languageTag]'s calendars start a week on: Monday in Turkish, Saturday in Arabic, Sunday otherwise. */

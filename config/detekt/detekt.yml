@@ -140,6 +140,9 @@ PantrixUIRule:
   UndocumentedParameter:
     active: true
     excludes: *notPublished
+  TagKeyLast:
+    active: true
+    excludes: *notPublished
   LiteralTextInLibrary:
     active: true
     # Yayımlanmayan kod ve metin paketlerinin kendisi (l10n): bir paketin sözleri orada yazılır.
