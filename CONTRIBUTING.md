@@ -16,7 +16,7 @@ project's own, and every change follows them, whoever writes it.
 
 ## Setting up
 
-- JDK 21 or newer, and the Android SDK with platform 37. The library runs on API 24 and newer.
+- JDK 21 or newer, and the Android SDK with platform 37.1. The library runs on API 24 and newer.
 - Pantrix UI's Compose Multiplatform library checked out beside this one, at `../pantrix-ui-cmp`: the parity check reads
   its files (`gradle.properties`, `pantrix.cmp.dir`).
 - The Gradle wrapper (`./gradlew`) brings its own Gradle.

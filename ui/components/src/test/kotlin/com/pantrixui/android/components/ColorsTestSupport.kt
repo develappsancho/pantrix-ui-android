@@ -165,3 +165,15 @@ internal const val AWAY = "away"
 internal fun FocusAway() {
     Box(Modifier.testTag(AWAY).size(1.dp).focusable())
 }
+
+/** More than an overlay's medium corners, a popover's or a menu's, on the colour page: 16dp. */
+internal const val OVERLAY_CORNERS_PX = 64
+
+/**
+ * Every pixel of this image but those in the squares of [corner] pixels at its four corners: outside its round corners
+ * an overlay draws nothing, and its window is captured on the test's window background there.
+ */
+internal fun PixelMap.outsideTheCorners(corner: Int): List<Color> = (0 until height).flatMap { y ->
+    val inACornerRow = y < corner || y >= height - corner
+    (0 until width).filterNot { x -> inACornerRow && (x < corner || x >= width - corner) }.map { x -> this[x, y] }
+}

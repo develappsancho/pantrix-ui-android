@@ -39,6 +39,7 @@ class AndroidLibraryPlugin : Plugin<Project> {
         extensions.configure<LibraryExtension> {
             namespace = libraryNamespace
             compileSdk = libs.versions.android.compileSdk.get().toInt()
+            compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
             defaultConfig {
                 minSdk = libs.versions.android.minSdk.get().toInt()
             }

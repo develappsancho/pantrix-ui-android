@@ -20,7 +20,13 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.container.accordion.AccordionColors
+import com.pantrixui.android.components.container.accordion.AccordionSection
+import com.pantrixui.android.components.container.accordion.PantrixAccordion
+import com.pantrixui.android.components.container.card.PantrixCard
 import com.pantrixui.android.components.container.surface.PantrixSurface
+import com.pantrixui.android.components.container.tab.PantrixTabs
+import com.pantrixui.android.components.container.tab.TabItem
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.checkbox.PantrixCheckbox
 import com.pantrixui.android.components.elements.chip.ChipColors
@@ -33,6 +39,18 @@ import com.pantrixui.android.components.elements.segmentbutton.SegmentOption
 import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.pantrixTextLinkStyles
+import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbItem
+import com.pantrixui.android.components.navigation.breadcrumb.PantrixBreadcrumb
+import com.pantrixui.android.components.navigation.common.NavigationColors
+import com.pantrixui.android.components.navigation.common.NavigationItem
+import com.pantrixui.android.components.navigation.navigationbar.PantrixNavigationBar
+import com.pantrixui.android.components.navigation.sidebar.PantrixSidebar
+import com.pantrixui.android.components.navigation.sidebar.SidebarColors
+import com.pantrixui.android.components.navigation.sidebar.SidebarGroup
+import com.pantrixui.android.components.navigation.sidebar.SidebarItem
+import com.pantrixui.android.components.overlay.menu.MenuColors
+import com.pantrixui.android.components.overlay.menu.PantrixMenu
+import com.pantrixui.android.components.overlay.menu.PantrixMenuItem
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
@@ -170,6 +188,120 @@ class FocusRingColorTest {
         assertEquals(setOf(TOLD_APART.focusRing), ringOf(STAND, first, among), "on the theme's pill on that track")
     }
 
+    /**
+     * A sidebar's row has its ring inside it. On the theme's ground and on the theme's own fill of the current row
+     * it is the theme's; on a fill of the caller's it is the row's ink, the current row's on its own fill.
+     */
+    @Test
+    fun a_sidebar_row_s_ring_is_the_row_s_ink_on_a_fill_of_the_sidebar_s_own() = runComposeUiTest {
+        var colors by mutableStateOf<SidebarColors?>(null)
+        var collapsed by mutableStateOf(false)
+        var round by mutableIntStateOf(0)
+        setKeyboardContent {
+            TestTheme(colors = TOLD_APART) {
+                // Anew for every look at a ring: the focus is nowhere before it is asked for.
+                key(round) {
+                    FocusAway()
+                    Box(Modifier.testTag(STAND).size(width = 280.dp, height = 160.dp)) {
+                        PantrixSidebar(
+                            groups = listOf(SidebarGroup(SidebarItem("inbox", "Inbox", PantrixIcons.Inbox), STARRED)),
+                            selected = "inbox",
+                            onSelect = {},
+                            expanded = emptySet(),
+                            onExpandedChange = {},
+                            collapsed = collapsed,
+                            adaptive = false,
+                            colors = colors,
+                            tagKey = "ring"
+                        )
+                    }
+                }
+            }
+        }
+        val theme = TOLD_APART
+        val among = RINGS + listOf(OWN_PINK, theme.primary.onContainer)
+        val current = "Sidebar_ring.Item_inbox"
+        val other = "Sidebar_ring.Item_starred"
+
+        fun ringOf(row: String): Set<Color> {
+            round++
+            waitForIdle()
+            return ringOf(STAND, row, among)
+        }
+        listOf(false, true).forEach { rail ->
+            val where = if (rail) "on the rail" else "in the column"
+            collapsed = rail
+            colors = null
+            assertEquals(setOf(theme.focusRing), ringOf(other), "the theme's row $where")
+            assertEquals(setOf(theme.focusRing), ringOf(current), "the theme's current row $where")
+            colors = SidebarColors(selectedContainer = OWN_PURPLE, selectedContent = OWN_PINK)
+            assertEquals(setOf(OWN_PINK), ringOf(current), "a current row of its own fill $where")
+            assertEquals(setOf(theme.focusRing), ringOf(other), "a row beside that one $where")
+            colors = SidebarColors(container = FILL, content = WRITTEN)
+            assertEquals(setOf(WRITTEN), ringOf(other), "a row on a fill $where")
+            assertEquals(setOf(theme.primary.onContainer), ringOf(current), "the current row there $where")
+        }
+    }
+
+    /** An accordion's header and a navigation bar's destination: each on its own fill, and on none. */
+    @Test
+    fun a_ring_in_a_control_with_a_fill_of_its_own_is_what_that_control_writes_on_it() = runComposeUiTest {
+        var shown by mutableStateOf(FILLED.first())
+        var filled by mutableStateOf(false)
+        setKeyboardContent {
+            TestTheme(colors = TOLD_APART) {
+                key(shown, filled) {
+                    Column {
+                        FocusAway()
+                        Box(Modifier.testTag(STAND).width(280.dp)) { shown.content(filled) }
+                    }
+                }
+            }
+        }
+        FILLED.forEach { control ->
+            listOf(false, true).forEach { onAFill ->
+                shown = control
+                filled = onAFill
+                waitForIdle()
+                val expected = if (onAFill) WRITTEN else TOLD_APART.focusRing
+                val where = if (onAFill) "on its own fill" else "on the theme's ground"
+                assertEquals(setOf(expected), ringOf(STAND, control.focus, RINGS), "${control.name} $where")
+            }
+        }
+    }
+
+    /**
+     * A menu's row has its ring inside it, on the panel: the theme's on the theme's surface, and what the menu
+     * writes on a panel of its own colour. An open menu has the focus in its first row, so the second is looked at.
+     */
+    @Test
+    fun a_menu_row_s_ring_is_what_the_menu_writes_on_a_panel_of_its_own() = runComposeUiTest {
+        var filled by mutableStateOf(false)
+        setKeyboardContent {
+            TestTheme(colors = TOLD_APART) {
+                key(filled) {
+                    PantrixMenu(
+                        visible = true,
+                        onDismissRequest = {},
+                        anchor = { Box(Modifier.height(1.dp)) },
+                        colors = if (filled) MenuColors(container = FILL, content = WRITTEN) else null,
+                        // A name for each, so that a menu that is closing is not taken for the one that opened.
+                        tagKey = if (filled) "filled" else "themes"
+                    ) {
+                        PantrixMenuItem(text = "Rename", onClick = {}, tagKey = "rename")
+                        PantrixMenuItem(text = "Delete", onClick = {}, tagKey = "delete")
+                    }
+                }
+            }
+        }
+        val themes = "Menu_themes.MenuItem_delete"
+        assertEquals(setOf(TOLD_APART.focusRing), ringOf(themes, themes, RINGS), "on the theme's surface")
+        filled = true
+        waitForIdle()
+        val own = "Menu_filled.MenuItem_delete"
+        assertEquals(setOf(WRITTEN), ringOf(own, own, RINGS), "on a panel of its own colour")
+    }
+
     /** A link's mark of the focus is a tint of the ring, and so of what is written where the link stands. */
     @Test
     fun a_link_s_mark_of_the_focus_follows_what_it_stands_on() = runComposeUiTest {
@@ -194,6 +326,13 @@ private class Standing(
     val name: String,
     val focus: String,
     val content: @Composable () -> Unit
+)
+
+/** A control that takes a fill of its own when it is told to, and the tag of the part of it that takes the focus. */
+private class Filled(
+    val name: String,
+    val focus: String,
+    val content: @Composable (filled: Boolean) -> Unit
 )
 
 /** What a control stands on: the theme's surface, or a fill that says [WRITTEN] is written on it. */
@@ -221,6 +360,10 @@ private val WRITTEN = OWN_AMBER
 /** What a ring could be drawn in: the theme's, or what is written on the fill. */
 private val RINGS = listOf(TOLD_APART.focusRing, WRITTEN)
 
+private val STARRED = SidebarItem("starred", "Starred", PantrixIcons.Star)
+
+private val TRAIL = listOf("home", "library", "components", "rail").map { BreadcrumbItem(key = it, label = it) }
+
 private val STANDING = listOf(
     Standing("a button", "Button_ring") { PantrixButton(text = "Save", onClick = {}, tagKey = "ring") },
     Standing("an icon button", "IconButton_ring") {
@@ -236,5 +379,42 @@ private val STANDING = listOf(
     },
     Standing("a switch", "SwitchButton_ring") {
         PantrixSwitchButton(checked = false, onCheckedChange = {}, tagKey = "ring")
+    },
+    Standing("a card", "Card_ring") { PantrixCard(onClick = {}, tagKey = "ring") { PantrixText(text = "Open") } },
+    Standing("a tab", "Tabs_ring.Tab_0") {
+        PantrixTabs(
+            tabs = listOf(TabItem("One"), TabItem("Two")),
+            selectedIndex = 0,
+            onSelect = {},
+            modifier = Modifier.width(200.dp),
+            tagKey = "ring"
+        )
+    },
+    Standing("the button of a folded trail", "Breadcrumb_ring.More_pages") {
+        PantrixBreadcrumb(items = TRAIL, onSelect = {}, maxItems = 2, tagKey = "ring")
+    }
+)
+
+private val FILLED = listOf(
+    Filled("an accordion's header", "Accordion_ring.Header_delivery") { filled ->
+        PantrixAccordion(
+            sections = listOf(AccordionSection(key = "delivery", title = "Delivery") { PantrixText(text = "Soon") }),
+            expanded = emptySet(),
+            onExpandedChange = {},
+            colors = if (filled) AccordionColors(container = FILL, content = WRITTEN) else null,
+            tagKey = "ring"
+        )
+    },
+    Filled("a navigation bar's destination", "NavigationBar_ring.Item_inbox") { filled ->
+        PantrixNavigationBar(
+            items = listOf(
+                NavigationItem("inbox", "Inbox", PantrixIcons.Inbox),
+                NavigationItem("starred", "Starred", PantrixIcons.Star)
+            ),
+            selected = "starred",
+            onSelect = {},
+            colors = if (filled) NavigationColors(container = FILL, content = WRITTEN) else null,
+            tagKey = "ring"
+        )
     }
 )

@@ -128,6 +128,121 @@ class ComponentScreenshotTest {
     @Test
     fun file_drop() = capture("PantrixFileDrop") { FileDropScene() }
 
+    @Test
+    fun accordion() = capture("PantrixAccordion") { AccordionScene() }
+
+    @Test
+    fun alert() = capture("PantrixAlert") { AlertScene() }
+
+    @Test
+    fun breadcrumb() = capture("PantrixBreadcrumb") { BreadcrumbScene() }
+
+    @Test
+    fun card() = capture("PantrixCard") { CardScene() }
+
+    @Test
+    fun card_skeleton() = capture("PantrixCardSkeleton") { CardSkeletonScene() }
+
+    @Test
+    fun command_palette() = capture("PantrixCommandPalette") { CommandPaletteScene() }
+
+    @Test
+    fun diagnostics_inspector() = capture("PantrixDiagnosticsInspector") { DiagnosticsInspectorScene() }
+
+    @Test
+    fun dialog() = capture("PantrixDialog") { DialogScene() }
+
+    @Test
+    fun empty_state() = capture("PantrixEmptyState") { EmptyStateScene() }
+
+    @Test
+    fun list_detail_scaffold() = capture("PantrixListDetailScaffold") { ListDetailScaffoldScene() }
+
+    @Test
+    fun menu() = capture("PantrixMenu") { MenuScene() }
+
+    @Test
+    fun modal() = capture("PantrixModal") { ModalScene() }
+
+    @Test
+    fun multi_select() = capture("PantrixMultiSelect") { MultiSelectScene() }
+
+    @Test
+    fun navigation_bar() = capture("PantrixNavigationBar") { NavigationBarScene() }
+
+    @Test
+    fun navigation_rail() = capture("PantrixNavigationRail") { NavigationRailScene() }
+
+    @Test
+    fun page_scaffold() = capture("PantrixPageScaffold") { PageScaffoldScene() }
+
+    @Test
+    fun popover() = capture("PantrixPopover") { PopoverScene() }
+
+    @Test
+    fun scaffold() = capture("PantrixScaffold") { ScaffoldScene() }
+
+    @Test
+    @Config(qualifiers = WIDE_QUALIFIERS)
+    fun scaffold_wide() = capture("PantrixScaffoldWide") { ScaffoldWideScene() }
+
+    @Test
+    fun select() = capture("PantrixSelect") { SelectScene() }
+
+    @Test
+    fun sheet() = capture("PantrixSheet") { SheetScene() }
+
+    @Test
+    fun showcase_scaffold() = capture("PantrixShowcaseScaffold") { ShowcaseScaffoldScene() }
+
+    @Test
+    fun sidebar() = capture("PantrixSidebar") { SidebarScene() }
+
+    @Test
+    fun sidebar_on_a_fill() = capture("PantrixSidebarOnAFill") { SidebarOnAFillScene() }
+
+    @Test
+    fun sidebar_rail() = capture("PantrixSidebarRail") { SidebarRailScene() }
+
+    @Test
+    fun sidebar_rail_panel() = capture("PantrixSidebarRailPanel") { SidebarRailPanelScene() }
+
+    @Test
+    fun snackbar_host() = capture("PantrixSnackbarHost") { SnackbarHostScene() }
+
+    @Test
+    fun status_bar() = capture("PantrixStatusBar") { StatusBarScene() }
+
+    @Test
+    fun supporting_pane_scaffold() = capture("PantrixSupportingPaneScaffold") { SupportingPaneScaffoldScene() }
+
+    @Test
+    fun tabletop_layout() = capture("PantrixTabletopLayout") { TabletopLayoutScene() }
+
+    @Test
+    fun tabs() = capture("PantrixTabs") { TabsScene() }
+
+    @Test
+    fun toolbar() = capture("PantrixToolbar") { ToolbarScene() }
+
+    @Test
+    fun tooltip() = capture("PantrixTooltip") { TooltipScene() }
+
+    @Test
+    fun top_bar() = capture("PantrixTopBar") { TopBarScene() }
+
+    @Test
+    fun top_bar_collapsing() = capture("PantrixTopBarCollapsing") { TopBarCollapsingScene() }
+
+    @Test
+    fun two_pane() = capture("PantrixTwoPane") { TwoPaneScene() }
+
+    @Test
+    fun two_pane_handle() = capture("PantrixTwoPaneHandle") { TwoPaneHandleScene() }
+
+    @Test
+    fun lines_on_a_fill() = capture("PantrixLinesOnAFill") { LinesOnAFillScene() }
+
     private fun capture(
         name: String,
         scene: @Composable () -> Unit
@@ -152,3 +267,6 @@ class ComponentScreenshotTest {
  * mdpi, so that a dp is a pixel.
  */
 private const val QUALIFIERS = "w400dp-h800dp-mdpi"
+
+/** A window for the scaffold's wide scene, 840dp by 480dp, which the phone's would cut off. */
+private const val WIDE_QUALIFIERS = "w900dp-h600dp-mdpi"

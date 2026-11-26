@@ -18,6 +18,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.container.card.PantrixCard
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.spinner.PantrixSpinner
@@ -51,6 +52,31 @@ class ContentColorTest {
         }
         val pixels = onNodeWithTag("icon").captureToImage().toPixelMap()
         assertClose(Color.Red, pixels[pixels.width / 2, pixels.height / 2], "the icon's middle")
+    }
+
+    /**
+     * The theme's own grounds give what they hold no colour, so an icon on a surface and in a card is drawn as one on
+     * the page is: in the colour of what marks a surface, which [TOLD_APART] tells from the text's.
+     */
+    @Test
+    fun an_icon_on_a_surface_and_in_a_card_is_drawn_in_its_own_default() = runComposeUiTest {
+        setContent {
+            TestTheme(colors = TOLD_APART) {
+                Column {
+                    Box(Modifier.testTag("page")) { PantrixIcon(SQUARE, contentDescription = null) }
+                    PantrixSurface {
+                        Box(Modifier.testTag("surface")) { PantrixIcon(SQUARE, contentDescription = null) }
+                    }
+                    PantrixCard {
+                        Box(Modifier.testTag("card")) { PantrixIcon(SQUARE, contentDescription = null) }
+                    }
+                }
+            }
+        }
+        listOf("page", "surface", "card").forEach { tag ->
+            val pixels = onNodeWithTag(tag).captureToImage().toPixelMap()
+            assertClose(TOLD_APART.onSurface, pixels[pixels.width / 2, pixels.height / 2], "the icon on the $tag")
+        }
     }
 
     /** Nothing provides a content colour here, so the spinner's own default applies: the brand's colour. */

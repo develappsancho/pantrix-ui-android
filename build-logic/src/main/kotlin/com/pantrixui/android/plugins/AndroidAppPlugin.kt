@@ -30,6 +30,7 @@ class AndroidAppPlugin : Plugin<Project> {
 
         extensions.configure<ApplicationExtension> {
             compileSdk = libs.versions.android.compileSdk.get().toInt()
+            compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
             defaultConfig {
                 minSdk = libs.versions.android.minSdk.get().toInt()
                 targetSdk = libs.versions.android.targetSdk.get().toInt()

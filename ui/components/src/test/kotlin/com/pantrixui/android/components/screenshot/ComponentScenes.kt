@@ -1594,7 +1594,8 @@ private fun TextFieldIcon(icon: ImageVector) {
     PantrixIcon(imageVector = icon, contentDescription = null, size = PantrixTheme.style(TextFieldStyle).iconSize)
 }
 
-private val FRAME_WIDTH = 360.dp
+/** How wide a scene's frame is: a phone's screen. */
+internal val FRAME_WIDTH = 360.dp
 
 private val IMAGE_SIZE = 48.dp
 

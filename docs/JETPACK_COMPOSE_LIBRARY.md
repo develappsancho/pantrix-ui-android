@@ -63,8 +63,8 @@ Bu belge, Pantrix UI'ın yalnızca Android için, Google'ın Compose kütüphane
 | Proje | `pantrix-ui-android`, `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android` |
 | Depo | `develappsancho/pantrix-ui-android`: ayrı ve bu kütüphaneninki gibi özel |
 | Demo uygulaması | `:app`, paketi ve uygulama kimliği `com.pantrixui.android.demo`, adı "Pantrix UI Android" |
-| Android | minSdk 24, compileSdk 37, targetSdk 36 |
-| Araçlar | AGP 9.5.0, Kotlin 2.4.21, Gradle 9.8.2, Compose BOM 2026.09.00 (Compose 1.12.1); sürümler bu deponunkilere eşit tutulur |
+| Android | minSdk 24, compileSdk 37.1, targetSdk 36 |
+| Araçlar | AGP 9.5.3, Kotlin 2.4.21, Gradle 9.9.2, Compose BOM 2026.11.01 (Compose 1.13.0); sürümler bu deponunkileri izler. Sahibi 2026-11-25'te AGP'yi, Gradle'ı ve Compose'u bu deponunkilerin bir adım önüne geçirdi: bu depo AGP 9.5.1, Gradle 9.9.1 ve Compose 1.12'dedir. Compose 1.13 compileSdk 37.1 ister |
 | Yapı | `build-logic`'te Kotlin sınıfı olarak eklentiler (`Plugin<Project>`), önceden derlenen `.gradle.kts` eklentisi yok; sürümler `gradle/libs.versions.toml`'da |
 
 Modüller ve koordinatlar:
@@ -103,6 +103,10 @@ Modüller ve koordinatlar:
     *   masaüstünün pencereleri (`PlatformModalWindow`);
     *   Android'de hiçbir şey yapmayan web ve masaüstü API'leri (sahibi, 2026-11-05): `PantrixWindowTitle` ve biçimi, `Modifier.keepFromBrowser`, yazı tipi kapısı (`PantrixTypefaceGate`, `areTypefacesLoaded`, `isPantrixTypefaceLoaded`), `PantrixTypeface.fallbacks` ve onunla Pantrix Symbols yazı tipi. İleride çıkacak benzerleri de aynı kurala girer.
     *   metin alanının kutusunu sürükleyerek uzatan tutamaç, `PantrixTextArea`'nın ve `PantrixFilledTextArea`'nın `resizable`'ı (2026-11-25): bugünkü kütüphane onu yalnızca işaretçiyle kullanılan platformlarda çizer, Android'de hiçbir şey yapmaz.
+    *   iOS'un katlanan telefonun dış ekranındaki dikey barı (2026-11-26): `NavigationBarOrientation`, `PantrixNavigationBar`'ın `orientation`'ı, `NavigationBarStyle.uprightIndicatorWidth` ve `ScaffoldNavigationPlacement.VerticalBar`. Gezinme çubuğu Android'de yalnızca altta durur.
+    *   `BreadcrumbStyle.linkUnderline` (2026-11-26): Android'de her bağlantının altı çizilidir, `PantrixLink` gibi.
+    *   sayfaların pencereye verdiği başlık: `PantrixPageScaffold` ve `PantrixShowcaseScaffold` başlıklarını yalnızca TalkBack'e ekranın adı olarak verir (`PantrixWindowTitle` yukarıda düştü).
+    *   bugünkü kütüphanenin eski sürümleriyle derlenmiş kod için gizlediği kurucular (`DeprecationLevel.HIDDEN`; `PageScaffoldStyle`, `TabsStyle`, `TabItem`): bu kütüphanenin eski bir sürümü yok.
 
     Hangilerinin düştüğü, eşitlik denetiminin bilinen farklar listesinde gerekçesiyle yazılıdır.
 *   **Platform kavramı yok (sahibi, 2026-11-05):** "compose multiplatform gibi platform bazlı değil sıfırdan android kütüphanesi yazıyoruz." `PlatformType`, `OperatingSystem`, `PlatformPresets`, temanın platform parametresi, `PantrixPlatform`'un `type`'ı ve `isTouch`'ı ve dört platformluk `override(android, ios, desktop, web)` yazılmaz. Her stilin tek bir preset'i olur (`PantrixStyleKey.preset`, bugünkü kütüphanenin Android değerleri) ve `override(style)` tek bir stil alır; kısayollar `Ctrl` ile yazılır (`PantrixShortcut(ctrl = …)`, `written()`). Android'de okunmayan sözcükler de yazılmaz (`dropFilesHere`, `orChooseFiles`, `saveFile`).
@@ -121,7 +125,7 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 *   **Ekran görüntüleri:** her sahne, bugünkü kütüphanenin aynı sahnesinin Android görüntüsüyle (`ui/components/screenshots/androidHostTest`, `ui/foundation/screenshots/androidHostTest`), açık ve koyu temada, piksel piksel karşılaştırılır (`checkImageParity`, `check`'in parçası). Fark bir bulgudur: düzeltilir ya da gerekçesiyle listeye girer (`parity/known-image-differences.txt`).
 *   **Token'lar:** bir test, yeni kütüphanenin değerlerini bugünkü kütüphanenin tasarım sisteminin `tooling/design-system/project/tokens.json`'uyla karşılaştırır, izlenen commit'te `git show` ile okunan: renkler (iki tema), paletler, tipografi, aralık, köşe, yükselti, gölge, yoğunluk, süre, eğriler. O dosyanın değerleri bugünkü kütüphanenin kendisinden yazılır ve onun `DesignSystemTest`'i bunu denetler. Dosyayı `pantrix.parity.tokens` eklentisinin `cmpDesignTokens` görevi build'e yazar ve birim testlerine adını verir; karşılaştıran `:ui:foundation`'ın `DesignTokensTest`'idir. Durum opaklıkları bileşenlerin kendi sabitleridir, karşılaştırılmaz; dosyada yeni bir aile çıkarsa test durur.
 *   **Sözcükler:** `PantrixStrings`'in üç dilinin her alanını yeni projenin kendi `PantrixStringsTest`'i sabitler, bugünkü kütüphanenin aynı adlı testindeki sözlerle. Bugünkü kütüphanede sözcüklerin okunacak bir veri dosyası yok; görünen sözcükleri ekran görüntüleri de karşılaştırır.
-*   **İzlenen commit ilerleyince:** eski ve yeni commit'in ABI dökümleri arasındaki fark, yeni kütüphanenin yapılacaklar listesidir. Bugünkü kütüphanedeki değişiklikler yeni kütüphaneye **her aşamanın sonunda** geçirilir: sabitleme o zaman bilerek ilerletilir ve aradaki fark aynı aşamanın teslimine girer (sahibi, 2026-11-05). İlk ilerletme 2. aşamanın başında yapıldı (2026-11-25): `65ec1d8e`'den 0.2.1'e (`7a2606c9`); foundation'ın, testing'in ve 1. aşamanın farkı 2. aşamanın teslimine girer.
+*   **İzlenen commit ilerleyince:** eski ve yeni commit'in ABI dökümleri arasındaki fark, yeni kütüphanenin yapılacaklar listesidir. Bugünkü kütüphanedeki değişiklikler yeni kütüphaneye **her aşamanın sonunda** geçirilir: sabitleme o zaman bilerek ilerletilir ve aradaki fark aynı aşamanın teslimine girer (sahibi, 2026-11-05). İlk ilerletme 2. aşamanın başında yapıldı (2026-11-25): `65ec1d8e`'den 0.2.1'e (`7a2606c9`); foundation'ın, testing'in ve 1. aşamanın farkı 2. aşamanın teslimine girer. 3. aşamanın sonunda (2026-11-26) 0.2.1'den sonraki commit'ler (`302a48cb`'ye kadar) kütüphaneye dokunmuyordu (`ui/` altında ve token'larda fark yok): sabitleme 0.2.1'de kaldı.
 
 ## 7. Kaynaklar
 
@@ -208,4 +212,4 @@ Kurgunun açık soruları kapandı (sahibi, 2026-11-05):
 *   **Paket deposu:** `develappsancho/pantrix-ui-android-package`.
 *   **Bugünkü kütüphanedeki değişiklikler:** her aşamanın sonunda geçirilir (6. bölüm).
 
-Proje `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android`'de açıldı (2026-11-05). 12.2 ve 12.3 tamamlandı; 12.4'ün 1. aşaması 2026-11-05'te, 2. aşaması, sabitlemenin 0.2.1'e ilerletilmesiyle birlikte, 2026-11-25'te tamamlandı. Sırada 3. aşama var.
+Proje `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android`'de açıldı (2026-11-05). 12.2 ve 12.3 tamamlandı; 12.4'ün 1. aşaması 2026-11-05'te, 2. aşaması, sabitlemenin 0.2.1'e ilerletilmesiyle birlikte, 2026-11-25'te, 3. aşaması (32 bileşen, 108'in 66'sı yazıldı) 2026-11-26'da tamamlandı. Sırada 4. aşama var.

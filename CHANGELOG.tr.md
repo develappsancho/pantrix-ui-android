@@ -69,6 +69,21 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
   küçülten `PantrixAutoResizeTextField` ve `PantrixFilledAutoResizeTextField`; ve sınırı aşılabilen, aşımı sözcüklerle
   sayan, birkaç satırlık `PantrixTextArea` ve `PantrixFilledTextArea` (`TextLimit`). Android dokunarak
   kullanıldığından bir metin alanının onu uzatmak için sürüklenen bir tutamacı yoktur.
+- Kaplar, her biri Pantrix UI'ın Compose Multiplatform kütüphanesinin Android'de çizdiği gibi: `PantrixCard` ve
+  `PantrixCardSkeleton`, `PantrixAlert`, `PantrixAccordion`, `PantrixEmptyState` ve `PantrixTabs`; bir ekranın
+  çerçeveleri, gezinmesi dar bir pencerede altta, geniş birinde başlangıç kenarı boyunca duran `PantrixScaffold`,
+  `PantrixBackButton`'ı ve içerik kaydıkça daralan barıyla `PantrixTopBar` (`PantrixTopBarState`,
+  `Modifier.topBarScroll`), `PantrixPageScaffold` ve `PantrixLazyPageScaffold`, `PantrixShowcaseScaffold`,
+  `PantrixToolbar` ve `PantrixStatusBar`; ve geniş bir pencerenin ve bir katlamanın bölmeleri, sistemin geri hareketiyle
+  AndroidX'in navigationevent 1.2.0'ı üzerinden geri giden `PantrixTwoPane`, `PantrixListDetailScaffold`,
+  `PantrixSupportingPaneScaffold` ve `PantrixTabletopLayout`. Bir iskeletin gezinmesi, iOS'unki olan dikey bir barda
+  durmaz.
+- Gezinme: yalnızca altta duran `PantrixNavigationBar`, `PantrixNavigationRail`, rayı ve kartlarıyla `PantrixSidebar`
+  ve bağlantılarının altı Android'deki gibi hep çizili olan `PantrixBreadcrumb`.
+- Katmanlar: `PantrixDialog`, `PantrixModal`, `PantrixSheet`, `PantrixPopover`, `PantrixTooltip`, `PantrixMenu` ve
+  `PantrixMenuItem`, `PantrixSnackbarHost`, `PantrixSelect` ve `PantrixMultiSelect`, komutlarının kısayollarıyla
+  `PantrixCommandPalette` (`PantrixCommand`, `Modifier.commandShortcuts`) ve temanın tanılamasının bulduklarını bir
+  hata ayıklama derlemesinin üstünde gösteren `PantrixDiagnosticsInspector`. Bir katman katlamanın üstünde durmaz.
 - Bir bileşenin `tagKey`'i son parametresidir; ondan sonra yalnızca çizdiği içerik gelir.
 
 #### Testler

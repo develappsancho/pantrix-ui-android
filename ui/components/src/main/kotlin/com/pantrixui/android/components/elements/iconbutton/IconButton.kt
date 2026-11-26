@@ -151,6 +151,8 @@ public fun PantrixIconButton(
  *
  * [disabledContent] is what the icon is drawn in where the button cannot be pressed, for a control that stands on a
  * fill: the theme's disabled colour is one for the theme's own grounds, and is the one unless another is given.
+ * [inner] goes on the button inside its tag, before what the button does of its own: a dense bar's way of telling the
+ * diagnostics how far a press on the button reaches.
  */
 @Composable
 internal fun IconOnlyButton(
@@ -168,7 +170,8 @@ internal fun IconOnlyButton(
     interactionSource: MutableInteractionSource?,
     insetRing: Boolean,
     style: ButtonStyle,
-    disabledContent: Color = Color.Unspecified
+    disabledContent: Color = Color.Unspecified,
+    inner: Modifier = Modifier
 ) {
     PantrixIconButtonLayout(
         contentDescription = contentDescription,
@@ -185,6 +188,7 @@ internal fun IconOnlyButton(
         insetRing = insetRing,
         style = style,
         disabledContent = disabledContent,
+        inner = inner,
         content = {
             PantrixIcon(imageVector = imageVector, contentDescription = null, size = style.forSize(size).iconSize)
         }
@@ -244,6 +248,19 @@ public fun PantrixIconButton(
     )
 }
 
+/** The event a press of an icon button reports: its [tag], the [screen] it is on and its [variant]. */
+private fun iconButtonClick(
+    tag: String?,
+    screen: String?,
+    variant: ButtonVariant
+): PantrixUiEvent = PantrixUiEvent(
+    component = "IconButton",
+    action = "click",
+    testTag = tag,
+    screen = screen,
+    props = mapOf("variant" to variant.name)
+)
+
 @Composable
 private fun PantrixIconButtonLayout(
     contentDescription: String?,
@@ -260,6 +277,7 @@ private fun PantrixIconButtonLayout(
     insetRing: Boolean,
     style: ButtonStyle,
     disabledContent: Color,
+    inner: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
@@ -276,6 +294,7 @@ private fun PantrixIconButtonLayout(
     Box(
         modifier = modifier
             .pantrixTestTag(tag)
+            .then(inner)
             .checkName("IconButton", contentDescription)
             .checkContrast("IconButton") {
                 if (!enabled) return@checkContrast emptyList()
@@ -296,15 +315,7 @@ private fun PantrixIconButtonLayout(
                 enabled = enabled,
                 role = Role.Button,
                 onClick = {
-                    analytics.track(
-                        PantrixUiEvent(
-                            component = "IconButton",
-                            action = "click",
-                            testTag = tag,
-                            screen = screen,
-                            props = mapOf("variant" to variant.name)
-                        )
-                    )
+                    analytics.track(iconButtonClick(tag, screen, variant))
                     onClick()
                 }
             )

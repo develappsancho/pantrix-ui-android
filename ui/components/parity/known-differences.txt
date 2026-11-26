@@ -14,3 +14,15 @@ com/pantrixui/android/components/elements/link/LinkKt :: public static final fun
 com/pantrixui/android/components/elements/link/LinkKt :: public static final fun PantrixLink-3f6hBDE (* # A link takes no underline: Android underlines every link
 com/pantrixui/android/components/inputs/textarea/TextAreaKt :: public static final fun PantrixTextArea (* # A text area takes no resizable: its handle is for a pointer, and Android is used by touch
 com/pantrixui/android/components/inputs/filledtextarea/FilledTextAreaKt :: public static final fun PantrixFilledTextArea (* # A text area takes no resizable: its handle is for a pointer, and Android is used by touch
+com/pantrixui/android/components/navigation/breadcrumb/BreadcrumbStyle :: public synthetic fun <init> (* # A trail's style takes no linkUnderline: Android underlines every link
+com/pantrixui/android/components/navigation/breadcrumb/BreadcrumbStyle :: public final fun getLinkUnderline ()* # A trail's style takes no linkUnderline: Android underlines every link
+com/pantrixui/android/components/navigation/navigationbar/NavigationBarOrientation # A bar stands upright only in iOS's vertical bar on a fold's cover
+com/pantrixui/android/components/navigation/navigationbar/NavigationBarKt :: public static final fun PantrixNavigationBar (* # A bar takes no orientation: it stands upright only in iOS's vertical bar
+com/pantrixui/android/components/navigation/navigationbar/NavigationBarStyle :: public synthetic fun <init> (* # A bar's style has no uprightIndicatorWidth: a bar stands upright only in iOS's vertical bar
+com/pantrixui/android/components/navigation/navigationbar/NavigationBarStyle :: public final fun getUprightIndicatorWidth-* # A bar's style has no uprightIndicatorWidth: a bar stands upright only in iOS's vertical bar
+com/pantrixui/android/components/container/scaffold/ScaffoldNavigationPlacement :: public static final field VerticalBar * # A scaffold's navigation stands in no vertical bar: that is iOS's, on a fold's cover
+
+# Constructors the other library hides for code built against its older versions: this library has no older versions.
+com/pantrixui/android/components/container/page/PageScaffoldStyle :: public synthetic fun <init> (FFFFLcom/pantrixui/android/components/container/topbar/TopBarStyle;* # Hidden there, for code built before the heading's gap and the line's width
+com/pantrixui/android/components/container/tab/TabItem :: public synthetic fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/pantrixui/android/components/container/tab/TabBadge;Ljava/lang/String;* # Hidden there, for code built against an older tab
+com/pantrixui/android/components/container/tab/TabsStyle :: public synthetic fun <init> (FFFFFFFLcom/pantrixui/android/components/container/tab/TabIndicator;F* # Hidden there, for code built against an older style

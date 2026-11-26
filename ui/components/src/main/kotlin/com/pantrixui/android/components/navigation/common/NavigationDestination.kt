@@ -1,0 +1,280 @@
+package com.pantrixui.android.components.navigation.common
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
+import com.pantrixui.android.components.common.underAPointer
+import com.pantrixui.android.components.elements.badge.PantrixBadge
+import com.pantrixui.android.components.elements.badge.PantrixBadgedBox
+import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.components.elements.text.TextRole
+import com.pantrixui.android.components.overlay.popover.PopoverSide
+import com.pantrixui.android.components.overlay.tooltip.PantrixTooltip
+import com.pantrixui.android.foundation.a11y.focusRing
+import com.pantrixui.android.foundation.analytics.PantrixUiEvent
+import com.pantrixui.android.foundation.diagnostics.ContrastNeed
+import com.pantrixui.android.foundation.diagnostics.ContrastPair
+import com.pantrixui.android.foundation.diagnostics.checkContrast
+import com.pantrixui.android.foundation.diagnostics.checkName
+import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithColor
+import com.pantrixui.android.foundation.primitives.thenIf
+import com.pantrixui.android.foundation.testing.LocalTestScope
+import com.pantrixui.android.foundation.testing.pantrixTestTag
+import com.pantrixui.android.foundation.theme.PantrixTheme
+
+/**
+ * The sizes a destination is drawn in. A bar's style and a rail's hold them each in its own way, and hand them here.
+ *
+ * @property indicatorWidth How wide the pill behind the icon is, and the room a press is drawn in.
+ * @property indicatorHeight How tall that pill is.
+ * @property labelGap Between the pill's room and the label under it.
+ * @property minHeight The least the destination is tall, where Android's touch target is not taller still.
+ */
+@Immutable
+internal data class DestinationGeometry(
+    val indicatorWidth: Dp,
+    val indicatorHeight: Dp,
+    val iconSize: Dp,
+    val labelGap: Dp,
+    val minHeight: Dp
+)
+
+/** What a destination is drawn with: its sizes, the colours of what it stands in and the type of its label. */
+@Immutable
+internal data class DestinationLook(
+    val geometry: DestinationGeometry,
+    val paint: NavigationPaint,
+    val labelStyle: TextStyle
+)
+
+/**
+ * One destination of a bar or a rail: an area no lower than its least height and Android's touch target, with
+ * the icon over the label in its middle. How wide it is, is the [modifier]'s to say: a share of a bar, all of a rail.
+ *
+ * The press and the focus ring are drawn on the pill's room and not across the destination: where a pill marks the
+ * current destination, and where none does.
+ *
+ * Without its label, [showLabel] false, the destination is its icon alone: TalkBack says the label as its name, and a
+ * tooltip shows it while a mouse rests on the icon, while the keyboard's focus is on it and after a long press. The
+ * tooltip stands on the [tooltipSide] of the icon. The destination fills the width the [modifier] gives it.
+ */
+@Composable
+internal fun NavigationDestination(
+    item: NavigationItem,
+    current: Boolean,
+    look: DestinationLook,
+    tag: String?,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
+    showLabel: Boolean = true,
+    tooltipSide: PopoverSide = PopoverSide.Top
+) {
+    if (showLabel) {
+        DestinationArea(item, current, look, tag, onSelect, showLabel = true, modifier = modifier)
+    } else {
+        // Where the destination stands is the box's: a tooltip's modifier is its label's.
+        Box(modifier = modifier) {
+            PantrixTooltip(text = item.label, side = tooltipSide) {
+                val whole = Modifier.fillMaxWidth()
+                DestinationArea(item, current, look, tag, onSelect, showLabel = false, modifier = whole)
+            }
+        }
+    }
+}
+
+/** The destination's area: what takes the press and is read, with its icon and, where it is shown, its label. */
+@Composable
+private fun DestinationArea(
+    item: NavigationItem,
+    current: Boolean,
+    look: DestinationLook,
+    tag: String?,
+    onSelect: () -> Unit,
+    showLabel: Boolean,
+    modifier: Modifier
+) {
+    val source = remember { MutableInteractionSource() }
+    val geometry = look.geometry
+    val paint = look.paint.destination(current, item.enabled)
+    // A badge that says something is on the icon, over the label, and TalkBack goes by where things are: left to
+    // itself it would say the badge before the name. The destination says the two itself, the name first. With no
+    // label drawn, the label is its name.
+    val said = item.badge?.contentDescription?.let { badge -> "${item.label}, $badge" }
+        ?: item.label.takeUnless { showLabel }
+    IconOverLabel(
+        gap = geometry.labelGap,
+        modifier = modifier
+            .pantrixTestTag(tag)
+            .checkName("NavigationItem", item.label)
+            .checkContrast("NavigationItem") {
+                if (!item.enabled) return@checkContrast emptyList()
+                // The icon is on the pill where there is one, and the label is on the bar or the rail.
+                val ground = look.paint.container
+                val behindIcon = if (paint.pill.alpha > 0f) paint.pill.compositeOver(ground) else ground
+                listOfNotNull(
+                    ContrastPair("icon on its fill", paint.icon, behindIcon, ContrastNeed.Mark),
+                    ContrastPair("label on container", paint.label, ground, ContrastNeed.Text).takeIf { showLabel }
+                )
+            }
+            .heightIn(min = maxOf(geometry.minHeight, PantrixTheme.platform.minTouchTarget))
+            .selectable(
+                selected = current,
+                interactionSource = source,
+                indication = null,
+                enabled = item.enabled,
+                role = Role.Tab,
+                onClick = onSelect
+            )
+            .thenIf(said != null) { clearAndSetSemantics { contentDescription = said.orEmpty() } },
+        label = if (showLabel) {
+            {
+                PantrixText(
+                    text = item.label,
+                    modifier = Modifier.padding(horizontal = PantrixTheme.spacing.xs),
+                    style = look.labelStyle,
+                    color = paint.label,
+                    maxLines = 1,
+                    role = TextRole.Label
+                )
+            }
+        } else {
+            null
+        },
+        icon = { DestinationIcon(item, current, geometry, paint, look.paint.ring, source) }
+    )
+}
+
+/**
+ * A destination's icon in the pill's room, with its badge on it. The pill is clipped to its shape and the icon is
+ * not: a badge that reaches past the pill's end is whole.
+ */
+@Composable
+private fun DestinationIcon(
+    item: NavigationItem,
+    current: Boolean,
+    geometry: DestinationGeometry,
+    paint: DestinationPaint,
+    ring: Color,
+    source: MutableInteractionSource
+) {
+    val shape = PantrixTheme.shapes.full
+    Box(contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .size(width = geometry.indicatorWidth, height = geometry.indicatorHeight)
+                // Before the clip, which would cut off the ring drawn around the pill.
+                .focusRing(source, shape, ring, PantrixTheme.platform.focusRingWidth)
+                .clip(shape)
+                .background(paint.pill)
+                .underAPointer(source, paint.icon)
+                .indication(source, pantrixPressIndicationWithColor(paint.icon))
+        )
+        PantrixBadgedBox(
+            badge = {
+                item.badge?.let { badge ->
+                    PantrixBadge(
+                        modifier = Modifier.levelWithTheTop(),
+                        count = badge.count,
+                        tone = badge.tone,
+                        colors = badge.colors,
+                        contentDescription = badge.contentDescription
+                    )
+                }
+            }
+        ) {
+            PantrixIcon(
+                imageVector = if (current) item.selectedIcon ?: item.icon else item.icon,
+                contentDescription = null,
+                size = geometry.iconSize,
+                tint = paint.icon
+            )
+        }
+    }
+}
+
+/**
+ * The [icon] over the [label], [gap] apart, both in the middle of the room they are given; the icon alone where there
+ * is no label.
+ */
+@Composable
+private fun IconOverLabel(
+    gap: Dp,
+    modifier: Modifier,
+    label: (@Composable () -> Unit)?,
+    icon: @Composable () -> Unit
+) {
+    Layout(contents = listOfNotNull(icon, label), modifier = modifier) { parts, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val mark = parts.first().first().measure(loose)
+        val text = parts.getOrNull(1)?.firstOrNull()?.measure(loose)
+        val between = if (text == null) 0 else gap.roundToPx()
+        val stack = mark.height + between + (text?.height ?: 0)
+        val width = constraints.constrainWidth(maxOf(mark.width, text?.width ?: 0))
+        val height = constraints.constrainHeight(stack)
+        layout(width, height) {
+            val top = (height - stack) / 2
+            mark.placeRelative(x = (width - mark.width) / 2, y = top)
+            text?.placeRelative(x = (width - text.width) / 2, y = top + mark.height + between)
+        }
+    }
+}
+
+/**
+ * Puts a badge half its height lower than a badged box would: the box puts a badge's middle on the icon's corner,
+ * and this its top level with the icon's, so that a badge on an icon near a bar's top edge stays inside the bar.
+ */
+private fun Modifier.levelWithTheTop(): Modifier = layout { measurable, constraints ->
+    val badge = measurable.measure(constraints)
+    layout(badge.width, badge.height) { badge.place(x = 0, y = badge.height / 2) }
+}
+
+/**
+ * What pressing a destination of [component] does: the press is reported, with whether the app was there already,
+ * and given to the app. It is made anew with what holds the destinations, so it reports to who listens now and calls
+ * what the caller asks for now.
+ */
+@Composable
+internal fun reportedSelect(
+    component: String,
+    onSelect: (String) -> Unit,
+    tag: String?
+): (key: String, current: Boolean) -> Unit {
+    val analytics = PantrixTheme.analytics
+    val screen = LocalTestScope.current
+    return { key, current ->
+        analytics.track(
+            PantrixUiEvent(
+                component = component,
+                action = "select",
+                testTag = tag,
+                screen = screen,
+                props = mapOf("destination" to key, "reselected" to current.toString())
+            )
+        )
+        onSelect(key)
+    }
+}

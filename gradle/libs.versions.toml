@@ -1,24 +1,33 @@
 [versions]
-agp = "9.5.0"
+agp = "9.5.3"
 android-compileSdk = "37"
+# Compose 1.13 is built against Android 37.1, and has a library or an app that uses it compile against it too.
+android-compileSdkMinor = "1"
 # Google's Compose works from API 23 and navigationevent from API 24 (docs/JETPACK_COMPOSE_LIBRARY.md, 3).
 android-minSdk = "24"
 #noinspection OldTargetApi
 android-targetSdk = "36"
 kotlin = "2.4.21"
-# Google's Compose: 1.12.1, the release Pantrix UI's Compose Multiplatform library builds on.
-composeBom = "2026.09.00"
+# Google's Compose: 1.13.0 (owner, 2026-11-25), a release ahead of the 1.12.1 Pantrix UI's Compose Multiplatform library
+# builds on.
+composeBom = "2026.11.01"
 androidx-activity = "1.13.0"
-# The activity and Compose bring lifecycle 2.9.4, whose lint checks AGP 9.5's lint cannot load: the demo asks for 2.11.0,
+# The activity and Compose bring an older lifecycle, whose lint checks AGP 9.5's lint cannot load: the demo asks for 2.11.1,
 # and lifecycle's libraries keep to one version among themselves.
-androidx-lifecycle = "2.11.0"
+androidx-lifecycle = "2.11.1"
 kotlinx-coroutines = "1.11.0"
 # Jetpack WindowManager: a foldable's folds for the window's posture. Compose UI depends on it already, to tell the
 # window's size, so the library adds no library to an app; window-testing hands a Robolectric test a fold of its own.
 androidx-window = "1.5.1"
+# androidx.core: the icons a modal window shows in the system bars. Compose UI brings it already, so the library adds
+# no library to an app.
+androidx-core = "1.19.1"
+# androidx.navigationevent: the back a scaffold's pane and sheet take, with the system's back gesture as it goes. The
+# activity brings 1.1, and the library asks for 1.2.0, the version its design names (docs/JETPACK_COMPOSE_LIBRARY.md, 3).
+androidx-navigationevent = "1.2.0"
 junit = "4.13.2"
-robolectric = "4.17"
-roborazzi = "1.77.0"
+robolectric = "4.18.1"
+roborazzi = "1.79.0"
 detekt = "1.23.8"
 kotlinter = "5.7.0"
 kover = "0.9.11"
@@ -40,6 +49,8 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-activity = { module = "androidx.activity:activity", version.ref = "androidx-activity" }
 androidx-compose-animation-core = { module = "androidx.compose.animation:animation-core" }
 androidx-window = { module = "androidx.window:window", version.ref = "androidx-window" }
+androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
+androidx-navigationevent-compose = { module = "androidx.navigationevent:navigationevent-compose", version.ref = "androidx-navigationevent" }
 androidx-window-testing = { module = "androidx.window:window-testing", version.ref = "androidx-window" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }

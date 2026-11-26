@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The tests' app, as an app that is laid out from the right in Arabic declares itself: a window of its own, a dialog's
+  or a popup's, resolves its layout direction only where the app supports it.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application android:supportsRtl="true" />
+
+</manifest>

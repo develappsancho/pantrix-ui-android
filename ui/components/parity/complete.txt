@@ -3,3 +3,6 @@ com.pantrixui.android.components.common
 com.pantrixui.android.components.container.surface
 com.pantrixui.android.components.elements
 com.pantrixui.android.components.inputs
+com.pantrixui.android.components.container
+com.pantrixui.android.components.navigation
+com.pantrixui.android.components.overlay

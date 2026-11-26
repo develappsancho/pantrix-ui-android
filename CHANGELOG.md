@@ -69,6 +69,21 @@ What changed in Pantrix UI Android, for someone who uses the library.
   `PantrixFilledAutoResizeTextField`, which set a text too long for their box smaller; and `PantrixTextArea` and
   `PantrixFilledTextArea`, of several lines, whose limit may be passed and counted in words (`TextLimit`). A text
   area has no handle to drag it taller, as Android is used by touch.
+- The containers, each as Pantrix UI's Compose Multiplatform library draws it on Android: `PantrixCard` and
+  `PantrixCardSkeleton`, `PantrixAlert`, `PantrixAccordion`, `PantrixEmptyState` and `PantrixTabs`; a screen's frames,
+  `PantrixScaffold`, its navigation along the bottom of a narrow window and down the start of a wide one,
+  `PantrixTopBar` with `PantrixBackButton` and the bar that collapses as the content scrolls (`PantrixTopBarState`,
+  `Modifier.topBarScroll`), `PantrixPageScaffold` and `PantrixLazyPageScaffold`, `PantrixShowcaseScaffold`,
+  `PantrixToolbar` and `PantrixStatusBar`; and the panes of a wide window and a fold, `PantrixTwoPane`,
+  `PantrixListDetailScaffold`, `PantrixSupportingPaneScaffold` and `PantrixTabletopLayout`, which go back with the
+  system's back gesture through AndroidX's navigationevent 1.2.0. A scaffold's navigation stands in no vertical bar,
+  which is iOS's.
+- The navigation: `PantrixNavigationBar`, along the bottom alone, `PantrixNavigationRail`, `PantrixSidebar`, with its
+  rail and its cards, and `PantrixBreadcrumb`, whose links are always underlined, as Android has it.
+- The overlays: `PantrixDialog`, `PantrixModal`, `PantrixSheet`, `PantrixPopover`, `PantrixTooltip`, `PantrixMenu`
+  and `PantrixMenuItem`, `PantrixSnackbarHost`, `PantrixSelect` and `PantrixMultiSelect`, `PantrixCommandPalette`
+  with its commands' shortcuts (`PantrixCommand`, `Modifier.commandShortcuts`), and `PantrixDiagnosticsInspector`,
+  which shows over a debug build what the theme's diagnostics have found. An overlay keeps off a fold.
 - A component's `tagKey` is its last parameter, followed only by the content it draws.
 
 #### Testing

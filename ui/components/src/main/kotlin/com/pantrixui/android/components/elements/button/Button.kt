@@ -198,7 +198,8 @@ public fun PantrixButton(
 /**
  * The text form as a control that is made of buttons lays one out: with a [tag] of the control's making, since a
  * control names its buttons inside its own tag, and with [touchTarget] reserved around it, which is none where the
- * control reserves the room itself. [style] is the resolved one.
+ * control reserves the room itself. [style] is the resolved one. [inner] goes on the button inside its tag, before
+ * what the button does of its own: a dense bar's way of telling the diagnostics how far a press on the button reaches.
  */
 @Composable
 internal fun LabelledButton(
@@ -219,7 +220,8 @@ internal fun LabelledButton(
     form: FormState?,
     tag: String?,
     touchTarget: Dp,
-    interactionSource: MutableInteractionSource?
+    interactionSource: MutableInteractionSource?,
+    inner: Modifier = Modifier
 ) {
     val isLoading = loading || form?.isSubmitting == true
 
@@ -238,7 +240,8 @@ internal fun LabelledButton(
         variant = variant,
         tag = tag,
         touchTarget = touchTarget,
-        interactionSource = interactionSource
+        interactionSource = interactionSource,
+        inner = inner
     ) {
         if (isLoading) {
             PantrixSpinner(size = style.forSize(size).iconSize, contentDescription = null)
@@ -334,6 +337,7 @@ private fun PantrixButtonLayout(
     tag: String?,
     touchTarget: Dp,
     interactionSource: MutableInteractionSource?,
+    inner: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
@@ -361,6 +365,8 @@ private fun PantrixButtonLayout(
     Row(
         modifier = modifier
             .pantrixTestTag(tag)
+            // What the caller wants inside the button's tag: a check named after the button.
+            .then(inner)
             .checkName("Button", contentDescription)
             .checkContrast("Button") {
                 if (!enabled) return@checkContrast emptyList()

@@ -16,7 +16,7 @@ Hangi kütüphanenin alınacağı projeye göre değişir:
 | Yalnızca iOS, SwiftUI'la | Pantrix UI'ın SwiftUI kütüphanesi (planlanıyor) |
 
 **Durum:** yazılıyor, henüz yayımlanmadı. `ui/annotations`, `ui/foundation` ve `ui/testing` yazıldı; `ui/components`
-108 bileşenin 34'ünü tutuyor. Kalanı, Material 3 köprüsü ve demo [kurgunun](./docs/JETPACK_COMPOSE_LIBRARY.md) 13.
+108 bileşenin 66'sını tutuyor. Kalanı, Material 3 köprüsü ve demo [kurgunun](./docs/JETPACK_COMPOSE_LIBRARY.md) 13.
 bölümündeki aşamalarla gelir.
 
 ## Modüller
@@ -33,7 +33,7 @@ bölümündeki aşamalarla gelir.
 
 ## Derlemek ve denetlemek
 
-JDK 21 ve platform 37'li Android SDK.
+JDK 21 ve platform 37.1'li Android SDK.
 
 | Ne | Komut |
 | :--- | :--- |

@@ -38,6 +38,12 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Tamamlandı (2026-11-05, 12.3): `build-logic/.../abi/CheckParameterOrderTask.kt` ve `DumpedFunction.kt`;
         `updateKotlinAbi` önce onu koşturuyor, istenen kırılma `-Ppantrix.abi.acceptBreakingSignatures=true` ile.
         Testleri `ParameterOrderTest`.
+*   [ ] **Bileşenler `navigationevent` 1.2.0'ı istiyor, etkinlik 1.1.0 getiriyor (2026-11-26, 3. aşama).**
+    *   Nerede: `gradle/libs.versions.toml` (`navigationevent-compose`), `ui/components/build.gradle.kts`.
+    *   Ne: bölmelerin ve sayfaların geri hareketi (`NavigationBackHandler`, `LocalNavigationEventDispatcherOwner`)
+        1.2.0'ın API'si; `activity-compose` 1.1.0'ı getiriyor. Kütüphaneyi alan bir uygulamanın `navigationevent`'i
+        böylece 1.2.0'a çıkıyor. Bugünkü kütüphane de aynı sürümü istiyor.
+    *   Öneri: değişiklik günlüğü bunu söylüyor; etkinlik 1.2.0'ı getirdiğinde bağımlılık sürümü onunla eşitlenir.
 
 ## 2. Eşitlik
 
@@ -62,6 +68,16 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Öneri: denetim, izlenen commit'in Android görüntülerinden adı `Pantrix<Ad>` olup ABI dökümünde `Pantrix<Ad>`
         fonksiyonu `parity/complete.txt`'deki bir pakette duranları da okusun; burada karşılığı olmayan her biri bir
         bulgu olsun.
+    *   Örnek (2026-11-26, 3. aşama): bugünkü kütüphanenin `PantrixNavigationBarUpright`'ı burada yok, çünkü dikey bar
+        düştü (bilinen farklar); denetim bunu da kendiliğinden söylemezdi.
+*   [ ] **İki sahne, 5. aşamanın bileşenlerinin yerine bir benzerini çiziyor (2026-11-26, 3. aşama).**
+    *   Nerede: `ui/components/src/test/.../screenshot/OverlayScenes.kt` (`ModalScene`, `ModalRow`) ve
+        `ContainerScenes.kt` (`StatusBarSample`); `parity/known-image-differences.txt`'in iki satırı.
+    *   Ne: bugünkü kütüphanenin kipli pencere sahnesi `PantrixListItem`, durum çubuğu sahnesi `PantrixTag` çiziyor;
+        ikisi de veri bileşenleri. Burada yerlerinde bir ikonla bir ad ve başarı renginde bir sözcük duruyor, iki
+        görüntü bu yüzden farklı. Durum çubuğunun önizlemesi de aynı yer tutucuyu kullanıyor.
+    *   Öneri: 5. aşama iki sahneyi ve önizlemeyi asıl bileşenlere döndürür; görüntüler aynı olunca iki satır bayatlar
+        ve denetim onları sildirir.
 
 ## 3. Temel
 
@@ -110,7 +126,18 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Kısmen (2026-11-25, 2. aşama): metin alanlarını bekleyen parçalar geldi: `IntrinsicHeightTest` liste satırı
         dışında, `TypedTextIsNeverReportedTest`'in altı alanı, `ComponentDiagnosticsTest`'in iki testi,
         `EdgeOfNoWidthTest`'in metin alanı, `TextSpansTest`'in alandaki vurgusu ve `TextColorTest`'in iki testi.
-*   [ ] **0.2.1'in 1. aşamaya getirdiği iç parçaların bir kısmı, onları kullanan bileşenlerle gelir (2026-11-25).**
+    *   Kısmen (2026-11-26, 3. aşama): kapları, gezinmeyi ve katmanları bekleyenler geldi: `PointerOverTest` sayfalama
+        dışında, `BadgeColorsTest`'in sekmedeki rozeti, `ContentColorTest`'in karttaki ikonu, `TextColorTest`'in kalan
+        beş testi, `FocusRingColorTest`'in kenar çubuğu, menü ve kendi dolgusu olan denetim testleri ile `STANDING`'in
+        kart, sekme ve katlanan iz örnekleri, `TypedTextIsNeverReportedTest`'in seçimi, çoklu seçimi ve komut paleti,
+        `LinesOnAFillScene` (görüntüleri bugünkülerle piksel piksel aynı). Kalanlar: `PointerOverTest`'in sayfalaması,
+        `IntrinsicHeightTest`'in liste satırı ve `TypedTextIsNeverReportedTest`'in JSON görünümü (5. aşama); aynı
+        testin tarih ve saat alanları ile esnek tarih seçicisi ve bütünüyle `OverlayPresentationTest` (tarih alanını
+        katmanlarda sunar; 4. aşama).
+*   [x] **0.2.1'in 1. aşamaya getirdiği iç parçaların bir kısmı, onları kullanan bileşenlerle gelir (2026-11-25).**
+    Kapandı (2026-11-26, 3. aşama): `common/PressReach.kt` ve iki düğmenin `inner`'ı durum çubuğuyla yazıldı. Maddenin
+    "`inner`'ı araç çubuğu kullanır" sözü yanlıştı: ikisini de durum çubuğu kullanıyor. Basılabilen etiket (5. aşama)
+    `PressReach`'i hazır bulacak.
     *   Nerede: bugünkü kütüphanenin `components/common/PressReach.kt`'si; `LabelledButton`'ın ve `IconOnlyButton`'ın
         `inner` parametresi (`elements/button`, `elements/iconbutton`).
     *   Ne: ikisi de 1. aşamanın paketlerinde, ama onları yalnızca sonraki aşamaların bileşenleri kullanıyor:
@@ -151,6 +178,57 @@ yarım kalan ya da doğrulanamayan bir şey.
         aşama yeni bileşen getirdikçe aşılacak.
     *   Öneri: `./gradlew :ui:components:updateBundleSize`; bütçeyi yükseltmek sahibinin kararı. Bütçenin her aşamanın
         sonunda yeniden yazılması da bir seçenek.
+*   [x] **Bileşenler 12.4'ün 3. aşamasıyla bütçesini aştı (2026-11-26).** Kapandı (2026-11-26): sahibinin kararıyla
+    `updateBundleSize`, 3586444 bayt (3502,4 KB); 3. aşamanın teslimine girdi.
+    *   Nerede: `ui/components/size-budget.txt`.
+    *   Ne: release AAR'ı 3183,6 KB, bütçe 1235,4 KB (1948,2 KB fazla). 2. aşamanın sonunda 1123,0 KB'tı; artış 32
+        bileşen (kaplar, gezinme, katmanlar, ortak bölme ve katman kodlarıyla). Oran bugünkü kütüphaneninkine yakın:
+        onun 108 bileşenlik JVM jar'ı 8,47 MB, buranın 66 bileşenlik AAR'ı 3,18 MB.
+    *   Öneri: `./gradlew :ui:components:updateBundleSize`; bütçeyi yükseltmek sahibinin kararı.
+*   [ ] **Bölme tutamacının şeridine gelen ilk fare hareketi alttaki bölmeyle paylaşılıyor (2026-11-26, 3. aşama).**
+    *   Nerede: `container/common/PaneHandle.kt` (`SharingNode`); bugünkü kütüphanenin Android'inde ve iOS'unda da.
+    *   Ne: şerit işaretçinin türünü ilk olayda bilmez, dokunuş sayar ve olayı bölmeyle paylaşır; bölme bir sonraki
+        harekette bırakılır. Testi şeride iki hareketle giriyor.
+    *   Öneri: bölmelerin odasının son işaretçi türünü ilk geçişte yazması, iki kütüphanede birlikte; ya da olduğu gibi
+        bırakmak, zararı bir karelik hover.
+*   [ ] **`PantrixSheet` ve `PantrixDialog` `modifier`'dan önce `title` alıyor (2026-11-26, 3. aşama).**
+    *   Nerede: `overlay/sheet/Sheet.kt`, `overlay/dialog/Dialog.kt`; bugünkü kütüphanede de aynı.
+    *   Ne: Android lint'i (`ModifierParameter`) `modifier`'ı ilk isteğe bağlı parametre ister. İmza bugünkü
+        kütüphaneninki olduğu için kural gerekçesiyle bastırıldı. Lint'in bu aşamada bastırılan öteki bulguları da
+        aynı türden: iç fonksiyonların adı `modifier` olmayan değiştiricileri, araç çubuğunun yürüyüşünün değiştiricisi
+        ve bugünkü kütüphanenin ortak testlerinden gelenler (`RememberReturnType`, test yardımcılarının sırası).
+    *   Öneri: iki kütüphanede birlikte, bir sonraki kıran sürümde `modifier`'ı öne almak ya da olduğu gibi bırakmak;
+        sahibinin kararı.
+*   [ ] **Bugünkü kütüphanenin Android'inde klavyeyle açılan seçim listesi ilk satırda başlıyor (2026-11-26, 3.
+    aşamada).**
+    *   Nerede: bugünkü kütüphanenin `overlay/menu/Menu.kt`'si, `walkedByTheKeyboard`; seçimin ve çoklu seçimin
+        listesi, menünün satırları.
+    *   Ne: dokunma kipinin dışında açılan bir pencereye Android ilk yerleşiminde kendiliğinden odak verir
+        (`ViewRootImpl.performTraversals` → `restoreDefaultFocus` → Compose'un `requestFocus(FOCUS_DOWN)`'ı): odak
+        listenin ilk satırına gider, panelin `onEnter`'ı hiç sorulmaz ve katmanın kendi odak isteği "odak zaten içeride"
+        diye bir şey yapmaz. Klavyeyle açılan bir seçimde odak seçili seçenekte değil ilk satırda olur; masaüstünde bu
+        yol yok. Burada `walkedByTheKeyboard`, odak satırlara ilk girdiğinde onu yürüyüşün başladığı satıra taşıyor.
+    *   Öneri: aynı düzeltmeyi bugünkü kütüphaneye almak ve klavyeli bir emülatörde (`adb shell input keyevent`)
+        denemek.
+*   [ ] **Dokunuşla açılan aranabilir listenin "alan dokunuşu bekler" testi Robolectric'te tutmuyor (2026-11-26).**
+    *   Nerede: `SelectSearchTest` (test bırakıldı); bugünkü kütüphanenin `SelectOnAndroidTest`'i aynı notu taşır.
+    *   Ne: Robolectric yeni bir pencereyi ilk yerleşiminde dokunma kipinde saymıyor; Android ona varsayılan odağı
+        veriyor ve arama alanı, dokunma kipinde de odak alabildiği için onu alıyor. Cihazda pencere dokunma kipinde
+        başlar ve alan bir dokunuşu bekler (bugünkü kütüphanenin cihaz denemesi).
+    *   Öneri: aşamanın cihaz adımında emülatörde görmek; Robolectric bir pencereyi dokunma kipinde başlatabilirse testi
+        geri almak.
+*   [ ] **Dokunma kipinde bir seçimin kutusu odak almıyor (2026-11-26).**
+    *   Nerede: `PantrixSelect` ve `PantrixMultiSelect`'in form alanına bağlı aşırı yüklemeleri; bugünkü kütüphanede de
+        aynı.
+    *   Ne: kutu bir tıklanabilir; Android'de dokunma kipinde odak almaz. Hatalı alanına odak gönderen bir form, onu
+        dokunarak kullanan birinde seçime hiçbir şey yapmaz; metin alanları odağı alır. Testler klavye kipinde.
+    *   Öneri: dokunma kipinde odak yerine kutuyu görünüme getirmek ya da olduğu gibi bırakmak; sahibinin kararı.
+*   [ ] **Bağlı katmanın kendi Escape'i Android'de duyulmuyor (2026-11-26).**
+    *   Nerede: `overlay/anchored/AnchoredOverlay.kt`'nin `OverlayContent`'i; bugünkü kütüphanenin Android'i.
+    *   Ne: kapatılabilen bir katmanın penceresi Escape'i geri gibi kökünde, içeriği duymadan alır
+        (`PopupLayout.dispatchKeyEvent`); içeriğin `onKeyEvent`'indeki Escape oraya hiç varmaz. Testler tuşu Compose'a
+        doğrudan verdiği için bu yolu görüyordu; artık pencerenin yoluyla basılıyor (`pressAsTheWindowDoes`).
+    *   Öneri: Escape dalını silmek ya da pencereye bağlı olmayan bir katman için bırakmak.
 
 ## 5. Demo
 
@@ -167,6 +245,20 @@ yarım kalan ya da doğrulanamayan bir şey.
         odaktaki denetim gidince de verir: halkasına bakılan bir yerin dışında odak için `FocusAway` durur.
     *   Bir pencere yalnızca istenince çizilir: çizilmiş olana dayanan bir test (bölme düğmesinin hapı) önce bir kez
         yakalar. Uzun basışın büyüteci Robolectric'te yüzeysiz kaldığından seçimin testi Android 8.1'de koşar.
+    *   Katmanların pencereleri (2026-11-26, 3. aşama): bir diyalog Robolectric'te çizilmez, bu yüzden 500 ms'lik ilk
+        çizim beklemesinin sonunda girer (`untilShown`); hiçbir pencerenin pencere odağı yoktur; dokunma kipi her
+        pencerede ayrı tutulur; bir testin tuşu ve dokunuşu pencereyi atlayıp Compose'a gider. Yardımcılar bunu
+        karşılar: `pressAsTheWindowDoes` tuşu `ViewRootImpl`'in adımlarıyla basar (dokunma kipinden çıkış, kimsenin
+        almadığı tuşun dinleyicileri, pencerenin kökü), `leaveTouchModeAsAKeyDoes` bütün pencereleri dokunma kipinden
+        çıkarır, `pressOutsideThePopup` dışarıya basışı açılır pencereye söyler, `boundsOnTheScreen` pencerenin yerini
+        katar. Bir diyalog penceresi tek başına yakalanır (perde kendi saydamlığıyla), açılır pencerenin yuvarlak
+        köşelerinin dışı pencere zeminidir, imleç bir pencereden ötekine geçerken ayrıldığı pencereye çıkış elle
+        verilir.
+    *   Ölçüler (2026-11-26, 3. aşama): yarım yoğunlukta çizilen bir çerçevede metnin genişliği küçük piksel
+        boyutlarında doğrusal değil (gövde stili 124 yerine 118); böyle bir test kısa sözcüklerle ve en küçük
+        genişlikle yazıldı. Android 14'ün doğrusal olmayan yazı ölçeği büyük bir metni daha az büyütür. Pencere
+        sınırları (`boundsInWindow`) pencereyle kırpılır: bir açılır pencerenin içi ekranda okunur (`boundsInRoot` ve
+        pencerenin yeri). Bir katlanmanın bölmelerin kaçındığı şeridi burada `WindowFold.bounds`'un kendisi.
 *   **`lifecycle`'ın lint kuralları (2026-11-05):** etkinlik ve Compose `lifecycle` 2.9.4 getiriyor; onun lint jar'ı AGP
     9.5'in lint'inde yüklenemiyor ve uyarılar hata sayıldığı için demo'nun lint'i duruyordu. Demo 2.11.0'ı açıkça
     istiyor (`gradle/libs.versions.toml`); `lifecycle`'ın kütüphaneleri kendi aralarında tek sürümde kalıyor.

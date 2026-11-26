@@ -6,6 +6,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.container.tab.PantrixTabs
+import com.pantrixui.android.components.container.tab.TabBadge
+import com.pantrixui.android.components.container.tab.TabItem
 import com.pantrixui.android.components.elements.badge.BadgeColors
 import com.pantrixui.android.components.elements.badge.BadgeTone
 import com.pantrixui.android.components.elements.badge.PantrixBadge
@@ -106,6 +109,23 @@ class BadgeColorsTest {
         assertEquals(tone.color, number[number.width / 2, number.height / FILL_AT], "the tone's fill")
         assertTrue(number.shows(OWN_AMBER), "the badge's own number on it")
     }
+
+    @Test
+    fun a_badge_on_a_tab_takes_its_own_colours() = runComposeUiTest {
+        val inbox = TabItem("Inbox", badge = TabBadge(contentDescription = "8 unread", count = 8, colors = OWN))
+        val sent = TabItem("Sent", badge = TabBadge(contentDescription = "1 failed", count = 1))
+        setContent {
+            ColorPage {
+                Box(Modifier.width(ROW)) { PantrixTabs(listOf(inbox), 0, onSelect = {}, tagKey = "own") }
+                Box(Modifier.width(ROW)) { PantrixTabs(listOf(sent), 0, onSelect = {}, tagKey = "tone") }
+            }
+        }
+        val tone = LIGHT_THEME.danger
+        val own = drawnAs("Tabs_own")
+        assertTrue(own.shows(OWN.container) && own.shows(OWN.content), "the badge's own colours")
+        assertFalse(own.shows(tone.color), "the tone's fill")
+        assertTrue(drawnAs("Tabs_tone").shows(tone.color), "the tone's fill on a badge without colours")
+    }
 }
 
 private fun roleOf(tone: BadgeTone): PantrixColor = when (tone) {
@@ -126,3 +146,4 @@ private val CHANGES: List<(BadgeColors) -> BadgeColors> = listOf(
 
 /** The fill is looked at an eighth of the way down the badge: inside its round end, above the number. */
 private const val FILL_AT = 8
+private val ROW = 160.dp

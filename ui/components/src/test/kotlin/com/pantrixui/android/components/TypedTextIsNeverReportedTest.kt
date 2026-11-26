@@ -12,6 +12,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -24,6 +25,11 @@ import com.pantrixui.android.components.inputs.filledsecuretextfield.PantrixFill
 import com.pantrixui.android.components.inputs.filledtextfield.PantrixFilledTextField
 import com.pantrixui.android.components.inputs.securetextfield.PantrixSecureTextField
 import com.pantrixui.android.components.inputs.textfield.PantrixTextField
+import com.pantrixui.android.components.overlay.commandpalette.PantrixCommand
+import com.pantrixui.android.components.overlay.commandpalette.PantrixCommandPalette
+import com.pantrixui.android.components.overlay.multiselect.PantrixMultiSelect
+import com.pantrixui.android.components.overlay.select.PantrixSelect
+import com.pantrixui.android.components.overlay.select.SelectOption
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.testing.RecordingAnalytics
 import org.junit.runner.RunWith
@@ -70,6 +76,30 @@ class TypedTextIsNeverReportedTest {
         PantrixFilledSecureTextField(rememberTextFieldState(), label = "Password", tagKey = KEY)
     }
 
+    @Test
+    fun a_select_s_search() = typedInto("Select", open = { onNodeWithTag("Select_$KEY").performClick() }) {
+        PantrixSelect(options = OPTIONS, selected = null, onSelect = {}, searchable = true, tagKey = KEY)
+    }
+
+    @Test
+    fun a_multi_select_s_search() = typedInto(
+        "MultiSelect",
+        open = { onNodeWithTag("MultiSelect_$KEY").performClick() }
+    ) {
+        PantrixMultiSelect(
+            options = OPTIONS,
+            selected = emptySet(),
+            onSelectionChange = {},
+            searchable = true,
+            tagKey = KEY
+        )
+    }
+
+    @Test
+    fun the_command_palette() = typedInto("CommandPalette") {
+        PantrixCommandPalette(visible = true, onDismissRequest = {}, commands = COMMANDS, onRun = {}, tagKey = KEY)
+    }
+
     /** Shows [content], opens what [open] opens, types into every field there and checks what [component] told. */
     private fun typedInto(
         component: String,
@@ -86,7 +116,8 @@ class TypedTextIsNeverReportedTest {
             }
         }
         open()
-        waitForIdle()
+        // What opens a window of its own, as the palette does, is drawn after the wait for its first frame.
+        untilShown()
         // Counted again after each field: one that closes what it was shown in takes the fields after it away.
         var typed = 0
         while (typed < onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size) {
@@ -135,3 +166,10 @@ private const val NUMBER = "4093"
 
 /** What takes the focus when a field is left. */
 private const val ELSEWHERE = "elsewhere"
+
+private val OPTIONS = listOf(SelectOption("kotlin", "Kotlin"), SelectOption("swift", "Swift"))
+
+private val COMMANDS = listOf(
+    PantrixCommand(key = "new", label = "New file"),
+    PantrixCommand(key = "open", label = "Open")
+)
