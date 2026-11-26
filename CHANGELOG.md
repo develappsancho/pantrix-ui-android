@@ -100,6 +100,16 @@ What changed in Pantrix UI Android, for someone who uses the library.
   `PantrixDataTable`, whose columns are made wider by the arrow keys and by a screen reader (`DataTableColumn`,
   `DataTableState`); and `PantrixGraph` (`GraphState`). A tab in code is laid out at Android's own stops, and code, a
   table and a diff are scrolled by a finger, with no stop of their own for a keyboard.
+- The charts: `PantrixChart`, which combines the series of `PantrixLineChart`, `PantrixAreaChart`, `PantrixBarChart`,
+  `PantrixRangeChart`, `PantrixWaterfallChart` and `PantrixCandlestickChart` on its axes, with marks, a tooltip, data
+  labels and a time axis (`ChartAxis`, `ChartReferenceLine`, `ChartTooltip`, `ChartDataLabels`, `ChartTime`);
+  `PantrixPieChart`, `PantrixPolarChart`, `PantrixGauge`, `PantrixProgressCircle`, `PantrixMeterGroup`,
+  `PantrixStatusTracker` and `PantrixSparkline`; `PantrixScatterChart`, `PantrixRadarChart`, `PantrixHeatmap` and
+  `PantrixTreemap`; and `PantrixFunnelChart`, `PantrixSankeyChart` and `PantrixGanttChart`. A finger, a mouse, the
+  keys and a screen reader point at their values (`ChartState`); two fingers, a mouse's wheel with Ctrl, a row of
+  buttons and a navigator look closer (`ChartZoom`); dense series are thinned out (`ChartDecimation`); and a chart is
+  taken out of the app as a PNG, an SVG or a PDF (`ChartExport`). A press on a chart leaves the focus where it is, as
+  a touch does on Android.
 - A component's `tagKey` is its last parameter, followed only by the content it draws.
 
 #### Testing

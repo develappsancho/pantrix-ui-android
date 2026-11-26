@@ -8,3 +8,4 @@ com.pantrixui.android.components.date
 com.pantrixui.android.components.navigation
 com.pantrixui.android.components.overlay
 com.pantrixui.android.components.data
+com.pantrixui.android.components.chart

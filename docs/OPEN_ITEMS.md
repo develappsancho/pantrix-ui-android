@@ -325,6 +325,37 @@ yarım kalan ya da doğrulanamayan bir şey.
         okuyucunun ayarıyla (`SetProgress`) sınanıyor.
     *   Öneri: yukarıdaki dokunma maddesi kapanırsa (klavye kipinde durak, fareyle sürükleme) o testler de gelir.
 
+*   [ ] **Bugünkü kütüphanenin Android'inde duran bir fare, grafiğin klavyeyle gittiği yeri geri alıyor (2026-11-26, 6.
+    aşamada).**
+    *   Nerede: bugünkü kütüphanenin `chart/cartesian/PlotHand.kt`'si ve pastanın, dağılımın, dairesel grafiklerin,
+        karolu grafiklerin ve durum izleyicisinin elleri (`hover`); burada `chart/common/StillMouse.kt`.
+    *   Ne: Android'de Compose, duran bir farenin son hareketini her yerleşimden sonra yeniden gönderir
+        (`AndroidComposeView`'ın `resendMotionEventOnLayout`'u). Grafik bir şeyi gösterince ipucu ya da alt yazı için
+        yeniden yerleşir ve el, kıpırdamamış farenin altındaki yeri yeniden gösterir: oklarla gidilen seri, Enter'ın
+        bastığı değer, ekran okuyucunun bastığı blok, aynı durumu paylaşan öteki grafiğin yeri geri alınıyordu. Ortak
+        testlerden sekizi bu yüzden düşüyordu. Burada fare son yerinde, orada bulduğu şeyin üstündeyse hareket yeniden
+        gönderilmiş sayılıyor; grafik altında değiştiyse fare yeni şeyi gösteriyor.
+    *   Öneri: aynı düzeltmeyi bugünkü kütüphaneye almak (orada `OPEN_ITEMS.md`'nin 3. başlığı).
+*   [ ] **Bugünkü kütüphanenin grafik testlerinden ikisi yazı tiplerine ve yuvarlamaya bağlı; Android'in odağı tuşlarla
+    taşıması testleri değiştirdi (2026-11-26, 6. aşamada).**
+    *   Nerede: bugünkü kütüphanenin `ui/components/src/commonTest`'i: `ChartExportKindsTest`, `ChartTest`,
+        `ChartPointingTest`, `RadarChartTest`, `ScatterChartPointingTest`, `TreemapTest`, `ChartZoomToolsTest`,
+        `GaugeTest`, iki stil testi ve basışta odak alan beş test; `androidHostTest`'in `ChartExportOnAndroidTest`'i.
+    *   Ne: ortak testler orada Android'de hiç koşmaz, çoğu masaüstünün temasıyla yazılmış. Renk ölçeği testi satırın
+        başını yarımı çifte yuvarlayarak bekliyor, resim yarımı yukarı yuvarlıyor; Android'in yazı genişlikleri tam
+        bir yarım verince düşüyordu. Yerlerin sağdan dizilişini sınayan test değerlerin 20dp'den geniş yazıldığını
+        varsayıyor, Arapçanın rakamları Android'de daha dar. İkisi burada resmin yuvarlamasıyla ve planın uzak
+        ucundaki yerle karşılaştırılıyor. Kimsenin almadığı bir ok, sayfa tuşu, Enter ya da Escape Android'de odağı
+        taşır (Compose'un `FocusInteropUtils.android.kt`'si): "grafiğin işine yaramayan tuş" testleri her tuştan önce
+        odağı plana geri veriyor. Ağaç haritasının ok testi 280dp'lik karolarda (masaüstünün yüksekliği) koşuyor,
+        Android'in 220dp'sinde armut elmanın altında değil. Basışta odak alan beş test ve gezginin testi Android'de
+        basışın odağı yerinde bıraktığını sınıyor; platform değiştiren iki test Android'in yüksekliğiyle kaldı.
+        `ChartExportOnAndroidTest`'in "SVG ve PDF burada yapılamaz" sözü düştü: `java.nio` açılınca
+        (`AndroidComposePlugin`) dışa aktarmanın bütün testleri Robolectric'te koşuyor. Masaüstünün Skia'yla okunan PNG
+        testi (`ChartExportDesktopTest`) gelmedi; aynısını `ChartExportOnAndroidTest` Android'in bitmap'iyle sınıyor.
+    *   Öneri: bugünkü kütüphanede ilk iki testi aynı biçimde yazmak ve Android host testlerinde `java.nio`'yu açmak
+        (orada `OPEN_ITEMS.md`'nin 5. başlığı).
+
 ## 5. Demo
 
 *   [ ] **Demo'nun simgesi şablonunki (2026-11-05).** Bugünkü demo'nun simgesi (sitenin #2264FF üstündeki P'si) 12.6'da

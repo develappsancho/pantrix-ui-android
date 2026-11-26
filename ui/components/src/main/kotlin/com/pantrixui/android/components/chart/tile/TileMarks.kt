@@ -1,0 +1,153 @@
+package com.pantrixui.android.components.chart.tile
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import com.pantrixui.android.components.chart.common.ChartLook
+import com.pantrixui.android.components.chart.common.ChartWriting
+import com.pantrixui.android.components.chart.common.drawOnPlate
+import com.pantrixui.android.components.chart.export.drawWords
+import kotlin.math.roundToInt
+
+/**
+ * A shape of a chart of rectangles that stands for no value of its own and is not pointed at: the bar of a Gantt
+ * chart's group, which sums its tasks up.
+ *
+ * @property outline Its corners, one after another around it.
+ * @property color What it is filled with.
+ */
+@Immutable
+internal class TileMark(
+    val outline: List<Offset>,
+    val color: Color
+)
+
+/**
+ * An arrow of a chart of rectangles, from one of them to another: a Gantt chart's task to the one that follows it.
+ *
+ * @property points Where it runs, turn after turn, from where it starts to the point of its head.
+ * @property head How long its head is, and as wide.
+ */
+@Immutable
+internal class TileArrow(
+    val points: List<Offset>,
+    val head: Float
+)
+
+/** [mark], filled in its colour, as much of it as [shown] says: it comes in with the rectangles. */
+internal fun DrawScope.drawMark(
+    mark: TileMark,
+    shown: Float
+) {
+    if (mark.outline.isEmpty()) return
+    val path = Path().apply {
+        mark.outline.forEachIndexed { place, corner ->
+            if (place == 0) moveTo(corner.x, corner.y) else lineTo(corner.x, corner.y)
+        }
+        close()
+    }
+    drawPath(path, mark.color.copy(alpha = mark.color.alpha * shown.coerceIn(0f, 1f)))
+}
+
+/**
+ * [arrow] in [color]: a line as wide as the chart's grid lines, a pixel at the least, along its points to the foot
+ * of its head, and the head a filled triangle that points the way the line's last stretch goes.
+ */
+internal fun DrawScope.drawArrow(
+    arrow: TileArrow,
+    color: Color,
+    look: ChartLook
+) {
+    if (arrow.points.size < 2) return
+    val tip = arrow.points.last()
+    val way = (tip - arrow.points[arrow.points.size - 2]).let { it / it.getDistance().coerceAtLeast(A_HAIR) }
+    val foot = tip - way * arrow.head
+    val line = Path().apply {
+        moveTo(arrow.points.first().x, arrow.points.first().y)
+        arrow.points.subList(1, arrow.points.size - 1).forEach { lineTo(it.x, it.y) }
+        lineTo(foot.x, foot.y)
+    }
+    drawPath(line, color, style = Stroke(look.style.gridWidth.toPx().coerceAtLeast(1f)))
+    val across = Offset(-way.y, way.x) * (arrow.head / 2f)
+    val head = Path().apply {
+        moveTo(tip.x, tip.y)
+        (foot + across).let { lineTo(it.x, it.y) }
+        (foot - across).let { lineTo(it.x, it.y) }
+        close()
+    }
+    drawPath(head, color)
+}
+
+/**
+ * Draws [draw] cut at the two sides of [window] where a part of the chart is in view in it, from the top of the
+ * chart to its foot, and whole otherwise: what is written beside and under the box is drawn outside it.
+ */
+internal inline fun DrawScope.cutAt(
+    window: TileWindow?,
+    draw: DrawScope.() -> Unit
+) {
+    if (window != null && window.cut) {
+        clipRect(window.box.left, 0f, window.box.right, size.height) { draw() }
+    } else {
+        draw()
+    }
+}
+
+/**
+ * A band from one rectangle to another: it leaves the one level and arrives at the other level, bending halfway
+ * between them. It is fainter than the rectangles; while a value is pointed at, the bands of that value are drawn
+ * stronger and every other one fainter still. It comes in with the rectangles, by growing clearer.
+ */
+internal fun DrawScope.drawRibbon(
+    ribbon: Ribbon,
+    pointed: Int,
+    shown: Float
+) {
+    val share = when {
+        pointed == NONE -> RIBBON
+        ribbon.from == pointed || ribbon.to == pointed || ribbon.index == pointed -> RIBBON_POINTED
+        else -> RIBBON_ASIDE
+    }
+    val halfway = (ribbon.start.x + ribbon.end.x) / 2f
+    val foot = ribbon.width
+    val band = Path().apply {
+        moveTo(ribbon.start.x, ribbon.start.y)
+        cubicTo(halfway, ribbon.start.y, halfway, ribbon.end.y, ribbon.end.x, ribbon.end.y)
+        lineTo(ribbon.end.x, ribbon.end.y + foot)
+        cubicTo(halfway, ribbon.end.y + foot, halfway, ribbon.start.y + foot, ribbon.start.x, ribbon.start.y + foot)
+        close()
+    }
+    drawPath(band, ribbon.color.copy(alpha = ribbon.color.alpha * share * shown))
+}
+
+/** What is written about a chart's rectangles, on a plate of the tooltip's fill where [TileGeometry.plated]. */
+internal fun DrawScope.drawWordsOf(
+    geometry: TileGeometry,
+    look: ChartLook,
+    writing: ChartWriting
+) {
+    geometry.words.forEach { words ->
+        val at = Offset(words.x.roundToInt().toFloat(), words.y.roundToInt().toFloat())
+        val laid = writing.layout(words.text)
+        if (geometry.plated) {
+            drawOnPlate(laid, at, look.paint.label, look.paint.tooltipContainer)
+        } else {
+            drawWords(laid, look.paint.label, at)
+        }
+    }
+}
+
+/**
+ * How much of its colour a band between two rectangles is drawn in: as it is, where it is of the value that is
+ * pointed at, and where another value is.
+ */
+private const val RIBBON = 0.35f
+private const val RIBBON_POINTED = 0.6f
+private const val RIBBON_ASIDE = 0.15f
+
+/** Less than which a stretch of an arrow has no way of its own. */
+private const val A_HAIR = 0.001f

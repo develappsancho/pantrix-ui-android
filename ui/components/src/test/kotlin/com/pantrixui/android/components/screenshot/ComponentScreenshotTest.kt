@@ -195,6 +195,102 @@ class ComponentScreenshotTest {
     fun tree_view() = capture("PantrixTreeView") { TreeViewScene() }
 
     @Test
+    fun bar_chart() = capture("PantrixBarChart") { BarChartScene() }
+
+    @Test
+    fun candlestick_chart() = capture("PantrixCandlestickChart") { CandlestickChartScene() }
+
+    @Test
+    fun chart() = capture("PantrixChart") { ChartScene() }
+
+    @Test
+    fun chart_export_kinds() = capture("PantrixChartExportKinds") { ChartExportKindsScene() }
+
+    @Test
+    fun chart_marks() = capture("PantrixChartMarks") { ChartMarksScene() }
+
+    @Test
+    fun chart_patterns() = capture("PantrixChartPatterns") { ChartPatternsScene() }
+
+    @Test
+    fun chart_zoom() = capture("PantrixChartZoom") { ChartZoomScene() }
+
+    @Test
+    fun chart_zoom_kinds() = capture("PantrixChartZoomKinds") { ChartZoomKindsScene() }
+
+    @Test
+    fun funnel_chart() = capture("PantrixFunnelChart") { FunnelChartScene() }
+
+    @Test
+    fun funnel_options() = capture("PantrixFunnelOptions") { FunnelOptionsScene() }
+
+    @Test
+    fun gantt_chart() = capture("PantrixGanttChart") { GanttChartScene() }
+
+    @Test
+    fun gantt_options() = capture("PantrixGanttOptions") { GanttOptionsScene() }
+
+    @Test
+    fun gauge() = capture("PantrixGauge") { GaugeScene() }
+
+    @Test
+    fun heatmap() = capture("PantrixHeatmap") { HeatmapScene() }
+
+    @Test
+    fun horizontal_bar_chart() = capture("PantrixBarChartHorizontal") { HorizontalBarChartScene() }
+
+    @Test
+    fun meter_group() = capture("PantrixMeterGroup") { MeterGroupScene() }
+
+    @Test
+    fun pie_chart() = capture("PantrixPieChart") { PieChartScene() }
+
+    @Test
+    fun pie_options() = capture("PantrixPieOptions") { PieOptionsScene() }
+
+    @Test
+    fun polar_chart() = capture("PantrixPolarChart") { PolarChartScene() }
+
+    @Test
+    fun progress_circle() = capture("PantrixProgressCircle") { ProgressCircleScene() }
+
+    @Test
+    fun radar_chart() = capture("PantrixRadarChart") { RadarChartScene() }
+
+    @Test
+    fun radial_options() = capture("PantrixRadialOptions") { RadialOptionsScene() }
+
+    @Test
+    fun range_chart() = capture("PantrixRangeChart") { RangeChartScene() }
+
+    @Test
+    fun sankey_chart() = capture("PantrixSankeyChart") { SankeyChartScene() }
+
+    @Test
+    fun sankey_options() = capture("PantrixSankeyOptions") { SankeyOptionsScene() }
+
+    @Test
+    fun scatter_chart() = capture("PantrixScatterChart") { ScatterChartScene() }
+
+    @Test
+    fun shade_scales() = capture("PantrixShadeScales") { ShadeScalesScene() }
+
+    @Test
+    fun sparkline() = capture("PantrixSparkline") { SparklineScene() }
+
+    @Test
+    fun sparkline_options() = capture("PantrixSparklineOptions") { SparklineOptionsScene() }
+
+    @Test
+    fun status_tracker() = capture("PantrixStatusTracker") { StatusTrackerScene() }
+
+    @Test
+    fun treemap() = capture("PantrixTreemap") { TreemapScene() }
+
+    @Test
+    fun waterfall_chart() = capture("PantrixWaterfallChart") { WaterfallChartScene() }
+
+    @Test
     fun accordion() = capture("PantrixAccordion") { AccordionScene() }
 
     @Test

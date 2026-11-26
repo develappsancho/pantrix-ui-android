@@ -100,6 +100,16 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
   ok tuşlarıyla ve ekran okuyucuyla genişleyen `PantrixDataTable` (`DataTableColumn`, `DataTableState`); ve
   `PantrixGraph` (`GraphState`). Koddaki bir sekme Android'in kendi duraklarına dizilir; kod, tablo ve fark görünümü
   parmakla kaydırılır, klavye için kendi durakları yoktur.
+- Grafikler: `PantrixLineChart`, `PantrixAreaChart`, `PantrixBarChart`, `PantrixRangeChart`, `PantrixWaterfallChart`
+  ve `PantrixCandlestickChart`'ın serilerini eksenlerinde işaretler, ipucu, veri etiketleri ve zaman ekseniyle
+  (`ChartAxis`, `ChartReferenceLine`, `ChartTooltip`, `ChartDataLabels`, `ChartTime`) bir arada çizen `PantrixChart`;
+  `PantrixPieChart`, `PantrixPolarChart`, `PantrixGauge`, `PantrixProgressCircle`, `PantrixMeterGroup`,
+  `PantrixStatusTracker` ve `PantrixSparkline`; `PantrixScatterChart`, `PantrixRadarChart`, `PantrixHeatmap` ve
+  `PantrixTreemap`; ve `PantrixFunnelChart`, `PantrixSankeyChart` ve `PantrixGanttChart`. Değerlerini parmak, fare,
+  tuşlar ve ekran okuyucu gösterir (`ChartState`); iki parmak, Ctrl'le fare tekerleği, bir düğme sırası ve bir
+  gezgin yakınlaştırır (`ChartZoom`); sık seriler seyreltilir (`ChartDecimation`); ve bir grafik uygulamadan PNG, SVG
+  ya da PDF olarak çıkarılır (`ChartExport`). Grafiğe basmak odağı yerinde bırakır, Android'de bir dokunuşun yaptığı
+  gibi.
 - Bir bileşenin `tagKey`'i son parametresidir; ondan sonra yalnızca çizdiği içerik gelir.
 
 #### Testler

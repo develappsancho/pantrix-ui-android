@@ -18,7 +18,8 @@ import org.gradle.kotlin.dsl.dependencies
  * - **Tests:** Google's `runComposeUiTest` on Robolectric, with coroutines' test clock. The activity a test draws in
  *   comes from `ui-test-manifest` in the debug variant, the one the tests run on. Robolectric draws with Android's own
  *   renderer (`robolectric.graphicsMode`), as a screenshot needs, and a module's `robolectric.properties` gives the
- *   API level its tests run at.
+ *   API level its tests run at. That renderer reads a path's steps (`android.graphics.PathIterator`, which a chart's
+ *   SVG and PDF are written from) into a buffer whose address it takes from `java.nio`, which the JVM opens to it.
  */
 class AndroidComposePlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
@@ -29,7 +30,10 @@ class AndroidComposePlugin : Plugin<Project> {
                 compose = true
             }
             testOptions {
-                unitTests.all { test -> test.systemProperty(GRAPHICS_MODE, NATIVE) }
+                unitTests.all { test ->
+                    test.systemProperty(GRAPHICS_MODE, NATIVE)
+                    test.jvmArgs(OPEN_NIO)
+                }
             }
         }
 
@@ -48,5 +52,6 @@ class AndroidComposePlugin : Plugin<Project> {
     private companion object {
         const val GRAPHICS_MODE = "robolectric.graphicsMode"
         const val NATIVE = "NATIVE"
+        const val OPEN_NIO = "--add-opens=java.base/java.nio=ALL-UNNAMED"
     }
 }

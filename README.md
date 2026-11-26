@@ -16,8 +16,8 @@ Which library to take depends on the project:
 | iOS alone, with SwiftUI | Pantrix UI's SwiftUI library (planned) |
 
 **Status:** being written, and not published yet. `ui/annotations`, `ui/foundation` and `ui/testing` are written,
-and `ui/components` holds 87 of the 108 components; the rest, the bridge to Material 3 and the demo come in the
-stages of [the design](./docs/JETPACK_COMPOSE_LIBRARY.md), 13.
+and `ui/components` holds all 108 components; the bridge to Material 3 and the demo come in the stages of
+[the design](./docs/JETPACK_COMPOSE_LIBRARY.md), 13.
 
 ## Modules
 
