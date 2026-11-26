@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +27,7 @@ import com.pantrixui.android.components.container.card.CardVariant
 import com.pantrixui.android.components.container.card.PantrixCard
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.container.tab.PantrixTabs
+import com.pantrixui.android.components.data.listitem.PantrixListItem
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.checkbox.PantrixCheckbox
@@ -188,9 +188,13 @@ internal fun ModalScene() {
         ModalOnScrim(Alignment.TopCenter) {
             PantrixSurface(shape = PantrixTheme.shapes.lg, elevation = PantrixTheme.elevation.lg) {
                 Column(Modifier.padding(PantrixTheme.spacing.sm)) {
-                    // Two rows of a list stand in for PantrixListItem, which comes with the data components.
-                    ModalRow("Installation")
-                    ModalRow("Themes")
+                    PantrixListItem("Installation", leading = { PantrixIcon(PantrixIcons.File, null) }, onClick = {})
+                    PantrixListItem(
+                        "Themes",
+                        leading = { PantrixIcon(PantrixIcons.File, null) },
+                        selected = true,
+                        onClick = {}
+                    )
                 }
             }
         }
@@ -220,19 +224,6 @@ private fun ModalOnScrim(
         contentAlignment = alignment
     ) {
         content()
-    }
-}
-
-/** A row of the modal's list: a file's icon and its name, until PantrixListItem is written. */
-@Composable
-private fun ModalRow(name: String) {
-    Row(
-        modifier = Modifier.padding(PantrixTheme.spacing.sm),
-        horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        PantrixIcon(PantrixIcons.File, null)
-        PantrixText(name)
     }
 }
 

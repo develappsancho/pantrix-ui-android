@@ -92,6 +92,14 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
   zaman aralığını seçen, Elastic UI'ınki gibi `PantrixElasticDatePicker`: hızlı menüsü (`PantrixQuickRange`,
   `ElasticQuickPanel`), son kullanılan aralıkları (`PantrixRecentRanges`) ve kendiliğinden yenilemesiyle
   (`PantrixAutoRefresh`).
+- Veriler: `PantrixListItem`, `PantrixTag`, `PantrixPagination`, `PantrixPageSize` ve `PantrixPageJump`; kendiliğinden
+  dönen, başa saran ve slaytları bir kaydırma çevirdiğinden iki düğmesini bir stilin istediği yerde gösteren
+  `PantrixCarousel`; `PantrixTreeView` ve `PantrixLazyTreeView` (`TreeNode`, `TreeSource`, `TreeViewState`);
+  `PantrixCodeBlock` (`CodeLine`, `CodeMark`, `codeLines`), bulma çubuğu ve tuş sırasıyla `PantrixCodeEditor`
+  (`CodeEditorState`, `CodeKey`), `PantrixJsonView` (`JsonViewState`) ve `PantrixDiffView` (`DiffViewState`); sütunları
+  ok tuşlarıyla ve ekran okuyucuyla genişleyen `PantrixDataTable` (`DataTableColumn`, `DataTableState`); ve
+  `PantrixGraph` (`GraphState`). Koddaki bir sekme Android'in kendi duraklarına dizilir; kod, tablo ve fark görünümü
+  parmakla kaydırılır, klavye için kendi durakları yoktur.
 - Bir bileşenin `tagKey`'i son parametresidir; ondan sonra yalnızca çizdiği içerik gelir.
 
 #### Testler

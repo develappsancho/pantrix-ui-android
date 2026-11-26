@@ -13,18 +13,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.data.jsonview.PantrixJsonView
 import com.pantrixui.android.components.date.datefilledtextfield.PantrixDateFilledTextField
 import com.pantrixui.android.components.date.datetextfield.PantrixDateTextField
 import com.pantrixui.android.components.date.elasticdatepicker.PantrixElasticDatePicker
@@ -136,6 +139,21 @@ class TypedTextIsNeverReportedTest {
             searchable = true,
             tagKey = KEY
         )
+    }
+
+    /** What a JSON view shows and what it is searched for are text the user reads and types: neither is reported. */
+    @Test
+    fun a_json_view_s_document_and_its_search() = runComposeUiTest {
+        val analytics = RecordingAnalytics()
+        setContent {
+            TestTheme(analytics = analytics) {
+                PantrixJsonView(json = """{"name": "$WORD $NUMBER", "tags": ["$WORD"]}""", search = WORD, tagKey = KEY)
+            }
+        }
+        onNodeWithTag("JsonView_$KEY.Row_/tags").performClick()
+        onNodeWithTag("JsonView_$KEY.Row_root").performSemanticsAction(SemanticsActions.Collapse)
+        waitForIdle()
+        assertReported("JsonView", analytics)
     }
 
     @Test

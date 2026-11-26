@@ -1,0 +1,542 @@
+package com.pantrixui.android.components.data.datatable
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.semantics.CollectionItemInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collectionItemInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.min
+import com.pantrixui.android.components.common.underAPointer
+import com.pantrixui.android.components.elements.checkbox.PantrixCheckbox
+import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.radiobutton.PantrixRadioButton
+import com.pantrixui.android.components.elements.selection.disclosure
+import com.pantrixui.android.components.elements.skeleton.PantrixSkeleton
+import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.foundation.a11y.focusRing
+import com.pantrixui.android.foundation.icons.PantrixIcons
+import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithColor
+import com.pantrixui.android.foundation.primitives.thenIf
+import com.pantrixui.android.foundation.testing.pantrixTestTag
+import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import kotlin.math.roundToInt
+
+/**
+ * A row among the others, and how it is now.
+ *
+ * @property key What tells the row from the others: the caller's, or its place where the caller names none.
+ * @property label What a screen reader calls the row by, where the caller says.
+ * @property index Its place among the rows shown, from nought.
+ * @property enabled Whether the row can be chosen and pressed. One that cannot is drawn fainter.
+ * @property tone What the row means, or null for a row like the others.
+ * @property chosenColumn The key of the row's column whose cell is the chosen one, or null where none of its is.
+ */
+@Immutable
+internal data class RowAt(
+    val key: String,
+    val label: String?,
+    val index: Int,
+    val selected: Boolean,
+    val open: Boolean,
+    val enabled: Boolean = true,
+    val tone: DataTableTone? = null,
+    val chosenColumn: String? = null
+)
+
+/**
+ * What one row is drawn in: the table's own colours, or the pair of the row's tone.
+ *
+ * @property fill What lies behind the row, under the tint of a chosen one.
+ * @property ink The row's own marks: the mark of a pointer and of a press.
+ * @property quiet Its chevron, and a record's labels in the list.
+ * @property slots What the row's cells are given for what they show.
+ * @property ring The focus ring inside the row.
+ */
+@Immutable
+internal data class RowPaint(
+    val fill: Color,
+    val ink: Color,
+    val quiet: Color,
+    val slots: Color,
+    val ring: Color
+)
+
+/**
+ * What the row at [at] is drawn in. A row with a tone lies on the soft fill of the tone's role, over the stripe a
+ * striped table would give it, and all of it is written in the colour the theme pairs with that fill.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun TableLook.paintOf(at: RowAt): RowPaint {
+    val tone = at.tone?.of(PantrixTheme.colors)
+    return if (tone == null) {
+        val stripe = if (striped && at.index % 2 == 1) paint.stripe else Color.Transparent
+        RowPaint(fill = stripe, ink = paint.ink, quiet = paint.quiet, slots = paint.slots, ring = paint.ring)
+    } else {
+        val written = tone.onContainer
+        RowPaint(fill = tone.container, ink = written, quiet = written, slots = written, ring = written)
+    }
+}
+
+/**
+ * What a press on a table asks of the caller, each after telling the theme's analytics. One that is null is a thing
+ * the table does not do: its rows are not chosen, or not pressed.
+ *
+ * @property sort A press on the header of the column with this key.
+ * @property select A press on the box of the row with this key.
+ * @property selectAll A press on the box in the header.
+ * @property toggle A press on the button that opens the row with this key.
+ * @property open A press on a row itself.
+ */
+@Stable
+internal class TableActions<T>(
+    val sort: ((columnKey: String) -> Unit)?,
+    val select: ((rowKey: String) -> Unit)?,
+    val selectAll: (() -> Unit)?,
+    val toggle: ((rowKey: String) -> Unit)?,
+    val open: ((row: T, rowKey: String) -> Unit)?
+)
+
+/**
+ * One row of a table and, under it, what the row opens.
+ */
+@Composable
+internal fun <T> BodyRow(
+    frame: TableFrame<T>,
+    row: T,
+    at: RowAt,
+    actions: TableActions<T>,
+    detail: (@Composable (row: T) -> Unit)?
+) {
+    val look = frame.look
+    val open = actions.open
+    val paint = look.paintOf(at)
+    Column(modifier = Modifier.thenIf(at.index > 0) { lineAlong(look, top = true) }) {
+        TableRow(
+            frame = frame,
+            minHeight = look.rowMinHeight,
+            modifier = Modifier
+                .pantrixTestTag(look.tagAsWritten("Row", at.key))
+                .asARow(look, at, paint, onPress = open?.let { press -> { press(row, at.key) } }),
+            boxes = {
+                if (look.selects != null) SelectBox(look, at, actions.select)
+                if (look.opens && !look.opensAtEnd) Expander(look, at, paint, actions.toggle)
+            },
+            endBoxes = { if (look.opensAtEnd) Expander(look, at, paint, actions.toggle) },
+            cell = { placed -> BodyCell(frame, placed, row, at, paint, merged = open != null) }
+        )
+        // What the row opens starts under its first column: after the boxes that stand before that.
+        if (detail != null) Detail(look, at, indent = look.boxWidth * look.startBoxes) { detail(row) }
+    }
+}
+
+/**
+ * What a row of the table and a record of the list are alike in. It lies on its own fill, a stripe's or a tone's,
+ * and a chosen one has the table's tint over that. Under a pointer it is marked, so that the eye keeps its line
+ * across a wide table. One that can be pressed is a button as wide as the table, with the focus ring inside its
+ * edges, and says whether it is chosen.
+ *
+ * A row that is not enabled is neither marked nor pressed, and where the others are buttons it says that it is one
+ * that cannot be pressed.
+ */
+@Composable
+internal fun Modifier.asARow(
+    look: TableLook,
+    at: RowAt,
+    paint: RowPaint,
+    onPress: (() -> Unit)?
+): Modifier {
+    val source = remember { MutableInteractionSource() }
+    val chosen = if (at.selected) look.paint.selected else Color.Transparent
+    val pressed = when {
+        onPress != null -> {
+            Modifier
+                .focusRing(source, RectangleShape, paint.ring, PantrixTheme.platform.focusRingWidth, inset = true)
+                .clickable(
+                    interactionSource = source,
+                    indication = pantrixPressIndicationWithColor(paint.ink),
+                    enabled = at.enabled,
+                    role = Role.Button,
+                    onClick = onPress
+                )
+                .thenIf(look.selects != null) { semantics { selected = at.selected } }
+        }
+
+        at.enabled -> {
+            Modifier.hoverable(source)
+        }
+
+        else -> {
+            Modifier
+        }
+    }
+    return background(paint.fill).background(chosen).underAPointer(source, paint.ink).then(pressed)
+}
+
+/**
+ * What a row shows in one column, with the cell's room around it and at the column's side. A screen reader reads it as
+ * one thing and is told which row and which column it is in, unless the row is one button: that is read as one thing,
+ * the cells in it. One node for a cell, and not one for each text in it, keeps the tree of a table of many rows small.
+ * The chosen cell is told as chosen, and in a row that is one button it is read on its own, right after the rest of
+ * the row, so that the row's choice does not take its place. It has a frame round the whole of it, as tall as its
+ * row. What a row that is not enabled shows is drawn fainter, whatever it is.
+ */
+@Composable
+private fun <T> BodyCell(
+    frame: TableFrame<T>,
+    placed: PlacedColumn,
+    row: T,
+    at: RowAt,
+    paint: RowPaint,
+    merged: Boolean
+) {
+    val look = frame.look
+    val column = frame.column(placed)
+    val place = frame.indexOf(placed)
+    val chosen = at.chosenColumn == column.key
+    Box(
+        modifier = Modifier
+            .pantrixTestTag(look.tagAsWritten("Cell", "${at.key}/${column.key}"))
+            .thenIf(!merged) {
+                semantics(mergeDescendants = true) {
+                    collectionItemInfo = CollectionItemInfo(at.index, 1, place, 1)
+                    if (chosen) selected = true
+                }
+            }
+            .thenIf(merged && chosen) { semantics(mergeDescendants = true) { selected = true } }
+            .thenIf(chosen) {
+                // A row after the first draws a line over its top, after what it holds: the frame stands under it.
+                framedInItsRow(look.paint.cellFrame, under = if (at.index > 0) look.style.borderWidth else 0.dp)
+            }
+            .thenIf(!at.enabled) { alpha(CLOSED_SHARE) }
+            .padding(horizontal = look.style.cellPadding, vertical = look.style.cellVerticalPadding),
+        contentAlignment = column.alignment.inACell()
+    ) {
+        ProvidePantrixContentColor(paint.slots) { column.cell(row) }
+    }
+}
+
+/**
+ * The box that chooses a row: a checkbox, or a radio button where one row is chosen at a time. It is named by the
+ * row, where the caller says what the row is called, so that a screen reader does not read twenty boxes alike. The
+ * box of a row that is not enabled cannot be pressed.
+ */
+@Composable
+internal fun SelectBox(
+    look: TableLook,
+    at: RowAt,
+    onSelect: ((rowKey: String) -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    val name = PantrixTheme.strings.selectRow(at.label)
+    val tag = look.tagAsWritten("Select", at.key)
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Unreported {
+            if (look.selects == DataTableSelection.Single) {
+                PantrixRadioButton(
+                    selected = at.selected,
+                    onClick = onSelect?.let { select -> { select(at.key) } },
+                    modifier = Modifier.pantrixTestTag(tag),
+                    enabled = at.enabled,
+                    contentDescription = name
+                )
+            } else {
+                PantrixCheckbox(
+                    checked = at.selected,
+                    onCheckedChange = onSelect?.let { select -> { select(at.key) } },
+                    modifier = Modifier.pantrixTestTag(tag),
+                    enabled = at.enabled,
+                    contentDescription = name
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The button that opens what belongs to a row: a chevron that turns half way round as the row opens. A screen reader
+ * is offered what a press does, to expand or to collapse, and is told which row's details these are. It opens a row
+ * that is not enabled too: reading what a row holds changes nothing of it.
+ */
+@Composable
+internal fun Expander(
+    look: TableLook,
+    at: RowAt,
+    paint: RowPaint,
+    onToggle: ((rowKey: String) -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    val motion = PantrixTheme.motion
+    val name = PantrixTheme.strings.rowDetails(at.label)
+    val source = remember { MutableInteractionSource() }
+    val press: () -> Unit = { onToggle?.invoke(at.key) }
+    val turn by animateFloatAsState(
+        targetValue = if (at.open) HALF_TURN else 0f,
+        animationSpec = tween(motion.duration(motion.normal), easing = motion.standardEasing.curve),
+        label = "DataTableExpander"
+    )
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .pantrixTestTag(look.tagAsWritten("Toggle", at.key))
+                .size(min(look.boxWidth, max(EXPANDER, PantrixTheme.platform.minTouchTarget)))
+                .focusRing(source, CircleShape, paint.ring, PantrixTheme.platform.focusRingWidth, inset = true)
+                .clip(CircleShape)
+                .underAPointer(source, paint.ink)
+                .clickable(
+                    interactionSource = source,
+                    indication = pantrixPressIndicationWithColor(paint.ink),
+                    enabled = onToggle != null,
+                    role = Role.Button,
+                    onClick = press
+                )
+                .semantics { contentDescription = name }
+                .disclosure(open = at.open, enabled = onToggle != null, onExpand = press),
+            contentAlignment = Alignment.Center
+        ) {
+            PantrixIcon(
+                imageVector = PantrixIcons.ChevronDown,
+                contentDescription = null,
+                modifier = Modifier.rotate(turn),
+                size = EXPANDER_ICON,
+                tint = paint.quiet
+            )
+        }
+    }
+}
+
+/**
+ * What an open row shows under itself, as wide as the table and not scrolled with the columns: it starts [indent]
+ * in, under the row's first column, on the table's stripe, so that it reads as the row's own. It comes and goes
+ * with the theme's motion, and a closed row composes none of it.
+ */
+@Composable
+internal fun Detail(
+    look: TableLook,
+    at: RowAt,
+    indent: Dp,
+    content: @Composable () -> Unit
+) {
+    val motion = PantrixTheme.motion
+    val millis = motion.duration(motion.normal)
+    val easing = motion.standardEasing.curve
+    val room = look.style.cellPadding
+    AnimatedVisibility(
+        visible = at.open,
+        enter = expandVertically(tween(millis, easing = easing)) + fadeIn(tween(millis, easing = easing)),
+        exit = shrinkVertically(tween(millis, easing = easing)) + fadeOut(tween(millis, easing = easing))
+    ) {
+        ProvidePantrixContentColor(look.paint.slots) {
+            Box(
+                modifier = Modifier
+                    .pantrixTestTag(look.tagAsWritten("Detail", at.key))
+                    .fillMaxWidth()
+                    .background(look.paint.stripe)
+                    .padding(
+                        start = room + indent,
+                        end = room,
+                        top = look.style.cellVerticalPadding,
+                        bottom = room
+                    )
+            ) {
+                content()
+            }
+        }
+    }
+}
+
+/**
+ * The rows of a table that is waiting for its own: blocks where the values will be, in the table's columns, so that
+ * the page does not jump when they come. They say once, together, that the table is loading.
+ */
+@Composable
+internal fun LoadingRows(
+    frame: TableFrame<*>,
+    count: Int,
+    modifier: Modifier = Modifier
+) {
+    val look = frame.look
+    val loading = PantrixTheme.strings.loading
+    Column(
+        modifier = modifier
+            .pantrixTestTag(look.tagOf("State", "loading"))
+            .semantics { contentDescription = loading }
+    ) {
+        repeat(count) { row ->
+            TableRow(
+                frame = frame,
+                minHeight = look.rowMinHeight,
+                modifier = Modifier.thenIf(row > 0) { lineAlong(look, top = true) },
+                boxes = { repeat(look.startBoxes) { Spacer(Modifier) } },
+                endBoxes = { repeat(look.endBoxes) { Spacer(Modifier) } },
+                cell = { placed ->
+                    Box(
+                        modifier = Modifier.padding(horizontal = look.style.cellPadding),
+                        contentAlignment = frame.column(placed).alignment.inACell()
+                    ) {
+                        val share = BLOCK_LEAST + BLOCK_STEP * ((row + frame.indexOf(placed)) % BLOCK_STEPS)
+                        PantrixSkeleton(
+                            modifier = Modifier.fillMaxWidth(share).height(BLOCK_HEIGHT),
+                            contentDescription = null
+                        )
+                    }
+                }
+            )
+        }
+    }
+}
+
+/**
+ * What a table without rows shows in their place: the caller's own, or the theme's words for it. It is as tall as a
+ * few rows, so that a table that has just been emptied by a filter does not fold to its header.
+ */
+@Composable
+internal fun NoRows(
+    look: TableLook,
+    modifier: Modifier = Modifier,
+    content: (@Composable () -> Unit)?
+) {
+    Box(
+        modifier = modifier
+            .pantrixTestTag(look.tagOf("State", "empty"))
+            .fillMaxWidth()
+            .heightIn(min = look.rowMinHeight * EMPTY_ROWS)
+            .padding(look.style.cellPadding),
+        contentAlignment = Alignment.Center
+    ) {
+        ProvidePantrixContentColor(look.paint.slots) {
+            if (content == null) {
+                PantrixText(
+                    text = PantrixTheme.strings.noRows,
+                    style = PantrixTheme.typography.body,
+                    color = look.paint.quiet
+                )
+            } else {
+                content()
+            }
+        }
+    }
+}
+
+/**
+ * The least width of the button that opens a row, which the touch target raises, and the chevron in it.
+ */
+private val EXPANDER = 32.dp
+private val EXPANDER_ICON = 18.dp
+
+/**
+ * How tall a block is that stands for a value still to come, and how much of its column one takes: the least, and a
+ * step more for each of the next few, so that the blocks do not end in one line as no values would.
+ */
+private val BLOCK_HEIGHT = 12.dp
+private const val BLOCK_LEAST = 0.45f
+private const val BLOCK_STEP = 0.15f
+private const val BLOCK_STEPS = 4
+
+/**
+ * How strongly what a row that is not enabled shows is drawn: faint enough to tell it from the others at a glance,
+ * and strong enough to read. It is still a record.
+ */
+internal const val CLOSED_SHARE = 0.5f
+
+/** How many rows tall the place of a table without rows is. */
+private const val EMPTY_ROWS = 3
+
+private const val HALF_TURN = 180f
+
+/**
+ * A frame round the whole of a cell, inside its edges and as tall as the row it stands in, however much shorter what
+ * the cell holds is: the row places a lower cell in its middle. It starts [under] the row's top, below the line the row
+ * draws there over what it holds, so that the line covers none of it.
+ */
+@Composable
+internal fun Modifier.framedInItsRow(
+    color: Color,
+    under: Dp
+): Modifier {
+    var reach by remember { mutableStateOf(IntRange.EMPTY) }
+    return onPlaced { placed ->
+        val row = placed.parentLayoutCoordinates?.size?.height ?: placed.size.height
+        val top = placed.positionInParent().y.roundToInt()
+        reach = -top until row - top
+    }.drawWithContent {
+        drawContent()
+        val stroke = CELL_FRAME.toPx()
+        val top = (if (reach.isEmpty()) 0f else reach.first.toFloat()) + under.roundToPx()
+        val bottom = if (reach.isEmpty()) size.height else reach.last + 1f
+        drawRect(
+            color = color,
+            topLeft = Offset(stroke / 2, top + stroke / 2),
+            size = Size(size.width - stroke, bottom - top - stroke),
+            style = Stroke(width = stroke)
+        )
+    }
+}
+
+/**
+ * A frame round what this is, [around] it on every side, over what lies there: a record's line in the list, which
+ * stands among the record's other lines with room between them.
+ */
+internal fun Modifier.framedAround(
+    color: Color,
+    around: Dp
+): Modifier = drawWithContent {
+    drawContent()
+    val stroke = CELL_FRAME.toPx()
+    val out = around.toPx()
+    drawRect(
+        color = color,
+        topLeft = Offset(stroke / 2 - out, stroke / 2 - out),
+        size = Size(size.width + out * 2 - stroke, size.height + out * 2 - stroke),
+        style = Stroke(width = stroke)
+    )
+}
+
+/** How wide the frame round the chosen cell is drawn. */
+private val CELL_FRAME = 2.dp

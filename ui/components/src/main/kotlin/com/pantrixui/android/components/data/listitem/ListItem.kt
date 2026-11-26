@@ -1,0 +1,482 @@
+package com.pantrixui.android.components.data.listitem
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.max
+import com.pantrixui.android.annotations.PantrixComponent
+import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.underAPointer
+import com.pantrixui.android.components.elements.divider.DefaultThickness
+import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.foundation.a11y.focusRing
+import com.pantrixui.android.foundation.analytics.PantrixUiEvent
+import com.pantrixui.android.foundation.diagnostics.ContrastNeed
+import com.pantrixui.android.foundation.diagnostics.ContrastPair
+import com.pantrixui.android.foundation.diagnostics.checkContrast
+import com.pantrixui.android.foundation.diagnostics.checkName
+import com.pantrixui.android.foundation.icons.PantrixIcons
+import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithColor
+import com.pantrixui.android.foundation.primitives.thenIf
+import com.pantrixui.android.foundation.testing.LocalTestScope
+import com.pantrixui.android.foundation.testing.pantrixTestTag
+import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
+import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.style.toShape
+import com.pantrixui.android.foundation.token.typography.TypeRole
+import com.pantrixui.android.foundation.token.typography.get
+
+/** The line a [PantrixListItem] draws under itself, which parts it from the row under it. */
+public enum class ListItemDivider {
+    /** No line: the rows are parted by their room, or by what the list draws between them. */
+    None,
+
+    /** A line under the whole row, from one side to the other. */
+    Full,
+
+    /**
+     * A line under the row from where its text starts, past what leads it: the rows' avatars or icons stand in an
+     * unbroken column.
+     */
+    Inset
+}
+
+/**
+ * A row of a list: a title, with what leads it, what ends it and a line or two under it, as a list of messages, of
+ * settings or of results has.
+ *
+ * See the overload that takes an [AnnotatedString] title for everything the row does: this one writes [headline] as it
+ * is.
+ *
+ * @param headline what the row is, in a few words: its name for a screen reader.
+ * @param modifier the row's modifier. The row is as wide as it is given, and at least as tall as its style's height
+ *   for the lines it has.
+ * @param supportingText a line or two under the title, in a smaller and quieter type: what the row says more.
+ * @param overline a short line over the title, in the theme's caption: a category, a date.
+ * @param trailingText a short text at the end of the title's line, on its baseline, in [trailingTextStyle]: a time,
+ *   a count, a setting's value.
+ * @param leading what leads the row: an icon, an avatar, a picture. It is given the row's quiet colour.
+ * @param trailing what ends the row: a badge, a button, a switch. It is given the row's quiet colour.
+ * @param chevron whether a chevron ends the row, after [trailing], for a row that leads on to another screen.
+ * @param onClick what a press on the row does. Null makes it a row that is read and not pressed.
+ * @param selected whether the row is the one chosen, as the message shown beside a list is.
+ * @param enabled whether the row can be pressed. One that cannot is written in the disabled colour.
+ * @param divider the line the row draws under itself.
+ * @param supportingMaxLines how many lines [supportingText] runs to before it is cut.
+ * @param style this call's own style: over every enclosing one and under the density.
+ * @param colors this row's own colours, where they are not the theme's.
+ * @param headlineStyle the type the title is set in: the style's `headlineRole` unless given.
+ * @param supportingTextStyle the type the supporting text is set in: the style's `supportingRole` unless given.
+ * @param trailingTextStyle the type [trailingText] is set in: [supportingTextStyle] unless given, as a time beside a
+ *   message's title is written in the message's own small type.
+ * @param tagKey the row's automation key: the row is `ListItem_<tagKey>`.
+ */
+@PantrixComponent(
+    name = "ListItem",
+    category = "data",
+    description = "A row of a list: a title with an overline, a supporting text and a trailing text, what leads " +
+        "and ends it, a chevron, a press, a selected state and a line under it, at Material 3's list heights.",
+    keywords = ["list row", "list tile", "table view cell", "settings row", "inbox row", "two line list", "cell"]
+)
+@PantrixExample(
+    title = "An inbox: who wrote, when and about what",
+    code = """
+LazyColumn {
+    items(messages, key = { it.id }) { message ->
+        PantrixListItem(
+            headline = message.from,
+            supportingText = message.subject,
+            trailingText = message.time,
+            leading = { PantrixAvatar(contentDescription = null, initials = message.initials) },
+            selected = message.id == open,
+            onClick = { open = message.id },
+            divider = ListItemDivider.Inset,
+            tagKey = "message_" + message.id
+        )
+    }
+}
+"""
+)
+@PantrixExample(
+    title = "Settings that lead on",
+    code = """
+PantrixListItem(
+    headline = stringResource(R.string.downloads),
+    trailingText = stringResource(R.string.wifi_only),
+    leading = { PantrixIcon(PantrixIcons.Download, contentDescription = null) },
+    chevron = true,
+    onClick = { navigate(Screen.Downloads) },
+    tagKey = "downloads"
+)
+"""
+)
+@PantrixExample(
+    title = "Three lines, read and not pressed",
+    code = """
+PantrixListItem(
+    headline = order.title,
+    overline = order.date,
+    supportingText = order.summary,
+    trailing = { PantrixTag(text = order.status) },
+    tagKey = "order_" + order.id
+)
+"""
+)
+@Composable
+public fun PantrixListItem(
+    headline: String,
+    modifier: Modifier = Modifier,
+    supportingText: String? = null,
+    overline: String? = null,
+    trailingText: String? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    chevron: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    selected: Boolean = false,
+    enabled: Boolean = true,
+    divider: ListItemDivider = ListItemDivider.None,
+    supportingMaxLines: Int = 2,
+    style: ListItemStyle? = null,
+    colors: ListItemColors? = null,
+    headlineStyle: TextStyle? = null,
+    supportingTextStyle: TextStyle? = null,
+    trailingTextStyle: TextStyle? = null,
+    tagKey: String? = null
+) {
+    PantrixListItem(
+        headline = AnnotatedString(headline),
+        modifier = modifier,
+        supportingText = supportingText,
+        overline = overline,
+        trailingText = trailingText,
+        leading = leading,
+        trailing = trailing,
+        chevron = chevron,
+        onClick = onClick,
+        selected = selected,
+        enabled = enabled,
+        divider = divider,
+        supportingMaxLines = supportingMaxLines,
+        style = style,
+        colors = colors,
+        tagKey = tagKey,
+        headlineStyle = headlineStyle,
+        supportingTextStyle = supportingTextStyle,
+        trailingTextStyle = trailingTextStyle
+    )
+}
+
+/**
+ * A row of a list whose title has more in it than words: a word marked where a search found it, a part in bold.
+ *
+ * The row writes its title over a line or two: an [overline] over it, a [supportingText] under it, a [trailingText]
+ * at the end of its line. What [leading] and [trailing] hold stands beside them, in the middle of a row of one or two
+ * lines and at the top of a row of three. A [chevron] says the row leads on.
+ *
+ * A row with [onClick] is pressed as one target, at least as tall as Android's touch target: it shows the press,
+ * a fill under a pointer and a focus ring inside its edges, and reports a press as a `ListItem` event, `click`,
+ * never with its words. A [selected] row is filled in the primary role's container and written in what is paired
+ * with it, and says so to a screen reader. A screen reader hears the row as one node: the overline, the title, the
+ * trailing text and the supporting text, in that order. A control in [trailing], a switch or a button, stays a node
+ * of its own.
+ *
+ * ```
+ * PantrixListItem(
+ *     headline = buildAnnotatedString {
+ *         append(entry.title.take(found.first))
+ *         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(entry.title.substring(found)) }
+ *         append(entry.title.drop(found.last + 1))
+ *     },
+ *     supportingText = entry.where,
+ *     onClick = { open(entry) }
+ * )
+ * ```
+ *
+ * @param headline what the row is, with its spans: its name for a screen reader.
+ * @param modifier the row's modifier. The row is as wide as it is given, and at least as tall as its style's height
+ *   for the lines it has.
+ * @param supportingText a line or two under the title, in a smaller and quieter type: what the row says more.
+ * @param overline a short line over the title, in the theme's caption: a category, a date.
+ * @param trailingText a short text at the end of the title's line, on its baseline, in [trailingTextStyle]: a time,
+ *   a count, a setting's value.
+ * @param leading what leads the row: an icon, an avatar, a picture. It is given the row's quiet colour.
+ * @param trailing what ends the row: a badge, a button, a switch. It is given the row's quiet colour.
+ * @param chevron whether a chevron ends the row, after [trailing], for a row that leads on to another screen. It is
+ *   drawn in the row's quiet colour, turned round where the layout is read from the right, and not read out.
+ * @param onClick what a press on the row does. Null makes it a row that is read and not pressed.
+ * @param selected whether the row is the one chosen, as the message shown beside a list is.
+ * @param enabled whether the row can be pressed. One that cannot takes no press and is written in the disabled
+ *   colour.
+ * @param divider the line the row draws under itself: none, one across the row, or one from where its text starts.
+ * @param supportingMaxLines how many lines [supportingText] runs to before it is cut with an ellipsis.
+ * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets
+ *   change.
+ * @param colors this row's own colours: the ones it sets, with the theme's for the rest.
+ * @param headlineStyle the type the title is set in: the style's `headlineRole` unless given. A colour in it is not
+ *   the title's, which is the row's.
+ * @param supportingTextStyle the type the supporting text is set in: the style's `supportingRole` unless given.
+ * @param trailingTextStyle the type [trailingText] is set in: [supportingTextStyle] unless given, as a time beside a
+ *   message's title is written in the message's own small type.
+ * @param tagKey the row's automation key: the row is `ListItem_<tagKey>`.
+ */
+@Composable
+public fun PantrixListItem(
+    headline: AnnotatedString,
+    modifier: Modifier = Modifier,
+    supportingText: String? = null,
+    overline: String? = null,
+    trailingText: String? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    chevron: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    selected: Boolean = false,
+    enabled: Boolean = true,
+    divider: ListItemDivider = ListItemDivider.None,
+    supportingMaxLines: Int = 2,
+    style: ListItemStyle? = null,
+    colors: ListItemColors? = null,
+    headlineStyle: TextStyle? = null,
+    supportingTextStyle: TextStyle? = null,
+    trailingTextStyle: TextStyle? = null,
+    tagKey: String? = null
+) {
+    val resolved = PantrixTheme.style(ListItemStyle, style)
+    val paint = colors.orTheme()
+    val tag = rememberPantrixTestTag(COMPONENT, tagKey = tagKey)
+    val press = onClick?.let { rememberPress(it, tag) }
+    val look = paint.lookOf(selected, enabled)
+    val lines = 1 + listOfNotNull(overline, supportingText).size
+    val type = resolved.typeOf(headlineStyle, supportingTextStyle, trailingTextStyle)
+    // Where the text is across the row, read only while the line under it is drawn.
+    var textSpan by remember { mutableStateOf(0f to 0f) }
+    Row(
+        modifier = modifier
+            .pantrixTestTag(tag)
+            .listItemChecks(headline.text, enabled, look)
+            .listItemDivider(divider, paint.divider, resolved.horizontalPadding) { textSpan }
+            .heightIn(min = leastHeightOf(resolved, lines, pressed = press != null))
+            .listItemPress(press, enabled, resolved, look)
+            .semantics(mergeDescendants = true) { if (selected) this.selected = true }
+            .padding(horizontal = resolved.horizontalPadding, vertical = resolved.verticalPadding),
+        horizontalArrangement = Arrangement.spacedBy(resolved.gap),
+        // A row of three lines is read from its top, and what leads it stands there; a row of fewer, in its middle.
+        verticalAlignment = if (lines > 2) Alignment.Top else Alignment.CenterVertically
+    ) {
+        leading?.let { ProvidePantrixContentColor(look.quiet) { it() } }
+        Column(
+            Modifier
+                .weight(1f)
+                .onPlaced { place ->
+                    val bounds = place.boundsInParent()
+                    textSpan = bounds.left to bounds.right
+                }
+        ) {
+            ListItemText(headline, overline, trailingText, supportingText, supportingMaxLines, type, look)
+        }
+        trailing?.let { ProvidePantrixContentColor(look.quiet) { it() } }
+        if (chevron) {
+            PantrixIcon(
+                imageVector = PantrixIcons.ChevronForward,
+                contentDescription = null,
+                size = resolved.chevronSize,
+                tint = look.quiet
+            )
+        }
+    }
+}
+
+/** The types a row of this style writes in: those given, and the style's roles for the rest. */
+@Composable
+@ReadOnlyComposable
+private fun ListItemStyle.typeOf(
+    headlineStyle: TextStyle?,
+    supportingTextStyle: TextStyle?,
+    trailingTextStyle: TextStyle?
+): ListItemType {
+    val typography = PantrixTheme.typography
+    val supporting = supportingTextStyle ?: typography[supportingRole ?: TypeRole.Label]
+    return ListItemType(
+        title = headlineStyle ?: typography[headlineRole ?: TypeRole.Body],
+        supporting = supporting,
+        trailing = trailingTextStyle ?: supporting,
+        overline = typography.caption
+    )
+}
+
+/** The checks of a row's name and of what it is written in on its fill, which a row that cannot be pressed skips. */
+private fun Modifier.listItemChecks(
+    name: String,
+    enabled: Boolean,
+    look: ListItemLook
+): Modifier = checkName(COMPONENT, name).checkContrast(COMPONENT) {
+    if (!enabled) return@checkContrast emptyList()
+    listOf(
+        ContrastPair("title on its fill", look.ink, look.fill, ContrastNeed.Text),
+        ContrastPair("supporting text on its fill", look.quiet, look.fill, ContrastNeed.Text)
+    )
+}
+
+/** The types a row writes in: its title's, its supporting text's, its trailing text's and its overline's. */
+private class ListItemType(
+    val title: TextStyle,
+    val supporting: TextStyle,
+    val trailing: TextStyle,
+    val overline: TextStyle
+)
+
+/** The overline, the title with its trailing text on its line, and the supporting text, one under another. */
+@Composable
+private fun ListItemText(
+    headline: AnnotatedString,
+    overline: String?,
+    trailingText: String?,
+    supportingText: String?,
+    supportingMaxLines: Int,
+    type: ListItemType,
+    look: ListItemLook
+) {
+    val ink = look.ink
+    val quiet = look.quiet
+    overline?.let { PantrixText(it, style = type.overline, color = quiet, maxLines = 1) }
+    if (trailingText == null) {
+        PantrixText(headline, style = type.title, color = ink)
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)) {
+            PantrixText(headline, Modifier.weight(1f).alignByBaseline(), style = type.title, color = ink)
+            PantrixText(trailingText, Modifier.alignByBaseline(), style = type.trailing, color = quiet, maxLines = 1)
+        }
+    }
+    supportingText?.let { text ->
+        PantrixText(
+            text,
+            style = type.supporting,
+            color = quiet,
+            maxLines = supportingMaxLines,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** The least height of a row of [lines] lines, and never under Android's touch target where it is [pressed]. */
+@Composable
+private fun leastHeightOf(
+    style: ListItemStyle,
+    lines: Int,
+    pressed: Boolean
+): Dp {
+    val least = when (lines) {
+        1 -> style.oneLineHeight
+        2 -> style.twoLineHeight
+        else -> style.threeLineHeight
+    }
+    return if (pressed) max(least, PantrixTheme.platform.minTouchTarget) else least
+}
+
+/**
+ * The line under the row, drawn over its fill: across it, or from where its text starts, which [textSpan] tells as
+ * the text's left and right inside the row's [padding]. Where the layout is read from the right the text starts at
+ * its right.
+ */
+@Composable
+private fun Modifier.listItemDivider(
+    divider: ListItemDivider,
+    color: Color,
+    padding: Dp,
+    textSpan: () -> Pair<Float, Float>
+): Modifier {
+    if (divider == ListItemDivider.None) return this
+    val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    return drawWithContent {
+        drawContent()
+        val thickness = DefaultThickness.toPx()
+        val y = size.height - thickness / 2
+        val (left, right) = textSpan()
+        val inset = divider == ListItemDivider.Inset
+        val start = if (inset && ltr) padding.toPx() + left else 0f
+        val end = if (inset && !ltr) padding.toPx() + right else size.width
+        drawLine(color, Offset(start, y), Offset(end, y), thickness)
+    }
+}
+
+/**
+ * The fill and, for a row that is pressed, the press: the press's mark and a fill under a pointer in the row's ink,
+ * and the focus ring inside the row's edges, all as [look] has them.
+ */
+@Composable
+private fun Modifier.listItemPress(
+    press: (() -> Unit)?,
+    enabled: Boolean,
+    style: ListItemStyle,
+    look: ListItemLook
+): Modifier {
+    val ink = look.ink
+    val shape = style.shape.toShape()
+    val source = remember { MutableInteractionSource() }
+    val platform = PantrixTheme.platform
+    return this
+        .thenIf(condition = press != null) {
+            focusRing(source, shape, look.ring, platform.focusRingWidth, inset = true)
+        }
+        .clip(shape)
+        .background(look.fill, shape)
+        .thenIf(condition = press != null) {
+            underAPointer(source, ink).clickable(
+                interactionSource = source,
+                indication = pantrixPressIndicationWithColor(ink),
+                enabled = enabled,
+                onClick = { press?.invoke() }
+            )
+        }
+}
+
+/** What a press does: it is reported as a `ListItem` event, `click`, by the row's tag, and then [onClick] is called. */
+@Composable
+private fun rememberPress(
+    onClick: () -> Unit,
+    tag: String?
+): () -> Unit {
+    val analytics = PantrixTheme.analytics
+    val screen = LocalTestScope.current
+    val current by rememberUpdatedState(onClick)
+    return remember(analytics, screen, tag) {
+        {
+            analytics.track(PantrixUiEvent(COMPONENT, "click", testTag = tag, screen = screen))
+            current()
+        }
+    }
+}
+
+/** The name the row's tag, its checks and its events carry. */
+private const val COMPONENT = "ListItem"

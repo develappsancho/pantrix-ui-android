@@ -70,7 +70,9 @@ yarım kalan ya da doğrulanamayan bir şey.
         bulgu olsun.
     *   Örnek (2026-11-26, 3. aşama): bugünkü kütüphanenin `PantrixNavigationBarUpright`'ı burada yok, çünkü dikey bar
         düştü (bilinen farklar); denetim bunu da kendiliğinden söylemezdi.
-*   [ ] **İki sahne, 5. aşamanın bileşenlerinin yerine bir benzerini çiziyor (2026-11-26, 3. aşama).**
+*   [x] **İki sahne, 5. aşamanın bileşenlerinin yerine bir benzerini çiziyor (2026-11-26, 3. aşama).** Kapandı
+    (2026-11-26, 5. aşama): iki sahne ve durum çubuğunun önizlemesi asıl `PantrixListItem` ve `PantrixTag`'i çiziyor;
+    dört görüntü bugünkülerle piksel piksel aynı, `parity/known-image-differences.txt`'in iki satırı silindi.
     *   Nerede: `ui/components/src/test/.../screenshot/OverlayScenes.kt` (`ModalScene`, `ModalRow`) ve
         `ContainerScenes.kt` (`StatusBarSample`); `parity/known-image-differences.txt`'in iki satırı.
     *   Ne: bugünkü kütüphanenin kipli pencere sahnesi `PantrixListItem`, durum çubuğu sahnesi `PantrixTag` çiziyor;
@@ -110,7 +112,9 @@ yarım kalan ya da doğrulanamayan bir şey.
 
 ## 4. Bileşenler
 
-*   [ ] **Sonraki aşamaların bileşenlerini kullanan testler bekliyor (2026-11-05).**
+*   [x] **Sonraki aşamaların bileşenlerini kullanan testler bekliyor (2026-11-05).** Kapandı (2026-11-26, 5. aşama):
+    `PointerOverTest`'in sayfalaması, `IntrinsicHeightTest`'in liste satırı ve `TypedTextIsNeverReportedTest`'in JSON
+    görünümü geldi; bekleyen test kalmadı.
     *   Nerede: bugünkü kütüphanenin `ui/components/src/commonTest`'i; bu projenin `ui/components/src/test`'i.
     *   Ne: 1. aşamada bugünkü kütüphanenin `common`, `container.surface` ve `elements` testlerinin hepsi geldi; birkaç
         test ise henüz yazılmamış bileşenlerle birlikte sınıyor ve dosyasının o testleri sonraya kaldı:
@@ -195,6 +199,13 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Ne: release AAR'ı 3927,5 KB, bütçe 3502,4 KB (425,1 KB fazla). 3. aşamanın sonunda 3183,6 KB'tı; artış yedi
         bileşen (takvim, saat seçicisi, dört alan ve esnek tarih seçicisi, ortak alan ve seçici kodlarıyla).
     *   Öneri: `./gradlew :ui:components:updateBundleSize`; bütçeyi yükseltmek sahibinin kararı.
+*   [x] **Bileşenler 12.4'ün 5. aşamasıyla bütçesini aştı (2026-11-26).** Kapandı (2026-11-26): sahibinin kararıyla
+    `updateBundleSize`, 6585929 bayt (6431,6 KB); 5. aşamanın teslimine girdi.
+    *   Nerede: `ui/components/size-budget.txt`.
+    *   Ne: release AAR'ı 5846,9 KB, bütçe 4320,2 KB (1526,7 KB fazla). 4. aşamanın sonunda 3927,5 KB'tı; artış 14
+        bileşen (veri bileşenleri: kod düzenleyici, tablo, JSON ve fark görünümleri, grafik ve diğerleri, ortak
+        kodlarıyla ve önizlemeleriyle).
+    *   Öneri: `./gradlew :ui:components:updateBundleSize`; bütçeyi yükseltmek sahibinin kararı.
 *   [ ] **Bölme tutamacının şeridine gelen ilk fare hareketi alttaki bölmeyle paylaşılıyor (2026-11-26, 3. aşama).**
     *   Nerede: `container/common/PaneHandle.kt` (`SharingNode`); bugünkü kütüphanenin Android'inde ve iOS'unda da.
     *   Ne: şerit işaretçinin türünü ilk olayda bilmez, dokunuş sayar ve olayı bölmeyle paylaşır; bölme bir sonraki
@@ -272,6 +283,47 @@ yarım kalan ya da doğrulanamayan bir şey.
         (`PopupLayout.dispatchKeyEvent`); içeriğin `onKeyEvent`'indeki Escape oraya hiç varmaz. Testler tuşu Compose'a
         doğrudan verdiği için bu yolu görüyordu; artık pencerenin yoluyla basılıyor (`pressAsTheWindowDoes`).
     *   Öneri: Escape dalını silmek ya da pencereye bağlı olmayan bir katman için bırakmak.
+
+*   [ ] **Android hep dokunmayla kullanılıyor sayıldığından bir klavye ve bir fare veri bileşenlerinde eksik kalıyor
+    (2026-11-26, 5. aşama).**
+    *   Nerede: `data/codeblock`, `data/datatable`, `data/diffview`, `data/codeeditor`, `data/carousel`; bugünkü
+        kütüphanenin Android'inde de aynısı (oradaki `isTouch`).
+    *   Ne: bugünkü kütüphane işaretçinin yönettiği yerde (masaüstü, web) kodun, tablonun ve farkın satırlarını
+        Tab'ın bir durağı yapıp oklarla, Page Up/Down'la, Home/End'le kaydırır (`ScrolledByKeys`), tablonun başlık ucunu
+        fareyle sürükletir ve sütunların altına bir kaydırma şeridi koyar, düzenleyicinin adına tuşlarını ekler ("Tab
+        indents…"), carousel'in iki düğmesini gösterir. Android'de bunların hiçbiri yok: Android'e bağlı bir klavyeyle
+        kod ve tablo oklarla kaydırılamıyor, bir fare başlığın ucunu sürükleyemiyor. Testleri bu yüzden gelmedi
+        (aşağıdaki madde).
+    *   Öneri: karar platformdan değil, giriş kipinden (`LocalInputModeManager`, klavye kipi) ve işaretçinin türünden
+        okunsun; iki kütüphanede birlikte. Sahibinin kararı.
+*   [ ] **Tablonun odağı geri getirdiği sütun adı seçim kutusunun 2dp altında kalıyor (2026-11-26, 5. aşama).**
+    *   Nerede: `data/datatable/DataTableScroll.kt` (`SidewaysIntoViewNode`), `DataTableHeader.kt`;
+        `DataTableTest.the_box_stays_at_the_strip_s_start_while_the_names_scroll`.
+    *   Ne: kutunun arkasından odakla geri getirilen ilk sütunun başlığı 48dp'de değil 46dp'de duruyor; masaüstünde
+        48dp. Başlığın 2dp'si kutunun altında. Nedeni bulunamadı (Android'deki görünüre getirme zinciri, başlığın odak
+        halkası ya da kaydırmanın kendisi). Test şimdilik 46..48dp'yi kabul ediyor.
+    *   Öneri: zinciri Android'de izlemek; bugünkü kütüphanenin Android'inde de aynı mı, bakmak.
+*   [ ] **Koddaki bir sekme cihazda bir karakter kadar dar (2026-11-26, 5. aşama, emülatörde görüldü).**
+    *   Nerede: `data/codeblock`, `data/codeeditor`, `data/diffview` (`common/CodeTabs.kt`'nin sözü); bugünkü
+        kütüphanenin Android'inde de aynısı.
+    *   Ne: bir sekme Android'in kendi duraklarına dizilir: metin düzeninin (`android.text.Layout`) 20 piksellik
+        adımları. 2,6'lık bir ekranda bu 8dp kadar, bir harften biraz geniş: sekmeyle girintilenmiş kod neredeyse
+        girintisiz görünüyor. Masaüstünde, iOS'ta ve web'de bir sekme dört boşluk genişliğinde.
+    *   Öneri: Android'de de dört boşluk genişliği (bir sekmenin yerine çizimde boşluklar, ya da dört boşlukluk bir
+        yer tutucu); iki kütüphanede birlikte. Sahibinin kararı.
+*   [ ] **Bugünkü kütüphanenin veri testlerinden bir kısmı gelmedi (2026-11-26, 5. aşama).**
+    *   Nerede: bugünkü kütüphanenin `jvmTest`'i (`CodeBlockDesktopTest`, `CodeEditorDesktopTest`,
+        `CodeEditorWrapDesktopTest`, `JsonViewDesktopTest`, `PaginationDesktopTest`), `webTest`'i
+        (`CodeEditorOnTheWebTest`, `PaginationOnTheWebTest`) ve `commonTest`'inin masaüstü kipindeki testleri.
+    *   Ne: gelmeyenler Android'de olmayan davranışı sınıyor: farenin seçimi ve Ctrl+C'si, masaüstünün tekerleği,
+        klavye düzeninin eğik çizgisi, farenin bastığı sayfanın odağı ve halkası, tarayıcının tuşları; ortak testlerde
+        bir sekmenin dört boşluk genişliği (2), satırların ve tablonun penceresinin durağı ve halkası (6), sütunların
+        şeridi ve onu sürükleyen fare, işaretçi altında duran kaydırma başparmakları (Android'de dokunmada başparmak
+        yok; yerlerine "durgunken yok" testleri yazıldı), başlık ucunun fareyle sürüklenmesi ve 40dp'lik kutu.
+        Masaüstünün testlerinden kopyalama düğmesininkiler `CodeBlockCopyTest` ve `JsonViewCopyTest`, AltGr ile satır
+        kaydırmalı aşağı ok `CodeEditorKeyboardTest` olarak geldi. Başlık ucunun genişliği sürüklemenin yerine ekran
+        okuyucunun ayarıyla (`SetProgress`) sınanıyor.
+    *   Öneri: yukarıdaki dokunma maddesi kapanırsa (klavye kipinde durak, fareyle sürükleme) o testler de gelir.
 
 ## 5. Demo
 

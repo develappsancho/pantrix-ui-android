@@ -92,6 +92,14 @@ What changed in Pantrix UI Android, for someone who uses the library.
   time, its ends a moment, a distance from now or now, with its quick menu (`PantrixQuickRange`,
   `ElasticQuickPanel`), the ranges used lately (`PantrixRecentRanges`) and its refresh by itself
   (`PantrixAutoRefresh`).
+- The data: `PantrixListItem`, `PantrixTag`, `PantrixPagination`, `PantrixPageSize` and `PantrixPageJump`;
+  `PantrixCarousel`, which turns by itself, goes round and shows its two buttons where a style asks for them, as a
+  swipe turns the slides; `PantrixTreeView` and `PantrixLazyTreeView` (`TreeNode`, `TreeSource`, `TreeViewState`);
+  `PantrixCodeBlock` (`CodeLine`, `CodeMark`, `codeLines`), `PantrixCodeEditor` with its find bar and its row of keys
+  (`CodeEditorState`, `CodeKey`), `PantrixJsonView` (`JsonViewState`) and `PantrixDiffView` (`DiffViewState`);
+  `PantrixDataTable`, whose columns are made wider by the arrow keys and by a screen reader (`DataTableColumn`,
+  `DataTableState`); and `PantrixGraph` (`GraphState`). A tab in code is laid out at Android's own stops, and code, a
+  table and a diff are scrolled by a finger, with no stop of their own for a keyboard.
 - A component's `tagKey` is its last parameter, followed only by the content it draws.
 
 #### Testing

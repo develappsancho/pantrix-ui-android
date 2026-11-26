@@ -1,0 +1,236 @@
+package com.pantrixui.android.components
+
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.data.datatable.DataTableExpander
+import com.pantrixui.android.components.data.datatable.DataTableStyle
+import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.shape.ShapeRole
+import com.pantrixui.android.foundation.token.shape.ShapeSpec
+import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
+import com.pantrixui.android.foundation.token.style.pantrixStyles
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+/**
+ * A data table's style: how tall a header and a row are, the room in a cell, the least width of a column and the edge,
+ * of which density scales the heights and the room and leaves the rest, and which a brand, a theme or a call can change
+ * one at a time.
+ */
+@RunWith(RobolectricTestRunner::class)
+class DataTableStyleTest {
+    /** Material's data table: 52dp rows under a header of 56dp. */
+    @Test
+    fun a_row_is_material_s_data_table_s() {
+        assertEquals(ANDROID, DataTableStyle.preset)
+    }
+
+    /** A line of text and the room over and under it fit the least height: a row of one line is no taller for it. */
+    @Test
+    fun a_row_of_one_line_is_as_tall_as_the_least() {
+        val preset = DataTableStyle.preset
+        assertTrue(LINE + preset.cellVerticalPadding * 2 <= preset.rowMinHeight, "a row")
+        assertTrue(preset.rowMinHeight <= preset.headerMinHeight, "the header is lower than a row")
+        assertTrue(preset.sortIconSize <= LINE, "the arrow is taller than the header's name")
+    }
+
+    @Test
+    fun a_merged_style_takes_what_the_other_sets_and_keeps_the_rest() {
+        CHANGES.forEach { (name, one) ->
+            val expected = one(ANDROID)
+            assertNotEquals(ANDROID, expected, "$name is changed to what it was")
+            assertEquals(expected, ANDROID.merge(one(DataTableStyle())), "$name alone")
+        }
+        assertEquals(ANDROID, ANDROID.merge(DataTableStyle()))
+        assertSame(ANDROID, ANDROID.merge(null))
+    }
+
+    @Test
+    fun a_style_given_nothing_sets_nothing() {
+        val unset = DataTableStyle()
+        assertEquals(ShapeSpec.Unspecified, unset.shape)
+        assertEquals(List(DIMENSIONS) { Dp.Unspecified }, unset.dimensions())
+        assertNull(unset.expander)
+    }
+
+    /**
+     * The button that opens a row stands at the row's end, where a list's chevron does, and a
+     * style that says the start moves it there without touching anything else. Density leaves it where it is.
+     */
+    @Test
+    fun the_button_that_opens_a_row_stands_at_its_end_unless_a_style_says_the_start() {
+        assertEquals(DataTableExpander.End, DataTableStyle.preset.expander)
+        val start = DataTableStyle(expander = DataTableExpander.Start)
+        val atTheStart = pantrixStyles(DataTableStyle.override(start))
+        val resolved = DataTableStyle.resolve(styles = atTheStart)
+        assertEquals(DataTableExpander.Start, resolved.expander)
+        assertEquals(DataTableStyle.preset.dimensions(), resolved.dimensions())
+        assertEquals(DataTableExpander.Start, DataTableStyle(expander = DataTableExpander.Start).scaled(1.5f).expander)
+        assertEquals(listOf(DataTableExpander.Start, DataTableExpander.End), DataTableExpander.entries)
+    }
+
+    /** The room around the words is air. A column's width, an arrow, a line and a shape are marks, and stay. */
+    @Test
+    fun density_scales_the_heights_and_the_room_in_a_cell_and_leaves_the_rest() {
+        assertSame(ANDROID, ANDROID.scaled(1f))
+        val scaled = ANDROID.scaled(1.5f)
+        assertEquals(listOf(84.dp, 78.dp, 24.dp, 12.dp, 96.dp, 18.dp, 1.dp, 600.dp), scaled.dimensions())
+        assertEquals(ANDROID.shape, scaled.shape)
+        PantrixDensity.entries.forEach { density ->
+            val resolved = DataTableStyle.resolve(density = density)
+            assertEquals(ANDROID.scaled(density.scale), resolved, "at $density")
+        }
+    }
+
+    /** A style that sets one field is still a style that sets one field after it is scaled. */
+    @Test
+    fun what_a_style_does_not_set_stays_unset_when_it_is_scaled() {
+        assertEquals(DataTableStyle(rowMinHeight = 60.dp), DataTableStyle(rowMinHeight = 40.dp).scaled(1.5f))
+        assertEquals(DataTableStyle(cellPadding = 18.dp), DataTableStyle(cellPadding = 12.dp).scaled(1.5f))
+        assertEquals(DataTableStyle(columnMinWidth = 80.dp), DataTableStyle(columnMinWidth = 80.dp).scaled(1.5f))
+        val round = DataTableStyle(shape = ShapeRole.Full)
+        assertEquals(round, round.scaled(1.5f))
+    }
+
+    @Test
+    fun styles_with_the_same_values_are_equal_and_name_their_fields() {
+        val same = ANDROID.with()
+        assertEquals(ANDROID, same)
+        assertEquals(ANDROID.hashCode(), same.hashCode())
+        val others = CHANGES.map { (_, one) -> one(ANDROID) }
+        others.forEach { other -> assertNotEquals(ANDROID, other) }
+        assertEquals(others.size + 1, (others + ANDROID).map { it.hashCode() }.toSet().size, "two of them hash alike")
+        assertNotEquals<Any>(ANDROID, ShapeRole.Medium)
+        assertEquals(
+            "DataTableStyle(shape=Medium, headerMinHeight=${56.dp}, rowMinHeight=${52.dp}, cellPadding=${16.dp}, " +
+                "cellVerticalPadding=${8.dp}, columnMinWidth=${96.dp}, sortIconSize=${18.dp}, borderWidth=${1.dp}, " +
+                "compactWidth=${600.dp}, expander=End)",
+            ANDROID.toString()
+        )
+    }
+
+    @Test
+    fun a_brand_s_tokens_become_a_style_and_without_any_there_is_none() {
+        val brand = ComponentTokenOverrides(
+            shapes = mapOf("dataTable.shape" to ShapeRole.Full),
+            dimensions = mapOf(
+                "dataTable.headerMinHeight" to 64.dp,
+                "dataTable.rowMinHeight" to 60.dp,
+                "dataTable.cellPadding" to 20.dp,
+                "dataTable.cellVerticalPadding" to 10.dp,
+                "dataTable.columnMinWidth" to 120.dp,
+                "dataTable.sortIconSize" to 22.dp,
+                "dataTable.borderWidth" to 2.dp,
+                "dataTable.compactWidth" to 480.dp
+            )
+        )
+        val branded = DataTableStyle(
+            shape = ShapeRole.Full,
+            headerMinHeight = 64.dp,
+            rowMinHeight = 60.dp,
+            cellPadding = 20.dp,
+            cellVerticalPadding = 10.dp,
+            columnMinWidth = 120.dp,
+            sortIconSize = 22.dp,
+            borderWidth = 2.dp,
+            compactWidth = 480.dp
+        )
+        assertEquals(branded, DataTableStyle.brandOverride(brand))
+        // One token is enough: the other fields stay unset, and the preset keeps them.
+        val widthOnly = ComponentTokenOverrides(dimensions = mapOf("dataTable.compactWidth" to 480.dp))
+        assertEquals(DataTableStyle(compactWidth = 480.dp), DataTableStyle.brandOverride(widthOnly))
+        assertNull(DataTableStyle.brandOverride(ComponentTokenOverrides(dimensions = mapOf("card.elevation" to 4.dp))))
+    }
+
+    @Test
+    fun a_theme_s_override_goes_over_the_brand_s_and_the_density_over_both() {
+        val brand = ComponentTokenOverrides(dimensions = mapOf("dataTable.rowMinHeight" to 64.dp))
+        val styles = pantrixStyles(
+            DataTableStyle.override(DataTableStyle(compactWidth = 480.dp))
+        )
+        val branded = ANDROID.with(rowMinHeight = 64.dp)
+        assertEquals(branded, DataTableStyle.resolve(brand))
+        assertEquals(branded.with(compactWidth = 480.dp), DataTableStyle.resolve(brand, styles))
+        assertEquals(
+            DataTableStyle.resolve(brand, styles).scaled(PantrixDensity.Spacious.scale),
+            DataTableStyle.resolve(brand, styles, PantrixDensity.Spacious)
+        )
+    }
+}
+
+/** Android's preset, which the tests change a field at a time. */
+private val ANDROID = DataTableStyle(
+    shape = ShapeRole.Medium,
+    headerMinHeight = 56.dp,
+    rowMinHeight = 52.dp,
+    cellPadding = 16.dp,
+    cellVerticalPadding = 8.dp,
+    columnMinWidth = 96.dp,
+    sortIconSize = 18.dp,
+    borderWidth = 1.dp,
+    compactWidth = 600.dp,
+    expander = DataTableExpander.End
+)
+
+/** The height of a line of the control label's type, which a cell of plain text is written in. */
+private val LINE = 20.dp
+
+/** How many of a style's fields are sizes: all but its shape. */
+private const val DIMENSIONS = 8
+
+/** Each field changed by itself, by its name. */
+private val CHANGES: List<Pair<String, (DataTableStyle) -> DataTableStyle>> = listOf(
+    "shape" to { it.with(shape = ShapeRole.Full) },
+    "headerMinHeight" to { it.with(headerMinHeight = 64.dp) },
+    "rowMinHeight" to { it.with(rowMinHeight = 60.dp) },
+    "cellPadding" to { it.with(cellPadding = 20.dp) },
+    "cellVerticalPadding" to { it.with(cellVerticalPadding = 10.dp) },
+    "columnMinWidth" to { it.with(columnMinWidth = 120.dp) },
+    "sortIconSize" to { it.with(sortIconSize = 22.dp) },
+    "borderWidth" to { it.with(borderWidth = 2.dp) },
+    "compactWidth" to { it.with(compactWidth = 480.dp) },
+    "expander" to { it.with(expander = DataTableExpander.Start) }
+)
+
+private fun DataTableStyle.dimensions(): List<Dp> = listOf(
+    headerMinHeight,
+    rowMinHeight,
+    cellPadding,
+    cellVerticalPadding,
+    columnMinWidth,
+    sortIconSize,
+    borderWidth,
+    compactWidth
+)
+
+/** This style with the fields that are given changed: what `copy` would be, had a style one. */
+@Suppress("LongParameterList") // One for each field of the style.
+private fun DataTableStyle.with(
+    shape: ShapeSpec = this.shape,
+    headerMinHeight: Dp = this.headerMinHeight,
+    rowMinHeight: Dp = this.rowMinHeight,
+    cellPadding: Dp = this.cellPadding,
+    cellVerticalPadding: Dp = this.cellVerticalPadding,
+    columnMinWidth: Dp = this.columnMinWidth,
+    sortIconSize: Dp = this.sortIconSize,
+    borderWidth: Dp = this.borderWidth,
+    compactWidth: Dp = this.compactWidth,
+    expander: DataTableExpander? = this.expander
+): DataTableStyle = DataTableStyle(
+    shape = shape,
+    headerMinHeight = headerMinHeight,
+    rowMinHeight = rowMinHeight,
+    cellPadding = cellPadding,
+    cellVerticalPadding = cellVerticalPadding,
+    columnMinWidth = columnMinWidth,
+    sortIconSize = sortIconSize,
+    borderWidth = borderWidth,
+    compactWidth = compactWidth,
+    expander = expander
+)

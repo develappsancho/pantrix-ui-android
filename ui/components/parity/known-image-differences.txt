@@ -5,7 +5,3 @@
 # No platform concept: a shortcut is written as Android writes it (the owner, 2026-11-05).
 PantrixKeycaps*.png # Android writes a shortcut's keys as Ctrl, Alt and Shift alone; the other scene shows Apple's marks in a row of their own too
 PantrixCommandPalette*.png # Android writes a command's shortcut as Ctrl, Alt and Shift; the other scene shows a Mac's marks
-
-# Until the data components are written (docs/JETPACK_COMPOSE_LIBRARY.md, 12.4 stage 5): what a scene draws of them stands in.
-PantrixModal*.png # Two rows of an icon and a name stand in for PantrixListItem in the modal's list
-PantrixStatusBar*.png # A word in the success colour stands in for PantrixTag in the bar's first item

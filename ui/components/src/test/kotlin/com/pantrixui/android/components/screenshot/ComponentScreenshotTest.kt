@@ -150,6 +150,51 @@ class ComponentScreenshotTest {
     fun elastic_date_picker() = capture("PantrixElasticDatePicker") { ElasticDatePickerScene() }
 
     @Test
+    fun carousel() = capture("PantrixCarousel") { CarouselScene() }
+
+    @Test
+    fun code_block() = capture("PantrixCodeBlock") { CodeBlockScene() }
+
+    @Test
+    fun code_editor() = capture("PantrixCodeEditor") { CodeEditorScene() }
+
+    @Test
+    fun code_editor_wrapped() = capture("PantrixCodeEditorWrapped") { CodeEditorWrapScene() }
+
+    @Test
+    fun data_table() = capture("PantrixDataTable") { DataTableScene() }
+
+    @Test
+    fun diff_view() = capture("PantrixDiffView") { DiffViewScene() }
+
+    @Test
+    fun graph() = capture("PantrixGraph") { GraphScene() }
+
+    @Test
+    fun json_view() = capture("PantrixJsonView") { JsonViewScene() }
+
+    @Test
+    fun lazy_tree_view() = capture("PantrixLazyTreeView") { LazyTreeViewScene() }
+
+    @Test
+    fun list_item() = capture("PantrixListItem") { ListItemScene() }
+
+    @Test
+    fun page_jump() = capture("PantrixPageJump") { PageJumpScene() }
+
+    @Test
+    fun page_size() = capture("PantrixPageSize") { PageSizeScene() }
+
+    @Test
+    fun pagination() = capture("PantrixPagination") { PaginationScene() }
+
+    @Test
+    fun tag() = capture("PantrixTag") { TagScene() }
+
+    @Test
+    fun tree_view() = capture("PantrixTreeView") { TreeViewScene() }
+
+    @Test
     fun accordion() = capture("PantrixAccordion") { AccordionScene() }
 
     @Test

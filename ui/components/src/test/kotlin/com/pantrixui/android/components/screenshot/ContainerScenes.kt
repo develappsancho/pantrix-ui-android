@@ -84,6 +84,8 @@ import com.pantrixui.android.components.container.topbar.TopBarTitleAlignment
 import com.pantrixui.android.components.container.twopane.PaneSize
 import com.pantrixui.android.components.container.twopane.PantrixTwoPane
 import com.pantrixui.android.components.container.twopane.TwoPaneOrientation
+import com.pantrixui.android.components.data.tag.PantrixTag
+import com.pantrixui.android.components.data.tag.TagTone
 import com.pantrixui.android.components.elements.badge.BadgeTone
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
@@ -467,10 +469,7 @@ internal fun StatusBarScene() {
 private fun StatusBarSample(modifier: Modifier) {
     PantrixStatusBar(
         start = {
-            // A text in the success colour stands in for PantrixTag, which comes with the data components.
-            item(key = "valid", label = "Valid", priority = 3) {
-                PantrixText(text = "Valid", color = PantrixTheme.colors.success.color)
-            }
+            item(key = "valid", label = "Valid", priority = 3) { PantrixTag(text = "Valid", tone = TagTone.Success) }
             button(key = "size", text = "742 B", onClick = {}, selected = true, priority = 2)
             button(key = "lines", text = "41 lines", onClick = {}, priority = 2)
         },

@@ -67,7 +67,7 @@ class ComponentPreviewsTest {
          * The components the library has written so far: those of `common`, `container`, `date`, `elements`,
          * `inputs`, `navigation` and `overlay`.
          */
-        const val COMPONENTS = 73
+        const val COMPONENTS = 87
 
         val PACKAGE = Regex("""^package ([\w.]+)""", RegexOption.MULTILINE)
         val PREVIEW = Regex("""@Preview\s+@Composable\s+private fun (\w+)\(\)""")

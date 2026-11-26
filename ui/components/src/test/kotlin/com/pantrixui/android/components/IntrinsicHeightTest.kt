@@ -17,6 +17,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.data.listitem.PantrixListItem
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.checkbox.PantrixCheckbox
 import com.pantrixui.android.components.elements.radiobutton.PantrixRadioButton
@@ -72,7 +73,8 @@ class IntrinsicHeightTest {
             "radio" to { PantrixRadioButton(true, {}, label = "Daily") },
             "segments" to {
                 PantrixSegmentButton(listOf(SegmentOption(1, "Day"), SegmentOption(2, "Week")), 1, {})
-            }
+            },
+            "list_item" to { PantrixListItem("Inbox", supportingText = "Three new", onClick = {}) }
         )
     }
 }

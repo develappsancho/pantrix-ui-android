@@ -10,6 +10,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.pantrixui.android.components.container.card.PantrixCard
 import com.pantrixui.android.components.container.tab.PantrixTabs
 import com.pantrixui.android.components.container.tab.TabItem
+import com.pantrixui.android.components.data.pagination.PantrixPagination
 import com.pantrixui.android.components.elements.checkbox.PantrixCheckbox
 import com.pantrixui.android.components.elements.chip.PantrixChip
 import com.pantrixui.android.components.elements.segmentbutton.PantrixSegmentButton
@@ -23,8 +24,8 @@ import kotlin.test.assertTrue
 
 /**
  * A control a press can choose shows it while a mouse's pointer is over it, with a faint cover of its own colour, and
- * the cover goes with the pointer. What a press would not change, the chosen segment, takes none. The pagination's
- * pages come with the data components.
+ * the cover goes with the pointer. What a press would not change, the chosen segment and the page on screen, takes
+ * none.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -44,6 +45,7 @@ class PointerOverTest {
                     )
                     PantrixCard(onClick = {}, tagKey = "order") { PantrixText(text = "Order 1043") }
                     PantrixCheckbox(checked = false, onCheckedChange = {}, label = "Terms", tagKey = "terms")
+                    PantrixPagination(page = 2, pageCount = 3, onPageChange = {}, tagKey = "pages")
                     // Out of every control's way: where the pointer goes to leave them.
                     PantrixText(text = "Away", tagKey = "away")
                 }
@@ -54,12 +56,12 @@ class PointerOverTest {
             "SegmentButton_sort.Segment_nearest",
             "Tabs_mail.Tab_two",
             "Card_order",
-            "Checkbox_terms"
+            "Checkbox_terms",
+            "Pagination_pages.Page_1"
         ).forEach { tag -> assertTrue(coveredUnderAPointer(tag), "$tag under a pointer") }
-        assertFalse(
-            coveredUnderAPointer("SegmentButton_sort.Segment_newest"),
-            "the chosen segment, which a press would not change, under a pointer"
-        )
+        listOf("SegmentButton_sort.Segment_newest", "Pagination_pages.Page_2").forEach { tag ->
+            assertFalse(coveredUnderAPointer(tag), "$tag, which a press would not change, under a pointer")
+        }
     }
 
     /** Whether the node tagged [tag] is drawn otherwise under a pointer, and as it was once the pointer has left. */
