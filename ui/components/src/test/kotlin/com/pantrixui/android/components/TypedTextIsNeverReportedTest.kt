@@ -6,6 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
@@ -18,7 +23,13 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.date.datefilledtextfield.PantrixDateFilledTextField
+import com.pantrixui.android.components.date.datetextfield.PantrixDateTextField
+import com.pantrixui.android.components.date.elasticdatepicker.PantrixElasticDatePicker
+import com.pantrixui.android.components.date.timefilledtextfield.PantrixTimeFilledTextField
+import com.pantrixui.android.components.date.timetextfield.PantrixTimeTextField
 import com.pantrixui.android.components.inputs.autoresizetextfield.PantrixAutoResizeTextField
 import com.pantrixui.android.components.inputs.filledautoresizetextfield.PantrixFilledAutoResizeTextField
 import com.pantrixui.android.components.inputs.filledsecuretextfield.PantrixFilledSecureTextField
@@ -30,7 +41,15 @@ import com.pantrixui.android.components.overlay.commandpalette.PantrixCommandPal
 import com.pantrixui.android.components.overlay.multiselect.PantrixMultiSelect
 import com.pantrixui.android.components.overlay.select.PantrixSelect
 import com.pantrixui.android.components.overlay.select.SelectOption
+import com.pantrixui.android.foundation.adaptive.LocalPantrixWindow
+import com.pantrixui.android.foundation.adaptive.PantrixWindow
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
+import com.pantrixui.android.foundation.date.PantrixDate
+import com.pantrixui.android.foundation.date.PantrixTime
+import com.pantrixui.android.foundation.date.PantrixTimePoint.Now
+import com.pantrixui.android.foundation.date.PantrixTimePoint.Relative
+import com.pantrixui.android.foundation.date.PantrixTimeRange
+import com.pantrixui.android.foundation.date.PantrixTimeUnit.Minutes
 import com.pantrixui.android.testing.RecordingAnalytics
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -77,6 +96,30 @@ class TypedTextIsNeverReportedTest {
     }
 
     @Test
+    fun a_date_text_field() = typedInto("DateTextField") {
+        var date by remember { mutableStateOf<PantrixDate?>(null) }
+        PantrixDateTextField(value = date, onValueChange = { date = it }, label = "Date", tagKey = KEY)
+    }
+
+    @Test
+    fun a_filled_date_text_field() = typedInto("DateFilledTextField") {
+        var date by remember { mutableStateOf<PantrixDate?>(null) }
+        PantrixDateFilledTextField(value = date, onValueChange = { date = it }, label = "Date", tagKey = KEY)
+    }
+
+    @Test
+    fun a_time_text_field() = typedInto("TimeTextField") {
+        var time by remember { mutableStateOf<PantrixTime?>(null) }
+        PantrixTimeTextField(value = time, onValueChange = { time = it }, label = "Time", tagKey = KEY)
+    }
+
+    @Test
+    fun a_filled_time_text_field() = typedInto("TimeFilledTextField") {
+        var time by remember { mutableStateOf<PantrixTime?>(null) }
+        PantrixTimeFilledTextField(value = time, onValueChange = { time = it }, label = "Time", tagKey = KEY)
+    }
+
+    @Test
     fun a_select_s_search() = typedInto("Select", open = { onNodeWithTag("Select_$KEY").performClick() }) {
         PantrixSelect(options = OPTIONS, selected = null, onSelect = {}, searchable = true, tagKey = KEY)
     }
@@ -98,6 +141,17 @@ class TypedTextIsNeverReportedTest {
     @Test
     fun the_command_palette() = typedInto("CommandPalette") {
         PantrixCommandPalette(visible = true, onDismissRequest = {}, commands = COMMANDS, onRun = {}, tagKey = KEY)
+    }
+
+    @Test
+    fun the_fields_of_an_elastic_date_picker() = typedInto(
+        "ElasticDatePicker",
+        open = { onNodeWithTag("ElasticDatePicker_$KEY.Button_name").performClick() }
+    ) {
+        CompositionLocalProvider(LocalPantrixWindow provides PantrixWindow(DpSize(1000.dp, 900.dp))) {
+            var range by remember { mutableStateOf(PantrixTimeRange(Relative(-15, Minutes), Now)) }
+            PantrixElasticDatePicker(range = range, onRangeChange = { range = it }, tagKey = KEY)
+        }
     }
 
     /** Shows [content], opens what [open] opens, types into every field there and checks what [component] told. */

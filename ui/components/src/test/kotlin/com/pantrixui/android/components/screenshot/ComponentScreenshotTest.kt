@@ -129,6 +129,27 @@ class ComponentScreenshotTest {
     fun file_drop() = capture("PantrixFileDrop") { FileDropScene() }
 
     @Test
+    fun date_picker() = capture("PantrixDatePicker") { DatePickerScene() }
+
+    @Test
+    fun date_text_field() = capture("PantrixDateTextField") { DateTextFieldScene() }
+
+    @Test
+    fun date_filled_text_field() = capture("PantrixDateFilledTextField") { DateFilledTextFieldScene() }
+
+    @Test
+    fun time_picker() = capture("PantrixTimePicker") { TimePickerScene() }
+
+    @Test
+    fun time_text_field() = capture("PantrixTimeTextField") { TimeTextFieldScene() }
+
+    @Test
+    fun time_filled_text_field() = capture("PantrixTimeFilledTextField") { TimeFilledTextFieldScene() }
+
+    @Test
+    fun elastic_date_picker() = capture("PantrixElasticDatePicker") { ElasticDatePickerScene() }
+
+    @Test
     fun accordion() = capture("PantrixAccordion") { AccordionScene() }
 
     @Test

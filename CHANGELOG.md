@@ -84,6 +84,14 @@ What changed in Pantrix UI Android, for someone who uses the library.
   and `PantrixMenuItem`, `PantrixSnackbarHost`, `PantrixSelect` and `PantrixMultiSelect`, `PantrixCommandPalette`
   with its commands' shortcuts (`PantrixCommand`, `Modifier.commandShortcuts`), and `PantrixDiagnosticsInspector`,
   which shows over a debug build what the theme's diagnostics have found. An overlay keeps off a fold.
+- The dates and times: `PantrixDatePicker`, a month's calendar that chooses a day or a stretch of days and walks its
+  years; `PantrixTimePicker`, its columns by twenty-four hours or by twelve; `PantrixDateTextField`,
+  `PantrixDateFilledTextField`, `PantrixTimeTextField` and `PantrixTimeFilledTextField`, which take digits in the
+  language's order (`DateFieldFormat`, `DateTextFieldState`, `TimeTextFieldState`) and open their picker in a popover,
+  a sheet or a dialog (`DatePickerPresentation`); and `PantrixElasticDatePicker`, Elastic UI's picker of a range of
+  time, its ends a moment, a distance from now or now, with its quick menu (`PantrixQuickRange`,
+  `ElasticQuickPanel`), the ranges used lately (`PantrixRecentRanges`) and its refresh by itself
+  (`PantrixAutoRefresh`).
 - A component's `tagKey` is its last parameter, followed only by the content it draws.
 
 #### Testing

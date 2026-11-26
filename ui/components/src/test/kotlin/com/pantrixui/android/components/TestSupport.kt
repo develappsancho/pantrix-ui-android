@@ -32,6 +32,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -165,6 +166,19 @@ internal fun ComposeUiTest.pressOutsideThePopup() {
         window.dispatchTouchEvent(outside)
         outside.recycle()
     }
+    waitForIdle()
+}
+
+/**
+ * Presses the node tagged [tag], beside the newest popup, as Android does: the finger goes down on the node, the
+ * popup's window is told that a press landed outside it, and the finger comes up. A popup that lets presses through
+ * hears of the press while it is under way, as the window under it does.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.pressBesideThePopup(tag: String) {
+    onNodeWithTag(tag).performTouchInput { down(center) }
+    pressOutsideThePopup()
+    onNodeWithTag(tag).performTouchInput { up() }
     waitForIdle()
 }
 
@@ -307,6 +321,18 @@ internal fun ComposeUiTest.setKeyboardContent(content: @Composable () -> Unit) {
     waitForIdle()
     shown = true
     waitForIdle()
+}
+
+/**
+ * Shows [content] in keyboard mode where [keyboard], as [setKeyboardContent] does, and in touch mode, as a phone's
+ * window starts, where not.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeUiTest.showIn(
+    keyboard: Boolean,
+    content: @Composable () -> Unit
+) {
+    if (keyboard) setKeyboardContent(content) else setContent(content)
 }
 
 /** A phone's screen, 400 by 800dp at a pixel to a dp: the qualifiers of a test that looks at what a phone shows. */

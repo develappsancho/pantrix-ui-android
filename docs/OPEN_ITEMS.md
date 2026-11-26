@@ -134,6 +134,10 @@ yarım kalan ya da doğrulanamayan bir şey.
         `IntrinsicHeightTest`'in liste satırı ve `TypedTextIsNeverReportedTest`'in JSON görünümü (5. aşama); aynı
         testin tarih ve saat alanları ile esnek tarih seçicisi ve bütünüyle `OverlayPresentationTest` (tarih alanını
         katmanlarda sunar; 4. aşama).
+    *   Kısmen (2026-11-26, 4. aşama): tarihleri bekleyenler geldi: `TypedTextIsNeverReportedTest`'in dört tarih ve
+        saat alanı ile esnek tarih seçicisi ve bütünüyle `OverlayPresentationTest`. Kalanlar 5. aşamanın:
+        `PointerOverTest`'in sayfalaması, `IntrinsicHeightTest`'in liste satırı ve `TypedTextIsNeverReportedTest`'in
+        JSON görünümü.
 *   [x] **0.2.1'in 1. aşamaya getirdiği iç parçaların bir kısmı, onları kullanan bileşenlerle gelir (2026-11-25).**
     Kapandı (2026-11-26, 3. aşama): `common/PressReach.kt` ve iki düğmenin `inner`'ı durum çubuğuyla yazıldı. Maddenin
     "`inner`'ı araç çubuğu kullanır" sözü yanlıştı: ikisini de durum çubuğu kullanıyor. Basılabilen etiket (5. aşama)
@@ -185,6 +189,12 @@ yarım kalan ya da doğrulanamayan bir şey.
         bileşen (kaplar, gezinme, katmanlar, ortak bölme ve katman kodlarıyla). Oran bugünkü kütüphaneninkine yakın:
         onun 108 bileşenlik JVM jar'ı 8,47 MB, buranın 66 bileşenlik AAR'ı 3,18 MB.
     *   Öneri: `./gradlew :ui:components:updateBundleSize`; bütçeyi yükseltmek sahibinin kararı.
+*   [x] **Bileşenler 12.4'ün 4. aşamasıyla bütçesini aştı (2026-11-26).** Kapandı (2026-11-26): sahibinin kararıyla
+    `updateBundleSize`, 4423887 bayt (4320,2 KB); 4. aşamanın teslimine girdi.
+    *   Nerede: `ui/components/size-budget.txt`.
+    *   Ne: release AAR'ı 3927,5 KB, bütçe 3502,4 KB (425,1 KB fazla). 3. aşamanın sonunda 3183,6 KB'tı; artış yedi
+        bileşen (takvim, saat seçicisi, dört alan ve esnek tarih seçicisi, ortak alan ve seçici kodlarıyla).
+    *   Öneri: `./gradlew :ui:components:updateBundleSize`; bütçeyi yükseltmek sahibinin kararı.
 *   [ ] **Bölme tutamacının şeridine gelen ilk fare hareketi alttaki bölmeyle paylaşılıyor (2026-11-26, 3. aşama).**
     *   Nerede: `container/common/PaneHandle.kt` (`SharingNode`); bugünkü kütüphanenin Android'inde ve iOS'unda da.
     *   Ne: şerit işaretçinin türünü ilk olayda bilmez, dokunuş sayar ve olayı bölmeyle paylaşır; bölme bir sonraki
@@ -210,6 +220,18 @@ yarım kalan ya da doğrulanamayan bir şey.
         yol yok. Burada `walkedByTheKeyboard`, odak satırlara ilk girdiğinde onu yürüyüşün başladığı satıra taşıyor.
     *   Öneri: aynı düzeltmeyi bugünkü kütüphaneye almak ve klavyeli bir emülatörde (`adb shell input keyevent`)
         denemek.
+*   [ ] **Bugünkü kütüphanenin Android'inde klavyeyle açılan saat seçicisinde odak dakikaya gidebiliyor (2026-11-26, 4.
+    aşamada).**
+    *   Nerede: bugünkü kütüphanenin `date/timepicker/TimeColumn.kt`'si, `rememberColumnScroll`; saat alanlarının
+        seçicisi, bir popover'da ya da bir pencereye ilk yerleşen bir sayfada `PantrixTimePicker`.
+    *   Ne: sütun seçili değere ilk kaydırmasını yerleştikten sonra bir `LaunchedEffect`'te yapıyor. Dokunma kipinin
+        dışında açılan bir pencereye Android ilk yerleşiminde kendiliğinden odak verir (menüdeki maddeyle aynı yol):
+        Compose o anki yerlere bakarak en üstteki durağı seçer, sütunlar henüz kaydırılmamıştır. Dakikanın sırası
+        saatinkinden küçükse (20:05, ya da boş bir alanda 14:12) odak saatte değil dakikada başlar. Burada sütunun ilk
+        yeri `ScrollState`'in kendi başlangıcı oldu: ilk yerleşimde duraklar aynı satırda ve odak saatte. Emülatörde
+        iki derlemeyle görüldü: klavye kullanımdayken Alt+↓ ile 20:05'te açılan seçicide düzeltmesiz halka 05'te,
+        düzeltmeyle 20'de. İlk karede sütunun sıçraması da kalktı.
+    *   Öneri: aynı düzeltmeyi bugünkü kütüphaneye almak; ekran görüntüleri değişmez.
 *   [ ] **Dokunuşla açılan aranabilir listenin "alan dokunuşu bekler" testi Robolectric'te tutmuyor (2026-11-26).**
     *   Nerede: `SelectSearchTest` (test bırakıldı); bugünkü kütüphanenin `SelectOnAndroidTest`'i aynı notu taşır.
     *   Ne: Robolectric yeni bir pencereyi ilk yerleşiminde dokunma kipinde saymıyor; Android ona varsayılan odağı
@@ -223,6 +245,27 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Ne: kutu bir tıklanabilir; Android'de dokunma kipinde odak almaz. Hatalı alanına odak gönderen bir form, onu
         dokunarak kullanan birinde seçime hiçbir şey yapmaz; metin alanları odağı alır. Testler klavye kipinde.
     *   Öneri: dokunma kipinde odak yerine kutuyu görünüme getirmek ya da olduğu gibi bırakmak; sahibinin kararı.
+*   [ ] **Bugünkü kütüphanenin tarih testlerinden üçü Android'de tutmuyordu, biri 120 sütunu aşıyor (2026-11-26, 4.
+    aşamada).**
+    *   Nerede: bugünkü kütüphanenin `ui/components/src/commonTest`'i: `TimePickerTest`'in
+        `minutes_are_one_to_sixty_apart`'ı, `ElasticDatePickerTest`'in alana ve yanına basan testleri
+        (`one_press_on_the_open_panel_s_button_closes_it`, `one_press_on_update_takes_the_edit_and_closes_the_panel`,
+        `a_press_beside_the_picker_closes_the_panel_and_is_the_app_s_too`), `CalendarMonthTest`'in 121 sütunluk
+        KDoc'u.
+    *   Ne: ortak testler orada Android'de hiç koşmaz. Birincisi bir testte iki kez `setContent` diyor; Android'in
+        etkinliği içeriğini bir kez alır. Basan testler panelin kapanışını popover'ın dışarıya basışı duymasına
+        bağlıyor; Android'de bu basış popover'ın penceresine ayrıca söylenir. Burada birincisi her değeri kendi
+        `runComposeUiTest`'inde gösteriyor, basanlar `pressBesideThePopup`'la basıyor (parmak iner, açılır pencereye
+        dışarıda dendiği söylenir, parmak kalkar). Bileşen doğru. `commonTest`'in detekt görevi olmadığından uzun satırı
+        orada kimse görmüyor.
+    *   Öneri: bugünkü kütüphanede birincisini her değer için ayrı bir testle yazmak ve satırı bölmek; basanlar
+        masaüstünün yolunu sınıyor, olduğu gibi kalabilir.
+*   [ ] **Dolgulu tarih ve saat alanlarının durum alan aşırı yüklemesinin testi yok (2026-11-26, 4. aşama).**
+    *   Nerede: `PantrixDateFilledTextField(state = …)` ve `PantrixTimeFilledTextField(state = …)`
+        (`date/datefilledtextfield`, `date/timefilledtextfield`); bugünkü kütüphanede de.
+    *   Ne: Kover'a göre ikisinin gövdesi hiç koşmuyor (106 ve 81 satır); çerçevesiz alanların durumlu aşırı yüklemesi
+        sınanıyor. Tarih paketinin satır kapsaması bu yüzden %94,4.
+    *   Öneri: iki kütüphanede de birer test: durumun yazılan tarihi ve saati alması, `clear`'ı.
 *   [ ] **Bağlı katmanın kendi Escape'i Android'de duyulmuyor (2026-11-26).**
     *   Nerede: `overlay/anchored/AnchoredOverlay.kt`'nin `OverlayContent`'i; bugünkü kütüphanenin Android'i.
     *   Ne: kapatılabilen bir katmanın penceresi Escape'i geri gibi kökünde, içeriği duymadan alır
@@ -259,6 +302,10 @@ yarım kalan ya da doğrulanamayan bir şey.
         genişlikle yazıldı. Android 14'ün doğrusal olmayan yazı ölçeği büyük bir metni daha az büyütür. Pencere
         sınırları (`boundsInWindow`) pencereyle kırpılır: bir açılır pencerenin içi ekranda okunur (`boundsInRoot` ve
         pencerenin yeri). Bir katlanmanın bölmelerin kaçındığı şeridi burada `WindowFold.bounds`'un kendisi.
+    *   Tarihler (2026-11-26, 4. aşama): metin dolu bir alana dokunmak bir büyüteç bırakıyor ve Robolectric'te yüzeysiz
+        olduğu için test kapanırken düşüyor: alana odak bir dokunuşla değil `requestFocus`'la veriliyor. Popover'ın
+        dışına basış ona `pressBesideThePopup`'la söyleniyor; pencere genişliği `LocalWindowInfo` yerine testin
+        `@Config(qualifiers = …)`'ıyla veriliyor, açılır pencere de onu görsün diye.
 *   **`lifecycle`'ın lint kuralları (2026-11-05):** etkinlik ve Compose `lifecycle` 2.9.4 getiriyor; onun lint jar'ı AGP
     9.5'in lint'inde yüklenemiyor ve uyarılar hata sayıldığı için demo'nun lint'i duruyordu. Demo 2.11.0'ı açıkça
     istiyor (`gradle/libs.versions.toml`); `lifecycle`'ın kütüphaneleri kendi aralarında tek sürümde kalıyor.

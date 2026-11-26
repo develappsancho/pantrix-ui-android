@@ -84,6 +84,14 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
   `PantrixMenuItem`, `PantrixSnackbarHost`, `PantrixSelect` ve `PantrixMultiSelect`, komutlarının kısayollarıyla
   `PantrixCommandPalette` (`PantrixCommand`, `Modifier.commandShortcuts`) ve temanın tanılamasının bulduklarını bir
   hata ayıklama derlemesinin üstünde gösteren `PantrixDiagnosticsInspector`. Bir katman katlamanın üstünde durmaz.
+- Tarihler ve saatler: bir günü ya da bir gün aralığını seçen ve yıllarında gezinen bir ay takvimi,
+  `PantrixDatePicker`; sütunları yirmi dört ya da on iki saatlik `PantrixTimePicker`; rakamları dilin sırasıyla alan
+  (`DateFieldFormat`, `DateTextFieldState`, `TimeTextFieldState`) ve seçicisini bir popover'da, bir sheet'te ya da bir
+  dialog'da açan (`DatePickerPresentation`) `PantrixDateTextField`, `PantrixDateFilledTextField`,
+  `PantrixTimeTextField` ve `PantrixTimeFilledTextField`; ve uçları bir an, şimdiden bir uzaklık ya da şimdi olan bir
+  zaman aralığını seçen, Elastic UI'ınki gibi `PantrixElasticDatePicker`: hızlı menüsü (`PantrixQuickRange`,
+  `ElasticQuickPanel`), son kullanılan aralıkları (`PantrixRecentRanges`) ve kendiliğinden yenilemesiyle
+  (`PantrixAutoRefresh`).
 - Bir bileşenin `tagKey`'i son parametresidir; ondan sonra yalnızca çizdiği içerik gelir.
 
 #### Testler

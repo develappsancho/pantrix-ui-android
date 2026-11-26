@@ -1,4 +1,4 @@
 # The most this module's release AAR may weigh, in bytes.
 # Written by ./gradlew :ui:components:updateBundleSize: the current size and 10 percent more.
 # Growing past it is a decision, so it arrives as a diff the owner approves.
-3586444
+4423887
