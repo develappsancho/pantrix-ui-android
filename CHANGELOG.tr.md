@@ -112,6 +112,19 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
   gibi.
 - Bir bileşenin `tagKey`'i son parametresidir; ondan sonra yalnızca çizdiği içerik gelir.
 
+#### Material 3
+
+`com.pantrixui.android:material3`
+
+- Pantrix'in temasıyla Material 3'ünkü arasında iki yönlü bir köprü: `PantrixThemeFromMaterial` bir Material
+  temasının içindeki Pantrix bileşenlerine onun renklerini, yazılarını ve şekillerini, `followSystemBars = false`
+  denmedikçe sistem çubuklarının simgelerine de onun koyuluğunu verir; `MaterialThemeFromPantrix` bir Pantrix temasının
+  içindeki Material bileşenlerine Pantrix'inkileri. `toPantrixColors`, `toColorScheme`, `toPantrixTypography`,
+  `toMaterialTypography`, `toPantrixShapes` ve `toMaterialShapes` bir temanın değerlerini ötekininkine çevirir;
+  `PantrixContentFromMaterial` ve `MaterialContentFromPantrix`, karışık bir ekranda bir sistemin içerik rengini ve yazı
+  stilini ötekinin bileşenlerine geçirir. Compose'un malzeme listesindeki Material 3 1.5.0'a göre derlenir; uygulamanın
+  daha yeni Material 3'ü kullanılan olur.
+
 #### Testler
 
 `com.pantrixui.android:testing`

@@ -15,8 +15,8 @@ Which library to take depends on the project:
 | Android alone, with Jetpack Compose | Pantrix UI Android, `com.pantrixui.android:…` |
 | iOS alone, with SwiftUI | Pantrix UI's SwiftUI library (planned) |
 
-**Status:** being written, and not published yet. `ui/annotations`, `ui/foundation` and `ui/testing` are written,
-and `ui/components` holds all 108 components; the bridge to Material 3 and the demo come in the stages of
+**Status:** being written, and not published yet. `ui/annotations`, `ui/foundation`, `ui/testing` and the bridge to
+Material 3, `ui/material3`, are written, and `ui/components` holds all 108 components; the demo comes in the stages of
 [the design](./docs/JETPACK_COMPOSE_LIBRARY.md), 13.
 
 ## Modules

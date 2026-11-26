@@ -45,6 +45,18 @@ yarım kalan ya da doğrulanamayan bir şey.
         böylece 1.2.0'a çıkıyor. Bugünkü kütüphane de aynı sürümü istiyor.
     *   Öneri: değişiklik günlüğü bunu söylüyor; etkinlik 1.2.0'ı getirdiğinde bağımlılık sürümü onunla eşitlenir.
 
+*   [ ] **Compose 1.13'ün kullanımdan kaldırdığı API'ler sürüm derlemesinde uyarı veriyor (2026-11-26, 12.5'te
+    görüldü).**
+    *   Nerede: metin alanları (`inputs/textfield/TextField.kt`, `TextFit.kt`, `textarea`, `filledtextarea`,
+        `filledtextfield`, `autoresizetextfield`, `filledautoresizetextfield`): `VisualTransformation`,
+        `PasswordVisualTransformation`, `TransformedText` ve değer alan `BasicTextField`; `navigation/sidebar/Sidebar.kt`:
+        `String.toUpperCase(LocaleList)`; `ui/testing`'in `TestClipboard.kt`'si: `NativeClipboard`.
+    *   Ne: Compose 1.13 bunları kullanımdan kaldırdı; bugünkü kütüphane 1.12'de, orada uyarı yok. Hata vermiyorlar,
+        yalnızca `compileReleaseKotlin`'de (ABI dökümü, paket boyutu) görünüyorlar.
+    *   Öneri: metin alanlarının görünüşünü `OutputTransformation`'a, şifreyi `BasicSecureTextField`'a taşımak (bugünkü
+        kütüphane Compose'u yükseltince aynı işi yapacak); `toUpperCase`'i bir `Locale` alan `uppercase`'le, panoyu
+        `android.content.ClipboardManager`'la yazmak.
+
 ## 2. Eşitlik
 
 *   [x] **Ekran görüntülerinin ve token'ların karşılaştırması henüz yok (2026-11-05).** Kurgunun 6. bölümündeki iki

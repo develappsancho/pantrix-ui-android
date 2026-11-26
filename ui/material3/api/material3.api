@@ -1,0 +1,26 @@
+public final class com/pantrixui/android/material3/MaterialColorsKt {
+	public static final fun toColorScheme (Lcom/pantrixui/android/foundation/token/color/PantrixColors;)Landroidx/compose/material3/ColorScheme;
+	public static final fun toPantrixColors (Landroidx/compose/material3/ColorScheme;Lcom/pantrixui/android/foundation/token/color/PantrixColors;)Lcom/pantrixui/android/foundation/token/color/PantrixColors;
+	public static synthetic fun toPantrixColors$default (Landroidx/compose/material3/ColorScheme;Lcom/pantrixui/android/foundation/token/color/PantrixColors;ILjava/lang/Object;)Lcom/pantrixui/android/foundation/token/color/PantrixColors;
+}
+
+public final class com/pantrixui/android/material3/MaterialShapesKt {
+	public static final fun toMaterialShapes (Lcom/pantrixui/android/foundation/token/shape/PantrixShapes;Landroidx/compose/material3/Shapes;)Landroidx/compose/material3/Shapes;
+	public static synthetic fun toMaterialShapes$default (Lcom/pantrixui/android/foundation/token/shape/PantrixShapes;Landroidx/compose/material3/Shapes;ILjava/lang/Object;)Landroidx/compose/material3/Shapes;
+	public static final fun toPantrixShapes (Landroidx/compose/material3/Shapes;Lcom/pantrixui/android/foundation/token/shape/PantrixShapes;)Lcom/pantrixui/android/foundation/token/shape/PantrixShapes;
+	public static synthetic fun toPantrixShapes$default (Landroidx/compose/material3/Shapes;Lcom/pantrixui/android/foundation/token/shape/PantrixShapes;ILjava/lang/Object;)Lcom/pantrixui/android/foundation/token/shape/PantrixShapes;
+}
+
+public final class com/pantrixui/android/material3/MaterialThemesKt {
+	public static final fun MaterialContentFromPantrix (Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun MaterialThemeFromPantrix (Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun PantrixContentFromMaterial (Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun PantrixThemeFromMaterial (Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun PantrixThemeFromMaterial (ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+}
+
+public final class com/pantrixui/android/material3/MaterialTypographyKt {
+	public static final fun toMaterialTypography (Lcom/pantrixui/android/foundation/token/typography/PantrixTypography;)Landroidx/compose/material3/Typography;
+	public static final fun toPantrixTypography (Landroidx/compose/material3/Typography;Lcom/pantrixui/android/foundation/token/typography/PantrixTypography;)Lcom/pantrixui/android/foundation/token/typography/PantrixTypography;
+}
+

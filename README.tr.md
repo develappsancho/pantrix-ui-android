@@ -15,9 +15,9 @@ Hangi kütüphanenin alınacağı projeye göre değişir:
 | Yalnızca Android, Jetpack Compose'la | Pantrix UI Android, `com.pantrixui.android:…` |
 | Yalnızca iOS, SwiftUI'la | Pantrix UI'ın SwiftUI kütüphanesi (planlanıyor) |
 
-**Durum:** yazılıyor, henüz yayımlanmadı. `ui/annotations`, `ui/foundation` ve `ui/testing` yazıldı; `ui/components`
-108 bileşenin hepsini tutuyor. Material 3 köprüsü ve demo [kurgunun](./docs/JETPACK_COMPOSE_LIBRARY.md) 13.
-bölümündeki aşamalarla gelir.
+**Durum:** yazılıyor, henüz yayımlanmadı. `ui/annotations`, `ui/foundation`, `ui/testing` ve Material 3 köprüsü
+`ui/material3` yazıldı; `ui/components` 108 bileşenin hepsini tutuyor. Demo
+[kurgunun](./docs/JETPACK_COMPOSE_LIBRARY.md) 13. bölümündeki aşamalarla gelir.
 
 ## Modüller
 

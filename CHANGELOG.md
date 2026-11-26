@@ -112,6 +112,19 @@ What changed in Pantrix UI Android, for someone who uses the library.
   a touch does on Android.
 - A component's `tagKey` is its last parameter, followed only by the content it draws.
 
+#### Material 3
+
+`com.pantrixui.android:material3`
+
+- A bridge between Pantrix's theme and Material 3's, both ways: `PantrixThemeFromMaterial` gives Pantrix's components
+  inside a Material theme its colours, type and shapes, and the system bars' icons its dark unless it is told
+  `followSystemBars = false`, and `MaterialThemeFromPantrix` gives Material's components inside a Pantrix theme
+  Pantrix's. `toPantrixColors`, `toColorScheme`, `toPantrixTypography`, `toMaterialTypography`, `toPantrixShapes` and
+  `toMaterialShapes` convert one theme's values to the other's, and `PantrixContentFromMaterial` and
+  `MaterialContentFromPantrix` carry one system's content colour and text style to the other's components on a mixed
+  screen. It is built against Material 3 1.5.0, the one of Compose's bill of materials, and an app's newer Material 3
+  is the one it gets.
+
 #### Testing
 
 `com.pantrixui.android:testing`
