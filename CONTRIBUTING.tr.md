@@ -71,6 +71,7 @@ Aynı değişiklikte şunlarla gelir:
 - Demo'da bir sayfa, Maestro akışıyla.
 - `UntaggedControl`'ün denetimlerinde (`tooling/detekt-rules`) yeri, bir kişinin eylediği bir denetim için, testinde
   bir durumla.
+- Becerideki yeri, `ai/skills/pantrix-ui-android`, neyin ne için kullanılacağını söylediği yerde.
 
 ## Demo
 
@@ -130,6 +131,14 @@ söyleyin.
 - **Örnekler:** bir örnek ya da köprü değiştiyse `./gradlew :samples:pantrix-analytics:shared:testDebugUnitTest` ve
   `./gradlew :samples:pantrix-material3:shared:testDebugUnitTest`.
 - **Yapının kodu ve kurallar:** `./gradlew :build-logic:test :tooling:detekt-rules:test`.
+- **Kodlama asistanlarının belgeleri ve MCP sunucusu:** kütüphanenin genel API'si, bir bileşenin işaretleri, demo,
+  `ai/skills`'teki beceri, README'nin ilk örneği, `docs`'taki bir rehber, sunucu ya da bağımlılıkları değişince
+  `./gradlew :ai:mcp:test`. Derlemeleri hiçbir sayfanın belgelemediği bir bileşende, kütüphaneyi olmadığı gibi anan bir
+  örnekte ya da becerede, İngilizcesi olmayan bir demo metninde, İngilizcesi olmayan ya da İngilizcesi Türkçesinden
+  ayrılmış, uygulamalar için bir rehberde ve sunucunun jar'ının paketlediği, lisans bildiriminin listelemediği bir
+  modülde durur ([kodlama asistanları rehberi](./docs/guide/ai/AI_GUIDE.md)).
+  - Becerinin kodundaki kütüphanenin her adı orada import edilir.
+  - Uygulamalar için yeni bir rehber `ai/mcp`'nin `PantrixToolsTest`'indeki `GUIDES`'i artırır.
 - **Cihazda:** görülen ya da dokunulan bir değişiklik Android emülatöründe denenir.
 
 ## Açık maddeler
@@ -177,6 +186,15 @@ Bir commit mesajı tek satırdır, `[TYPE][Summary]`, başka hiçbir şey değil
   her birinin yanında bir Türkçe kopyası vardır (`*.tr.md`); ikisi birlikte değiştirilir.
 - **`docs/`'taki kurgu ve açık maddeler** Türkçedir.
 - **Demo'nun metinleri**, sayfalarının KDoc'u da, Türkçe yazılır; İngilizceleri çeviri dosyalarındadır.
+- **Rehberler** Türkçe yazılır, her biri `docs/guide/` altında anahtarıyla adlandırılan kendi klasöründe
+  (`docs/guide/date-time/DATE_TIME_GUIDE.md`). Uygulamalar için bir rehberin İngilizcesi yanındadır
+  (`DATE_TIME_GUIDE.en.md`) ve ikisi birlikte değiştirilir:
+  - Her biri öbürüne başlıktan sonraki üçüncü satırında bağlanır.
+  - İngilizce Türkçenin biçimindedir: numaralarıyla aynı başlıklar, aynı tablolar ve kod blokları, aynı liste öğeleri
+    ve resimler.
+  - Yalnızca deponun kendi derlenmesi üstüne rehberler Türkçe kalır ve `generateAiDocs` onları adlarıyla bilir:
+    `AiDocsPlugin`'deki `REPOSITORY_GUIDES`.
+  - Yeni bir rehber `README.md`'deki rehberler listesinde bir satır alır.
 
 ## Lisans
 

@@ -17,8 +17,57 @@ Which library to take depends on the project:
 
 **Status:** being written, and not published yet. `ui/annotations`, `ui/foundation`, `ui/testing` and the bridge to
 Material 3, `ui/material3`, are written, `ui/components` holds all 108 components, and the demo has a page for each of
-them and for the foundations, 126 in all, with the two sample apps beside it. The documents and the release come in
-the last stages of [the design](./docs/JETPACK_COMPOSE_LIBRARY.md), 13.
+them and for the foundations, 126 in all, with the two sample apps beside it, and the guides and the documents for
+coding assistants are written. The release comes in the last stage of [the design](./docs/JETPACK_COMPOSE_LIBRARY.md),
+13.
+
+## Getting started
+
+The smallest app: an activity whose content stands inside `PantrixTheme`, drawn edge to edge.
+
+```kotlin
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.res.stringResource
+import com.pantrixui.android.components.elements.button.PantrixButton
+import com.pantrixui.android.foundation.theme.PantrixTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            PantrixTheme {
+                PantrixButton(text = stringResource(R.string.save), onClick = {}, tagKey = "save")
+            }
+        }
+    }
+}
+```
+
+The library is published to the local Maven repository with `./gradlew publishToMavenLocal`, and an app names it beside
+Google's and Maven Central:
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        mavenLocal()
+        google()
+        mavenCentral()
+    }
+}
+
+// app/build.gradle.kts
+dependencies {
+    implementation("com.pantrixui.android:components:0.1.0-SNAPSHOT")
+}
+```
+
+The skill's [setup](./ai/skills/pantrix-ui-android/references/setup.md) has the test dependencies and the rules an app's
+own detekt keeps.
 
 ## Modules
 
@@ -30,6 +79,7 @@ the last stages of [the design](./docs/JETPACK_COMPOSE_LIBRARY.md), 13.
 | `ui/testing` | `com.pantrixui.android:testing` | Helpers for an app's tests |
 | `ui/material3` | `com.pantrixui.android:material3` | The bridge between Pantrix's theme and Material 3's |
 | `tooling/detekt-rules` | `com.pantrixui.android:detekt-rules` | detekt rules: the library's conventions, and the ones an app keeps |
+| `ai/mcp` | `com.pantrixui.android:mcp` | The documents for coding assistants and their MCP server; the skill is in `ai/skills/pantrix-ui-android` |
 | `app` | — | The demo: a page for each component and foundation, in Turkish and English, each with its Maestro flow in `app/maestro` |
 | `samples/pantrix-analytics` | — | A sample app: the connector between the components' events and an analytics product, its tracking plan, a checkout screen and their tests |
 | `samples/pantrix-material3` | — | A sample app: one theme, Material's or Pantrix's, made into the other by the bridge, one form in both systems' components and their tests |
@@ -48,6 +98,7 @@ JDK 21 and the Android SDK with platform 37.1.
 | The demo's tests | `./gradlew :app:testDebugUnitTest` |
 | The demo's Maestro flows, on an emulator | `./gradlew :app:maestroTest -Pmaestro.device=<serial>` |
 | The samples' tests | `./gradlew :samples:pantrix-analytics:shared:testDebugUnitTest :samples:pantrix-material3:shared:testDebugUnitTest` |
+| The documents for coding assistants and their MCP server | `./gradlew :ai:mcp:test` |
 
 ## Running the demo
 
@@ -61,6 +112,53 @@ The debug build is installed beside the release build, as `com.pantrixui.android
 ```bash
 adb shell am start -a android.intent.action.VIEW -d pantrixui-android-debug://page/checkbox
 ```
+
+## Guides
+
+The guides for apps, in English, each beside its Turkish:
+
+- [Adaptive Guide: Fitting the Window](./docs/guide/adaptive/ADAPTIVE_GUIDE.en.md)
+- [Adaptive Usage Guide: Which Helper, When](./docs/guide/adaptive-usage/ADAPTIVE_USAGE_GUIDE.en.md)
+- [Coding Assistants Guide](./docs/guide/ai/AI_GUIDE.en.md)
+- [Analytics Guide](./docs/guide/analytics/ANALYTICS_GUIDE.en.md)
+- [Exporting a Chart as a File](./docs/guide/chart-export/CHART_EXPORT_GUIDE.en.md)
+- [Clipboard Guide](./docs/guide/clipboard/CLIPBOARD_GUIDE.en.md)
+- [Date and Time Guide](./docs/guide/date-time/DATE_TIME_GUIDE.en.md)
+- [Detekt Guide](./docs/guide/detekt/DETEKT_GUIDE.en.md)
+- [Runtime Diagnostics Guide](./docs/guide/diagnostics/DIAGNOSTICS_GUIDE.en.md)
+- [Picking, Dropping and Saving Files](./docs/guide/files/FILES_GUIDE.en.md)
+- [Putting the Keyboard Away](./docs/guide/keyboard-dismissal/KEYBOARD_DISMISSAL_GUIDE.en.md)
+- [Keyboard Shortcuts Guide](./docs/guide/keyboard-shortcuts/KEYBOARD_SHORTCUTS_GUIDE.en.md)
+- [Language Guide](./docs/guide/language/LANGUAGE_GUIDE.en.md)
+- [Material 3 Bridge Guide](./docs/guide/material3/MATERIAL3_GUIDE.en.md)
+- [A Modal Layer of the App's Own](./docs/guide/modal/MODAL_GUIDE.en.md)
+- [Number Formatting Guide](./docs/guide/number-format/NUMBER_FORMAT_GUIDE.en.md)
+- [A Number Field and Its Action Key](./docs/guide/number-keyboard/NUMBER_KEYBOARD_GUIDE.en.md)
+- [Resize Pointer Guide](./docs/guide/pointer-icons/POINTER_ICONS_GUIDE.en.md)
+- [Previews Guide](./docs/guide/previews/PREVIEWS_GUIDE.en.md)
+- [Focus in Content That Scrolls Beneath a Bar](./docs/guide/scroll-padding/SCROLL_PADDING_GUIDE.en.md)
+- [The Size of the Semantics Tree](./docs/guide/semantics-tree/SEMANTICS_TREE_GUIDE.en.md)
+- [Sharing Guide](./docs/guide/sharing/SHARING_GUIDE.en.md)
+- [System Bars Guide](./docs/guide/system-bars/SYSTEM_BARS_GUIDE.en.md)
+- [Testing a Screen](./docs/guide/testing/TESTING_GUIDE.en.md)
+- [Sorting by a Language's Alphabet](./docs/guide/text-order/TEXT_ORDER_GUIDE.en.md)
+- [Typography Guide](./docs/guide/typography/TYPOGRAPHY_GUIDE.en.md)
+
+The guides about this repository's own building, in Turkish:
+
+- [Geliştirme Akışı Rehberi](./docs/guide/development-workflow/DEVELOPMENT_WORKFLOW_GUIDE.md)
+- [Genel API'yi İzleme Rehberi](./docs/guide/api-surface-tracking/API_SURFACE_TRACKING_GUIDE.md)
+- [Eşitlik Rehberi](./docs/guide/parity/PARITY_GUIDE.md)
+- [Roborazzi Rehberi](./docs/guide/roborazzi/ROBORAZZI_GUIDE.md)
+- [Kover Rehberi](./docs/guide/kover/KOVER_GUIDE.md)
+- [Kotlinter Rehberi](./docs/guide/kotlinter/KOTLINTER_GUIDE.md)
+
+## Coding assistants
+
+The library's documents for coding assistants (`llms.txt`, a page for each component, the API, the guides, the library
+as JSON) and the skill `pantrix-ui-android` are written again at every build from the KDoc, the components' annotations
+and the demo's compiled examples. Their MCP server, `ai/mcp`, answers an assistant from them over stdio or over HTTP:
+[the coding assistants guide](./docs/guide/ai/AI_GUIDE.en.md) says how an assistant is given them.
 
 ## Parity
 

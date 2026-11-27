@@ -250,7 +250,7 @@ private fun FileLines(
             PantrixText(text = empty, style = PantrixTheme.typography.footnote, color = PantrixTheme.colors.textSecondary)
         }
         files.forEach { file ->
-            val size = file.size?.let { bytes -> " · ${(bytes + 1023) / 1024} KB" }.orEmpty()
+            val size = file.size?.let { bytes -> " · ${PantrixTheme.strings.fileSize(bytes)}" }.orEmpty()
             PantrixText(text = "${file.name}$size", style = PantrixTheme.typography.footnote)
         }
     }

@@ -135,3 +135,13 @@ What changed in Pantrix UI Android, for someone who uses the library.
   (`assertNoFindings`, `assertTouchTargetOf`, `performShortcut`, `performPaste`), and `advanceTimeBy` and
   `advanceTimeByFrame`, which tell the composition what the test changed before the clock moves, as Robolectric does
   not.
+
+#### Coding assistants
+
+`com.pantrixui.android:mcp`
+
+- The documents for coding assistants, written from the library's KDoc, its components' annotations and the demo's
+  compiled examples: `llms.txt`, `llms-full.txt`, a page for each component, the modules' API, the guides for apps and
+  the library as JSON (`pantrix-ui-android.json`, with its schema), in English and in Turkish; the skill
+  `pantrix-ui-android`; and the MCP server that answers an assistant from them, over stdio or over HTTP
+  (`PantrixMcp.server()`, `PantrixMcp.http()`), also as a jar that runs by itself.

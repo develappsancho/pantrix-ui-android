@@ -69,9 +69,6 @@ Android's own picker: "Choose PDFs" shows only PDFs and lets several files be ch
 > "Kaydedilemedi"
 "Could not be saved"
 
-> " · ${(bytes + 1023) / 1024} KB"
-" · ${(bytes + 1023) / 1024} KB"
-
 > Bir yere bırakılan dosyalar
 Files dropped on a place
 

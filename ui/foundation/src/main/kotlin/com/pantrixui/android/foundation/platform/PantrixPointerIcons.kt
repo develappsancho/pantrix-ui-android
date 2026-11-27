@@ -11,8 +11,8 @@ import androidx.compose.ui.input.pointer.PointerIcon
  * Box(Modifier.pointerHoverIcon(PantrixPointerIcons.ResizeHorizontal).draggable(…))
  * ```
  *
- * They are the system's double arrows, shown under a mouse, a trackpad or a stylus that hovers. Under a finger there
- * is no pointer to shape, and nothing changes.
+ * They are the system's double arrows, shown under a mouse or a trackpad by `pointerHoverIcon`. A stylus that hovers
+ * takes them from `stylusHoverIcon`, and under a finger there is no pointer to shape.
  */
 public object PantrixPointerIcons {
     /** Over a control dragged to the side to make something wider or narrower: the handle between two panes. */

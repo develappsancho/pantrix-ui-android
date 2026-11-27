@@ -39,6 +39,9 @@ Copying a text. The button puts the IBAN on the clipboard and writes the outcome
 > "Yapıştırılan: ${it.take(SHOWN)}"
 "Pasted here: ${it.take(SHOWN)}"
 
+> "Şimdi Ctrl+V"
+"Now Ctrl+V"
+
 > "Bas, sonra Ctrl+V"
 "Press, then Ctrl+V"
 
@@ -83,6 +86,9 @@ Copying a text. The button puts the IBAN on the clipboard and writes the outcome
 
 > "TR33 0006 1005 1978 6457 8413 26"
 "TR33 0006 1005 1978 6457 8413 26"
+
+> // Dokunulan ekranda basılabilen bir kart odak almaz; bu kart her zaman alır, bir dokunuş da onu verir.
+// On a touch screen a card that is pressed takes no focus; this card always does, and a touch gives it.
 
 > Panodan yapıştırmak
 Pasting from the clipboard

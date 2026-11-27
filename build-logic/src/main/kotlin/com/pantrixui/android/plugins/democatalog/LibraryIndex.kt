@@ -2,8 +2,8 @@ package com.pantrixui.android.plugins.democatalog
 
 /**
  * The library's declarations by name, as its sources have them: what a caller can see, and what only the library can,
- * which a signature or a default may still name. The sample app's catalogue shows the library through it, so that a
- * signature and a default say the same on every page.
+ * which a signature or a default may still name. The sample app's catalogue and the documents written for coding
+ * assistants both show the library through it, so that the two say the same of a signature and of a default.
  *
  * @param library the library's sources.
  */

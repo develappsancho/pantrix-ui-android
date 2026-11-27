@@ -142,9 +142,8 @@ internal class DemoCatalogReader(
     }
 
     fun read(): List<PageSpec> {
-        // A component's words are asked for although no page shows them: a component's description and keywords are
-        // kept in Turkish as its documentation is, so a file the report writes keeps them, and one left out is
-        // counted.
+        // A component's words are asked for although no page shows them: the documents for coding assistants say
+        // them in Turkish (AiCatalogReader), so a file the report writes keeps them, and one left out is counted.
         components.forEach { declaration ->
             ComponentWords.of(declaration)?.let { words ->
                 turkish.find(declaration.source.path, words.description)

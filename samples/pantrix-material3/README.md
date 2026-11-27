@@ -2,8 +2,8 @@
 
 An app that is written in one theme and draws two design systems with it. Its screen holds the same small form twice,
 once in Material 3's components and once in Pantrix's, and the two read alike: one theme, made into the other by the
-bridge, [`com.pantrixui.android:material3`](../../ui/material3/src). The Material 3 guide of Pantrix UI's Compose
-Multiplatform library (`docs/guide/material3/MATERIAL3_GUIDE.md`, in Turkish) has the mappings.
+bridge, [`com.pantrixui.android:material3`](../../ui/material3/src). [The Material 3
+guide](../../docs/guide/material3/MATERIAL3_GUIDE.en.md) has the mappings.
 
 The app starts as a Material app, in its brand's teal scheme: `PantrixThemeFromMaterial` gives Pantrix's form the
 scheme's colours, type and shapes. Its control turns it into a Pantrix app, in Pantrix's own theme:

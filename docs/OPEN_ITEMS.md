@@ -57,6 +57,18 @@ yarım kalan ya da doğrulanamayan bir şey.
         kütüphane Compose'u yükseltince aynı işi yapacak); `toUpperCase`'i bir `Locale` alan `uppercase`'le, panoyu
         `android.content.ClipboardManager`'la yazmak.
 
+*   [ ] **Değişiklik günlüğünde detekt kuralları yok (2026-11-27).**
+    *   Nerede: `CHANGELOG.md` ve `CHANGELOG.tr.md`'nin `Unreleased`'ı.
+    *   Ne: README `com.pantrixui.android:detekt-rules`'u yayımlanan bir modül olarak sayıyor; günlük annotations,
+        foundation, components, material3, testing ve (12.7'de) mcp'yi anlatıyor, detekt kurallarını anmıyor.
+    *   Öneri: `Unreleased`'a bir `#### detekt rules` bölümü: `PantrixUIRule`'un kuralları ve bir uygulamanın uydukları.
+*   [ ] **Adaptive kuralların görseli taşınmadı (2026-11-27).**
+    *   Nerede: `docs/guide/adaptive/adaptive-rules.md`.
+    *   Ne: Compose Multiplatform kütüphanesinin kuralları bir görselle (`adaptive-rules.png`, kaynağı
+        `adaptive-rules.html`) özetleniyor; o görsel dört platformu anlatıyordu. 12.7'de kurallar Android için yeniden
+        yazıldı, görsel ve kaynağı taşınmadı.
+    *   Öneri: HTML'i Android'in kurallarıyla yeniden yazıp görseli aynı yolla üretmek; sahibinin kararı.
+
 ## 2. Eşitlik
 
 *   [x] **Ekran görüntülerinin ve token'ların karşılaştırması henüz yok (2026-11-05).** Kurgunun 6. bölümündeki iki
@@ -105,7 +117,8 @@ yarım kalan ya da doğrulanamayan bir şey.
         kalınlaştığı ancak uygulama yeniden açılınca görüldü; açıkken değiştirmek denenmedi.
     *   Öneri: bir `ContentObserver` ile ayarın adresini (`Settings.Secure.getUriFor`) izleyip değeri bir duruma koymak,
         iki kütüphanede birlikte; ya da rehberde yeniden açılınca geçerli olduğunu söylemek. Sahibinin kararı.
-*   [ ] **KDoc'taki rehber başvuruları bu projede yok (2026-11-05).**
+*   [x] **KDoc'taki rehber başvuruları bu projede yok (2026-11-05).** Kapandı (2026-11-27, 12.7): 26'sı uygulamalar
+    için, 6'sı deponun kendisi için 32 rehber `docs/guide/` altında yazıldı; kodun ve demo'nun andığı her rehber var.
     *   Nerede: foundation'ın KDoc'u, bugünkü kütüphanenin rehberlerine (`docs/guide/<anahtar>/…`) başvuruyor.
     *   Ne: rehberler 12.7'de bu projeye gelir; o zamana dek başvurular burada var olmayan dosyaları gösteriyor.
     *   Öneri: 12.7'de rehberler yazılırken başvurular onlara bağlanır, olmayan bir rehber kalmaz.
@@ -113,7 +126,9 @@ yarım kalan ya da doğrulanamayan bir şey.
         `TimePicker.kt`, köprüde `MaterialThemes.kt`, demo'da `AnalyticsSamples.kt` ve `AnalyticsConnectorSamples.kt`
         da bir rehber adlıyor; demo'nun API sekmelerinin Türkçesi de (`app/src/main/translations/tr/…`) onları
         taşıyor. 12.7'de hepsi birlikte bağlanır.
-*   [ ] **Robolectric'te bir durum değişikliği, saat ilerletilince duyurulmuyor (2026-11-05).**
+*   [x] **Robolectric'te bir durum değişikliği, saat ilerletilince duyurulmuyor (2026-11-05).** Kapandı (2026-11-27,
+    12.7): test rehberi (`docs/guide/testing/TESTING_GUIDE.md`, 3.5 ve 7) `advanceTimeBy` ile `advanceTimeByFrame`'i ve
+    tutulan saatin tuzağını yazdı.
     *   Nerede: foundation'ın testleri (`src/test/.../TestClock.kt`), ileride `ui/testing`'in uygulamalar için saat
         yardımcıları.
     *   Ne: testin değiştirdiği bir durumu Compose, ana döngüye koyduğu bir iletiyle duyurur; Robolectric o iletiyi ancak
@@ -372,6 +387,23 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Öneri: bugünkü kütüphanede ilk iki testi aynı biçimde yazmak ve Android host testlerinde `java.nio`'yu açmak
         (orada `OPEN_ITEMS.md`'nin 5. başlığı).
 
+*   [ ] **Üstünde gezinen bir kalem tutamaçlarda yeniden boyutlandırma imleci almıyor (2026-11-27).**
+    *   Nerede: `container/common/PaneHandle.kt` (`PantrixTwoPane`, `PantrixListDetailScaffold`,
+        `PantrixSupportingPaneScaffold`), `chart/cartesian/PlotNavigator.kt`.
+    *   Ne: Compose UI 1.13.0'da `pointerHoverIcon` kalemi ve silgiyi dışarıda bırakır
+        (`PointerHoverIconModifierNode.isRelevantPointerType`); kalemin imleci `stylusHoverIcon`'dandır. Tutamaçlar
+        yalnızca `pointerHoverIcon` veriyor. `PantrixPointerIcons`'un KDoc'u ve demo'nun metni kalemin de gördüğünü
+        söylüyordu: 12.7'de düzeltildi.
+    *   Öneri: `PaneHandle`'a ve gezgine aynı imleçle `.stylusHoverIcon(…)`; testte `StylusHoverIconModifierElement`'in
+        eşitliğiyle bir `showsStylusPointer` yardımcısı; değişiklik günlüğüne bir satır.
+*   [ ] **Takvimin ay düğmeleri cihazda 48dp'den alçak (2026-11-27).**
+    *   Nerede: `date/datepicker/` (ayın başlık satırı), demo'nun Date Picker sayfası.
+    *   Ne: emülatörde (API 34, 411dp) temanın tanılaması, sayfadaki iki takvimin (`DatePicker_leave`,
+        `DatePicker_arrival`) önceki ve sonraki ay düğmeleri için `SmallTouchTarget` bildirdi: 48×46dp. `DemoPagesTest`
+        Robolectric'te o sayfada bulgu bulmuyor: satırın yüksekliği yazının cihazdaki ölçüsünden geliyor.
+    *   Öneri: ay satırını en az dokunma hedefi kadar yapmak; takvim için tanılaması açık bir test (`assertNoFindings`),
+        ve bir cihazda tanılamayla sayfalara bakmak.
+
 ## 5. Demo
 
 *   [x] **Demo'nun simgesi şablonunki (2026-11-05).** Bugünkü demo'nun simgesi (sitenin #2264FF üstündeki P'si) 12.6'da
@@ -390,6 +422,8 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Öneri: dördü `ui/testing`'e genel API olarak girer (`advanceTimeBy` gibi), test rehberine yazılır (12.7); demo'nun
         ve kütüphanenin kopyaları kalkar. Bugünkü kütüphanenin `ui/testing`'inde karşılığı yok: masaüstünde gerekmiyor.
         Genel API olduğu için sahibinin kararı.
+    *   12.7'de (2026-11-27): test rehberi overlay penceresinin yarım saniyesini ve dokunma kipini tuzak olarak yazdı;
+        yardımcılar genel API olmadıkça madde açık kalır.
 
 ## 6. Notlar
 

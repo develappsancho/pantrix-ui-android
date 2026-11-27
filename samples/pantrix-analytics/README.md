@@ -7,8 +7,8 @@ Pantrix's components report what the user does as `PantrixUiEvent`s, to the `Pan
 What reaches a product, under which name, when and with what, is the app's decision. This sample makes those decisions
 in one class, `ProductAnalytics`, and tests each of them. No analytics product is a dependency: a `Transport` hands the
 batches over, and the sample's own, `LogTransport`, writes them out as the JSON a product's servers would receive.
-The analytics guide of Pantrix UI's Compose Multiplatform library (`docs/guide/analytics/ANALYTICS_GUIDE.md`, in
-Turkish) lists every component's events, and shows where the calls of Firebase, Amplitude and PostHog go.
+[The analytics guide](../../docs/guide/analytics/ANALYTICS_GUIDE.en.md) lists every component's events, and shows
+where the calls of Firebase, Amplitude and PostHog go.
 
 ## Running it
 

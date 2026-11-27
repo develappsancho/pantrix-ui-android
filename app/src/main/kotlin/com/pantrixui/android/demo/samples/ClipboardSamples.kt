@@ -1,5 +1,7 @@
 package com.pantrixui.android.demo.samples
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -10,6 +12,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.pointerInput
 import com.pantrixui.android.components.container.card.CardVariant
 import com.pantrixui.android.components.container.card.PantrixCard
 import com.pantrixui.android.components.data.codeblock.PantrixCodeBlock
@@ -135,18 +139,24 @@ internal fun ClipboardPaste() {
         enabled = clipboard.traits.readable,
         tagKey = "read_clipboard"
     )
+    var focused by remember { mutableStateOf(false) }
     PantrixCard(
         modifier = Modifier
             .onPaste { text ->
                 pasted = text
                 report("Yapıştırıldı: ${text.take(SHOWN)}")
             }
-            .focusRequester(zone),
+            .focusRequester(zone)
+            .onFocusChanged { focused = it.isFocused }
+            // Dokunulan ekranda basılabilen bir kart odak almaz; bu kart her zaman alır, bir dokunuş da onu verir.
+            .focusable()
+            .pointerInput(zone) { detectTapGestures { zone.requestFocus() } },
         variant = CardVariant.Outlined,
-        onClick = { zone.requestFocus() },
         tagKey = "paste_zone"
     ) {
-        PantrixText(text = pasted?.let { "Yapıştırılan: ${it.take(SHOWN)}" } ?: "Bas, sonra Ctrl+V")
+        PantrixText(
+            text = pasted?.let { "Yapıştırılan: ${it.take(SHOWN)}" } ?: if (focused) "Şimdi Ctrl+V" else "Bas, sonra Ctrl+V"
+        )
     }
 }
 

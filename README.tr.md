@@ -17,8 +17,56 @@ Hangi kütüphanenin alınacağı projeye göre değişir:
 
 **Durum:** yazılıyor, henüz yayımlanmadı. `ui/annotations`, `ui/foundation`, `ui/testing` ve Material 3 köprüsü
 `ui/material3` yazıldı; `ui/components` 108 bileşenin hepsini tutuyor; demo'da her birinin ve temellerin birer sayfası
-var, hepsi 126, yanında iki örnek uygulamayla. Belgeler ve yayın [kurgunun](./docs/JETPACK_COMPOSE_LIBRARY.md) 13.
-bölümündeki son aşamalarla gelir.
+var, hepsi 126, yanında iki örnek uygulamayla; rehberler ve kodlama asistanlarının belgeleri yazıldı. Yayın
+[kurgunun](./docs/JETPACK_COMPOSE_LIBRARY.md) 13. bölümündeki son aşamayla gelir.
+
+## Başlarken
+
+En küçük uygulama: içeriği `PantrixTheme`'in içinde duran, kenardan kenara çizilen bir etkinlik.
+
+```kotlin
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.res.stringResource
+import com.pantrixui.android.components.elements.button.PantrixButton
+import com.pantrixui.android.foundation.theme.PantrixTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            PantrixTheme {
+                PantrixButton(text = stringResource(R.string.save), onClick = {}, tagKey = "save")
+            }
+        }
+    }
+}
+```
+
+Kütüphane `./gradlew publishToMavenLocal` ile yerel Maven deposuna yayımlanır; bir uygulama onu Google'ınkinin ve Maven
+Central'ın yanında adlandırır:
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        mavenLocal()
+        google()
+        mavenCentral()
+    }
+}
+
+// app/build.gradle.kts
+dependencies {
+    implementation("com.pantrixui.android:components:0.1.0-SNAPSHOT")
+}
+```
+
+Becerinin [kurulumu](./ai/skills/pantrix-ui-android/references/setup.md) test bağımlılıklarını ve bir uygulamanın kendi
+detekt'inin uyduğu kuralları verir.
 
 ## Modüller
 
@@ -30,6 +78,7 @@ bölümündeki son aşamalarla gelir.
 | `ui/testing` | `com.pantrixui.android:testing` | Bir uygulamanın testleri için yardımcılar |
 | `ui/material3` | `com.pantrixui.android:material3` | Pantrix'in temasıyla Material 3'ünkü arasındaki köprü |
 | `tooling/detekt-rules` | `com.pantrixui.android:detekt-rules` | detekt kuralları: kütüphanenin kuralları ve bir uygulamanın da uydukları |
+| `ai/mcp` | `com.pantrixui.android:mcp` | Kodlama asistanlarının belgeleri ve onların MCP sunucusu; beceri `ai/skills/pantrix-ui-android`'dedir |
 | `app` | — | Demo: her bileşenin ve temelin bir sayfası, Türkçe ve İngilizce, her biri `app/maestro`'daki Maestro akışıyla |
 | `samples/pantrix-analytics` | — | Bir örnek uygulama: bileşenlerin olaylarıyla bir analitik ürünü arasındaki bağlayıcı, izleme planı, bir ödeme ekranı ve testleri |
 | `samples/pantrix-material3` | — | Bir örnek uygulama: Material'ın ya da Pantrix'in tek bir teması, köprüyle ötekine çevrilmiş, iki sistemin bileşenleriyle tek bir form ve testleri |
@@ -48,6 +97,7 @@ JDK 21 ve platform 37.1'li Android SDK.
 | Demo'nun testleri | `./gradlew :app:testDebugUnitTest` |
 | Demo'nun Maestro akışları, bir emülatörde | `./gradlew :app:maestroTest -Pmaestro.device=<seri>` |
 | Örneklerin testleri | `./gradlew :samples:pantrix-analytics:shared:testDebugUnitTest :samples:pantrix-material3:shared:testDebugUnitTest` |
+| Kodlama asistanlarının belgeleri ve onların MCP sunucusu | `./gradlew :ai:mcp:test` |
 
 ## Demo'yu çalıştırmak
 
@@ -61,6 +111,53 @@ bağlantısıyla açılır, `pantrixui-android-debug://page/<anahtar>` (sürüm 
 ```bash
 adb shell am start -a android.intent.action.VIEW -d pantrixui-android-debug://page/checkbox
 ```
+
+## Rehberler
+
+Uygulamalar için rehberler, Türkçe, yanlarında İngilizceleriyle:
+
+- [Adaptive (Pencereye Uyum) Rehberi](./docs/guide/adaptive/ADAPTIVE_GUIDE.md)
+- [Adaptive Kullanım Rehberi: Hangi Yardımcı, Ne Zaman](./docs/guide/adaptive-usage/ADAPTIVE_USAGE_GUIDE.md)
+- [Kodlama Asistanları Rehberi](./docs/guide/ai/AI_GUIDE.md)
+- [Analitik Rehberi](./docs/guide/analytics/ANALYTICS_GUIDE.md)
+- [Grafiği Dosya Olarak Dışa Aktarma](./docs/guide/chart-export/CHART_EXPORT_GUIDE.md)
+- [Pano Rehberi](./docs/guide/clipboard/CLIPBOARD_GUIDE.md)
+- [Tarih ve Saat Rehberi](./docs/guide/date-time/DATE_TIME_GUIDE.md)
+- [Detekt Rehberi](./docs/guide/detekt/DETEKT_GUIDE.md)
+- [Çalışma Anı Tanılaması Rehberi](./docs/guide/diagnostics/DIAGNOSTICS_GUIDE.md)
+- [Dosya Seçme, Bırakma ve Kaydetme](./docs/guide/files/FILES_GUIDE.md)
+- [Klavyeyi Kapatma](./docs/guide/keyboard-dismissal/KEYBOARD_DISMISSAL_GUIDE.md)
+- [Klavye Kısayolları Rehberi](./docs/guide/keyboard-shortcuts/KEYBOARD_SHORTCUTS_GUIDE.md)
+- [Dil Rehberi](./docs/guide/language/LANGUAGE_GUIDE.md)
+- [Material 3 Köprüsü Rehberi](./docs/guide/material3/MATERIAL3_GUIDE.md)
+- [Uygulamanın Kendi Modal Katmanı](./docs/guide/modal/MODAL_GUIDE.md)
+- [Sayı Biçimleme Rehberi](./docs/guide/number-format/NUMBER_FORMAT_GUIDE.md)
+- [Sayı Alanı ve Eylem Tuşu](./docs/guide/number-keyboard/NUMBER_KEYBOARD_GUIDE.md)
+- [Yeniden Boyutlandırma İmleci Rehberi](./docs/guide/pointer-icons/POINTER_ICONS_GUIDE.md)
+- [Önizleme Rehberi](./docs/guide/previews/PREVIEWS_GUIDE.md)
+- [Bar'ın Altından Kayan İçerikte Odak](./docs/guide/scroll-padding/SCROLL_PADDING_GUIDE.md)
+- [Semantik Ağacın Boyu](./docs/guide/semantics-tree/SEMANTICS_TREE_GUIDE.md)
+- [Paylaşma Rehberi](./docs/guide/sharing/SHARING_GUIDE.md)
+- [Sistem Çubukları Rehberi](./docs/guide/system-bars/SYSTEM_BARS_GUIDE.md)
+- [Bir Ekranı Test Etmek](./docs/guide/testing/TESTING_GUIDE.md)
+- [Dilin Alfabesine Göre Sıralama](./docs/guide/text-order/TEXT_ORDER_GUIDE.md)
+- [Tipografi Kılavuzu](./docs/guide/typography/TYPOGRAPHY_GUIDE.md)
+
+Bu deponun kendi derlenmesi üstüne rehberler:
+
+- [Geliştirme Akışı Rehberi](./docs/guide/development-workflow/DEVELOPMENT_WORKFLOW_GUIDE.md)
+- [Genel API'yi İzleme Rehberi](./docs/guide/api-surface-tracking/API_SURFACE_TRACKING_GUIDE.md)
+- [Eşitlik Rehberi](./docs/guide/parity/PARITY_GUIDE.md)
+- [Roborazzi Rehberi](./docs/guide/roborazzi/ROBORAZZI_GUIDE.md)
+- [Kover Rehberi](./docs/guide/kover/KOVER_GUIDE.md)
+- [Kotlinter Rehberi](./docs/guide/kotlinter/KOTLINTER_GUIDE.md)
+
+## Kodlama asistanları
+
+Kütüphanenin kodlama asistanları için belgeleri (`llms.txt`, her bileşen için bir sayfa, API, rehberler, JSON olarak
+kütüphane) ve `pantrix-ui-android` becerisi her derlemede KDoc'tan, bileşenlerin işaretlerinden ve demo'nun derlenmiş
+örneklerinden yeniden yazılır. Onların MCP sunucusu, `ai/mcp`, bir asistana onlardan stdio ya da HTTP üstünden cevap verir:
+[kodlama asistanları rehberi](./docs/guide/ai/AI_GUIDE.md) bir asistana nasıl verildiklerini anlatır.
 
 ## Eşitlik
 

@@ -68,6 +68,7 @@ It comes in the same change with:
 - A page in the demo, with its Maestro flow.
 - Its place in `UntaggedControl`'s controls (`tooling/detekt-rules`), for a control a person acts on, with a case in its
   test.
+- Its place in the skill, `ai/skills/pantrix-ui-android`, where it says what to use for what.
 
 ## The demo
 
@@ -128,6 +129,14 @@ Run what the change can affect, and say in the pull request what was verified, o
 - **The samples:** `./gradlew :samples:pantrix-analytics:shared:testDebugUnitTest` and
   `./gradlew :samples:pantrix-material3:shared:testDebugUnitTest` when a sample or the bridge changed.
 - **The build's code and the rules:** `./gradlew :build-logic:test :tooling:detekt-rules:test`.
+- **The documents for coding assistants and their MCP server:** `./gradlew :ai:mcp:test` when the library's public API,
+  a component's annotations, the demo, the skill in `ai/skills`, the README's first example, a guide in `docs`, the
+  server or its dependencies changed. Their build stops on a component no page documents, on an example or a skill that
+  names the library as it is not, on a text of the demo without its English, on a guide for apps without its English
+  or whose English has parted from its Turkish, and on a module the server's jar bundles that its notice of licences
+  does not list ([the coding assistants guide](./docs/guide/ai/AI_GUIDE.en.md)).
+  - Every name of the library in the skill's code is imported there.
+  - A new guide for apps raises `GUIDES` in `ai/mcp`'s `PantrixToolsTest`.
 - **On a device:** a change that is seen or touched is tried on the Android emulator.
 
 ## Open items
@@ -177,6 +186,15 @@ A commit message is one line, `[TYPE][Summary]`, and nothing else: no body and n
   English, each with a Turkish copy beside it (`*.tr.md`), and the two are changed together.
 - **The design and the open items** in `docs/` are in Turkish.
 - **The demo's texts**, its pages' KDoc among them, are written in Turkish, with their English in the translation files.
+- **The guides** are written in Turkish, each in a folder of its own under `docs/guide/`, named by its key
+  (`docs/guide/date-time/DATE_TIME_GUIDE.md`). A guide for apps has its English beside it (`DATE_TIME_GUIDE.en.md`),
+  and the two are changed together:
+  - Each links the other on its third line, after the title.
+  - The English has the Turkish's shape: the same headings with their numbers, the same tables and blocks of code, the
+    same list items and images.
+  - Only the guides about the repository's own building stay Turkish, and `generateAiDocs` knows them by name:
+    `REPOSITORY_GUIDES` in `AiDocsPlugin`.
+  - A new guide gets a line in the list of guides in `README.md`.
 
 ## Licence
 

@@ -134,3 +134,13 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
   `TestClock`), doğrulamalar
   (`assertNoFindings`, `assertTouchTargetOf`, `performShortcut`, `performPaste`) ve testin değiştirdiğini saat
   ilerlemeden önce kompozisyona bildiren `advanceTimeBy` ile `advanceTimeByFrame`: Robolectric bunu bildirmez.
+
+#### Kodlama asistanları
+
+`com.pantrixui.android:mcp`
+
+- Kütüphanenin KDoc'undan, bileşenlerinin işaretlerinden ve demo'nun derlenmiş örneklerinden yazılan, kodlama
+  asistanları için belgeler: `llms.txt`, `llms-full.txt`, her bileşen için bir sayfa, modüllerin API'si, uygulamalar
+  için rehberler ve JSON olarak kütüphane (`pantrix-ui-android.json`, şemasıyla), İngilizce ve Türkçe; `pantrix-ui-android`
+  becerisi; ve bir asistana onlardan stdio ya da HTTP üstünden cevap veren MCP sunucusu (`PantrixMcp.server()`,
+  `PantrixMcp.http()`), kendi başına çalışan bir jar olarak da.

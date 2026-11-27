@@ -109,5 +109,10 @@ gradlePlugin {
             id = "pantrix.parity.tokens"
             implementationClass = "com.pantrixui.android.plugins.parity.TokenParityPlugin"
         }
+
+        register("pantrixAi") {
+            id = "pantrix.ai"
+            implementationClass = "com.pantrixui.android.plugins.ai.AiDocsPlugin"
+        }
     }
 }

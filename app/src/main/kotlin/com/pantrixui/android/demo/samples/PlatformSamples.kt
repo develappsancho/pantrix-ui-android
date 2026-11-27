@@ -160,8 +160,8 @@ internal fun PlatformOtherRules() {
 /**
  * Bir paneli kenarından sürükleyerek genişletmek, alt kenarından sürükleyerek uzatmak. Tutamacın üstünde işaretçi,
  * sürükleyince neyin değişeceğini söyleyen imleçtir: `pointerHoverIcon(PantrixPointerIcons.ResizeHorizontal)` ve
- * `ResizeVertical`. İmleç bir fareyle, bir dokunmatik yüzeyle ya da üstünde gezinen bir kalemle görünür; parmağın
- * altında imleç yoktur, tutamaç yine sürüklenir. Gerçek bir tutamaç klavyeye ve ekran okuyucuya da açık olmalıdır:
+ * `ResizeVertical`. İmleç bir fareyle ya da bir dokunmatik yüzeyle görünür; üstünde gezinen bir kalem onu
+ * `stylusHoverIcon`'dan alır, parmağın altında imleç yoktur, tutamaç yine sürüklenir. Gerçek bir tutamaç klavyeye ve ekran okuyucuya da açık olmalıdır:
  * `PantrixListDetailScaffold(resizable = true)`'nun tutamacı öyledir.
  */
 @DemoExample(

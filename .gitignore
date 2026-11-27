@@ -13,3 +13,5 @@ signing/
 captures
 .externalNativeBuild
 .cxx
+# The documents for coding assistants, written at every build (docs/guide/ai/AI_GUIDE.md).
+/ai/generated/
