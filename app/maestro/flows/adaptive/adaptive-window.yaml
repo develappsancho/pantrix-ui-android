@@ -1,0 +1,94 @@
+# Window classes: every example's card and its code, and the window's classes are read.
+appId: ${APP_ID}
+tags:
+  - page
+  - adaptive
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "adaptive-window"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowclasses"
+      CODE: "CodeBlock_copy_adaptivewindowclasses"
+# Width class and height class
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_width_class"
+- assertVisible:
+    id: "Text_width_class"
+- assertVisible:
+    id: "Text_height_class"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindownarrowandshor"
+      CODE: "CodeBlock_copy_adaptivewindownarrowandshor"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowcolumns"
+      CODE: "CodeBlock_copy_adaptivewindowcolumns"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowbarheight"
+      CODE: "CodeBlock_copy_adaptivewindowbarheight"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowresponsive"
+      CODE: "CodeBlock_copy_adaptivewindowresponsive"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowmeasures"
+      CODE: "CodeBlock_copy_adaptivewindowmeasures"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowgrid"
+      CODE: "CodeBlock_copy_adaptivewindowgrid"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowspans"
+      CODE: "CodeBlock_copy_adaptivewindowspans"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowcontentwidth"
+      CODE: "CodeBlock_copy_adaptivewindowcontentwidth"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowownthreshold"
+      CODE: "CodeBlock_copy_adaptivewindowownthreshold"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowsize"
+      CODE: "CodeBlock_copy_adaptivewindowsize"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowposture"
+      CODE: "CodeBlock_copy_adaptivewindowposture"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowlayoutchoice"
+      CODE: "CodeBlock_copy_adaptivewindowlayoutchoice"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowbreakpoints"
+      CODE: "CodeBlock_copy_adaptivewindowbreakpoints"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivewindowownlayouts"
+      CODE: "CodeBlock_copy_adaptivewindowownlayouts"

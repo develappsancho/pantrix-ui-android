@@ -1,0 +1,52 @@
+# Sparkline: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "sparkline"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sparklineplain"
+      CODE: "CodeBlock_copy_sparklineplain"
+# Beside a number
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Sparkline_plain"
+- assertVisible:
+    id: "Sparkline_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sparklinekinds"
+      CODE: "CodeBlock_copy_sparklinekinds"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sparklinegapsandbelowzero"
+      CODE: "CodeBlock_copy_sparklinegapsandbelowzero"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sparklineownlook"
+      CODE: "CodeBlock_copy_sparklineownlook"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sparklinecurveandtarget"
+      CODE: "CodeBlock_copy_sparklinecurveandtarget"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sparklinesharedscale"
+      CODE: "CodeBlock_copy_sparklinesharedscale"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sparklineexported"
+      CODE: "CodeBlock_copy_sparklineexported"

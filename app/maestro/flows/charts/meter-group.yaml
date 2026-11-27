@@ -1,0 +1,42 @@
+# Meter Group: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "meter-group"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_metergroupplain"
+      CODE: "CodeBlock_copy_metergroupplain"
+# What fills a whole
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "MeterGroup_plain"
+- assertVisible:
+    id: "MeterGroup_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_metergrouplegendabove"
+      CODE: "CodeBlock_copy_metergrouplegendabove"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_metergroupbaronly"
+      CODE: "CodeBlock_copy_metergroupbaronly"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_metergroupownlook"
+      CODE: "CodeBlock_copy_metergroupownlook"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_metergroupexported"
+      CODE: "CodeBlock_copy_metergroupexported"

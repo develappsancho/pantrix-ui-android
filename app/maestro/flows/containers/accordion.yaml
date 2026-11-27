@@ -1,0 +1,76 @@
+# Accordion: every example's card and its code, and a section opens and another closes, and a disabled one takes no
+# press.
+appId: ${APP_ID}
+tags:
+  - page
+  - containers
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "accordion"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_accordionquestions"
+      CODE: "CodeBlock_copy_accordionquestions"
+# Frequently asked questions: a line between them
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Accordion_faq.Header_returns"
+- assertVisible:
+    id: "Accordion_faq.Content_delivery"
+- assertNotVisible:
+    id: "Accordion_faq.Content_returns"
+- tapOn:
+    id: "Accordion_faq.Header_returns"
+- assertVisible:
+    id: "Accordion_faq.Content_returns"
+- tapOn:
+    id: "Accordion_faq.Header_delivery"
+- assertNotVisible:
+    id: "Accordion_faq.Content_delivery"
+- assertVisible:
+    id: "Accordion_faq.Header_invoice"
+    enabled: false
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_accordionorders"
+      CODE: "CodeBlock_copy_accordionorders"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_accordionsettings"
+      CODE: "CodeBlock_copy_accordionsettings"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_accordionremembers"
+      CODE: "CodeBlock_copy_accordionremembers"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_accordioncontrolled"
+      CODE: "CodeBlock_copy_accordioncontrolled"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_accordiondisabled"
+      CODE: "CodeBlock_copy_accordiondisabled"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_accordionowncolors"
+      CODE: "CodeBlock_copy_accordionowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_accordiononafill"
+      CODE: "CodeBlock_copy_accordiononafill"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_accordionownstyle"
+      CODE: "CodeBlock_copy_accordionownstyle"

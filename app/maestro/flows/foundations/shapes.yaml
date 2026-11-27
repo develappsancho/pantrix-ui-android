@@ -1,0 +1,25 @@
+# Shapes: every example's card and its code.
+appId: ${APP_ID}
+tags:
+  - page
+  - foundations
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "shapes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_shapesscale"
+      CODE: "CodeBlock_copy_shapesscale"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_shapespresets"
+      CODE: "CodeBlock_copy_shapespresets"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_shapesroleandfixed"
+      CODE: "CodeBlock_copy_shapesroleandfixed"

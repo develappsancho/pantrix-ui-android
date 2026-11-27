@@ -1,0 +1,69 @@
+# Divider: every example's card and its code, and the buttons a labelled divider stands between are there.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "divider"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dividerbetweenrows"
+      CODE: "CodeBlock_copy_dividerbetweenrows"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dividerwithalabel"
+      CODE: "CodeBlock_copy_dividerwithalabel"
+# Labelled
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_email"
+- assertVisible:
+    id: "Button_email"
+- assertVisible:
+    id: "Button_phone"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dividerlabelalign"
+      CODE: "CodeBlock_copy_dividerlabelalign"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dividerthickness"
+      CODE: "CodeBlock_copy_dividerthickness"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dividerstartindent"
+      CODE: "CodeBlock_copy_dividerstartindent"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dividervertical"
+      CODE: "CodeBlock_copy_dividervertical"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dividerbyorientation"
+      CODE: "CodeBlock_copy_dividerbyorientation"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dividerowncolor"
+      CODE: "CodeBlock_copy_dividerowncolor"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_divideronafill"
+      CODE: "CodeBlock_copy_divideronafill"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dividerrighttoleft"
+      CODE: "CodeBlock_copy_dividerrighttoleft"

@@ -1,0 +1,57 @@
+# Diff View: every example's card and its code, and a change of a long text brought into view by its button.
+appId: ${APP_ID}
+tags:
+  - page
+  - data
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "diff-view"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_diffviewtwoversions"
+      CODE: "CodeBlock_copy_diffviewtwoversions"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_diffviewunified"
+      CODE: "CodeBlock_copy_diffviewunified"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_diffviewchanges"
+      CODE: "CodeBlock_copy_diffviewchanges"
+# Going to the changes: the third is far down the log, and its button brings it into view. A phone sets the texts out
+# in one column, where the line the change put in is its own row, Row_51_after; a wide window sets them side by side,
+# where it stands in Row_51.
+- runFlow:
+    file: ../../subflows/show_gutter.yaml
+    env:
+      ID: "Button_change_2"
+- assertNotVisible:
+    id: "DiffView_log\\.Row_51(_after)?"
+- tapOn:
+    id: "Button_change_2"
+- runFlow:
+    file: ../../subflows/reveal_gutter.yaml
+    env:
+      ID: "DiffView_log\\.Row_51(_after)?"
+- assertVisible:
+    id: "DiffView_log\\.Row_51(_after)?"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_diffviewownlines"
+      CODE: "CodeBlock_copy_diffviewownlines"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_diffviewwhitespace"
+      CODE: "CodeBlock_copy_diffviewwhitespace"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_diffviewownlook"
+      CODE: "CodeBlock_copy_diffviewownlook"

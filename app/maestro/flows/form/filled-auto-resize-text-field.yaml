@@ -1,0 +1,76 @@
+# Filled Auto Resize Text Field: every example's card and its code, and what is typed is in the field.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "filled-auto-resize-text-field"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledautoresizetextfieldpl"
+      CODE: "CodeBlock_copy_filledautoresizetextfieldpl"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledautoresizetextfieldte"
+      CODE: "CodeBlock_copy_filledautoresizetextfieldte"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledautoresizetextfieldsm"
+      CODE: "CodeBlock_copy_filledautoresizetextfieldsm"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledautoresizetextfieldpa"
+      CODE: "CodeBlock_copy_filledautoresizetextfieldpa"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledautoresizetextfieldcu"
+      CODE: "CodeBlock_copy_filledautoresizetextfieldcu"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledautoresizetextfieldre"
+      CODE: "CodeBlock_copy_filledautoresizetextfieldre"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledautoresizetextfieldde"
+      CODE: "CodeBlock_copy_filledautoresizetextfieldde"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledautoresizetextfieldsu"
+      CODE: "CodeBlock_copy_filledautoresizetextfieldsu"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledautoresizetextfielddi"
+      CODE: "CodeBlock_copy_filledautoresizetextfielddi"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledautoresizetextfieldow"
+      CODE: "CodeBlock_copy_filledautoresizetextfieldow"
+# Last, as typing leaves the keyboard up over the page.
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "filled-auto-resize-text-field"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "FilledAutoResizeTextField_account_name"
+# Typed into: FilledAutoResizeTextFieldPlain
+- tapOn:
+    id: "FilledAutoResizeTextField_account_name"
+- inputText: "Ada 42"
+- assertVisible:
+    id: "FilledAutoResizeTextField_account_name"
+    text: ".*Ada 42.*"

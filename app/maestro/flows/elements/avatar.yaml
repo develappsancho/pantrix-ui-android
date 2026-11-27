@@ -1,0 +1,69 @@
+# Avatar: every example's card and its code, and an avatar's initials are taken from a name.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "avatar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_avatarplain"
+      CODE: "CodeBlock_copy_avatarplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_avatarbesideaname"
+      CODE: "CodeBlock_copy_avatarbesideaname"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_avatartones"
+      CODE: "CodeBlock_copy_avatartones"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_avatarsizes"
+      CODE: "CodeBlock_copy_avatarsizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_avatarinitials"
+      CODE: "CodeBlock_copy_avatarinitials"
+# Initials
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Avatar_first_two"
+- assertVisible:
+    id: "Avatar_first_two"
+- assertVisible:
+    id: "Avatar_one_letter"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_avatarphoto"
+      CODE: "CodeBlock_copy_avatarphoto"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_avatariconandempty"
+      CODE: "CodeBlock_copy_avatariconandempty"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_avatarroundedshape"
+      CODE: "CodeBlock_copy_avatarroundedshape"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_avatartransparentlogo"
+      CODE: "CodeBlock_copy_avatartransparentlogo"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_avatarowncolors"
+      CODE: "CodeBlock_copy_avatarowncolors"

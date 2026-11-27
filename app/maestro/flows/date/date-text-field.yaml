@@ -1,0 +1,71 @@
+# Date Text Field: every example's card and its code, and digits typed into it are written as a date.
+appId: ${APP_ID}
+tags:
+  - page
+  - date
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "date-text-field"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datetextfieldbirthday"
+      CODE: "CodeBlock_copy_datetextfieldbirthday"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datetextfielddelivery"
+      CODE: "CodeBlock_copy_datetextfielddelivery"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datetextfieldpresentations"
+      CODE: "CodeBlock_copy_datetextfieldpresentations"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datetextfielderroranddisabl"
+      CODE: "CodeBlock_copy_datetextfielderroranddisabl"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datetextfieldreadonly"
+      CODE: "CodeBlock_copy_datetextfieldreadonly"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datetextfieldform"
+      CODE: "CodeBlock_copy_datetextfieldform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datetextfieldonastate"
+      CODE: "CodeBlock_copy_datetextfieldonastate"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datetextfieldownformat"
+      CODE: "CodeBlock_copy_datetextfieldownformat"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datetextfieldadaptive"
+      CODE: "CodeBlock_copy_datetextfieldadaptive"
+# Last, as typing leaves the keyboard up over the page.
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "date-text-field"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "DateTextField_report_day"
+# Typed into: DateTextFieldOnAState
+- tapOn:
+    id: "DateTextField_report_day"
+- inputText: "20240229"
+- assertVisible:
+    id: "DateTextField_report_day"
+    text: ".*2024.02.29.*"

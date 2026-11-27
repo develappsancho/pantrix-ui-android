@@ -1,0 +1,82 @@
+# Bar Chart: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "bar-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barchartplain"
+      CODE: "CodeBlock_copy_barchartplain"
+# A single amount
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Chart_plain"
+- assertVisible:
+    id: "Chart_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barchartstacked"
+      CODE: "CodeBlock_copy_barchartstacked"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barchartbelowzero"
+      CODE: "CodeBlock_copy_barchartbelowzero"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barchartonebyone"
+      CODE: "CodeBlock_copy_barchartonebyone"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barchartmanyplaces"
+      CODE: "CodeBlock_copy_barchartmanyplaces"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barchartlongnames"
+      CODE: "CodeBlock_copy_barchartlongnames"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barcharthorizontal"
+      CODE: "CodeBlock_copy_barcharthorizontal"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barcharthorizontalstacked"
+      CODE: "CodeBlock_copy_barcharthorizontalstacked"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barchartlongranking"
+      CODE: "CodeBlock_copy_barchartlongranking"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barchartlabels"
+      CODE: "CodeBlock_copy_barchartlabels"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barchartshares"
+      CODE: "CodeBlock_copy_barchartshares"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barchartsecondaxis"
+      CODE: "CodeBlock_copy_barchartsecondaxis"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_barchartownlook"
+      CODE: "CodeBlock_copy_barchartownlook"

@@ -1,0 +1,86 @@
+# Top Bar: every example's card and its code, and its back button and its action are disabled where there is no step to
+# go to.
+appId: ${APP_ID}
+tags:
+  - page
+  - containers
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "top-bar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_topbarplain"
+      CODE: "CodeBlock_copy_topbarplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_topbarconversation"
+      CODE: "CodeBlock_copy_topbarconversation"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_topbarsubtitle"
+      CODE: "CodeBlock_copy_topbarsubtitle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_topbarowntype"
+      CODE: "CodeBlock_copy_topbarowntype"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_topbarlongtitle"
+      CODE: "CodeBlock_copy_topbarlongtitle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_topbartitleplaces"
+      CODE: "CodeBlock_copy_topbartitleplaces"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_topbarbackicons"
+      CODE: "CodeBlock_copy_topbarbackicons"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_topbarbackdisabled"
+      CODE: "CodeBlock_copy_topbarbackdisabled"
+# With nowhere to go back to
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "IconButton_step_next"
+- assertVisible:
+    id: "IconButton_step_back"
+    enabled: false
+- tapOn:
+    id: "IconButton_step_next"
+- tapOn:
+    id: "IconButton_step_next"
+- assertVisible:
+    id: "IconButton_step_next"
+    enabled: false
+- tapOn:
+    id: "IconButton_step_back"
+- assertVisible:
+    id: "IconButton_step_next"
+    enabled: true
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_topbarcollapsing"
+      CODE: "CodeBlock_copy_topbarcollapsing"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_topbarinsets"
+      CODE: "CodeBlock_copy_topbarinsets"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_topbarowncolors"
+      CODE: "CodeBlock_copy_topbarowncolors"

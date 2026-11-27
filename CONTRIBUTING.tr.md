@@ -72,6 +72,28 @@ Aynı değişiklikte şunlarla gelir:
 - `UntaggedControl`'ün denetimlerinde (`tooling/detekt-rules`) yeri, bir kişinin eylediği bir denetim için, testinde
   bir durumla.
 
+## Demo
+
+- **Bir sayfa**,
+  [`DemoComponent`](./app/src/main/kotlin/com/pantrixui/android/demo/navigation/DemoComponent.kt)'te bir satır ve
+  [`samples/`](./app/src/main/kotlin/com/pantrixui/android/demo/samples)'ta bir dosyadır:
+  - KDoc'u özet ve `- **Özellik.**` satırları olan bir nesnede `@DemoPage(component, api = […])`;
+  - gösterildikleri sırayla her örnek composable'da `@DemoExample(component, title, uses = […], windowed = …,
+    folds = …)`.
+
+  Yapı kataloğu demo derlenmeden önce onlardan yazar; `./gradlew :app:generateDemoCatalog` yalnızca onu yazar.
+- **Bir örneğin kodunda her genel ad.** Yeni bir genel fonksiyon, sınıf ya da aşırı yükleme en az bir örnekte çağrılır;
+  yalnızca KDoc'unda anılmaz. `api`'de bir uzantı alıcısıyla yazılır: `"Modifier.clearFocusOnTap"`.
+- **İki dil:**
+  - Demo'nun metinleri Türkçe yazılır; İngilizceleri `app/src/main/translations/en`'dedir.
+  - Kütüphanenin KDoc'u API sekmelerinde gösterilir; Türkçesi `app/src/main/translations/tr`'dedir.
+  - Bir değişiklikten sonra eksik girişler `app/build/reports/demoCatalog/translations` altında listelenir;
+    `DemoCatalogTest` ikisi de dolana dek düşer.
+- **Her sayfa iki dilde:** `DemoPagesTest` her birini çizer.
+- **Her sayfanın bir Maestro akışı vardır**, `app/maestro/flows/<bölüm>/<sayfa>.yaml`: sayfayı bağlantısıyla,
+  `pantrixui-android://page/<anahtar>`, açar, her örneğin kartına sayfadaki sırayla uğrar, kodunu açar ve en az birinde
+  bileşenin asıl davranışını sınar. `MaestroFlowsTest` bir sayfanın ya da bir örneğin akışı yokken düşer.
+
 ## Bir pull request açmadan önce
 
 Değişikliğin etkileyebileceğini koşturun; pull request'te neyin doğrulandığını, hangi cihazlarda, neyin doğrulanmadığını
@@ -95,8 +117,18 @@ söyleyin.
   `size-budget.txt`'sindeki bütçeyle tartar. `build`'in parçası değildir; pull request her modülün ne kadar büyüdüğünü
   söyler. Bir bütçeyi `updateBundleSize` ile yükseltmek sahibinin kararıdır; yeni `size-budget.txt` o zaman aynı
   değişikliğe girer.
-- **Kapsama:** kütüphane kodu değiştiyse `./gradlew :koverVerify`: birleşik modüllerin satır kapsaması en az yüzde 94'te
-  tutulur. `build`'in parçası değildir.
+- **Kapsama:** kütüphane kodu değiştiyse `./gradlew :koverVerify :updateLineCoverage`: birleşik modüllerin satır
+  kapsaması en az yüzde 94'te tutulur, ve yeniden yazılan `line-coverage.txt`, demo'nun genel bakışının gösterdiği
+  sayı, aynı değişikliğe girer. İkisi de `build`'in parçası değildir.
+- **Demo:** demo değiştiyse `./gradlew :app:testDebugUnitTest`.
+- **Maestro:** değişikliğin eriştiği akışlar, Android emülatöründe:
+  `./gradlew :app:maestroTest -Pmaestro.flows=flows/form/checkbox.yaml -Pmaestro.device=<seri>`.
+  - Yeni ya da değişen bir sayfa: onun akışı. Birkaç bileşenin paylaştığı bir parça: onların bölümleri
+    (`-Pmaestro.flows=flows/form,flows/date`). Demo'nun kabuğu: `flows/shell`.
+  - Bir sürümden önce ve Compose'un yükseltilmesiyle: bütün takım.
+  - Katlanabilirin akışları, `flows/fold`, açık bir katlanabilirde ve yalnızca istendiklerinde koşar.
+- **Örnekler:** bir örnek ya da köprü değiştiyse `./gradlew :samples:pantrix-analytics:shared:testDebugUnitTest` ve
+  `./gradlew :samples:pantrix-material3:shared:testDebugUnitTest`.
 - **Yapının kodu ve kurallar:** `./gradlew :build-logic:test :tooling:detekt-rules:test`.
 - **Cihazda:** görülen ya da dokunulan bir değişiklik Android emülatöründe denenir.
 
@@ -144,6 +176,7 @@ Bir commit mesajı tek satırdır, `[TYPE][Summary]`, başka hiçbir şey değil
 - **Kökteki dosyalar** (bu dosya, README, değişiklik günlüğü, güvenlik politikası ve davranış kuralları) İngilizcedir,
   her birinin yanında bir Türkçe kopyası vardır (`*.tr.md`); ikisi birlikte değiştirilir.
 - **`docs/`'taki kurgu ve açık maddeler** Türkçedir.
+- **Demo'nun metinleri**, sayfalarının KDoc'u da, Türkçe yazılır; İngilizceleri çeviri dosyalarındadır.
 
 ## Lisans
 

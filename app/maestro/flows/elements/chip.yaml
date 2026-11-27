@@ -1,0 +1,73 @@
+# Chip: every example's card and its code, and a filter chip is chosen and let go of, and the count of filters follows.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "chip"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chipactions"
+      CODE: "CodeBlock_copy_chipactions"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chipfilters"
+      CODE: "CodeBlock_copy_chipfilters"
+# A selectable chip: filters
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Chip_filter_sale"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Chip_filter_stock"
+- tapOn:
+    id: "Chip_filter_sale"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Chip_filter_sale"
+- assertVisible:
+    id: "Text_filters_on"
+    text: ".*2.*"
+- tapOn:
+    id: "Chip_filter_sale"
+- assertVisible:
+    id: "Text_filters_on"
+    text: ".*1.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chiprecipients"
+      CODE: "CodeBlock_copy_chiprecipients"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chipvaluesonly"
+      CODE: "CodeBlock_copy_chipvaluesonly"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chiplonglabelandwidechip"
+      CODE: "CodeBlock_copy_chiplonglabelandwidechip"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chipdisabled"
+      CODE: "CodeBlock_copy_chipdisabled"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chipowncolors"
+      CODE: "CodeBlock_copy_chipowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chipshapeandstyle"
+      CODE: "CodeBlock_copy_chipshapeandstyle"

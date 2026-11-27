@@ -1,0 +1,86 @@
+# Pie Chart: every example's card and its code, and its chart is drawn and named, and a press on a chart reports what it
+# was on.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "pie-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_piechartplain"
+      CODE: "CodeBlock_copy_piechartplain"
+# The shares of a whole
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "PieChart_plain"
+- assertVisible:
+    id: "PieChart_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_piechartring"
+      CODE: "CodeBlock_copy_piechartring"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_piechartlabels"
+      CODE: "CodeBlock_copy_piechartlabels"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_piechartlabelplace"
+      CODE: "CodeBlock_copy_piechartlabelplace"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_piecharthalf"
+      CODE: "CodeBlock_copy_piecharthalf"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_piechartgathered"
+      CODE: "CodeBlock_copy_piechartgathered"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_piechartlegendplace"
+      CODE: "CodeBlock_copy_piechartlegendplace"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_piechartpressed"
+      CODE: "CodeBlock_copy_piechartpressed"
+# Pressing a slice
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_log_piechartpressed"
+- assertVisible:
+    id: "Text_log_piechartpressed"
+    text: ".*(none yet|henüz yok).*"
+- tapOn:
+    id: "PieChart_pressed"
+- assertNotVisible:
+    id: "Text_log_piechartpressed"
+    text: ".*(none yet|henüz yok).*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_piechartchanging"
+      CODE: "CodeBlock_copy_piechartchanging"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_piechartownlook"
+      CODE: "CodeBlock_copy_piechartownlook"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_piechartexported"
+      CODE: "CodeBlock_copy_piechartexported"

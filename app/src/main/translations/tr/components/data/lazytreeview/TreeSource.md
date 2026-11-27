@@ -1,0 +1,16 @@
+# components/data/lazytreeview/TreeSource.kt
+
+> Where a `PantrixLazyTreeView` takes its nodes from as it shows them, for a tree too large to be given as a list: a document of a hundred thousand values, a disk's folders. The tree asks how many nodes stand under each open branch, and for a node only as its row is about to be shown, so that the rows scrolled past are never made.
+Bir `PantrixLazyTreeView`'in düğümlerini gösterirken aldığı yer, bir liste olarak verilemeyecek kadar büyük bir ağaç için: yüz bin değerli bir belge, bir diskin klasörleri. Ağaç her açık dalın altında kaç düğüm durduğunu sorar, bir düğümü de yalnızca satırı görünmek üzereyken ister: kaydırılıp geçilen satırlar hiç kurulmaz.
+
+> A source says the same of a node every time it is asked. What changes, a document edited, a level loaded, is given to the tree as another source, one not equal to this one: `remember(document) { ValuesSource(document) }`. Its nodes' keys are what they are in a tree of nodes, the same in every language and no two alike, and the tree does not walk the whole source to check them. A node's own `TreeNode.children` are not read: what stands under it is the source's, and its `TreeNode.hasChildren` says that it is a branch.
+Bir kaynak her sorulduğunda bir düğüm için aynı şeyi söyler. Değişen, düzenlenen bir belge, yüklenen bir seviye, ağaca başka bir kaynak olarak, buna eşit olmayan biri olarak verilir: `remember(document) { ValuesSource(document) }`. Düğümlerinin anahtarları bir düğüm ağacındakiler gibidir, her dilde aynı ve hiçbiri bir diğeri gibi değil; ağaç onları denetlemek için bütün kaynağı dolaşmaz. Bir düğümün kendi `TreeNode.children`'ı okunmaz: altında duran kaynağındır, `TreeNode.hasChildren`'ı da onun bir dal olduğunu söyler.
+
+> How many nodes stand under `parent`, or at the top where `parent` is null. It is asked of each open branch as the tree lays itself out, and of a closed one for what a screen reader is told of it.
+`parent`'ın altında, `parent` null ise en üstte kaç düğüm durduğu. Ağaç kendini dizerken her açık daldan, ekran okuyucuya söylenecek olan için de kapalı bir daldan sorulur.
+
+> The node at `index` of those under `parent`, or at the top where `parent` is null, counted from 0 and under `childCount`.
+`parent`'ın altındakilerin, `parent` null ise en üsttekilerin `index`'teki düğümü, 0'dan ve `childCount`'un altından sayılarak.
+
+> Where the node of `key` stands among those under `parent`, or at the top where `parent` is null: its index, or -1 where it is none of them. The tree asks it of a key it has not shown yet, a branch opened in `expanded` or a row brought into view by `TreeViewState.scrollToKey`, to find where it stands. By default it walks the nodes under `parent` by `childAt`; a source of many nodes answers it from the key, as a key `$[2048]` says its index.
+`key`'in düğümünün `parent`'ın altındakiler, `parent` null ise en üsttekiler arasında nerede durduğu: sırası, hiçbiri değilse -1. Ağaç bunu henüz göstermediği bir anahtar için, `expanded`'da açılan bir dal ya da `TreeViewState.scrollToKey`'in görünüme getirdiği bir satır için, nerede durduğunu bulmak üzere sorar. Varsayılan olarak `parent`'ın altındaki düğümleri `childAt` ile dolaşır; çok düğümlü bir kaynak bunu anahtardan yanıtlar, `$[2048]` anahtarı sırasını söylediği gibi.

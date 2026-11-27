@@ -1,0 +1,65 @@
+# Skeleton: every example's card and its code, and a skeleton stands where a profile is loading, and the profile takes
+# its place when it comes.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "skeleton"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_skeletonparagraph"
+      CODE: "CodeBlock_copy_skeletonparagraph"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_skeletonowncolors"
+      CODE: "CodeBlock_copy_skeletonowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_skeletonshapes"
+      CODE: "CodeBlock_copy_skeletonshapes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_skeletonlineheight"
+      CODE: "CodeBlock_copy_skeletonlineheight"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_skeletonannouncedonce"
+      CODE: "CodeBlock_copy_skeletonannouncedonce"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_skeletononafill"
+      CODE: "CodeBlock_copy_skeletononafill"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_skeletonuntilcontentarrives"
+      CODE: "CodeBlock_copy_skeletonuntilcontentarrives"
+# Until the content arrives
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_toggle_profile"
+- assertVisible:
+    id: "SkeletonText_profile"
+- assertNotVisible:
+    id: "Text_profile_name"
+- tapOn:
+    id: "Button_toggle_profile"
+- assertNotVisible:
+    id: "SkeletonText_profile"
+- assertVisible:
+    id: "Text_profile_name"
+- tapOn:
+    id: "Button_toggle_profile"
+- assertVisible:
+    id: "SkeletonText_profile"

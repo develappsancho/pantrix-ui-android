@@ -1,0 +1,59 @@
+# Page Scaffold: every example's card and its code, and the tabs of a page's sticky header, inside the page's own scope,
+# go from one view to another.
+appId: ${APP_ID}
+tags:
+  - page
+  - containers
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "page-scaffold"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_pagescaffoldorders"
+      CODE: "CodeBlock_copy_pagescaffoldorders"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_pagescaffoldproducts"
+      CODE: "CodeBlock_copy_pagescaffoldproducts"
+# Tabs under the bar, a list that scrolls itself
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "products.Tabs_stock.Tab_2"
+- assertVisible:
+    id: "products.Tabs_stock.Tab_0"
+    selected: true
+- tapOn:
+    id: "products.Tabs_stock.Tab_2"
+- assertVisible:
+    id: "products.Tabs_stock.Tab_2"
+    selected: true
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_pagescaffoldinbox"
+      CODE: "CodeBlock_copy_pagescaffoldinbox"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_pagescaffoldinshell"
+      CODE: "CodeBlock_copy_pagescaffoldinshell"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_pagescaffoldtitleincontent"
+      CODE: "CodeBlock_copy_pagescaffoldtitleincontent"
+# Inside a shell with a bar of its own the page draws no bar: its title is a heading in its content, with its action
+# beside it.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "PageScaffold_start.Action_open"
+- assertNotVisible:
+    id: "TopBar_start"
+- assertVisible:
+    text: "(Paste anything|Bir şey yapıştırın)"

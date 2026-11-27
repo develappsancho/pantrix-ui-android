@@ -1,0 +1,65 @@
+# Icon Button: every example's card and its code, and a press is counted.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "icon-button"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconbuttonplain"
+      CODE: "CodeBlock_copy_iconbuttonplain"
+# At its plainest
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "IconButton_refresh"
+- tapOn:
+    id: "IconButton_refresh"
+- assertVisible:
+    id: "Text_refreshed"
+    text: ".*1.*"
+- tapOn:
+    id: "IconButton_refresh"
+- assertVisible:
+    id: "Text_refreshed"
+    text: ".*2.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconbuttonvariants"
+      CODE: "CodeBlock_copy_iconbuttonvariants"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconbuttonsizes"
+      CODE: "CodeBlock_copy_iconbuttonsizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconbuttonshapeandstyle"
+      CODE: "CodeBlock_copy_iconbuttonshapeandstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconbuttondisabled"
+      CODE: "CodeBlock_copy_iconbuttondisabled"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconbuttonrolesandowncolors"
+      CODE: "CodeBlock_copy_iconbuttonrolesandowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconbuttonowncontent"
+      CODE: "CodeBlock_copy_iconbuttonowncontent"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconbuttonwithoutadescripti"
+      CODE: "CodeBlock_copy_iconbuttonwithoutadescripti"

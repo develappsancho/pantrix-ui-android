@@ -1,0 +1,55 @@
+# Surface: every example's card and its code.
+appId: ${APP_ID}
+tags:
+  - page
+  - containers
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "surface"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_surfaceplain"
+      CODE: "CodeBlock_copy_surfaceplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_surfaceonarole"
+      CODE: "CodeBlock_copy_surfaceonarole"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_surfaceongrounds"
+      CODE: "CodeBlock_copy_surfaceongrounds"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_surfacegroundonafill"
+      CODE: "CodeBlock_copy_surfacegroundonafill"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_surfacereadcontentcolor"
+      CODE: "CodeBlock_copy_surfacereadcontentcolor"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_surfaceshapes"
+      CODE: "CodeBlock_copy_surfaceshapes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_surfaceborder"
+      CODE: "CodeBlock_copy_surfaceborder"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_surfaceelevation"
+      CODE: "CodeBlock_copy_surfaceelevation"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_surfacebox"
+      CODE: "CodeBlock_copy_surfacebox"

@@ -1,0 +1,20 @@
+# A component's page: its examples and its API are two tabs, and the API tab lists the declarations.
+appId: ${APP_ID}
+tags:
+  - shell
+---
+- launchApp:
+    stopApp: true
+- tapOn:
+    id: "Button_start"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Tabs_page.Tab_api"
+- tapOn:
+    id: "Tabs_page.Tab_api"
+- assertVisible:
+    id: "Tabs_page.Tab_api"
+    selected: true
+- assertVisible:
+    id: "Accordion_api.Header_api_0"

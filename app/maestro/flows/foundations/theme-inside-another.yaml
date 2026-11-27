@@ -1,0 +1,82 @@
+# Nested theme: every example's card and its code, and a press in a theme inside another reaches the outer theme's
+# analytics.
+appId: ${APP_ID}
+tags:
+  - page
+  - foundations
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "theme-inside-another"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_nestedthemeoppositecolors"
+      CODE: "CodeBlock_copy_nestedthemeoppositecolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_nestedthemeevents"
+      CODE: "CodeBlock_copy_nestedthemeevents"
+# Events that go to the outer theme
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_save_in_dark_part"
+- assertVisible:
+    id: "Text_reported"
+    text: ".*0.*"
+- tapOn:
+    id: "Button_save_in_dark_part"
+- assertVisible:
+    id: "Text_reported"
+    text: ".*1.*"
+- assertVisible:
+    id: "Text_last_event"
+    text: ".*Button · click.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_nestedthemedensepart"
+      CODE: "CodeBlock_copy_nestedthemedensepart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_nestedthemeotherlanguage"
+      CODE: "CodeBlock_copy_nestedthemeotherlanguage"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_nestedthemerighttoleft"
+      CODE: "CodeBlock_copy_nestedthemerighttoleft"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_nestedthemeowncolors"
+      CODE: "CodeBlock_copy_nestedthemeowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_nestedthemenolayoutofitsown"
+      CODE: "CodeBlock_copy_nestedthemenolayoutofitsown"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_nestedthemepreset"
+      CODE: "CodeBlock_copy_nestedthemepreset"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_nestedthemechosendark"
+      CODE: "CodeBlock_copy_nestedthemechosendark"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_nestedthemelocals"
+      CODE: "CodeBlock_copy_nestedthemelocals"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_nestedthemepreview"
+      CODE: "CodeBlock_copy_nestedthemepreview"

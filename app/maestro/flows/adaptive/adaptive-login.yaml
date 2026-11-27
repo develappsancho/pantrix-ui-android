@@ -1,0 +1,20 @@
+# Sign-in screen: every example's card and its code.
+appId: ${APP_ID}
+tags:
+  - page
+  - adaptive
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "adaptive-login"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptiveloginscreen"
+      CODE: "CodeBlock_copy_adaptiveloginscreen"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivelogincallsites"
+      CODE: "CodeBlock_copy_adaptivelogincallsites"

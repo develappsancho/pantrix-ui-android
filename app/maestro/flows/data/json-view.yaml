@@ -1,0 +1,104 @@
+# JSON View: every example's card and its code, a line that holds others closes on them and opens again, and a path
+# brings its line into view, selected.
+appId: ${APP_ID}
+tags:
+  - page
+  - data
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "json-view"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_jsonviewresponse"
+      CODE: "CodeBlock_copy_jsonviewresponse"
+# A response
+- runFlow:
+    file: ../../subflows/show_gutter.yaml
+    env:
+      ID: "JsonView_response.Row_/customer"
+- assertVisible:
+    id: "JsonView_response.Row_/customer/name"
+- tapOn:
+    id: "JsonView_response.Row_/customer"
+- assertNotVisible:
+    id: "JsonView_response.Row_/customer/name"
+- tapOn:
+    id: "JsonView_response.Row_/customer"
+- assertVisible:
+    id: "JsonView_response.Row_/customer/name"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_jsonviewdepth"
+      CODE: "CodeBlock_copy_jsonviewdepth"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_jsonviewlongdocument"
+      CODE: "CodeBlock_copy_jsonviewlongdocument"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_jsonviewsearch"
+      CODE: "CodeBlock_copy_jsonviewsearch"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_jsonviewlinenumbers"
+      CODE: "CodeBlock_copy_jsonviewlinenumbers"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_jsonviewcopy"
+      CODE: "CodeBlock_copy_jsonviewcopy"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_jsonviewcontrolled"
+      CODE: "CodeBlock_copy_jsonviewcontrolled"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_jsonviewsearchcontrolled"
+      CODE: "CodeBlock_copy_jsonviewsearchcontrolled"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_jsonviewselection"
+      CODE: "CodeBlock_copy_jsonviewselection"
+# The selected line, and scrolling to it: a path opens the way to its line, brings it into view and selects it.
+- runFlow:
+    file: ../../subflows/show_gutter.yaml
+    env:
+      ID: "Button_json_go_status"
+- tapOn:
+    id: "Button_json_go_status"
+- runFlow:
+    file: ../../subflows/reveal_gutter.yaml
+    env:
+      ID: "JsonView_selected_orders.Row_/36/status"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "JsonView_selected_orders.Row_/36/status"
+- tapOn:
+    id: "Button_json_go_total"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "JsonView_selected_orders.Row_/7/total"
+- assertNotVisible:
+    id: "JsonView_selected_orders.Row_/36/status"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_jsonviewnotjson"
+      CODE: "CodeBlock_copy_jsonviewnotjson"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_jsonviewinacard"
+      CODE: "CodeBlock_copy_jsonviewinacard"

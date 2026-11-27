@@ -1,23 +1,31 @@
 package com.pantrixui.android.demo
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
+import com.pantrixui.android.demo.navigation.DemoLinks
 
 /**
- * The demo's one activity. Its pages come with the library's components (docs/JETPACK_COMPOSE_LIBRARY.md, 9); until
- * the first of them, it opens an empty window, drawn edge to edge.
+ * Örnek uygulamanın tek etkinliği: kenardan kenara çizilen bir pencerede [App].
+ *
+ * Bir sayfanın bağlantısı, `pantrixui-android://page/<anahtar>`, etkinliği açar ya da açık olana gelir
+ * ([DemoLinks]): uygulama o sayfayı gösterir. Etkinlik tektir (`singleTask`): ikinci bir bağlantı yeni bir etkinlik
+ * kurmaz, [onNewIntent] ile açık olana gelir. Ekran dönünce ya da pencere boyu değişince etkinlik yeniden kurulmaz
+ * (manifestteki `configChanges`): Compose yeni boyutla yeniden çizer ve sayfaların durumu yerinde kalır.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            Box(Modifier.fillMaxSize())
-        }
+        // Kaydedilmiş bir durumdan dönen etkinlik, onu açan bağlantının sayfasını yığınıyla birlikte zaten taşır.
+        if (savedInstanceState == null) intent.dataString?.let(DemoLinks::open)
+        setContent { App() }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.dataString?.let(DemoLinks::open)
     }
 }

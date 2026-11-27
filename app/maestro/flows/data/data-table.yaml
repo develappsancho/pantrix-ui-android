@@ -1,0 +1,134 @@
+# Data Table: every example's card and its code, and a press on a column's header sorts the table by that column, and a
+# second press turns the order round.
+appId: ${APP_ID}
+tags:
+  - page
+  - data
+  - smoke
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "data-table"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatableplain"
+      CODE: "CodeBlock_copy_datatableplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatableselectedcell"
+      CODE: "CodeBlock_copy_datatableselectedcell"
+# The chosen cell: a press on a row moves it there.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "DataTable_cell.Row_1041"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "DataTable_cell.Cell_1043/total"
+- tapOn:
+    id: "DataTable_cell.Row_1041"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "DataTable_cell.Cell_1041/total"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatablesorted"
+      CODE: "CodeBlock_copy_datatablesorted"
+# Sorting by a press on a header
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "DataTable_sorted.Header_customer"
+- tapOn:
+    id: "DataTable_sorted.Header_customer"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_log_datatablesorted"
+- assertVisible:
+    id: "Text_log_datatablesorted"
+    text: ".*customer ↑.*"
+- runFlow:
+    file: ../../subflows/show_up.yaml
+    env:
+      ID: "DataTable_sorted.Header_customer"
+- tapOn:
+    id: "DataTable_sorted.Header_customer"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_log_datatablesorted"
+- assertVisible:
+    id: "Text_log_datatablesorted"
+    text: ".*customer ↓.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatableselected"
+      CODE: "CodeBlock_copy_datatableselected"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatableexpandable"
+      CODE: "CodeBlock_copy_datatableexpandable"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatablepinned"
+      CODE: "CodeBlock_copy_datatablepinned"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatablepaged"
+      CODE: "CodeBlock_copy_datatablepaged"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatableempty"
+      CODE: "CodeBlock_copy_datatableempty"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatablevariants"
+      CODE: "CodeBlock_copy_datatablevariants"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatableaslist"
+      CODE: "CodeBlock_copy_datatableaslist"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatabletones"
+      CODE: "CodeBlock_copy_datatabletones"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatablecolumnschosen"
+      CODE: "CodeBlock_copy_datatablecolumnschosen"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatableownstyle"
+      CODE: "CodeBlock_copy_datatableownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatableprojects"
+      CODE: "CodeBlock_copy_datatableprojects"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatablecrashgroups"
+      CODE: "CodeBlock_copy_datatablecrashgroups"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatablerequests"
+      CODE: "CodeBlock_copy_datatablerequests"

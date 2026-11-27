@@ -1,0 +1,82 @@
+# Switch Button: every example's card and its code, and a switch is turned off and on.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "switch-button"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_switchbuttonlabelled"
+      CODE: "CodeBlock_copy_switchbuttonlabelled"
+# Label and supporting text
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SwitchButton_notifications"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SwitchButton_notifications"
+- tapOn:
+    id: "SwitchButton_notifications"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "SwitchButton_notifications"
+- tapOn:
+    id: "SwitchButton_notifications"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SwitchButton_notifications"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_switchbuttonwithoutalabel"
+      CODE: "CodeBlock_copy_switchbuttonwithoutalabel"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_switchbuttonerror"
+      CODE: "CodeBlock_copy_switchbuttonerror"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_switchbuttoninaform"
+      CODE: "CodeBlock_copy_switchbuttoninaform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_switchbuttondisabledandread"
+      CODE: "CodeBlock_copy_switchbuttondisabledandread"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_switchbuttonowncolors"
+      CODE: "CodeBlock_copy_switchbuttonowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_switchbuttonownstyle"
+      CODE: "CodeBlock_copy_switchbuttonownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_switchbuttonattheend"
+      CODE: "CodeBlock_copy_switchbuttonattheend"
+# The switch at the end
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SwitchButton_saver_end"
+- tapOn:
+    id: "SwitchButton_saver_end"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SwitchButton_saver_end"

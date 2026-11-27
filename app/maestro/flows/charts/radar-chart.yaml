@@ -1,0 +1,61 @@
+# Radar Chart: every example's card and its code, and its chart is drawn and named, and a press on a chart reports what
+# it was on.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "radar-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radarchartplain"
+      CODE: "CodeBlock_copy_radarchartplain"
+# Two webs
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "RadarChart_plain"
+- assertVisible:
+    id: "RadarChart_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radarcharttarget"
+      CODE: "CodeBlock_copy_radarcharttarget"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radarchartapart"
+      CODE: "CodeBlock_copy_radarchartapart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radarchartfills"
+      CODE: "CodeBlock_copy_radarchartfills"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radarchartpressed"
+      CODE: "CodeBlock_copy_radarchartpressed"
+# Pressing a value
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_log_radarchartpressed"
+- assertVisible:
+    id: "Text_log_radarchartpressed"
+    text: ".*(none yet|henüz yok).*"
+- tapOn:
+    id: "RadarChart_pressed"
+- assertNotVisible:
+    id: "Text_log_radarchartpressed"
+    text: ".*(none yet|henüz yok).*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radarchartexported"
+      CODE: "CodeBlock_copy_radarchartexported"

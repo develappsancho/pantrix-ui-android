@@ -60,6 +60,11 @@ gradlePlugin {
             implementationClass = "com.pantrixui.android.plugins.AndroidComposePlugin"
         }
 
+        register("pantrixAndroidSample") {
+            id = "pantrix.android.sample"
+            implementationClass = "com.pantrixui.android.plugins.AndroidSampleLibraryPlugin"
+        }
+
         register("pantrixAndroidApp") {
             id = "pantrix.android.app"
             implementationClass = "com.pantrixui.android.plugins.AndroidAppPlugin"
@@ -73,6 +78,16 @@ gradlePlugin {
         register("pantrixDemoDetekt") {
             id = "pantrix.demo.detekt"
             implementationClass = "com.pantrixui.android.plugins.quality.DemoDetektSetupPlugin"
+        }
+
+        register("pantrixDemoCatalog") {
+            id = "pantrix.demo.catalog"
+            implementationClass = "com.pantrixui.android.plugins.democatalog.DemoCatalogPlugin"
+        }
+
+        register("pantrixDemoMaestro") {
+            id = "pantrix.demo.maestro"
+            implementationClass = "com.pantrixui.android.plugins.maestro.MaestroPlugin"
         }
 
         register("pantrixLint") {

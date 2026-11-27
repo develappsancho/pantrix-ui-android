@@ -1,0 +1,52 @@
+# Gauge: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "gauge"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_gaugeplain"
+      CODE: "CodeBlock_copy_gaugeplain"
+# A value on a scale
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Gauge_plain"
+- assertVisible:
+    id: "Gauge_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_gaugesegments"
+      CODE: "CodeBlock_copy_gaugesegments"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_gaugeneedle"
+      CODE: "CodeBlock_copy_gaugeneedle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_gaugebelowzero"
+      CODE: "CodeBlock_copy_gaugebelowzero"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_gaugeowncenter"
+      CODE: "CodeBlock_copy_gaugeowncenter"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_gaugeownlook"
+      CODE: "CodeBlock_copy_gaugeownlook"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_gaugeexported"
+      CODE: "CodeBlock_copy_gaugeexported"

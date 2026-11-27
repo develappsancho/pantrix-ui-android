@@ -1,0 +1,24 @@
+# The shell on a foldable's open screen: the sections are in a rail at the start, not in a bar at the foot, and each
+# opens from there.
+appId: ${APP_ID}
+tags:
+  - fold
+---
+- launchApp:
+    stopApp: true
+- assertVisible:
+    id: "Sidebar_demo"
+- assertNotVisible:
+    id: "NavigationBar_demo"
+- tapOn:
+    id: "Sidebar_demo.Item_settings"
+- assertVisible:
+    id: "SegmentButton_language"
+- tapOn:
+    id: "Sidebar_demo.Item_components"
+- assertVisible:
+    id: "TextField_search"
+- tapOn:
+    id: "Sidebar_demo.Item_overview"
+- assertVisible:
+    id: "Button_browse"

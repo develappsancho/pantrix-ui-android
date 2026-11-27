@@ -1,0 +1,48 @@
+# Date Filled Text Field: every example's card and its code, and a date written into it from outside is shown in it.
+appId: ${APP_ID}
+tags:
+  - page
+  - date
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "date-filled-text-field"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datefilledtextfieldbirthday"
+      CODE: "CodeBlock_copy_datefilledtextfieldbirthday"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datefilledtextfielddialog"
+      CODE: "CodeBlock_copy_datefilledtextfielddialog"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datefilledtextfielderrorand"
+      CODE: "CodeBlock_copy_datefilledtextfielderrorand"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datefilledtextfieldform"
+      CODE: "CodeBlock_copy_datefilledtextfieldform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datefilledtextfieldonastate"
+      CODE: "CodeBlock_copy_datefilledtextfieldonastate"
+# On a state
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_write_today"
+- assertNotVisible:
+    id: "DateFilledTextField_report_day"
+    text: ".*[0-9]{4}.*"
+- tapOn:
+    id: "Button_write_today"
+- assertVisible:
+    id: "DateFilledTextField_report_day"
+    text: ".*[0-9]{4}.*"

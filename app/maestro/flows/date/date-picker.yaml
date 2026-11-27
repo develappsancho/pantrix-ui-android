@@ -1,0 +1,69 @@
+# Date Picker: every example's card and its code, and a date picker in a dialog takes a day, and the dialog's accept is
+# pressed only once a day is chosen.
+appId: ${APP_ID}
+tags:
+  - page
+  - date
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "date-picker"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datepickerinpopover"
+      CODE: "CodeBlock_copy_datepickerinpopover"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datepickerweekdayrange"
+      CODE: "CodeBlock_copy_datepickerweekdayrange"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datepickerindialog"
+      CODE: "CodeBlock_copy_datepickerindialog"
+# Limited days in a dialog
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_appointment"
+- tapOn:
+    id: "Button_appointment"
+- assertVisible:
+    id: "Dialog_appointment"
+- assertVisible:
+    id: "Button_accept"
+    enabled: false
+# The first day that can be chosen: today, as the dialog takes no day before it.
+- tapOn:
+    id: "DatePicker_appointment.Day_.*"
+    enabled: true
+- assertVisible:
+    id: "Button_accept"
+    enabled: true
+- tapOn:
+    id: "Button_accept"
+- assertNotVisible:
+    id: "Dialog_appointment"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datepickerinsheet"
+      CODE: "CodeBlock_copy_datepickerinsheet"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datepickeranothertoday"
+      CODE: "CodeBlock_copy_datepickeranothertoday"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datepickerscreenclock"
+      CODE: "CodeBlock_copy_datepickerscreenclock"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datepickercolorsanddisabled"
+      CODE: "CodeBlock_copy_datepickercolorsanddisabled"

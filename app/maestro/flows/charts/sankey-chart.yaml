@@ -1,0 +1,47 @@
+# Sankey Chart: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "sankey-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sankeychartplain"
+      CODE: "CodeBlock_copy_sankeychartplain"
+# Where visitors come from and where they go
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Sankey_plain"
+- assertVisible:
+    id: "Sankey_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sankeychartbudget"
+      CODE: "CodeBlock_copy_sankeychartbudget"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sankeychartpress"
+      CODE: "CodeBlock_copy_sankeychartpress"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sankeychartalign"
+      CODE: "CodeBlock_copy_sankeychartalign"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sankeychartownsizes"
+      CODE: "CodeBlock_copy_sankeychartownsizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sankeychartexported"
+      CODE: "CodeBlock_copy_sankeychartexported"

@@ -1,0 +1,89 @@
+# Button Group: every example's card and its code, and a stepper's buttons count up and down, and its minus is disabled
+# at one.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "button-group"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongrouptoolbar"
+      CODE: "CodeBlock_copy_buttongrouptoolbar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongroupstepper"
+      CODE: "CodeBlock_copy_buttongroupstepper"
+# A stepper of icons alone
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "ButtonGroup_stepper.IconButton_plus"
+- assertVisible:
+    id: "ButtonGroup_stepper.IconButton_minus"
+    enabled: false
+- tapOn:
+    id: "ButtonGroup_stepper.IconButton_plus"
+- assertVisible:
+    id: "Text_stepper_count"
+    text: ".*2.*"
+- tapOn:
+    id: "ButtonGroup_stepper.IconButton_minus"
+- assertVisible:
+    id: "Text_stepper_count"
+    text: ".*1.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongroupdescribedlabels"
+      CODE: "CodeBlock_copy_buttongroupdescribedlabels"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongroupvariants"
+      CODE: "CodeBlock_copy_buttongroupvariants"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongroupsizes"
+      CODE: "CodeBlock_copy_buttongroupsizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongroupcolumn"
+      CODE: "CodeBlock_copy_buttongroupcolumn"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongroupapartandequal"
+      CODE: "CodeBlock_copy_buttongroupapartandequal"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongroupnarrowroom"
+      CODE: "CodeBlock_copy_buttongroupnarrowroom"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongrouprolecolors"
+      CODE: "CodeBlock_copy_buttongrouprolecolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongroupowncolors"
+      CODE: "CodeBlock_copy_buttongroupowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongroupshapeandstyle"
+      CODE: "CodeBlock_copy_buttongroupshapeandstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttongroupdisabled"
+      CODE: "CodeBlock_copy_buttongroupdisabled"

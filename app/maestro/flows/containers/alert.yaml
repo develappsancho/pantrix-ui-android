@@ -1,0 +1,70 @@
+# Alert: every example's card and its code, and an alert's action puts it away and a button brings it back.
+appId: ${APP_ID}
+tags:
+  - page
+  - containers
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "alert"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_alertplain"
+      CODE: "CodeBlock_copy_alertplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_alerttones"
+      CODE: "CodeBlock_copy_alerttones"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_alertvariants"
+      CODE: "CodeBlock_copy_alertvariants"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_alerticons"
+      CODE: "CodeBlock_copy_alerticons"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_alertactionanddismiss"
+      CODE: "CodeBlock_copy_alertactionanddismiss"
+# Action and dismissal
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_storage_later"
+- assertVisible:
+    id: "Alert_storage"
+- tapOn:
+    id: "Button_storage_later"
+- assertNotVisible:
+    id: "Alert_storage"
+- tapOn:
+    id: "Button_storage_again"
+- assertVisible:
+    id: "Alert_storage"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_alertformerror"
+      CODE: "CodeBlock_copy_alertformerror"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_alertwithalink"
+      CODE: "CodeBlock_copy_alertwithalink"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_alertowncolors"
+      CODE: "CodeBlock_copy_alertowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_alertownstyle"
+      CODE: "CodeBlock_copy_alertownstyle"

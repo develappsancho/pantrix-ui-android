@@ -1,0 +1,10 @@
+# show.yaml before an example's own controls are pressed: the page is let come to rest after its scroll first, so that
+# a press lands where the control stands. A switch of the card has its own retry instead.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: show.yaml
+    env:
+      ID: "${ID}"
+- waitForAnimationToEnd:
+    timeout: 2000

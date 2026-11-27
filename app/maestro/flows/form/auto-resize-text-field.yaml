@@ -1,0 +1,76 @@
+# Auto Resize Text Field: every example's card and its code, and what is typed is in the field.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "auto-resize-text-field"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autoresizetextfieldplain"
+      CODE: "CodeBlock_copy_autoresizetextfieldplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autoresizetextfieldamount"
+      CODE: "CodeBlock_copy_autoresizetextfieldamount"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autoresizetextfieldsmallest"
+      CODE: "CodeBlock_copy_autoresizetextfieldsmallest"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autoresizetextfieldcardnumb"
+      CODE: "CodeBlock_copy_autoresizetextfieldcardnumb"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autoresizetextfieldibanform"
+      CODE: "CodeBlock_copy_autoresizetextfieldibanform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autoresizetextfieldcouriern"
+      CODE: "CodeBlock_copy_autoresizetextfieldcouriern"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autoresizetextfieldcardmess"
+      CODE: "CodeBlock_copy_autoresizetextfieldcardmess"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autoresizetextfieldsupporti"
+      CODE: "CodeBlock_copy_autoresizetextfieldsupporti"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autoresizetextfieldreadonly"
+      CODE: "CodeBlock_copy_autoresizetextfieldreadonly"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autoresizetextfieldowncolor"
+      CODE: "CodeBlock_copy_autoresizetextfieldowncolor"
+# Last, as typing leaves the keyboard up over the page.
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "auto-resize-text-field"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "AutoResizeTextField_plain_address"
+# Typed into: AutoResizeTextFieldPlain
+- tapOn:
+    id: "AutoResizeTextField_plain_address"
+- inputText: "Ada 42"
+- assertVisible:
+    id: "AutoResizeTextField_plain_address"
+    text: ".*Ada 42.*"

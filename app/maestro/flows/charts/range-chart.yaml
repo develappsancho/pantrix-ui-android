@@ -1,0 +1,57 @@
+# Range Chart: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "range-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_rangechartplain"
+      CODE: "CodeBlock_copy_rangechartplain"
+# The lowest and the highest of the day
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Chart_plain"
+- assertVisible:
+    id: "Chart_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_rangechartkinds"
+      CODE: "CodeBlock_copy_rangechartkinds"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_rangechartlabels"
+      CODE: "CodeBlock_copy_rangechartlabels"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_rangecharthorizontal"
+      CODE: "CodeBlock_copy_rangecharthorizontal"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_rangechartlook"
+      CODE: "CodeBlock_copy_rangechartlook"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_rangechartwithline"
+      CODE: "CodeBlock_copy_rangechartwithline"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_rangechartpress"
+      CODE: "CodeBlock_copy_rangechartpress"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_rangechartmissing"
+      CODE: "CodeBlock_copy_rangechartmissing"

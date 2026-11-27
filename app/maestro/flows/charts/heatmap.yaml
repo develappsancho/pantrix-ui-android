@@ -1,0 +1,56 @@
+# Heatmap: every example's card and its code, and its chart is drawn and named, and a press on a chart reports what it
+# was on.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "heatmap"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_heatmapplain"
+      CODE: "CodeBlock_copy_heatmapplain"
+# A week by the hour
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Heatmap_plain"
+- assertVisible:
+    id: "Heatmap_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_heatmapsteps"
+      CODE: "CodeBlock_copy_heatmapsteps"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_heatmaptwocolours"
+      CODE: "CodeBlock_copy_heatmaptwocolours"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_heatmappressed"
+      CODE: "CodeBlock_copy_heatmappressed"
+# Pressing a cell
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_log_heatmappressed"
+- assertVisible:
+    id: "Text_log_heatmappressed"
+    text: ".*(none yet|henüz yok).*"
+- tapOn:
+    id: "Heatmap_pressed"
+- assertNotVisible:
+    id: "Text_log_heatmappressed"
+    text: ".*(none yet|henüz yok).*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_heatmapexported"
+      CODE: "CodeBlock_copy_heatmapexported"

@@ -1,0 +1,7 @@
+# Asserts that the control tagged ID is chosen, or on: a radio button, a segment, a checkbox, a switch, a chip. Android
+# tells a chosen control as checked.
+appId: ${APP_ID}
+---
+- assertVisible:
+    id: ${ID}
+    checked: true

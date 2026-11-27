@@ -1,0 +1,76 @@
+# Text Area: every example's card and its code, and what is typed is in the area.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "text-area"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textareacomment"
+      CODE: "CodeBlock_copy_textareacomment"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textareafixedheight"
+      CODE: "CodeBlock_copy_textareafixedheight"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textareasoftlimit"
+      CODE: "CodeBlock_copy_textareasoftlimit"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textareablockedlimit"
+      CODE: "CodeBlock_copy_textareablockedlimit"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textareasubmit"
+      CODE: "CodeBlock_copy_textareasubmit"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textareaform"
+      CODE: "CodeBlock_copy_textareaform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textareadisabledandreadonly"
+      CODE: "CodeBlock_copy_textareadisabledandreadonly"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textareaowncolorsandstyle"
+      CODE: "CodeBlock_copy_textareaowncolorsandstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textarearighttoleft"
+      CODE: "CodeBlock_copy_textarearighttoleft"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textareatapoutside"
+      CODE: "CodeBlock_copy_textareatapoutside"
+# Last, as typing leaves the keyboard up over the page.
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "text-area"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "TextArea_comment"
+# Typed into: TextAreaComment
+- tapOn:
+    id: "TextArea_comment"
+- inputText: "Ada 42"
+- assertVisible:
+    id: "TextArea_comment"
+    text: ".*Ada 42.*"

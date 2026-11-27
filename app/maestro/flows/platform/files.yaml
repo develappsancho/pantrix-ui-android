@@ -1,0 +1,53 @@
+# Files: every example's card and its code, and the button that picks a file is there.
+appId: ${APP_ID}
+tags:
+  - page
+  - platform
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "files"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filespick"
+      CODE: "CodeBlock_copy_filespick"
+# Having a file chosen
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_pick_pdf"
+- assertVisible:
+    id: "Button_pick_pdf"
+    enabled: true
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filesdrop"
+      CODE: "CodeBlock_copy_filesdrop"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filesgivenpicker"
+      CODE: "CodeBlock_copy_filesgivenpicker"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filessave"
+      CODE: "CodeBlock_copy_filessave"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filesgivensaver"
+      CODE: "CodeBlock_copy_filesgivensaver"
+# A screen with a sample saver: the saver given says the report was saved, and no window opens
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_save_report"
+- tapOn:
+    id: "Button_save_report"
+- assertVisible:
+    id: "Text_report_result"
+    text: "(Saved|Kaydedildi)"

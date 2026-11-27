@@ -1,0 +1,66 @@
+# Navigation Rail: every example's card and its code, and a destination is chosen in place of the one that was.
+appId: ${APP_ID}
+tags:
+  - page
+  - navigation
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "navigation-rail"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationrailthreedestinat"
+      CODE: "CodeBlock_copy_navigationrailthreedestinat"
+# Three destinations
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "NavigationRail_plain.Item_search"
+- assertVisible:
+    id: "NavigationRail_plain.Item_files"
+    selected: true
+- tapOn:
+    id: "NavigationRail_plain.Item_search"
+- assertVisible:
+    id: "NavigationRail_plain.Item_search"
+    selected: true
+- assertVisible:
+    id: "NavigationRail_plain.Item_files"
+    selected: false
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationrailheader"
+      CODE: "CodeBlock_copy_navigationrailheader"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationrailscrolls"
+      CODE: "CodeBlock_copy_navigationrailscrolls"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationrailtint"
+      CODE: "CodeBlock_copy_navigationrailtint"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationrailstyles"
+      CODE: "CodeBlock_copy_navigationrailstyles"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationrailonarole"
+      CODE: "CodeBlock_copy_navigationrailonarole"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationrailowncolors"
+      CODE: "CodeBlock_copy_navigationrailowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationrailinsets"
+      CODE: "CodeBlock_copy_navigationrailinsets"

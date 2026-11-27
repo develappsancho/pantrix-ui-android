@@ -1,0 +1,49 @@
+# Building blocks: every example's card and its code, and a layer of the app's own opens over the page, its button found
+# by its tag in a window of its own, and closes.
+appId: ${APP_ID}
+tags:
+  - page
+  - platform
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "building-blocks"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buildingblocksownlayer"
+      CODE: "CodeBlock_copy_buildingblocksownlayer"
+# Your own layer
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_open_layer"
+- tapOn:
+    id: "Button_open_layer"
+- assertVisible:
+    id: "Button_close_layer"
+- tapOn:
+    id: "Button_close_layer"
+- assertNotVisible:
+    id: "Button_close_layer"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buildingblockstransient"
+      CODE: "CodeBlock_copy_buildingblockstransient"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buildingblockspressandmodif"
+      CODE: "CodeBlock_copy_buildingblockspressandmodif"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buildingblocksscrollcolumn"
+      CODE: "CodeBlock_copy_buildingblocksscrollcolumn"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buildingblocksscrolllist"
+      CODE: "CodeBlock_copy_buildingblocksscrolllist"

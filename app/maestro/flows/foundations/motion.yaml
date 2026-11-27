@@ -1,0 +1,37 @@
+# Motion: every example's card and its code, and motion is reduced for a part of the screen and let be again.
+appId: ${APP_ID}
+tags:
+  - page
+  - foundations
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "motion"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_motiondurationsandeasings"
+      CODE: "CodeBlock_copy_motiondurationsandeasings"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_motionreduced"
+      CODE: "CodeBlock_copy_motionreduced"
+# Less motion
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SwitchButton_reduce_motion"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "SwitchButton_reduce_motion"
+- tapOn:
+    id: "SwitchButton_reduce_motion"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SwitchButton_reduce_motion"
+- tapOn:
+    id: "SwitchButton_reduce_motion"

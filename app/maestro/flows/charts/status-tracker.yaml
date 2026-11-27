@@ -1,0 +1,51 @@
+# Status Tracker: every example's card and its code, and its chart is drawn and named, and a press on a chart reports
+# what it was on.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "status-tracker"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_statustrackerplain"
+      CODE: "CodeBlock_copy_statustrackerplain"
+# The days of a service
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "StatusTracker_plain"
+- assertVisible:
+    id: "StatusTracker_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_statustrackerpressed"
+      CODE: "CodeBlock_copy_statustrackerpressed"
+# Pressing a block
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_log_statustrackerpressed"
+- assertVisible:
+    id: "Text_log_statustrackerpressed"
+    text: ".*(none yet|henüz yok).*"
+- tapOn:
+    id: "StatusTracker_pressed"
+- assertNotVisible:
+    id: "Text_log_statustrackerpressed"
+    text: ".*(none yet|henüz yok).*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_statustrackerownlook"
+      CODE: "CodeBlock_copy_statustrackerownlook"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_statustrackerexported"
+      CODE: "CodeBlock_copy_statustrackerexported"

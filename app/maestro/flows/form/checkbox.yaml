@@ -1,0 +1,108 @@
+# Checkbox: every example's card and its code, and a checkbox is turned off and on, and a select-all box turns on every
+# box under it.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+  - smoke
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "checkbox"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_checkboxlabelled"
+      CODE: "CodeBlock_copy_checkboxlabelled"
+# Label and supporting text
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Checkbox_newsletter"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Checkbox_newsletter"
+- tapOn:
+    id: "Checkbox_newsletter"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "Checkbox_newsletter"
+- tapOn:
+    id: "Checkbox_newsletter"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Checkbox_newsletter"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_checkboxselectall"
+      CODE: "CodeBlock_copy_checkboxselectall"
+# Three states: select all
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Checkbox_all_notifications"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "Checkbox_notification_1"
+- tapOn:
+    id: "Checkbox_all_notifications"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Checkbox_notification_1"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Checkbox_notification_2"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_checkboxerror"
+      CODE: "CodeBlock_copy_checkboxerror"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_checkboxinaform"
+      CODE: "CodeBlock_copy_checkboxinaform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_checkboxdisabledandreadonly"
+      CODE: "CodeBlock_copy_checkboxdisabledandreadonly"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_checkboxwithoutalabel"
+      CODE: "CodeBlock_copy_checkboxwithoutalabel"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_checkboxowncolors"
+      CODE: "CodeBlock_copy_checkboxowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_checkboxownstyle"
+      CODE: "CodeBlock_copy_checkboxownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_checkboxattheend"
+      CODE: "CodeBlock_copy_checkboxattheend"
+# The box at the end
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Checkbox_contacts_end"
+- tapOn:
+    id: "Checkbox_contacts_end"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Checkbox_contacts_end"

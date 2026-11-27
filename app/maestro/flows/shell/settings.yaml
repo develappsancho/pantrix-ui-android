@@ -1,0 +1,34 @@
+# The settings: a tag stays what it is in another language, and the theme's diagnostics, which the demo has on, can be
+# turned off and on again. The flow ends in English with the diagnostics on, as the demo opens on a device in English.
+appId: ${APP_ID}
+tags:
+  - shell
+---
+- launchApp:
+    stopApp: true
+- runFlow:
+    file: ../../subflows/open_section.yaml
+    env:
+      SECTION: settings
+- tapOn:
+    id: "SegmentButton_language.Segment_turkish"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_language.Segment_turkish"
+- tapOn:
+    id: "SegmentButton_language.Segment_english"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_language.Segment_english"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SwitchButton_diagnostics"
+- tapOn:
+    id: "SwitchButton_diagnostics"
+- tapOn:
+    id: "SwitchButton_diagnostics"
+- assertVisible:
+    id: "SwitchButton_diagnostics"

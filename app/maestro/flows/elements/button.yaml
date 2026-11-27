@@ -1,0 +1,78 @@
+# Button: every example's card and its code, and a button with content of its own counts each press, and a disabled one
+# is told as disabled.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+  - smoke
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "button"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttonvariants"
+      CODE: "CodeBlock_copy_buttonvariants"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttonsizes"
+      CODE: "CodeBlock_copy_buttonsizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttonicons"
+      CODE: "CodeBlock_copy_buttonicons"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttonloadinganddisabled"
+      CODE: "CodeBlock_copy_buttonloadinganddisabled"
+# Loading and disabled
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_disabled"
+- assertVisible:
+    id: "Button_disabled"
+    enabled: false
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttonfullwidth"
+      CODE: "CodeBlock_copy_buttonfullwidth"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttonrolesandowncolors"
+      CODE: "CodeBlock_copy_buttonrolesandowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttonshapeandstyle"
+      CODE: "CodeBlock_copy_buttonshapeandstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttonowncontent"
+      CODE: "CodeBlock_copy_buttonowncontent"
+# Content of its own
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_like"
+- assertVisible:
+    id: "Button_like"
+    text: ".*12.*"
+- tapOn:
+    id: "Button_like"
+- assertVisible:
+    id: "Button_like"
+    text: ".*13.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_buttonsubmitsaform"
+      CODE: "CodeBlock_copy_buttonsubmitsaform"

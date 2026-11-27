@@ -1,0 +1,85 @@
+# Radio Button: every example's card and its code, and an option of a group is chosen in place of the one that was.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "radio-button"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radiobuttongroupofoptions"
+      CODE: "CodeBlock_copy_radiobuttongroupofoptions"
+# A group and its options
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "RadioGroup_delivery.RadioButton_express"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "RadioGroup_delivery.RadioButton_standard"
+- tapOn:
+    id: "RadioGroup_delivery.RadioButton_express"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "RadioGroup_delivery.RadioButton_express"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "RadioGroup_delivery.RadioButton_standard"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radiobuttonsidebyside"
+      CODE: "CodeBlock_copy_radiobuttonsidebyside"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radiobuttoninaform"
+      CODE: "CodeBlock_copy_radiobuttoninaform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radiobuttonerror"
+      CODE: "CodeBlock_copy_radiobuttonerror"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radiobuttondisabledandreado"
+      CODE: "CodeBlock_copy_radiobuttondisabledandreado"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radiobuttonincards"
+      CODE: "CodeBlock_copy_radiobuttonincards"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radiobuttonowncolors"
+      CODE: "CodeBlock_copy_radiobuttonowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radiobuttonownstyle"
+      CODE: "CodeBlock_copy_radiobuttonownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radiobuttonattheend"
+      CODE: "CodeBlock_copy_radiobuttonattheend"
+# The rings at the end
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "RadioGroup_delivery_end.RadioButton_express"
+- tapOn:
+    id: "RadioGroup_delivery_end.RadioButton_express"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "RadioGroup_delivery_end.RadioButton_express"

@@ -1,0 +1,20 @@
+# Accessibility: every example's card and its code.
+appId: ${APP_ID}
+tags:
+  - page
+  - platform
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "accessibility"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_accessibilityowncontrol"
+      CODE: "CodeBlock_copy_accessibilityowncontrol"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_accessibilityviewconfigurat"
+      CODE: "CodeBlock_copy_accessibilityviewconfigurat"

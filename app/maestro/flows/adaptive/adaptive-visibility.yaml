@@ -1,0 +1,64 @@
+# Show and hide: every example's card and its code, what a narrow window shows is there and what an expanded one shows
+# is not, and what is for Android 13 is there.
+appId: ${APP_ID}
+tags:
+  - page
+  - adaptive
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "adaptive-visibility"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivevisibilitybywindow"
+      CODE: "CodeBlock_copy_adaptivevisibilitybywindow"
+# By window
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_narrow_only"
+- assertVisible:
+    id: "Text_narrow_only"
+- assertNotVisible:
+    id: "Text_from_expanded"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivevisibilitybyversion"
+      CODE: "CodeBlock_copy_adaptivevisibilitybyversion"
+# By the Android version: the flows run on Android 13 or newer, where the app asks for the permission to notify.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_version"
+- assertVisible:
+    id: "Text_from_android_13"
+- assertNotVisible:
+    id: "Text_before_android_13"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivevisibilitybykeyboar"
+      CODE: "CodeBlock_copy_adaptivevisibilitybykeyboar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivevisibilitysamecompo"
+      CODE: "CodeBlock_copy_adaptivevisibilitysamecompo"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivevisibilitystate"
+      CODE: "CodeBlock_copy_adaptivevisibilitystate"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivevisibilitymovedcont"
+      CODE: "CodeBlock_copy_adaptivevisibilitymovedcont"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivevisibilityownwindow"
+      CODE: "CodeBlock_copy_adaptivevisibilityownwindow"

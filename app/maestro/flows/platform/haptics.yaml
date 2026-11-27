@@ -1,0 +1,37 @@
+# Haptics: every example's card and its code, and the controls that tap the device as they change are turned.
+appId: ${APP_ID}
+tags:
+  - page
+  - platform
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "haptics"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_hapticsofcomponents"
+      CODE: "CodeBlock_copy_hapticsofcomponents"
+# The components' haptics
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Checkbox_haptic_agree"
+- tapOn:
+    id: "Checkbox_haptic_agree"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Checkbox_haptic_agree"
+- tapOn:
+    id: "Checkbox_haptic_agree"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "Checkbox_haptic_agree"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_hapticsoftheapp"
+      CODE: "CodeBlock_copy_hapticsoftheapp"

@@ -1,0 +1,37 @@
+# Keycaps: every example's card and its code, and a command's shortcut read as one, as Android writes it: Ctrl+K.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "keycaps"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_keycapscommands"
+      CODE: "CodeBlock_copy_keycapscommands"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Keycaps_palette"
+- assertVisible:
+    id: "Keycaps_palette"
+    text: ".*Ctrl\\+K.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_keycapsorder"
+      CODE: "CodeBlock_copy_keycapsorder"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_keycapsinasentence"
+      CODE: "CodeBlock_copy_keycapsinasentence"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_keycapsownlook"
+      CODE: "CodeBlock_copy_keycapsownlook"

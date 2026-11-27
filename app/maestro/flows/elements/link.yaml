@@ -1,0 +1,65 @@
+# Link: every example's card and its code, and a link's press reaches the analytics with its tag.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "link"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linkrunsanaction"
+      CODE: "CodeBlock_copy_linkrunsanaction"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linkopensanaddress"
+      CODE: "CodeBlock_copy_linkopensanaddress"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linkowncolor"
+      CODE: "CodeBlock_copy_linkowncolor"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linkonafill"
+      CODE: "CodeBlock_copy_linkonafill"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linktextstyle"
+      CODE: "CodeBlock_copy_linktextstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linkrowoflinks"
+      CODE: "CodeBlock_copy_linkrowoflinks"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linktouchtarget"
+      CODE: "CodeBlock_copy_linktouchtarget"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linkdisabled"
+      CODE: "CodeBlock_copy_linkdisabled"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linkreportsitsclick"
+      CODE: "CodeBlock_copy_linkreportsitsclick"
+# Reporting a click
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Link_help"
+- tapOn:
+    id: "Link_help"
+- assertVisible:
+    id: "Text_link_event"
+    text: ".*Link_help.*"

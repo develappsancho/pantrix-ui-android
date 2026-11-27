@@ -1,0 +1,50 @@
+# Platform and system: every example's card and its code, and a section's own rules are chosen for a part of the
+# screen.
+appId: ${APP_ID}
+tags:
+  - page
+  - platform
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "platform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_platformthisdevice"
+      CODE: "CodeBlock_copy_platformthisdevice"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_platformsystemsettings"
+      CODE: "CodeBlock_copy_platformsystemsettings"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_platformotherrules"
+      CODE: "CodeBlock_copy_platformotherrules"
+# A section's own conventions: large targets at first, Android's usual ones when they are chosen.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SegmentButton_platform.Segment_usual"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_platform.Segment_large"
+- tapOn:
+    id: "SegmentButton_platform.Segment_usual"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_platform.Segment_usual"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_platform_save"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_platformresizepointer"
+      CODE: "CodeBlock_copy_platformresizepointer"

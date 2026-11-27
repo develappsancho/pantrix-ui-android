@@ -1,0 +1,64 @@
+# Lazy Tree View: every example's card and its code; a press opens order 73 and brings its item 42 into view, chosen,
+# and a press on the tree's rows chooses another. The trees scroll in rooms of their own and would take a swipe in the
+# middle of the screen: the page is swiped in its gutter.
+appId: ${APP_ID}
+tags:
+  - page
+  - data
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "lazy-tree-view"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_lazytreevieworders"
+      CODE: "CodeBlock_copy_lazytreevieworders"
+# A document of ten thousand rows
+- runFlow:
+    file: ../../subflows/show_gutter.yaml
+    env:
+      ID: "Button_jump"
+- assertNotVisible:
+    id: "LazyTreeView_orders.Node_order73_item42"
+- tapOn:
+    id: "Button_jump"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "LazyTreeView_orders.Node_order73_item42"
+- tapOn:
+    id: "LazyTreeView_orders.Node_order73_item41"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "LazyTreeView_orders.Node_order73_item41"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_lazytreeviewdocument"
+      CODE: "CodeBlock_copy_lazytreeviewdocument"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_lazytreeviewfiltered"
+      CODE: "CodeBlock_copy_lazytreeviewfiltered"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_lazytreeviewsource"
+      CODE: "CodeBlock_copy_lazytreeviewsource"
+# A tree of a source: a record far down is brought into view by its key.
+- runFlow:
+    file: ../../subflows/show_gutter.yaml
+    env:
+      ID: "Button_go_to_record"
+- tapOn:
+    id: "Button_go_to_record"
+- runFlow:
+    file: ../../subflows/reveal_gutter.yaml
+    env:
+      ID: "LazyTreeView_records.Node_record_49999"
+- assertVisible:
+    id: "LazyTreeView_records.Node_record_49999"

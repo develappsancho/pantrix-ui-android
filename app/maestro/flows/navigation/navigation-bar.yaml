@@ -1,0 +1,87 @@
+# Navigation Bar: every example's card and its code, and a destination is chosen in place of the one that was.
+appId: ${APP_ID}
+tags:
+  - page
+  - navigation
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "navigation-bar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationbarthreedestinati"
+      CODE: "CodeBlock_copy_navigationbarthreedestinati"
+# Three destinations
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "NavigationBar_plain.Item_search"
+- assertVisible:
+    id: "NavigationBar_plain.Item_files"
+    selected: true
+- tapOn:
+    id: "NavigationBar_plain.Item_search"
+- assertVisible:
+    id: "NavigationBar_plain.Item_search"
+    selected: true
+- assertVisible:
+    id: "NavigationBar_plain.Item_files"
+    selected: false
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationbarbadge"
+      CODE: "CodeBlock_copy_navigationbarbadge"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationbarpill"
+      CODE: "CodeBlock_copy_navigationbarpill"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationbartint"
+      CODE: "CodeBlock_copy_navigationbartint"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationbarstyles"
+      CODE: "CodeBlock_copy_navigationbarstyles"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationbarrolecolors"
+      CODE: "CodeBlock_copy_navigationbarrolecolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationbarowncolors"
+      CODE: "CodeBlock_copy_navigationbarowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationbarinsets"
+      CODE: "CodeBlock_copy_navigationbarinsets"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationbariconsonly"
+      CODE: "CodeBlock_copy_navigationbariconsonly"
+# Icons alone: a destination without its label is pressed as one with it.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "NavigationBar_icons_only.Item_starred"
+- assertVisible:
+    id: "NavigationBar_icons_only.Item_search"
+    selected: true
+- tapOn:
+    id: "NavigationBar_icons_only.Item_starred"
+- assertVisible:
+    id: "NavigationBar_icons_only.Item_starred"
+    selected: true
+- assertVisible:
+    id: "NavigationBar_icons_only.Item_search"
+    selected: false

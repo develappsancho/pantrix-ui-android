@@ -1,0 +1,10 @@
+# foundation/token/typography/PantrixTextStyle.kt
+
+> The style that text is set in where it is given none, for everything inside whatever provides it: what `PantrixText`, `PantrixLink` and `PantrixAutoText` take when no style is given them. The theme starts it at its scale's `PantrixTypography.label`, the base text. A part of a screen that reads in another role, a page of prose in the body's, provides that one with `ProvidePantrixTextStyle`.
+Stil verilmeyen yazının yazıldığı stil, onu sağlayanın içindeki her şey için: `PantrixText`, `PantrixLink` ve `PantrixAutoText`'e stil verilmediğinde aldıkları. Tema onu ölçeğinin `PantrixTypography.label`'ıyla başlatır: temel yazı. Bir ekranın başka bir rolde okunan bir bölümü, body ile yazılan bir düz yazı sayfası gibi, onu `ProvidePantrixTextStyle` ile verir.
+
+> Compose Foundation's own `BasicText` reads no such value: given no style it sets its text in `TextStyle.Default`, the system's typeface at 14sp. A text of an app's own that is not one of Pantrix's takes this one itself: `BasicText(text, style = LocalPantrixTextStyle.current)`. `TextStyle.Default` is also what this holds outside a `PantrixTheme`.
+Compose Foundation'ın kendi `BasicText`'i böyle bir değer okumaz: stil verilmediğinde metnini `TextStyle.Default` ile, sistemin yazı tipiyle 14sp yazar. Uygulamanın Pantrix'in olmayan kendi bir yazısı bunu kendisi alır: `BasicText(text, style = LocalPantrixTextStyle.current)`. Bir `PantrixTheme`'in dışında bunun tuttuğu da `TextStyle.Default`'tur.
+
+> Sets the text in `content` that is given no style in `style` over the one around it: what `style` sets wins, and what it leaves out stays as it was, so `TextStyle(fontWeight = FontWeight.SemiBold)` makes the text around heavier and keeps its size.
+`content`'teki stil verilmeyen yazıyı, çevresindekinin üstüne `style` ile yazdırır: `style`'ın verdiği kazanır, vermediği olduğu gibi kalır; böylece `TextStyle(fontWeight = FontWeight.SemiBold)` çevresindeki yazıyı kalınlaştırır ve boyutunu korur.

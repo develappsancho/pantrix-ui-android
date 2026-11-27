@@ -1,0 +1,53 @@
+# example.yaml for a page whose examples hold a scroller of their own (see show_gutter.yaml). An example's card on the
+# open page: brought into view, switched to its code, which shows, and back to the example.
+# VIEW is the tag of the card's switch between the two, CODE that of its code. The cards are visited in the page's
+# order, so each is further down than the one before.
+appId: ${APP_ID}
+---
+# A press can land while the page is still sliding from its scroll and only stop the slide: it is pressed again until
+# the switch has turned.
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          file: show_gutter.yaml
+          env:
+            ID: "${VIEW}.Segment_code"
+      - tapOn:
+          id: "${VIEW}.Segment_code"
+      - runFlow:
+          file: assert_chosen.yaml
+          env:
+            ID: "${VIEW}.Segment_code"
+# The code stands under the card's description, which can be long enough to push it below the screen; a long code is
+# never seen whole. As in show.yaml, the page is swiped in its gutter where a swipe in the middle moves something else.
+- scrollUntilVisible:
+    element:
+      id: "${CODE}"
+    direction: DOWN
+    visibilityPercentage: 10
+    timeout: 8000
+    optional: true
+- repeat:
+    times: 25
+    while:
+      notVisible:
+        id: "${CODE}"
+    commands:
+      - swipe:
+          start: "98%, 70%"
+          end: "98%, 35%"
+          duration: 500
+- assertVisible:
+    id: "${CODE}"
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          file: show_up_gutter.yaml
+          env:
+            ID: "${VIEW}.Segment_preview"
+      - tapOn:
+          id: "${VIEW}.Segment_preview"
+      - assertNotVisible:
+          id: "${CODE}"

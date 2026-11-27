@@ -1,0 +1,10 @@
+# foundation/a11y/ModalLayer.kt
+
+> Says that `content` is a modal overlay's: something shown over the app that takes its keys and its clicks until it closes, as a dialog and a sheet do. While it is composed, `PantrixTheme.isUnderModal` is true for everything else in the window and false in `content`. An overlay opened later lies over an earlier one, whose content is under a modal from then on.
+`content`'in bir modal katmanın olduğunu söyler: uygulamanın üstünde gösterilen ve kapanana kadar tuşlarını ve basışlarını alan bir şey, bir dialog ve bir sheet gibi. O kurulu kaldıkça `PantrixTheme.isUnderModal` penceredeki başka her şey için true, `content`'te false'tur. Sonra açılan bir katman öncekinin üstünde durur; öncekinin içi o andan itibaren bir modalın altındadır.
+
+> Pantrix's own modal overlays say so themselves. An app's own, built on `Dialog`, puts what it shows in this, around the `Dialog` or inside it, so that what it covers stops looking focused: under a modal the focus stays where it was, to be there again when the modal closes, and a focus ring is drawn only where a key would reach it. That `Dialog` is a window of its own: `com.pantrixui.android.foundation.testing.pantrixAutomationRoot` on the root of what it shows lets its test tags reach UI automation.
+Pantrix'in kendi modal katmanları bunu kendileri söyler. Uygulamanın `Dialog` üstüne kurulan kendi katmanı gösterdiğini bunun içine koyar, `Dialog`'un çevresine ya da içine; böylece örttüğü şey odakta görünmez olur: bir modalın altında odak, modal kapanınca yine orada olmak için olduğu yerde kalır ve bir odak halkası yalnızca bir tuşun ulaşacağı yerde çizilir. O `Dialog` kendi başına bir penceredir: gösterdiğinin kökündeki `com.pantrixui.android.foundation.testing.pantrixAutomationRoot` test etiketlerinin UI otomasyonuna ulaşmasını sağlar.
+
+> The window is the one of the outermost theme around the call: a theme inside another is in the same window, and two themes side by side are in two.
+Pencere, çağrının çevresindeki en dış temanınkidir: bir başkasının içindeki tema aynı penceredir, yan yana iki tema iki penceredir.

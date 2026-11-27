@@ -1,0 +1,58 @@
+# Auto Text: every example's card and its code, and a balance that grows by a digit is still written whole.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "auto-text"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autotextfitsitsroom"
+      CODE: "CodeBlock_copy_autotextfitsitsroom"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autotextbalance"
+      CODE: "CodeBlock_copy_autotextbalance"
+# A balance that shrinks on one line
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_add_digit"
+- assertVisible:
+    id: "AutoText_balance"
+    text: "1.000.*"
+- tapOn:
+    id: "Button_add_digit"
+- assertVisible:
+    id: "AutoText_balance"
+    text: "10.000.*"
+- tapOn:
+    id: "Button_remove_digit"
+- assertVisible:
+    id: "AutoText_balance"
+    text: "1.000.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autotexttwolines"
+      CODE: "CodeBlock_copy_autotexttwolines"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autotextinabox"
+      CODE: "CodeBlock_copy_autotextinabox"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autotextminfontsize"
+      CODE: "CodeBlock_copy_autotextminfontsize"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_autotextintiles"
+      CODE: "CodeBlock_copy_autotextintiles"

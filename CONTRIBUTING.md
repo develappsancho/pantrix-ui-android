@@ -69,6 +69,30 @@ It comes in the same change with:
 - Its place in `UntaggedControl`'s controls (`tooling/detekt-rules`), for a control a person acts on, with a case in its
   test.
 
+## The demo
+
+- **A page** is a line in
+  [`DemoComponent`](./app/src/main/kotlin/com/pantrixui/android/demo/navigation/DemoComponent.kt) and a file in
+  [`samples/`](./app/src/main/kotlin/com/pantrixui/android/demo/samples):
+  - `@DemoPage(component, api = […])` on an object whose KDoc is the summary and `- **Feature.**` lines;
+  - `@DemoExample(component, title, uses = […], windowed = …, folds = …)` on each example composable, in the order
+    they are shown.
+
+  The build writes the catalogue from them before the demo is compiled; `./gradlew :app:generateDemoCatalog` writes it
+  alone.
+- **Every public name in an example's code.** A new public function, class or overload is called in at least one
+  example, and is not only named in its KDoc. In `api` an extension is written with its receiver:
+  `"Modifier.clearFocusOnTap"`.
+- **Two languages:**
+  - The demo's texts are written in Turkish; their English is in `app/src/main/translations/en`.
+  - The library's KDoc is shown on the API tabs; its Turkish is in `app/src/main/translations/tr`.
+  - After a change, the missing entries are listed under `app/build/reports/demoCatalog/translations`, and
+    `DemoCatalogTest` fails until both are filled.
+- **Every page in both languages:** `DemoPagesTest` draws each one.
+- **Every page has a Maestro flow**, `app/maestro/flows/<section>/<page>.yaml`: it opens the page by its link,
+  `pantrixui-android://page/<key>`, visits every example's card in the page's order, opens its code, and checks the
+  component's main behaviour in at least one. `MaestroFlowsTest` fails while a page or an example has no flow.
+
 ## Before you open a pull request
 
 Run what the change can affect, and say in the pull request what was verified, on which devices, and what was not.
@@ -91,8 +115,18 @@ Run what the change can affect, and say in the pull request what was verified, o
   against the budget in its `size-budget.txt`. It is not part of `build`, and the pull request says how much each
   module grew. Raising a budget with `updateBundleSize` is the owner's decision; the new `size-budget.txt` then goes in
   the same change.
-- **Coverage:** `./gradlew :koverVerify` when library code changed: the merged modules' line coverage is held to 94
-  percent at the least. It is not part of `build`.
+- **Coverage:** `./gradlew :koverVerify :updateLineCoverage` when library code changed: the merged modules' line
+  coverage is held to 94 percent at the least, and the rewritten `line-coverage.txt`, the figure the demo's overview
+  shows, goes in the same change. Neither is part of `build`.
+- **The demo:** `./gradlew :app:testDebugUnitTest` when the demo changed.
+- **Maestro:** the flows the change reaches, on the Android emulator:
+  `./gradlew :app:maestroTest -Pmaestro.flows=flows/form/checkbox.yaml -Pmaestro.device=<serial>`.
+  - A new or changed page: its flow. A part that several components share: their sections
+    (`-Pmaestro.flows=flows/form,flows/date`). The demo's shell: `flows/shell`.
+  - Before a release, and with an upgrade of Compose: the whole suite.
+  - The flows of a foldable, `flows/fold`, run on a foldable that is open, and only when they are asked for.
+- **The samples:** `./gradlew :samples:pantrix-analytics:shared:testDebugUnitTest` and
+  `./gradlew :samples:pantrix-material3:shared:testDebugUnitTest` when a sample or the bridge changed.
 - **The build's code and the rules:** `./gradlew :build-logic:test :tooling:detekt-rules:test`.
 - **On a device:** a change that is seen or touched is tried on the Android emulator.
 
@@ -142,6 +176,7 @@ A commit message is one line, `[TYPE][Summary]`, and nothing else: no body and n
 - **The files at the root** (this one, the README, the changelog, the security policy and the code of conduct) are in
   English, each with a Turkish copy beside it (`*.tr.md`), and the two are changed together.
 - **The design and the open items** in `docs/` are in Turkish.
+- **The demo's texts**, its pages' KDoc among them, are written in Turkish, with their English in the translation files.
 
 ## Licence
 

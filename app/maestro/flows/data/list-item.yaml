@@ -1,0 +1,50 @@
+# List Item: every example's card and its code, and a press on an inbox's row chooses it.
+appId: ${APP_ID}
+tags:
+  - page
+  - data
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "list-item"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_listiteminbox"
+      CODE: "CodeBlock_copy_listiteminbox"
+# An inbox: a press chooses the row
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "ListItem_mail_1"
+- tapOn:
+    id: "ListItem_mail_1"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "ListItem_mail_1"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "ListItem_mail_0"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_listitemsettings"
+      CODE: "CodeBlock_copy_listitemsettings"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_listitemthreelines"
+      CODE: "CodeBlock_copy_listitemthreelines"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_listitemfound"
+      CODE: "CodeBlock_copy_listitemfound"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_listitemown"
+      CODE: "CodeBlock_copy_listitemown"

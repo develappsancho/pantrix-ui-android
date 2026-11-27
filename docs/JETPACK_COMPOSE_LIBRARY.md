@@ -149,6 +149,18 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 *   Metinler Türkçe yazılır, İngilizceleri yanında; bugünkü demo'nun Türkçe metinleri ve İngilizce çevirileri olduğu gibi kullanılır.
 *   Kabuk Android'e özgüdür: liste ve sayfa, sistem çubukları, geri hareketi, katlanabilirler.
 *   Her sayfanın bir Maestro akışı vardır; bugünkü `MaestroFlowsTest`'in karşılığı, bir sayfanın ya da örneğin akışsız kalmasını yakalar.
+*   **Sahibinin kararları (2026-11-26):**
+    *   12.6 tek bir teslimdir: kabuk, sayfa üreticisi, bütün sayfalar ve akışlar bir commit'te.
+    *   Sayfalar arasında Google'ın Navigation 3'üyle (`androidx.navigation3`) gezilir: bugünkü demo'nun kullandığı JetBrains kopyasının aslı.
+    *   Bugünkü demo'nun sayfa üreticisi (`generateDemoCatalog`) build-logic'e taşınır: örneklerin kodu, API sekmeleri ve eksik çevirilerin raporu kaynaklardan yazılır.
+    *   İki örnek uygulama, analitik (`samples/pantrix-analytics`) ve Material 3 (`samples/pantrix-material3`), uygulamalarıyla ve testleriyle 12.6'da gelir; yayımlanmazlar.
+*   **12.6'da yazılanlar (2026-11-27):**
+    *   Kabuk: genel bakış, katalog, bir bileşenin sayfası (örnekleri ve API sekmesi) ve "Ayarlar"; 600dp'den dar pencerede alt bar, genişte yan menü. Sayfalar Navigation 3'ün yığınındadır; yığın etkinlik yeniden kurulunca kaydedildiği gibi geri okunur. Bir sayfa bağlantısıyla açılır: `pantrixui-android://page/<anahtar>`, hata ayıklama derlemesinde `pantrixui-android-debug://page/<anahtar>`.
+    *   126 sayfa: 108 bileşenin ve 18 temel, platform ve uyarlanabilirlik konusunun; Türkçe ve İngilizce, bugünkü demo'nun çevirileriyle. Platforma bakan örnekler Android'in karşılığına çevrildi: sürüme ve bağlı klavyeye göre görünen parçalar, bir bölümün kuralları, kısayolun yazılışı; örnek kartının "Kitap" ve "Masa" pencereleri katlanabilirin 841 × 701 dp'lik iç ekranıdır.
+    *   Sayfa üreticisi build-logic'te (`pantrix.demo.catalog`, `generateDemoCatalog`). İki farkı var: çevirisi eksik girişleri bin girişlik parçalarla yazar (bugünkü kütüphanenin üreticisi tek bir listeyle sınırı aşabiliyor; orada açık madde), Android'in `R`'sini uygulamanın kendi adı saymaz.
+    *   Testler: bugünkü demo'nun 27 test sınıfı Robolectric'te, 306 test. Masaüstüne ve web'e özgü olanlar gelmedi; Android'in ölçülerine göre uyarlananlar `OPEN_ITEMS.md`'nin notlarında.
+    *   Maestro: 133 akış (126 sayfa, kabuğun dördü, katlanabilirin üçü) ve 13 ortak adım, yalnızca Android'in; `./gradlew :app:maestroTest`. Hepsi emülatörde koştu ve geçti (2026-11-27): 130'u Android 14'lü, 411dp'lik bir telefonda (2 sa 53 dk), katlanabilirin üçü aynı emülatör katlanabilirin açık ekranına çevrilip menteşesi yarı açılınca.
+    *   Demo'nun simgesi bugünkü demo'nunki; iki örnek uygulama (analitikte 22, Material 3'te 4 test) Android'in uygulamalarıyla.
 
 ## 10. Araçlar ve Belgeler
 
@@ -212,4 +224,4 @@ Kurgunun açık soruları kapandı (sahibi, 2026-11-05):
 *   **Paket deposu:** `develappsancho/pantrix-ui-android-package`.
 *   **Bugünkü kütüphanedeki değişiklikler:** her aşamanın sonunda geçirilir (6. bölüm).
 
-Proje `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android`'de açıldı (2026-11-05). 12.2 ve 12.3 tamamlandı; 12.4'ün 1. aşaması 2026-11-05'te, 2. aşaması, sabitlemenin 0.2.1'e ilerletilmesiyle birlikte, 2026-11-25'te, 3. aşaması (32 bileşen, 108'in 66'sı yazıldı), 4. aşaması (`date`'in 7 bileşeni, 108'in 73'ü yazıldı), 5. aşaması (`data`'nın 14 bileşeni, 108'in 87'si yazıldı) ve 6. aşaması (`chart`'ın 21 bileşeni, 108'in hepsi yazıldı) 2026-11-26'da tamamlandı; 12.4 bitti. Aynı gün 12.5 de tamamlandı: Material 3 köprüsü `:ui:material3`, Compose'un malzeme listesindeki Material 3 1.5.0'a göre derlenir. Sırada 12.6 var.
+Proje `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android`'de açıldı (2026-11-05). 12.2 ve 12.3 tamamlandı; 12.4'ün 1. aşaması 2026-11-05'te, 2. aşaması, sabitlemenin 0.2.1'e ilerletilmesiyle birlikte, 2026-11-25'te, 3. aşaması (32 bileşen, 108'in 66'sı yazıldı), 4. aşaması (`date`'in 7 bileşeni, 108'in 73'ü yazıldı), 5. aşaması (`data`'nın 14 bileşeni, 108'in 87'si yazıldı) ve 6. aşaması (`chart`'ın 21 bileşeni, 108'in hepsi yazıldı) 2026-11-26'da tamamlandı; 12.4 bitti. Aynı gün 12.5 de tamamlandı: Material 3 köprüsü `:ui:material3`, Compose'un malzeme listesindeki Material 3 1.5.0'a göre derlenir. 12.6, demo, iki örnek uygulamasıyla 2026-11-27'de tamamlandı (9. bölüm). Sırada 12.7 var.

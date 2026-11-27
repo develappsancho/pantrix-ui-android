@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The demo's sample picture: Pantrix's P in a hexagon of the brand's blue, with transparent corners. Its own size is
+    450dp, so that a picture's examples show a painter larger than its room. Lint's limit of 200dp is for an icon drawn
+    again and again; this is a picture an example draws once.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="VectorRaster"
+    android:width="450dp"
+    android:height="450dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#2264FF"
+        android:pathData="M56.25,18V46L32,60 7.75,46V18L32,4Z" />
+    <group
+        android:scaleX="0.6"
+        android:scaleY="0.6"
+        android:translateX="-0.4"
+        android:translateY="-0.4">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M40.71,72L40.71,36L54.53,36Q58.25,36 61.13,37.3Q64,38.61 65.65,41.17Q67.29,43.73 67.29,47.5Q67.29,51.17 65.62,53.73Q63.95,56.3 61.08,57.62Q58.2,58.95 54.53,58.95L48.2,58.95L48.2,72L40.71,72ZM48.2,52.43L54.58,52.43Q56.17,52.43 57.33,51.8Q58.49,51.17 59.15,50.06Q59.8,48.95 59.8,47.5Q59.8,46 59.15,44.89Q58.49,43.78 57.33,43.15Q56.17,42.52 54.58,42.52L48.2,42.52L48.2,52.43Z" />
+    </group>
+</vector>

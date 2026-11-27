@@ -1,0 +1,56 @@
+# Treemap: every example's card and its code, and its chart is drawn and named, and a press on a chart reports what it
+# was on.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "treemap"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treemapplain"
+      CODE: "CodeBlock_copy_treemapplain"
+# What fills a disk
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Treemap_plain"
+- assertVisible:
+    id: "Treemap_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treemapgrouped"
+      CODE: "CodeBlock_copy_treemapgrouped"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treemapshaded"
+      CODE: "CodeBlock_copy_treemapshaded"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treemappressed"
+      CODE: "CodeBlock_copy_treemappressed"
+# Pressing a tile
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_log_treemappressed"
+- assertVisible:
+    id: "Text_log_treemappressed"
+    text: ".*(none yet|henüz yok).*"
+- tapOn:
+    id: "Treemap_pressed"
+- assertNotVisible:
+    id: "Text_log_treemappressed"
+    text: ".*(none yet|henüz yok).*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treemapexported"
+      CODE: "CodeBlock_copy_treemapexported"

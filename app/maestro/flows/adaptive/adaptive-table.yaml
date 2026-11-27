@@ -1,0 +1,62 @@
+# Table: every example's card and its code, and the box an example stands in is made wider and narrower.
+appId: ${APP_ID}
+tags:
+  - page
+  - adaptive
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "adaptive-table"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetableownroom"
+      CODE: "CodeBlock_copy_adaptivetableownroom"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetableboxwidths"
+      CODE: "CodeBlock_copy_adaptivetableboxwidths"
+# A box whose width is picked
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SegmentButton_box_width.Segment_700"
+- tapOn:
+    id: "SegmentButton_box_width.Segment_700"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_box_width.Segment_700"
+- tapOn:
+    id: "SegmentButton_box_width.Segment_320"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_box_width.Segment_320"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetablebreakpoints"
+      CODE: "CodeBlock_copy_adaptivetablebreakpoints"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetableheight"
+      CODE: "CodeBlock_copy_adaptivetableheight"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetablelayoutofthebox"
+      CODE: "CodeBlock_copy_adaptivetablelayoutofthebox"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetableboxaswindow"
+      CODE: "CodeBlock_copy_adaptivetableboxaswindow"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetablecontentplaceme"
+      CODE: "CodeBlock_copy_adaptivetablecontentplaceme"

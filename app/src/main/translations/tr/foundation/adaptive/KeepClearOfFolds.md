@@ -1,0 +1,13 @@
+# foundation/adaptive/KeepClearOfFolds.kt
+
+> Keeps what this node holds off a hinge that hides a strip of the window, where one crosses the node: the side of the hinge where the node has less room is left empty, and what the node holds is laid out on the other.
+Bu düğümün tuttuklarını, düğümü kesen ve pencerenin bir şeridini örten bir menteşeden uzak tutar: menteşenin düğüme daha az yer kalan yanı boş bırakılır, düğümün tuttukları öbür yana yerleşir.
+
+> A device of two screens has such a hinge between them (`WindowFold.isOccluding`), and what is drawn under it is not seen. A node that reaches a little past it, a list a little wider than one screen or a bar along a whole edge, puts what it holds on the screen it mostly lies on. A fold that hides nothing, a foldable's, which is one screen however it is held, is not kept clear of: what is drawn across it is seen.
+İki ekranlı bir cihazın iki ekranı arasında böyle bir menteşe vardır (`WindowFold.isOccluding`), altına çizilen görünmez. Onun biraz ötesine uzanan bir düğüm, bir ekrandan biraz geniş bir liste ya da bütün bir kenar boyunca bir çubuk, tuttuklarını çoğunun durduğu ekrana koyar. Hiçbir şeyi örtmeyen bir kat yerinden, nasıl tutulursa tutulsun tek ekran olan katlanabilirinkinden, uzak durulmaz: üstüne çizilen görünür.
+
+> Where a hinge runs through the middle of a node, keeping clear of it halves the node: `PantrixTwoPane` lays out what a node holds on both sides of it instead. Here the node keeps to one side, the start one where both have as much room.
+Menteşe bir düğümün tam ortasından geçiyorsa ondan uzak durmak düğümü yarıya indirir: orada `PantrixTwoPane` düğümün tuttuklarını iki yanına dizer. Burada düğüm bir yanda kalır, iki yanın yeri eşitse başlangıç yanında.
+
+> The node is measured by the place it was given when it was last placed: as it is placed again after moving, across a hinge or off it, it is measured again. Along the axis a hinge it keeps clear of crosses, it takes all the room it is given, whatever its content's size: otherwise the empty side would make it larger, and so further across the hinge, at each pass. In a room that is not bounded along that axis, as in a row that scrolls, it keeps clear of nothing.
+Düğüm en son yerleştiği yere göre ölçülür: yer değiştirip yeniden yerleşince, menteşenin üstüne ya da dışına, yeniden ölçülür. Uzak durduğu menteşenin kestiği eksende, içindekilerin boyutu ne olursa olsun, kendisine verilen yerin tamamını alır: yoksa boş bırakılan yan onu her geçişte büyütür ve menteşenin daha da üstüne taşırdı. O eksende sınırsız bir yerde, kayan bir satırdaki gibi, hiçbir şeyden uzak durmaz.

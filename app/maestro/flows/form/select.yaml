@@ -1,0 +1,110 @@
+# Select: every example's card and its code, and a select's list opens, an option is chosen, the list closes and opens
+# again on the chosen option.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+  - smoke
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "select"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectonechoice"
+      CODE: "CodeBlock_copy_selectonechoice"
+# One choice
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Select_country"
+- tapOn:
+    id: "Select_country"
+- assertVisible:
+    id: "SelectList_country"
+- tapOn:
+    id: "Select_country.SelectOption_de"
+- assertNotVisible:
+    id: "SelectList_country"
+- tapOn:
+    id: "Select_country"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Select_country.SelectOption_de"
+- tapOn:
+    id: "Select_country.SelectOption_tr"
+- assertNotVisible:
+    id: "SelectList_country"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectsearchable"
+      CODE: "CodeBlock_copy_selectsearchable"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectpartlydisabled"
+      CODE: "CodeBlock_copy_selectpartlydisabled"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectwithicons"
+      CODE: "CodeBlock_copy_selectwithicons"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectworkspaceswitcher"
+      CODE: "CodeBlock_copy_selectworkspaceswitcher"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectinaform"
+      CODE: "CodeBlock_copy_selectinaform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selecterroranddisabled"
+      CODE: "CodeBlock_copy_selecterroranddisabled"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectlonglist"
+      CODE: "CodeBlock_copy_selectlonglist"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectwidths"
+      CODE: "CodeBlock_copy_selectwidths"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectwithoutalabel"
+      CODE: "CodeBlock_copy_selectwithoutalabel"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectowncolors"
+      CODE: "CodeBlock_copy_selectowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectownstyle"
+      CODE: "CodeBlock_copy_selectownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectinadialog"
+      CODE: "CodeBlock_copy_selectinadialog"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectadaptive"
+      CODE: "CodeBlock_copy_selectadaptive"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectintheothertheme"
+      CODE: "CodeBlock_copy_selectintheothertheme"

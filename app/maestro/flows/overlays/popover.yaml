@@ -1,0 +1,78 @@
+# Popover: every example's card and its code, and a popover opens from its button and a link in it closes it.
+appId: ${APP_ID}
+tags:
+  - page
+  - overlays
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "popover"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_popoverdetails"
+      CODE: "CodeBlock_copy_popoverdetails"
+# Information
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "IconButton_open_delivery"
+- tapOn:
+    id: "IconButton_open_delivery"
+- assertVisible:
+    id: "Popover_delivery"
+- tapOn:
+    id: "Link_track"
+- assertNotVisible:
+    id: "Popover_delivery"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_popoversideandalignment"
+      CODE: "CodeBlock_copy_popoversideandalignment"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_popoverattheedge"
+      CODE: "CodeBlock_copy_popoverattheedge"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_popoverbesideafield"
+      CODE: "CodeBlock_copy_popoverbesideafield"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_popoverconfirm"
+      CODE: "CodeBlock_copy_popoverconfirm"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_popoverrequiredchoice"
+      CODE: "CodeBlock_copy_popoverrequiredchoice"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_popoverlongcontent"
+      CODE: "CodeBlock_copy_popoverlongcontent"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_popoverownstyle"
+      CODE: "CodeBlock_copy_popoverownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_popoverowncolors"
+      CODE: "CodeBlock_copy_popoverowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_popoverintheothertheme"
+      CODE: "CodeBlock_copy_popoverintheothertheme"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_popoveradaptive"
+      CODE: "CodeBlock_copy_popoveradaptive"

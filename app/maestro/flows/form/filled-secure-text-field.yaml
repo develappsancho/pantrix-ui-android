@@ -1,0 +1,73 @@
+# Filled Secure Text Field: every example's card and its code, and what is typed is not shown.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "filled-secure-text-field"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledsecuretextfieldplain"
+      CODE: "CodeBlock_copy_filledsecuretextfieldplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledsecuretextfieldsuppor"
+      CODE: "CodeBlock_copy_filledsecuretextfieldsuppor"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledsecuretextfieldiconan"
+      CODE: "CodeBlock_copy_filledsecuretextfieldiconan"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledsecuretextfieldchange"
+      CODE: "CodeBlock_copy_filledsecuretextfieldchange"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledsecuretextfieldcardco"
+      CODE: "CodeBlock_copy_filledsecuretextfieldcardco"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledsecuretextfieldfollow"
+      CODE: "CodeBlock_copy_filledsecuretextfieldfollow"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledsecuretextfieldpin"
+      CODE: "CodeBlock_copy_filledsecuretextfieldpin"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledsecuretextfielddisabl"
+      CODE: "CodeBlock_copy_filledsecuretextfielddisabl"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledsecuretextfieldowncol"
+      CODE: "CodeBlock_copy_filledsecuretextfieldowncol"
+# Last, as typing leaves the keyboard up over the page.
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "filled-secure-text-field"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "FilledSecureTextField_safe_password"
+# Typed into: FilledSecureTextFieldPlain
+- tapOn:
+    id: "FilledSecureTextField_safe_password"
+- inputText: "secret42"
+- assertVisible:
+    id: "FilledSecureTextField_safe_password"
+- assertNotVisible:
+    id: "FilledSecureTextField_safe_password"
+    text: ".*secret42.*"

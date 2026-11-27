@@ -1,0 +1,51 @@
+# Supporting pane: every example's card and its code, and in a phone's narrow room the supporting pane is shown in a
+# sheet when it is asked for, and closed by its button.
+appId: ${APP_ID}
+tags:
+  - page
+  - adaptive
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "adaptive-supporting-pane"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivesupportingpanedocum"
+      CODE: "CodeBlock_copy_adaptivesupportingpanedocum"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivesupportingpanechart"
+      CODE: "CodeBlock_copy_adaptivesupportingpanechart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivesupportingpanemap"
+      CODE: "CodeBlock_copy_adaptivesupportingpanemap"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivesupportingpanetoggl"
+      CODE: "CodeBlock_copy_adaptivesupportingpanetoggl"
+# Hiding and showing it beside
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_notes_show"
+- assertNotVisible:
+    id: "Text_notes_title"
+- tapOn:
+    id: "Button_notes_show"
+- assertVisible:
+    id: "Text_notes_title"
+- tapOn:
+    id: "SupportingPaneClose_notes"
+- assertNotVisible:
+    id: "Text_notes_title"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivesupportingpanefold"
+      CODE: "CodeBlock_copy_adaptivesupportingpanefold"

@@ -16,8 +16,9 @@ Which library to take depends on the project:
 | iOS alone, with SwiftUI | Pantrix UI's SwiftUI library (planned) |
 
 **Status:** being written, and not published yet. `ui/annotations`, `ui/foundation`, `ui/testing` and the bridge to
-Material 3, `ui/material3`, are written, and `ui/components` holds all 108 components; the demo comes in the stages of
-[the design](./docs/JETPACK_COMPOSE_LIBRARY.md), 13.
+Material 3, `ui/material3`, are written, `ui/components` holds all 108 components, and the demo has a page for each of
+them and for the foundations, 126 in all, with the two sample apps beside it. The documents and the release come in
+the last stages of [the design](./docs/JETPACK_COMPOSE_LIBRARY.md), 13.
 
 ## Modules
 
@@ -29,7 +30,9 @@ Material 3, `ui/material3`, are written, and `ui/components` holds all 108 compo
 | `ui/testing` | `com.pantrixui.android:testing` | Helpers for an app's tests |
 | `ui/material3` | `com.pantrixui.android:material3` | The bridge between Pantrix's theme and Material 3's |
 | `tooling/detekt-rules` | `com.pantrixui.android:detekt-rules` | detekt rules: the library's conventions, and the ones an app keeps |
-| `app` | — | The demo |
+| `app` | — | The demo: a page for each component and foundation, in Turkish and English, each with its Maestro flow in `app/maestro` |
+| `samples/pantrix-analytics` | — | A sample app: the connector between the components' events and an analytics product, its tracking plan, a checkout screen and their tests |
+| `samples/pantrix-material3` | — | A sample app: one theme, Material's or Pantrix's, made into the other by the bridge, one form in both systems' components and their tests |
 
 ## Building and checking
 
@@ -42,6 +45,22 @@ JDK 21 and the Android SDK with platform 37.1.
 | The public API | `./gradlew checkKotlinAbi`, and `./gradlew updateKotlinAbi` for a change that is meant |
 | Parity with the Compose Multiplatform library | `./gradlew checkParity` |
 | The build's own code, and the detekt rules | `./gradlew :build-logic:test :tooling:detekt-rules:test` |
+| The demo's tests | `./gradlew :app:testDebugUnitTest` |
+| The demo's Maestro flows, on an emulator | `./gradlew :app:maestroTest -Pmaestro.device=<serial>` |
+| The samples' tests | `./gradlew :samples:pantrix-analytics:shared:testDebugUnitTest :samples:pantrix-material3:shared:testDebugUnitTest` |
+
+## Running the demo
+
+```bash
+./gradlew :app:installDebug
+```
+
+The debug build is installed beside the release build, as `com.pantrixui.android.demo.debug`. A page opens by its link,
+`pantrixui-android-debug://page/<key>` (`pantrixui-android://page/<key>` in the release build):
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d pantrixui-android-debug://page/checkbox
+```
 
 ## Parity
 

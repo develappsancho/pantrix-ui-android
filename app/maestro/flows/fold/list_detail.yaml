@@ -1,0 +1,32 @@
+# List and detail on a foldable held like a book: the list and the detail meet at the fold, a message opens beside the
+# list, and no back button is needed.
+appId: ${APP_ID}
+tags:
+  - fold
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "adaptive-list-detail"
+- runFlow:
+    file: ../../subflows/assert_book.yaml
+    env:
+      KEY: "adaptivelistdetailinbox"
+- runFlow:
+    file: ../../subflows/show.yaml
+    env:
+      ID: "Text_mail_1"
+- assertVisible:
+    id: "ListDetailList_inbox"
+- assertVisible:
+    id: "ListDetailDetail_inbox"
+- assertVisible:
+    id: "Text_inbox_placeholder"
+- tapOn:
+    id: "Text_mail_2"
+- assertVisible:
+    id: "Text_mail_body"
+- assertVisible:
+    id: "Text_mail_1"
+- assertNotVisible:
+    id: "IconButton_mail_back"

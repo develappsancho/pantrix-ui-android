@@ -1,0 +1,31 @@
+# components/container/card/CardStyle.kt
+
+> `PantrixCard`'s geometry: its corners, and the shadow of its elevated variant.
+`PantrixCard`'ın geometrisi: köşeleri ve yükseltilmiş varyantının gölgesi.
+
+> Neither value follows the density: a corner and a shadow are not air. A card's colours are not part of its style: they come from its `CardVariant`, and from `CardColors` where a card has its own.
+İki değer de yoğunlukla ölçeklenmez: köşe ve gölge hava değildir. Bir kartın renkleri stilinin parçası değildir: `CardVariant`'ından, kendi renkleri olan bir kartta ise `CardColors`'tan gelir.
+
+> The card's corners: medium.
+Kartın köşeleri: orta.
+
+> The shadow under `CardVariant.Elevated`: 2dp. The other variants draw none.
+`CardVariant.Elevated`'ın altındaki gölge: 2dp. Öteki varyantlar gölge çizmez.
+
+> What `PantrixCard` is painted with, for a card that does not take its variant's colours: a colour that is set is used, and one that is left out stays the variant's.
+Varyantının renklerini almayan bir `PantrixCard`'ın boyandığı renkler: verilen renk kullanılır, verilmeyen varyantınki kalır.
+
+> A card with an action it cannot run, one with `onClick` and `enabled` false, still gives its content the theme's disabled colour, whatever `content` is.
+Çalıştıramadığı bir eylemi olan kart, yani `onClick`'i olan ve `enabled`'ı false olan kart, `content` ne olursa olsun içeriğine yine temanın devre dışı rengini verir.
+
+> A fill given here that is one of the theme's own colours brings the colour the theme pairs with it for what is drawn on it, unless that is given too. A fill no role has does not: what reads on it is the caller's to give.
+Burada verilen dolgu temanın kendi renklerinden biriyse, üstüne çizilenlerin rengi de ayrıca verilmediği sürece, temanın o dolguyla eşleştirdiği rengi getirir. Hiçbir rolde olmayan bir dolgu getirmez: üstünde okunan rengi çağıran verir.
+
+> The card's fill. The theme's `surface`, or the neutral role's `container` in a `CardVariant.Filled` card.
+Kartın dolgusu. Temanın `surface`'ıdır; bir `CardVariant.Filled` kartta nötr rolün `container`'ıdır.
+
+> What the card holds is drawn in, where a child sets no colour of its own. Unless given, it is the colour that reads on `container`: none on the theme's `surface`, where each child draws in its own default, a text in `textPrimary`; the neutral role's `onContainer` in a filled card; `textPrimary` on the theme's `background`; and on a role's colour the one the theme pairs with it.
+Kartın tuttuklarının, kendi rengini vermeyen bir çocuğun, çizildiği renk. Verilmezse `container`'ın üstünde okunan renktir: temanın `surface`'ında hiçbiri, orada her çocuk kendi varsayılanıyla çizilir, bir yazı `textPrimary` ile; dolgulu bir kartta nötr rolün `onContainer`'ı; temanın `background`'ında `textPrimary`; bir rolün renginde de temanın onunla eşlediği renk.
+
+> The hairline around the card. The theme's `divider` on a `CardVariant.Outlined` card, and where that card is given a fill that is no ground of the theme's, on which that line would not read, a share of what is written there: the edge a subtle button has. The other variants have none unless one is given here.
+Kartın çevresindeki ince kenar. Bir `CardVariant.Outlined` kartta temanın `divider`'ıdır; o karta temanın zeminlerinden olmayan, o çizginin okunmayacağı bir dolgu verildiğinde ise orada yazılan rengin bir payıdır: Subtle düğmenin kenarı gibi. Öteki varyantların, burada verilmedikçe, ince kenarı yoktur.

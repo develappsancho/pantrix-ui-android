@@ -1,0 +1,151 @@
+# Chart: every example's card and its code, and its chart is drawn and named, and a press on a chart reports what it was
+# on.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_charttwoseries"
+      CODE: "CodeBlock_copy_charttwoseries"
+# Two series
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Chart_two_series"
+- assertVisible:
+    id: "Chart_two_series"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartownrows"
+      CODE: "CodeBlock_copy_chartownrows"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartbarsandline"
+      CODE: "CodeBlock_copy_chartbarsandline"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_charttwoaxes"
+      CODE: "CodeBlock_copy_charttwoaxes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartmarks"
+      CODE: "CodeBlock_copy_chartmarks"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartaxes"
+      CODE: "CodeBlock_copy_chartaxes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartlegendplace"
+      CODE: "CodeBlock_copy_chartlegendplace"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_charttooltipkinds"
+      CODE: "CodeBlock_copy_charttooltipkinds"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartowntooltip"
+      CODE: "CodeBlock_copy_chartowntooltip"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartsharedstate"
+      CODE: "CodeBlock_copy_chartsharedstate"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartpressed"
+      CODE: "CodeBlock_copy_chartpressed"
+# Pressing a value
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_log_chartpressed"
+- assertVisible:
+    id: "Text_log_chartpressed"
+    text: ".*(none yet|henüz yok).*"
+- tapOn:
+    id: "Chart_pressed"
+- assertNotVisible:
+    id: "Text_log_chartpressed"
+    text: ".*(none yet|henüz yok).*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartmissingvalues"
+      CODE: "CodeBlock_copy_chartmissingvalues"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartwithnodata"
+      CODE: "CodeBlock_copy_chartwithnodata"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartmanyplaces"
+      CODE: "CodeBlock_copy_chartmanyplaces"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_charttimeaxis"
+      CODE: "CodeBlock_copy_charttimeaxis"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartzoomed"
+      CODE: "CodeBlock_copy_chartzoomed"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartnavigated"
+      CODE: "CodeBlock_copy_chartnavigated"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartzoomedtogether"
+      CODE: "CodeBlock_copy_chartzoomedtogether"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartzoomfromscreen"
+      CODE: "CodeBlock_copy_chartzoomfromscreen"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartmanypoints"
+      CODE: "CodeBlock_copy_chartmanypoints"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartexported"
+      CODE: "CodeBlock_copy_chartexported"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartexportedpart"
+      CODE: "CodeBlock_copy_chartexportedpart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartpatterns"
+      CODE: "CodeBlock_copy_chartpatterns"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartownlook"
+      CODE: "CodeBlock_copy_chartownlook"

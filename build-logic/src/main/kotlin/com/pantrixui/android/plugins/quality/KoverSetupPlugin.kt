@@ -11,8 +11,9 @@ import org.gradle.kotlin.dsl.configure
  * Test coverage with Kover, of the tests that run on Robolectric's JVM.
  *
  * [CodeQualityPlugin] applies it to a module, for the module's own report. Applied to the root project as
- * `pantrix.coverage`, it makes the report that merges the modules the root names with `kover(projects.…)`, and
- * `./gradlew :koverVerify` holds that report's line coverage to [MIN_LINE_COVERAGE] percent at the least.
+ * `pantrix.coverage`, it makes the report that merges the modules the root names with `kover(projects.…)`,
+ * `./gradlew :koverVerify` holds that report's line coverage to [MIN_LINE_COVERAGE] percent at the least, and
+ * `./gradlew :updateLineCoverage` writes what the report counts into [LineCoverage.FILE_NAME] for the demo's overview.
  */
 class KoverSetupPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
@@ -41,6 +42,16 @@ class KoverSetupPlugin : Plugin<Project> {
                 }
             }
         }
+
+        if (target == rootProject) {
+            tasks.register("updateLineCoverage", UpdateLineCoverageTask::class.java) {
+                group = "verification"
+                description = "Writes the merged modules' line coverage into ${LineCoverage.FILE_NAME}, for the demo"
+                dependsOn(XML_REPORT)
+                report.set(layout.buildDirectory.file(XML_REPORT_FILE))
+                summary.set(layout.projectDirectory.file(LineCoverage.FILE_NAME))
+            }
+        }
     }
 
     private companion object {
@@ -49,5 +60,9 @@ class KoverSetupPlugin : Plugin<Project> {
 
         /** The owner's floor (2026-11-05): just under the 94.2 percent the foundation had when it was first measured. */
         const val MIN_LINE_COVERAGE = 94
+
+        /** Kover's task that writes the merged report in its XML form, and where it writes it. */
+        const val XML_REPORT = "koverXmlReport"
+        const val XML_REPORT_FILE = "reports/kover/report.xml"
     }
 }

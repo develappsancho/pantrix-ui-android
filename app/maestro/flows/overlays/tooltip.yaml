@@ -1,0 +1,80 @@
+# Tooltip: every example's card and its code, and a tooltip the screen asks for is shown and put away.
+appId: ${APP_ID}
+tags:
+  - page
+  - overlays
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "tooltip"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tooltiptoolbar"
+      CODE: "CodeBlock_copy_tooltiptoolbar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tooltipsides"
+      CODE: "CodeBlock_copy_tooltipsides"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tooltipcutlabel"
+      CODE: "CodeBlock_copy_tooltipcutlabel"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tooltiphintfromthescreen"
+      CODE: "CodeBlock_copy_tooltiphintfromthescreen"
+# A hint the screen brings up
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_show_hint"
+- assertNotVisible:
+    id: "Tooltip_favourite"
+- tapOn:
+    id: "Button_show_hint"
+- assertVisible:
+    id: "Tooltip_favourite"
+- tapOn:
+    id: "Button_hide_hint"
+- assertNotVisible:
+    id: "Tooltip_favourite"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tooltipturnedoff"
+      CODE: "CodeBlock_copy_tooltipturnedoff"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tooltipownstyle"
+      CODE: "CodeBlock_copy_tooltipownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tooltipowncolors"
+      CODE: "CodeBlock_copy_tooltipowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tooltiponapopoversbutton"
+      CODE: "CodeBlock_copy_tooltiponapopoversbutton"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tooltipinadialog"
+      CODE: "CodeBlock_copy_tooltipinadialog"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tooltipiconwhereitisnarrow"
+      CODE: "CodeBlock_copy_tooltipiconwhereitisnarrow"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tooltiproomthatnarrows"
+      CODE: "CodeBlock_copy_tooltiproomthatnarrows"

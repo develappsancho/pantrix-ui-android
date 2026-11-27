@@ -1,0 +1,63 @@
+# Breadcrumb: every example's card and its code, and a press on a folder goes up to it, and a deeper folder comes back.
+appId: ${APP_ID}
+tags:
+  - page
+  - navigation
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "breadcrumb"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_breadcrumbfolders"
+      CODE: "CodeBlock_copy_breadcrumbfolders"
+# Navigating folders
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Breadcrumb_folders.Item_home"
+- tapOn:
+    id: "Breadcrumb_folders.Item_home"
+- assertNotVisible:
+    id: "Breadcrumb_folders.Item_documents"
+- tapOn:
+    id: "Button_folders_deeper"
+- assertVisible:
+    id: "Breadcrumb_folders.Item_documents"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_breadcrumbmaxitems"
+      CODE: "CodeBlock_copy_breadcrumbmaxitems"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_breadcrumbicons"
+      CODE: "CodeBlock_copy_breadcrumbicons"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_breadcrumbfoldsbyitself"
+      CODE: "CodeBlock_copy_breadcrumbfoldsbyitself"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_breadcrumbonafill"
+      CODE: "CodeBlock_copy_breadcrumbonafill"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_breadcrumbtextstyleandsizes"
+      CODE: "CodeBlock_copy_breadcrumbtextstyleandsizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_breadcrumboveratitle"
+      CODE: "CodeBlock_copy_breadcrumboveratitle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_breadcrumbowncolors"
+      CODE: "CodeBlock_copy_breadcrumbowncolors"

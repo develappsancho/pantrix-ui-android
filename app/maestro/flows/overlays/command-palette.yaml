@@ -1,0 +1,46 @@
+# Command Palette: every example's card and its code, and the palette opens, finds a command by what is typed, and runs
+# it and closes when it is pressed.
+appId: ${APP_ID}
+tags:
+  - page
+  - overlays
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "command-palette"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_commandpalettecommands"
+      CODE: "CodeBlock_copy_commandpalettecommands"
+# Groups, shortcuts and keywords
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_open_editor"
+- tapOn:
+    id: "Button_open_editor"
+- assertVisible:
+    id: "CommandPalette_editor"
+- assertVisible:
+    id: "CommandPalette_editor.Command_new"
+- tapOn:
+    id: "CommandPalette_editor.Command_new"
+- assertNotVisible:
+    id: "CommandPalette_editor"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_commandpaletteshortcuts"
+      CODE: "CodeBlock_copy_commandpaletteshortcuts"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_commandpaletteownwords"
+      CODE: "CodeBlock_copy_commandpaletteownwords"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_commandpaletteownstyle"
+      CODE: "CodeBlock_copy_commandpaletteownstyle"

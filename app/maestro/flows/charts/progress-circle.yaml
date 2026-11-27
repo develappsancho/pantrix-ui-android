@@ -1,0 +1,42 @@
+# Progress Circle: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "progress-circle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_progresscircleplain"
+      CODE: "CodeBlock_copy_progresscircleplain"
+# A share of a whole
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "ProgressCircle_plain"
+- assertVisible:
+    id: "ProgressCircle_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_progresscirclewithshare"
+      CODE: "CodeBlock_copy_progresscirclewithshare"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_progresscirclesizes"
+      CODE: "CodeBlock_copy_progresscirclesizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_progresscirclecolors"
+      CODE: "CodeBlock_copy_progresscirclecolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_progresscircleexported"
+      CODE: "CodeBlock_copy_progresscircleexported"

@@ -1,0 +1,102 @@
+# Text Field: every example's card and its code, and what is typed is in the field.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+  - smoke
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "text-field"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldplain"
+      CODE: "CodeBlock_copy_textfieldplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldsearch"
+      CODE: "CodeBlock_copy_textfieldsearch"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldicons"
+      CODE: "CodeBlock_copy_textfieldicons"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldsupportingtextande"
+      CODE: "CodeBlock_copy_textfieldsupportingtextande"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldheldasstring"
+      CODE: "CodeBlock_copy_textfieldheldasstring"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldvaluelinesandactio"
+      CODE: "CodeBlock_copy_textfieldvaluelinesandactio"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldseverallines"
+      CODE: "CodeBlock_copy_textfieldseverallines"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldfixedheight"
+      CODE: "CodeBlock_copy_textfieldfixedheight"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldtransformations"
+      CODE: "CodeBlock_copy_textfieldtransformations"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldnumberandaction"
+      CODE: "CodeBlock_copy_textfieldnumberandaction"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldprofileform"
+      CODE: "CodeBlock_copy_textfieldprofileform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfielddisabledandreadonl"
+      CODE: "CodeBlock_copy_textfielddisabledandreadonl"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldowncolors"
+      CODE: "CodeBlock_copy_textfieldowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldownstyle"
+      CODE: "CodeBlock_copy_textfieldownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldinteractions"
+      CODE: "CodeBlock_copy_textfieldinteractions"
+# Last, as typing leaves the keyboard up over the page.
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "text-field"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "TextField_name"
+# Typed into: TextFieldPlain
+- tapOn:
+    id: "TextField_name"
+- inputText: "Ada 42"
+- assertVisible:
+    id: "TextField_name"
+    text: ".*Ada 42.*"

@@ -1,0 +1,21 @@
+# For a viewer of a fixed height whose foot can run past the window's: on a wide screen show_gutter can leave the button
+# over it low on the screen, and a row the viewer brought into its own room then stands under the window's foot. The
+# page is swiped up in its gutter, a little at a time, until the row shows. Nothing is done where it shows already, and
+# no swipe of the page shows a row the viewer left outside its own room: what the viewer did is still what is checked.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      notVisible:
+        id: "${ID}"
+    commands:
+      - repeat:
+          times: 8
+          while:
+            notVisible:
+              id: "${ID}"
+          commands:
+            - swipe:
+                start: "98%, 60%"
+                end: "98%, 50%"
+                duration: 400

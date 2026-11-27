@@ -1,0 +1,148 @@
+# samples/ListItemSamples.kt
+
+> Gelen kutusu
+An inbox
+
+> Bir gelen kutusu: kim yazdı, ne zaman, ne hakkında. Bir satıra basmak onu seçer; seçili satır dolar. Çizgiler avatarların sütununu bölmeden yazının başladığı yerden çizilir.
+An inbox: who wrote, when, and about what. A press on a row chooses it; the chosen row is filled. The lines are drawn from where the text starts, and leave the column of avatars whole.
+
+> "İndirmeler"
+"Downloads"
+
+> "Yalnızca Wi-Fi"
+"Wi-Fi only"
+
+> "Bildirimler"
+"Notifications"
+
+> "Yeni bir mesaj gelince"
+"When a new message comes"
+
+> "Yedekleme"
+"Backup"
+
+> "Planınızda yok"
+"Not in your plan"
+
+> "Sipariş 1042"
+"Order 1042"
+
+> "28 Ekim"
+"28 October"
+
+> "İki kitap ve bir defter. Kargoya verildi, yarın teslim edilmesi bekleniyor."
+"Two books and a notebook. Shipped, and expected to arrive tomorrow."
+
+> "Yolda"
+"On its way"
+
+> "Sipariş 1039"
+"Order 1039"
+
+> "21 Ekim"
+"21 October"
+
+> "Bir kulaklık."
+"A pair of headphones."
+
+> "Teslim edildi"
+"Delivered"
+
+> "Area"
+"Area"
+
+> "Text Area"
+"Text Area"
+
+> "Filled Text Area"
+"Filled Text Area"
+
+> "Bileşen · Form"
+"Component · Form"
+
+> "Haftalık"
+"Weekly"
+
+> "Aylık"
+"Monthly"
+
+> "Yıllık"
+"Yearly"
+
+> "İki ay bizden"
+"Two months on us"
+
+> "Ayşe Demir"
+"Ayşe Demir"
+
+> "AD"
+"AD"
+
+> "Pazartesi toplantısının gündemi"
+"The agenda of Monday's meeting"
+
+> "Mert Kaya"
+"Mert Kaya"
+
+> "MK"
+"MK"
+
+> "Tasarım dosyaları hazır"
+"The design files are ready"
+
+> "Elif Şahin"
+"Elif Şahin"
+
+> "EŞ"
+"EŞ"
+
+> "Fatura: Ekim"
+"Invoice: October"
+
+> "Dün"
+"Yesterday"
+
+> Ayarlar
+Settings
+
+> Ayarlar: başka bir ekrana götüren satırların sonunda değerleri ve bir ok başı var. Bildirimlerin satırı basılmaz; sonundaki anahtar kendi başına bir denetimdir. Kapalı bir satır basılmaz ve soluk yazılır.
+Settings: the rows that lead on to another screen have their values and a chevron at their end. The notifications' row is not pressed; the switch at its end is a control of its own. A row that is turned off takes no press and is written faintly.
+
+> Üç satır
+Three lines
+
+> Üç satır, okunur ve basılmaz: üstte tarih, altta iki satıra kadar açıklama, sonda bir etiket. Üç satırlık satırda baştaki ve sondaki öğe satırın üstünde durur.
+Three lines, read and not pressed: the date over it, up to two lines of supporting text under it, a tag at its end. In a row of three lines what leads and ends it stands at its top.
+
+> Aramanın bulduğu
+What a search found
+
+> Bir arama sonucu: başlıkta aranan söz kalın yazılır (`AnnotatedString` alan aşırı yükleme), açıklama nerede bulunduğunu söyler.
+A search's results: the word searched for is set in bold in the title (the overload that takes an `AnnotatedString`), and the supporting text says where it was found.
+
+> Kendi stili ve renkleri
+A style and colours of its own
+
+> Kendi stili ve renkleri: daha sık satırlar (`ListItemStyle`), başlık temanın `callout` rolüyle, seçili satır bir başarı rengiyle (`ListItemColors`), açıklama `footnote` yazısıyla (`supportingTextStyle`), fiyat kod yazısıyla (`trailingTextStyle`). Satırlar 48dp'nin altına inmez: basılan bir satır dokunma hedefinden kısa olmaz.
+A style and colours of its own: denser rows (`ListItemStyle`), the title in the theme's `callout` role, the selected row in a success colour (`ListItemColors`), the supporting text in the `footnote` type (`supportingTextStyle`), the price in the code type (`trailingTextStyle`). The rows do not go under 48dp: a row that is pressed is never shorter than the touch target.
+
+> Bir listenin satırı: bir başlık, onu başlatan ve bitiren şey, altında bir iki satır. Bir gelen kutusunun, ayarların ya da arama sonuçlarının satırı.
+A row of a list: a title, what leads it and what ends it, and a line or two under it. A row of an inbox, of settings or of a search's results.
+
+> **Satırlar.** `headline` satırın adıdır; `supportingText` altında daha küçük ve sessiz bir iki satır, `overline` üstünde kısa bir satır, `trailingText` başlığın satırının sonunda, onun taban çizgisinde kısa bir yazıdır: bir saat, bir sayı, bir ayarın değeri. Açıklama `supportingMaxLines` satırda kesilir, varsayılanı iki.
+**Lines.** `headline` is the row's name; `supportingText` a line or two under it, smaller and quieter; `overline` a short line over it; `trailingText` a short text at the end of the title's line, on its baseline: a time, a count, a setting's value. The supporting text is cut at `supportingMaxLines` lines, two by default.
+
+> **Başı ve sonu.** `leading` satırı başlatır (ikon, avatar, resim), `trailing` bitirir (rozet, etiket, anahtar). İkisi de satırın sessiz rengini alır. `chevron` satırın sonuna başka bir ekrana götürdüğünü söyleyen bir ok başı koyar; sağdan sola düzende döner ve okunmaz.
+**What leads and ends it.** `leading` leads the row (an icon, an avatar, a picture) and `trailing` ends it (a badge, a tag, a switch). Both are given the row's quiet colour. `chevron` puts a chevron at the row's end, which says it leads on to another screen; it turns round where the layout is read from the right, and is not read out.
+
+> **Basmak ve seçmek.** `onClick` verilen satır tek bir hedeftir, en az 48dp yüksektir, basışı, bir fare ya da kalem üstündeyken hafif bir dolguyu ve odak halkasını kendi kenarlarının içinde gösterir. `selected` satırı ana rolün container rengiyle doldurur ve TalkBack'e seçili olduğunu söyler.
+**Pressing and choosing.** A row given `onClick` is one target, at least 48dp tall, and shows the press, a faint fill while a mouse or a stylus is over it, and the focus ring inside its own edges. `selected` fills the row in the primary role's container colour and tells TalkBack it is selected.
+
+> **Tek düğüm.** TalkBack satırı bir bütün olarak duyar: üst satır, başlık, sondaki yazı, açıklama. Sondaki bir anahtar ya da düğme kendi düğümü olarak kalır.
+**One node.** TalkBack hears the row as a whole: the overline, the title, the trailing text, the supporting text. A switch or a button at its end stays a node of its own.
+
+> **Çizgi.** `divider` satırın altına çizgi çizer: `Full` boydan boya, `Inset` yazının başladığı yerden, baştaki sütunu bölmeden.
+**The line.** `divider` draws a line under the row: `Full` from one side to the other, `Inset` from where the text starts, without cutting through the leading column.
+
+> **Ölçüler.** Satırlar Material 3'ünkilerdir: bir, iki ve üç satırlık satır 56, 72 ve 88dp, yanlarda 16dp. Başlık gövde yazısıyla, açıklama ve sondaki yazı etiket yazısıyla yazılır; `headlineStyle`, `supportingTextStyle` ve `trailingTextStyle` onları değiştirir.
+**Sizes.** The rows are Material 3's: a row of one, two and three lines is 56, 72 and 88dp, with 16dp at the sides. The title is set in the body type, and the supporting and trailing texts in the label type; `headlineStyle`, `supportingTextStyle` and `trailingTextStyle` change them.

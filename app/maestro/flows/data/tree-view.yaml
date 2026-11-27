@@ -1,0 +1,69 @@
+# Tree View: every example's card and its code, and a file is chosen in place of the one that was, and a folder closes
+# on its files.
+appId: ${APP_ID}
+tags:
+  - page
+  - data
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "tree-view"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treeviewfiles"
+      CODE: "CodeBlock_copy_treeviewfiles"
+# Folders and files
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "TreeView_files.Node_app_src_theme_kt"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "TreeView_files.Node_app_src_app_kt"
+- tapOn:
+    id: "TreeView_files.Node_app_src_theme_kt"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "TreeView_files.Node_app_src_theme_kt"
+- tapOn:
+    id: "TreeView_files.Twisty_app_src"
+- assertNotVisible:
+    id: "TreeView_files.Node_app_src_theme_kt"
+- tapOn:
+    id: "TreeView_files.Twisty_app_src"
+- assertVisible:
+    id: "TreeView_files.Node_app_src_theme_kt"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treeviewpermissions"
+      CODE: "CodeBlock_copy_treeviewpermissions"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treeviewfiltered"
+      CODE: "CodeBlock_copy_treeviewfiltered"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treeviewlazy"
+      CODE: "CodeBlock_copy_treeviewlazy"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treeviewoutline"
+      CODE: "CodeBlock_copy_treeviewoutline"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treeviewonafill"
+      CODE: "CodeBlock_copy_treeviewonafill"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_treeviewowncolors"
+      CODE: "CodeBlock_copy_treeviewowncolors"

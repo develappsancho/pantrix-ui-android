@@ -1,0 +1,85 @@
+# Colours: every example's card and its code, and a disabled control is told as disabled, and a control in the brand's
+# colours is turned.
+appId: ${APP_ID}
+tags:
+  - page
+  - foundations
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "colors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_colorsroles"
+      CODE: "CodeBlock_copy_colorsroles"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_colorsgroundsandtext"
+      CODE: "CodeBlock_copy_colorsgroundsandtext"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_colorsbordersanddividers"
+      CODE: "CodeBlock_copy_colorsbordersanddividers"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_colorsdisabledfocusandscrim"
+      CODE: "CodeBlock_copy_colorsdisabledfocusandscrim"
+# Disabled, focus ring and scrim
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_disabled_button"
+- assertVisible:
+    id: "Button_disabled_button"
+    enabled: false
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_colorscontentcolor"
+      CODE: "CodeBlock_copy_colorscontentcolor"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_colorschart"
+      CODE: "CodeBlock_copy_colorschart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_colorspalette"
+      CODE: "CodeBlock_copy_colorspalette"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_colorsownrole"
+      CODE: "CodeBlock_copy_colorsownrole"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_colorsownbrand"
+      CODE: "CodeBlock_copy_colorsownbrand"
+# A theme that changes the brand's colour
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SwitchButton_brand_notify"
+- tapOn:
+    id: "SwitchButton_brand_notify"
+- tapOn:
+    id: "SwitchButton_brand_notify"
+- assertVisible:
+    id: "Button_brand_save"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_colorsowncomponentcontent"
+      CODE: "CodeBlock_copy_colorsowncomponentcontent"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_colorstwosets"
+      CODE: "CodeBlock_copy_colorstwosets"

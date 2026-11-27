@@ -1,0 +1,80 @@
+# Image: every example's card and its code, and a picture is shown and hidden, and a described one is there.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "image"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_imageplain"
+      CODE: "CodeBlock_copy_imageplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_imageownsize"
+      CODE: "CodeBlock_copy_imageownsize"
+# At its own size
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_toggle_image"
+- tapOn:
+    id: "Button_toggle_image"
+- assertVisible:
+    id: "Image_pantrix_mark"
+- tapOn:
+    id: "Button_toggle_image"
+- assertNotVisible:
+    id: "Image_pantrix_mark"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_imagedescribedanddecorative"
+      CODE: "CodeBlock_copy_imagedescribedanddecorative"
+# A picture that says something and a decorative one
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Image_logo"
+- assertVisible:
+    id: "Image_logo"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_imagecontentscale"
+      CODE: "CodeBlock_copy_imagecontentscale"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_imagealignment"
+      CODE: "CodeBlock_copy_imagealignment"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_imagecolorfilterandalpha"
+      CODE: "CodeBlock_copy_imagecolorfilterandalpha"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_imagefromavector"
+      CODE: "CodeBlock_copy_imagefromavector"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_imagefromabitmap"
+      CODE: "CodeBlock_copy_imagefromabitmap"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_imageshapeandground"
+      CODE: "CodeBlock_copy_imageshapeandground"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_imagebehindcontent"
+      CODE: "CodeBlock_copy_imagebehindcontent"

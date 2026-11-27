@@ -1,0 +1,35 @@
+# Status Bar: every example's card and its code, and its size button, which opens the summary and is read as selected
+# while the summary is open.
+appId: ${APP_ID}
+tags:
+  - page
+  - containers
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "status-bar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_statusbardocument"
+      CODE: "CodeBlock_copy_statusbardocument"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "StatusBar_document.Item_size"
+- tapOn:
+    id: "StatusBar_document.Item_size"
+- assertVisible:
+    id: "Text_summary"
+    text: ".*(Özet açık|summary is open).*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_statusbarlive"
+      CODE: "CodeBlock_copy_statusbarlive"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_statusbarownlook"
+      CODE: "CodeBlock_copy_statusbarownlook"

@@ -1,0 +1,48 @@
+# File Drop: every example's card and its code, and a zone that takes no files is disabled.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "file-drop"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filedropattachments"
+      CODE: "CodeBlock_copy_filedropattachments"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filedropavatar"
+      CODE: "CodeBlock_copy_filedropavatar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filedropownwords"
+      CODE: "CodeBlock_copy_filedropownwords"
+# The zone's own words, colours, and disabled
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SwitchButton_accepting"
+- assertVisible:
+    id: "FileDrop_reports"
+    enabled: true
+- tapOn:
+    id: "SwitchButton_accepting"
+- assertVisible:
+    id: "FileDrop_reports"
+    enabled: false
+- tapOn:
+    id: "SwitchButton_accepting"
+- assertVisible:
+    id: "FileDrop_reports"
+    enabled: true
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filedropownstyle"
+      CODE: "CodeBlock_copy_filedropownstyle"

@@ -1,0 +1,61 @@
+# Scatter Chart: every example's card and its code, and its chart is drawn and named, and a chart that reports a press
+# is there to be pressed on a point.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "scatter-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scatterchartplain"
+      CODE: "CodeBlock_copy_scatterchartplain"
+# Two values, two groups
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "ScatterChart_plain"
+- assertVisible:
+    id: "ScatterChart_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scatterchartbubbles"
+      CODE: "CodeBlock_copy_scatterchartbubbles"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scatterchartmarks"
+      CODE: "CodeBlock_copy_scatterchartmarks"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scatterchartmarkers"
+      CODE: "CodeBlock_copy_scatterchartmarkers"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scatterchartpressed"
+      CODE: "CodeBlock_copy_scatterchartpressed"
+# Pressing a point
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "ScatterChart_pressed"
+# A press in the middle of a scatter falls between its points: the flow does not press it, as it does a pie's.
+- assertVisible:
+    id: "ScatterChart_pressed"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scatterchartexported"
+      CODE: "CodeBlock_copy_scatterchartexported"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scatterchartzoomed"
+      CODE: "CodeBlock_copy_scatterchartzoomed"

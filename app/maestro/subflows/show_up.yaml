@@ -1,0 +1,32 @@
+# Brings what is tagged ID into the middle of the screen, scrolling up to it, as show.yaml does down: the switch of an
+# example's card, above its code.
+appId: ${APP_ID}
+---
+- scrollUntilVisible:
+    element:
+      id: "${ID}"
+    direction: UP
+    centerElement: true
+    timeout: 8000
+    optional: true
+# A scroll that went past it, and left it under the bar at the other edge, is brought back to the middle.
+- scrollUntilVisible:
+    element:
+      id: "${ID}"
+    direction: DOWN
+    centerElement: true
+    timeout: 4000
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: "${ID}"
+    direction: UP
+# The scroll above stops as soon as it is seen, which can be at the very top of the screen, under the top bar, where a
+# press lands on the bar: it is brought to the middle once more.
+- scrollUntilVisible:
+    element:
+      id: "${ID}"
+    direction: UP
+    centerElement: true
+    timeout: 4000
+    optional: true

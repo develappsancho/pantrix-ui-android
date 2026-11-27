@@ -1,0 +1,71 @@
+# Filled Text Area: every example's card and its code, and what is typed is in the area.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "filled-text-area"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextareacomment"
+      CODE: "CodeBlock_copy_filledtextareacomment"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextareafixedheight"
+      CODE: "CodeBlock_copy_filledtextareafixedheight"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextareasoftlimit"
+      CODE: "CodeBlock_copy_filledtextareasoftlimit"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextareablockedlimit"
+      CODE: "CodeBlock_copy_filledtextareablockedlimit"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextareasubmit"
+      CODE: "CodeBlock_copy_filledtextareasubmit"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextareaform"
+      CODE: "CodeBlock_copy_filledtextareaform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextareadisabledandre"
+      CODE: "CodeBlock_copy_filledtextareadisabledandre"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextareaowncolorsands"
+      CODE: "CodeBlock_copy_filledtextareaowncolorsands"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextarearighttoleft"
+      CODE: "CodeBlock_copy_filledtextarearighttoleft"
+# Last, as typing leaves the keyboard up over the page.
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "filled-text-area"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "FilledTextArea_filled_comment"
+# Typed into: FilledTextAreaComment
+- tapOn:
+    id: "FilledTextArea_filled_comment"
+- inputText: "Ada 42"
+- assertVisible:
+    id: "FilledTextArea_filled_comment"
+    text: ".*Ada 42.*"

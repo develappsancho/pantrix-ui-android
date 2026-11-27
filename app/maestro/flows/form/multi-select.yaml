@@ -1,0 +1,80 @@
+# Multi Select: every example's card and its code, and a multi select's list opens, two options are marked and one is
+# let go of, and the list stays open meanwhile.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "multi-select"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_multiselectprojects"
+      CODE: "CodeBlock_copy_multiselectprojects"
+# Projects
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "MultiSelect_projects"
+- tapOn:
+    id: "MultiSelect_projects"
+- assertVisible:
+    id: "MultiSelectList_projects"
+- tapOn:
+    id: "MultiSelect_projects.MultiSelectOption_compose"
+- tapOn:
+    id: "MultiSelect_projects.MultiSelectOption_android"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "MultiSelect_projects.MultiSelectOption_compose"
+- tapOn:
+    id: "MultiSelect_projects.MultiSelectOption_compose"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "MultiSelect_projects.MultiSelectOption_compose"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "MultiSelect_projects.MultiSelectOption_android"
+- assertVisible:
+    id: "MultiSelectList_projects"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_multiselectsummary"
+      CODE: "CodeBlock_copy_multiselectsummary"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_multiselectsearchable"
+      CODE: "CodeBlock_copy_multiselectsearchable"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_multiselectpartlydisabled"
+      CODE: "CodeBlock_copy_multiselectpartlydisabled"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_multiselectinaform"
+      CODE: "CodeBlock_copy_multiselectinaform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_multiselecterroranddisabled"
+      CODE: "CodeBlock_copy_multiselecterroranddisabled"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_multiselectowncolors"
+      CODE: "CodeBlock_copy_multiselectowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_multiselectownstyle"
+      CODE: "CodeBlock_copy_multiselectownstyle"

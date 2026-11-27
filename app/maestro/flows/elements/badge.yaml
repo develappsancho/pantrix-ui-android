@@ -1,0 +1,77 @@
+# Badge: every example's card and its code, and the count of a badge on an icon goes up, goes when it is read and comes
+# back capped, as the icon's name says.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "badge"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_badgedotandcount"
+      CODE: "CodeBlock_copy_badgedotandcount"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_badgemaxcount"
+      CODE: "CodeBlock_copy_badgemaxcount"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_badgetones"
+      CODE: "CodeBlock_copy_badgetones"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_badgeonanicon"
+      CODE: "CodeBlock_copy_badgeonanicon"
+# On the corner of an icon
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_one_more"
+# The badge here is not described, and so is hidden from a screen reader: the icon's name carries the count.
+- assertVisible:
+    id: "Icon_inbox"
+    text: ".*5.*"
+- tapOn:
+    id: "Button_one_more"
+- assertVisible:
+    id: "Icon_inbox"
+    text: ".*6.*"
+- tapOn:
+    id: "Button_read"
+- assertNotVisible:
+    id: "Icon_inbox"
+    text: ".*[0-9].*"
+- tapOn:
+    id: "Button_many_more"
+- assertVisible:
+    id: "Icon_inbox"
+    text: ".*50.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_badgeonavatars"
+      CODE: "CodeBlock_copy_badgeonavatars"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_badgeowncolors"
+      CODE: "CodeBlock_copy_badgeowncolors"
+# A colour and a description of its own
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Badge_described"
+- assertVisible:
+    id: "Badge_described"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_badgebesidetext"
+      CODE: "CodeBlock_copy_badgebesidetext"

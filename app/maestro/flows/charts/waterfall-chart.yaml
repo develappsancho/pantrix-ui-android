@@ -1,0 +1,52 @@
+# Waterfall Chart: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "waterfall-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_waterfallchartplain"
+      CODE: "CodeBlock_copy_waterfallchartplain"
+# From opening to closing
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Chart_plain"
+- assertVisible:
+    id: "Chart_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_waterfallchartsubtotals"
+      CODE: "CodeBlock_copy_waterfallchartsubtotals"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_waterfallchartlabels"
+      CODE: "CodeBlock_copy_waterfallchartlabels"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_waterfallcharthorizontal"
+      CODE: "CodeBlock_copy_waterfallcharthorizontal"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_waterfallchartowncolors"
+      CODE: "CodeBlock_copy_waterfallchartowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_waterfallchartpress"
+      CODE: "CodeBlock_copy_waterfallchartpress"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_waterfallchartasseries"
+      CODE: "CodeBlock_copy_waterfallchartasseries"

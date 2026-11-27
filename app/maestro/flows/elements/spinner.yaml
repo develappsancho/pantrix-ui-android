@@ -1,0 +1,60 @@
+# Spinner: every example's card and its code, and a spinner stands where a page is loading until it is done.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "spinner"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_spinnerplain"
+      CODE: "CodeBlock_copy_spinnerplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_spinnersizes"
+      CODE: "CodeBlock_copy_spinnersizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_spinnerinothercolors"
+      CODE: "CodeBlock_copy_spinnerinothercolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_spinneronafill"
+      CODE: "CodeBlock_copy_spinneronafill"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_spinnerloadingapage"
+      CODE: "CodeBlock_copy_spinnerloadingapage"
+# While a page loads
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_toggle_orders"
+- assertVisible:
+    id: "Spinner_orders_loading"
+- tapOn:
+    id: "Button_toggle_orders"
+- assertNotVisible:
+    id: "Spinner_orders_loading"
+- tapOn:
+    id: "Button_toggle_orders"
+- assertVisible:
+    id: "Spinner_orders_loading"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_spinnerbesideitstext"
+      CODE: "CodeBlock_copy_spinnerbesideitstext"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_spinnerstyleoverride"
+      CODE: "CodeBlock_copy_spinnerstyleoverride"

@@ -1,0 +1,38 @@
+# An example's card on the open page: brought into view, switched to its code, which shows, and back to the example.
+# VIEW is the tag of the card's switch between the two, CODE that of its code. The cards are visited in the page's
+# order, so each is further down than the one before.
+appId: ${APP_ID}
+---
+# A press can land while the page is still sliding from its scroll and only stop the slide: it is pressed again until
+# the switch has turned.
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          file: show.yaml
+          env:
+            ID: "${VIEW}.Segment_code"
+      - tapOn:
+          id: "${VIEW}.Segment_code"
+      - runFlow:
+          file: assert_chosen.yaml
+          env:
+            ID: "${VIEW}.Segment_code"
+# The code stands under the card's description, which can be long enough to push it below the screen; a long code is
+# never seen whole.
+- scrollUntilVisible:
+    element:
+      id: "${CODE}"
+    direction: DOWN
+    visibilityPercentage: 10
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          file: show_up.yaml
+          env:
+            ID: "${VIEW}.Segment_preview"
+      - tapOn:
+          id: "${VIEW}.Segment_preview"
+      - assertNotVisible:
+          id: "${CODE}"

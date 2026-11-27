@@ -1,0 +1,20 @@
+# The demo's flows for Maestro (CONTRIBUTING.md). Each finds what it presses and what it checks by the automation tag
+# Pantrix gives a component, `Component_key`, which is the same in every language and reaches Android as a resource id.
+# APP_ID names the app under test, and LINK_SCHEME the scheme of the links it opens its pages by, where it is not
+# pantrixui-android: the debug build is
+#
+#   maestro test -e APP_ID=com.pantrixui.android.demo.debug -e LINK_SCHEME=pantrixui-android-debug \
+#     --exclude-tags fold app/maestro
+#
+# or ./gradlew :app:maestroTest, which builds and installs the debug build first. The flows leave the demo's settings as
+# they found them.
+#
+# - flows/shell: the app's shell, its sections, catalogue and settings.
+# - flows/<section>: a flow for each page of the catalogue, in the folder of its section. It opens the page by its
+#   link, pantrixui-android://page/<key>, brings each example's card into view, switches it to its code and back, and
+#   tries what the page's component does. Tagged `page` and with its section's name.
+# - flows/fold: the pages that look at a foldable's fold, on a foldable that is open. Tagged `fold`: a phone does not
+#   have their room, and the Gradle task leaves them out unless they are asked for.
+# - subflows: the steps the flows share.
+flows:
+  - "flows/**"

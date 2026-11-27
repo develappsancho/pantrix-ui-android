@@ -1,0 +1,38 @@
+# Test tags: every example's card and its code, and a tag given inside two scopes reaches the platform with both scopes
+# before it.
+appId: ${APP_ID}
+tags:
+  - page
+  - platform
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "test-tags"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_testtagsinascope"
+      CODE: "CodeBlock_copy_testtagsinascope"
+# A button in a section
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Checkout\\.Payment\\.Button_pay"
+- assertVisible:
+    id: "Checkout\\.Payment\\.Button_pay"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_testtagsowncomponent"
+      CODE: "CodeBlock_copy_testtagsowncomponent"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_testtagsoff"
+      CODE: "CodeBlock_copy_testtagsoff"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_testtagslookedfor"
+      CODE: "CodeBlock_copy_testtagslookedfor"

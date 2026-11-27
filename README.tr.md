@@ -16,8 +16,9 @@ Hangi kütüphanenin alınacağı projeye göre değişir:
 | Yalnızca iOS, SwiftUI'la | Pantrix UI'ın SwiftUI kütüphanesi (planlanıyor) |
 
 **Durum:** yazılıyor, henüz yayımlanmadı. `ui/annotations`, `ui/foundation`, `ui/testing` ve Material 3 köprüsü
-`ui/material3` yazıldı; `ui/components` 108 bileşenin hepsini tutuyor. Demo
-[kurgunun](./docs/JETPACK_COMPOSE_LIBRARY.md) 13. bölümündeki aşamalarla gelir.
+`ui/material3` yazıldı; `ui/components` 108 bileşenin hepsini tutuyor; demo'da her birinin ve temellerin birer sayfası
+var, hepsi 126, yanında iki örnek uygulamayla. Belgeler ve yayın [kurgunun](./docs/JETPACK_COMPOSE_LIBRARY.md) 13.
+bölümündeki son aşamalarla gelir.
 
 ## Modüller
 
@@ -29,7 +30,9 @@ Hangi kütüphanenin alınacağı projeye göre değişir:
 | `ui/testing` | `com.pantrixui.android:testing` | Bir uygulamanın testleri için yardımcılar |
 | `ui/material3` | `com.pantrixui.android:material3` | Pantrix'in temasıyla Material 3'ünkü arasındaki köprü |
 | `tooling/detekt-rules` | `com.pantrixui.android:detekt-rules` | detekt kuralları: kütüphanenin kuralları ve bir uygulamanın da uydukları |
-| `app` | — | Demo |
+| `app` | — | Demo: her bileşenin ve temelin bir sayfası, Türkçe ve İngilizce, her biri `app/maestro`'daki Maestro akışıyla |
+| `samples/pantrix-analytics` | — | Bir örnek uygulama: bileşenlerin olaylarıyla bir analitik ürünü arasındaki bağlayıcı, izleme planı, bir ödeme ekranı ve testleri |
+| `samples/pantrix-material3` | — | Bir örnek uygulama: Material'ın ya da Pantrix'in tek bir teması, köprüyle ötekine çevrilmiş, iki sistemin bileşenleriyle tek bir form ve testleri |
 
 ## Derlemek ve denetlemek
 
@@ -42,6 +45,22 @@ JDK 21 ve platform 37.1'li Android SDK.
 | Genel API | `./gradlew checkKotlinAbi`; istenen bir değişiklikte `./gradlew updateKotlinAbi` |
 | Compose Multiplatform kütüphanesiyle eşitlik | `./gradlew checkParity` |
 | Yapının kendi kodu ve detekt kuralları | `./gradlew :build-logic:test :tooling:detekt-rules:test` |
+| Demo'nun testleri | `./gradlew :app:testDebugUnitTest` |
+| Demo'nun Maestro akışları, bir emülatörde | `./gradlew :app:maestroTest -Pmaestro.device=<seri>` |
+| Örneklerin testleri | `./gradlew :samples:pantrix-analytics:shared:testDebugUnitTest :samples:pantrix-material3:shared:testDebugUnitTest` |
+
+## Demo'yu çalıştırmak
+
+```bash
+./gradlew :app:installDebug
+```
+
+Hata ayıklama derlemesi sürüm derlemesinin yanına, `com.pantrixui.android.demo.debug` olarak kurulur. Bir sayfa
+bağlantısıyla açılır, `pantrixui-android-debug://page/<anahtar>` (sürüm derlemesinde `pantrixui-android://page/<anahtar>`):
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d pantrixui-android-debug://page/checkbox
+```
 
 ## Eşitlik
 

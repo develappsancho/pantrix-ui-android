@@ -1,0 +1,111 @@
+# Sidebar: every example's card and its code, and a row is chosen, a section opens to its rows and closes the one that
+# was open, and a disabled row takes no press.
+appId: ${APP_ID}
+tags:
+  - page
+  - navigation
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "sidebar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebargroupsandsections"
+      CODE: "CodeBlock_copy_sidebargroupsandsections"
+# Groups and sections
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Sidebar_plain.Item_projects"
+- assertVisible:
+    id: "Sidebar_plain.Item_overview"
+    selected: true
+- tapOn:
+    id: "Sidebar_plain.Item_projects"
+- assertVisible:
+    id: "Sidebar_plain.Item_projects"
+    selected: true
+- assertNotVisible:
+    id: "Sidebar_plain.Item_planned"
+# The sidebar is taller than the screen: its lower rows are brought into view before they are pressed or looked at.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Sidebar_plain.Section_releases"
+- tapOn:
+    id: "Sidebar_plain.Section_releases"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Sidebar_plain.Item_planned"
+- assertNotVisible:
+    id: "Sidebar_plain.Item_crashes"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Sidebar_plain.Item_billing"
+- assertVisible:
+    id: "Sidebar_plain.Item_billing"
+    enabled: false
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebarmanysections"
+      CODE: "CodeBlock_copy_sidebarmanysections"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebartitledgroups"
+      CODE: "CodeBlock_copy_sidebartitledgroups"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebardisabledrows"
+      CODE: "CodeBlock_copy_sidebardisabledrows"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebarheaderandfooter"
+      CODE: "CodeBlock_copy_sidebarheaderandfooter"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebarrail"
+      CODE: "CodeBlock_copy_sidebarrail"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebarpanel"
+      CODE: "CodeBlock_copy_sidebarpanel"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebaradaptive"
+      CODE: "CodeBlock_copy_sidebaradaptive"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebarrolecolors"
+      CODE: "CodeBlock_copy_sidebarrolecolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebarowncolors"
+      CODE: "CodeBlock_copy_sidebarowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebarstyles"
+      CODE: "CodeBlock_copy_sidebarstyles"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebarowntext"
+      CODE: "CodeBlock_copy_sidebarowntext"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebarinsets"
+      CODE: "CodeBlock_copy_sidebarinsets"

@@ -1,0 +1,45 @@
+# Showcase Scaffold: every example's card and its code, and in a phone's narrow room the showcase is left out and only
+# the form is shown.
+appId: ${APP_ID}
+tags:
+  - page
+  - containers
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "showcase-scaffold"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_showcasescaffoldadmin"
+      CODE: "CodeBlock_copy_showcasescaffoldadmin"
+# Signing in to an admin panel
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "ShowcaseScaffold_admin_sign_in.Pane_form"
+- assertVisible:
+    id: "ShowcaseScaffold_admin_sign_in.Pane_form"
+- assertNotVisible:
+    id: "ShowcaseScaffold_admin_sign_in.Pane_showcase"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_showcasescaffoldslides"
+      CODE: "CodeBlock_copy_showcasescaffoldslides"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_showcasescaffoldsignup"
+      CODE: "CodeBlock_copy_showcasescaffoldsignup"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_showcasescaffoldreset"
+      CODE: "CodeBlock_copy_showcasescaffoldreset"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_showcasescaffoldnotfound"
+      CODE: "CodeBlock_copy_showcasescaffoldnotfound"

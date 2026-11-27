@@ -1,0 +1,74 @@
+# Card: every example's card and its code, cards of one height in a row, and a card that is a button is pressed
+# and says so.
+appId: ${APP_ID}
+tags:
+  - page
+  - containers
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "card"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_cardplain"
+      CODE: "CodeBlock_copy_cardplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_cardvariants"
+      CODE: "CodeBlock_copy_cardvariants"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_cardslots"
+      CODE: "CodeBlock_copy_cardslots"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_cardsofoneheight"
+      CODE: "CodeBlock_copy_cardsofoneheight"
+# Cards of one height: the shorter plan's button stands at its card's foot, beside the longer one's
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Card_plan_team"
+- assertVisible:
+    id: "Button_plan_solo"
+- assertVisible:
+    id: "Button_plan_team"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_cardasabutton"
+      CODE: "CodeBlock_copy_cardasabutton"
+# The whole card as one button
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Card_order_1043"
+- tapOn:
+    id: "Card_order_1043"
+- assertVisible:
+    id: "Snackbar_order_opened"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_cardowncolors"
+      CODE: "CodeBlock_copy_cardowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_cardshapepaddingandstyle"
+      CODE: "CodeBlock_copy_cardshapepaddingandstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_cardskeleton"
+      CODE: "CodeBlock_copy_cardskeleton"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_cardskeletonlist"
+      CODE: "CodeBlock_copy_cardskeletonlist"

@@ -1,0 +1,57 @@
+# Gantt Chart: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "gantt-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_ganttchartplain"
+      CODE: "CodeBlock_copy_ganttchartplain"
+# The plan of a release
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Gantt_plain"
+- assertVisible:
+    id: "Gantt_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_ganttchartowncolors"
+      CODE: "CodeBlock_copy_ganttchartowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_ganttcharthours"
+      CODE: "CodeBlock_copy_ganttcharthours"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_ganttchartpress"
+      CODE: "CodeBlock_copy_ganttchartpress"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_ganttchartgroups"
+      CODE: "CodeBlock_copy_ganttchartgroups"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_ganttchartrows"
+      CODE: "CodeBlock_copy_ganttchartrows"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_ganttchartexported"
+      CODE: "CodeBlock_copy_ganttchartexported"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_ganttchartzoomed"
+      CODE: "CodeBlock_copy_ganttchartzoomed"

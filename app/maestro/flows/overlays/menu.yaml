@@ -1,0 +1,106 @@
+# Menu: every example's card and its code, and a menu opens from its button and a row chosen in it closes it.
+appId: ${APP_ID}
+tags:
+  - page
+  - overlays
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "menu"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menurowactions"
+      CODE: "CodeBlock_copy_menurowactions"
+# Row actions
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "IconButton_open_row_actions"
+- tapOn:
+    id: "IconButton_open_row_actions"
+- assertVisible:
+    id: "Menu_row_actions.MenuItem_rename"
+- tapOn:
+    id: "Menu_row_actions.MenuItem_duplicate"
+- assertNotVisible:
+    id: "Menu_row_actions.MenuItem_rename"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menuiconsandshortcuts"
+      CODE: "CodeBlock_copy_menuiconsandshortcuts"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menuselectedrow"
+      CODE: "CodeBlock_copy_menuselectedrow"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menusupportingtext"
+      CODE: "CodeBlock_copy_menusupportingtext"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menutitleandtrailingtext"
+      CODE: "CodeBlock_copy_menutitleandtrailingtext"
+# The menu's title stands over its rows.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_open_format"
+- tapOn:
+    id: "Button_open_format"
+- assertVisible:
+    text: "(The document's format|Belgenin biçimi)"
+- tapOn:
+    id: "Menu_format.MenuItem_csv"
+- assertVisible:
+    text: "(Format: CSV|Biçim: CSV)"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menusideandalignment"
+      CODE: "CodeBlock_copy_menusideandalignment"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menuattheedge"
+      CODE: "CodeBlock_copy_menuattheedge"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menumanyrows"
+      CODE: "CodeBlock_copy_menumanyrows"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menuwidths"
+      CODE: "CodeBlock_copy_menuwidths"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menuownstyle"
+      CODE: "CodeBlock_copy_menuownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menuowncolors"
+      CODE: "CodeBlock_copy_menuowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menuintheothertheme"
+      CODE: "CodeBlock_copy_menuintheothertheme"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menuinadialog"
+      CODE: "CodeBlock_copy_menuinadialog"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menuadaptive"
+      CODE: "CodeBlock_copy_menuadaptive"

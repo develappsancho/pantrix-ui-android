@@ -1,0 +1,114 @@
+# Elastic Date Picker: every example's card and its code, and its quick menu opens and a commonly used range chosen
+# there closes it.
+appId: ${APP_ID}
+tags:
+  - page
+  - date
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "elastic-date-picker"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerdashboard"
+      CODE: "CodeBlock_copy_elasticdatepickerdashboard"
+# A dashboard with the ranges used lately
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "ElasticDatePicker_dashboard.Button_quick_menu"
+- tapOn:
+    id: "ElasticDatePicker_dashboard.Button_quick_menu"
+- assertVisible:
+    id: "Link_dashboard_commonly_used_0"
+- tapOn:
+    id: "Link_dashboard_commonly_used_0"
+- assertNotVisible:
+    id: "Link_dashboard_commonly_used_0"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerupdatebutt"
+      CODE: "CodeBlock_copy_elasticdatepickerupdatebutt"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datepickerpresentations"
+      CODE: "CodeBlock_copy_datepickerpresentations"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerownranges"
+      CODE: "CodeBlock_copy_elasticdatepickerownranges"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickersizes"
+      CODE: "CodeBlock_copy_elasticdatepickersizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerstates"
+      CODE: "CodeBlock_copy_elasticdatepickerstates"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerbounds"
+      CODE: "CodeBlock_copy_elasticdatepickerbounds"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerclock"
+      CODE: "CodeBlock_copy_elasticdatepickerclock"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerdatemath"
+      CODE: "CodeBlock_copy_elasticdatepickerdatemath"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickercolorsexam"
+      CODE: "CodeBlock_copy_elasticdatepickercolorsexam"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerrefreshing"
+      CODE: "CodeBlock_copy_elasticdatepickerrefreshing"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerrefreshonl"
+      CODE: "CodeBlock_copy_elasticdatepickerrefreshonl"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerquickselec"
+      CODE: "CodeBlock_copy_elasticdatepickerquickselec"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickertimewindow"
+      CODE: "CodeBlock_copy_elasticdatepickertimewindow"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerquickpanel"
+      CODE: "CodeBlock_copy_elasticdatepickerquickpanel"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickertimezone"
+      CODE: "CodeBlock_copy_elasticdatepickertimezone"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerdisabledte"
+      CODE: "CodeBlock_copy_elasticdatepickerdisabledte"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_elasticdatepickerquerybar"
+      CODE: "CodeBlock_copy_elasticdatepickerquerybar"

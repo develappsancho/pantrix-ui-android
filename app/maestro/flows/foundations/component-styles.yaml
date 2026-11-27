@@ -1,0 +1,30 @@
+# Component styles: every example's card and its code.
+appId: ${APP_ID}
+tags:
+  - page
+  - foundations
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "component-styles"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_componentstylesfortheapp"
+      CODE: "CodeBlock_copy_componentstylesfortheapp"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_componentstylesforapart"
+      CODE: "CodeBlock_copy_componentstylesforapart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_componentstylesbrandpaths"
+      CODE: "CodeBlock_copy_componentstylesbrandpaths"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_componentstylesowncomponent"
+      CODE: "CodeBlock_copy_componentstylesowncomponent"

@@ -1,0 +1,53 @@
+# Overlays on a fold: every example's card and its code, and a dialog opens and is turned away.
+appId: ${APP_ID}
+tags:
+  - page
+  - adaptive
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "adaptive-fold-overlays"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivefoldoverlaysdialog"
+      CODE: "CodeBlock_copy_adaptivefoldoverlaysdialog"
+# A dialog in the half it was opened from
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_fold_dialog_start"
+- tapOn:
+    id: "Button_fold_dialog_start"
+- assertVisible:
+    id: "Dialog_fold_dialog"
+- tapOn:
+    id: "Button_fold_dialog_cancel"
+- assertNotVisible:
+    id: "Dialog_fold_dialog"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivefoldoverlaysanchore"
+      CODE: "CodeBlock_copy_adaptivefoldoverlaysanchore"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivefoldoverlayssheets"
+      CODE: "CodeBlock_copy_adaptivefoldoverlayssheets"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivefoldoverlayspalette"
+      CODE: "CodeBlock_copy_adaptivefoldoverlayspalette"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivefoldoverlaysown"
+      CODE: "CodeBlock_copy_adaptivefoldoverlaysown"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivefoldoverlayskeepcle"
+      CODE: "CodeBlock_copy_adaptivefoldoverlayskeepcle"

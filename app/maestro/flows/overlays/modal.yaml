@@ -1,0 +1,55 @@
+# Modal: every example's card and its code, and a modal of the app's own opens at the top, is closed by a choice in it,
+# and one that asks for a decision stays until it is made.
+appId: ${APP_ID}
+tags:
+  - page
+  - overlays
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "modal"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_modalsearch"
+      CODE: "CodeBlock_copy_modalsearch"
+# A search at the top: a result closes it
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_search"
+- tapOn:
+    id: "Button_search"
+- assertVisible:
+    id: "Modal_search"
+- tapOn:
+    id: "ListItem_result_0"
+- assertNotVisible:
+    id: "Modal_search"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_modalpage"
+      CODE: "CodeBlock_copy_modalpage"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_modaldecision"
+      CODE: "CodeBlock_copy_modaldecision"
+# One that asks for a decision: it stays until a button in it is chosen
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_terms"
+- tapOn:
+    id: "Button_terms"
+- assertVisible:
+    id: "Modal_decision"
+- tapOn:
+    id: "Button_accept"
+- assertNotVisible:
+    id: "Modal_decision"
+- assertVisible:
+    id: "Text_answer"
+    text: "(Accepted|Kabul edildi)"

@@ -1,0 +1,40 @@
+# Density: every example's card and its code, and another density is chosen for a part of the screen.
+appId: ${APP_ID}
+tags:
+  - page
+  - foundations
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "density"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_densitythree"
+      CODE: "CodeBlock_copy_densitythree"
+# Three densities
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SegmentButton_density.Segment_spacious"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_density.Segment_compact"
+- tapOn:
+    id: "SegmentButton_density.Segment_spacious"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_density.Segment_spacious"
+# The part grows with the density: its button is brought into view.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_density_sign_in"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_densityownmeasure"
+      CODE: "CodeBlock_copy_densityownmeasure"

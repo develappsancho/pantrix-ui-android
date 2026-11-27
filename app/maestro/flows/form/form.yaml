@@ -1,0 +1,53 @@
+# Form: every example's card and its code, and a form's fields are filled in at once and emptied by its reset.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "form"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_formsignup"
+      CODE: "CodeBlock_copy_formsignup"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_formownrule"
+      CODE: "CodeBlock_copy_formownrule"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_formregistersubmit"
+      CODE: "CodeBlock_copy_formregistersubmit"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_formstateandreset"
+      CODE: "CodeBlock_copy_formstateandreset"
+# The form's state, and starting over
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_saved_address"
+- tapOn:
+    id: "Button_saved_address"
+- assertVisible:
+    id: "TextField_postcode"
+    text: ".*06690.*"
+- assertVisible:
+    id: "TextField_city"
+    text: ".*Ankara.*"
+- tapOn:
+    id: "Button_start_over"
+- assertNotVisible:
+    id: "TextField_postcode"
+    text: ".*06690.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_formboundbyhand"
+      CODE: "CodeBlock_copy_formboundbyhand"

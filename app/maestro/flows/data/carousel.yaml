@@ -1,0 +1,56 @@
+# Carousel: every example's card and its code, and a carousel turned by a button of the screen's shows the next page.
+appId: ${APP_ID}
+tags:
+  - page
+  - data
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "carousel"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_carouselfeatured"
+      CODE: "CodeBlock_copy_carouselfeatured"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_carouseloffers"
+      CODE: "CodeBlock_copy_carouseloffers"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_carouselintroduction"
+      CODE: "CodeBlock_copy_carouselintroduction"
+# An introduction that goes on by its own button
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_introduction_next"
+- assertVisible:
+    id: "Carousel_introduction.Page_0"
+- tapOn:
+    id: "Button_introduction_next"
+- assertVisible:
+    id: "Carousel_introduction.Page_1"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_carouselonafill"
+      CODE: "CodeBlock_copy_carouselonafill"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_carouselgallery"
+      CODE: "CodeBlock_copy_carouselgallery"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_carouselnotes"
+      CODE: "CodeBlock_copy_carouselnotes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_carouselowncolors"
+      CODE: "CodeBlock_copy_carouselowncolors"

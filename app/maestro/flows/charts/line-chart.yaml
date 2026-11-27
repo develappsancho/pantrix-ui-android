@@ -1,0 +1,42 @@
+# Line Chart: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "line-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linechartplain"
+      CODE: "CodeBlock_copy_linechartplain"
+# Lines from the same rows
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Chart_plain"
+- assertVisible:
+    id: "Chart_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linechartnumeric"
+      CODE: "CodeBlock_copy_linechartnumeric"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linechartcurves"
+      CODE: "CodeBlock_copy_linechartcurves"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linecharttoldapart"
+      CODE: "CodeBlock_copy_linecharttoldapart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_linechartbare"
+      CODE: "CodeBlock_copy_linechartbare"

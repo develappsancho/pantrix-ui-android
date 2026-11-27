@@ -1,0 +1,74 @@
+# Text: every example's card and its code, and a heading and a cut text are there.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "text"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textwithoutastyle"
+      CODE: "CodeBlock_copy_textwithoutastyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_texttypescale"
+      CODE: "CodeBlock_copy_texttypescale"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textroles"
+      CODE: "CodeBlock_copy_textroles"
+# Roles
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_heading_account"
+- assertVisible:
+    id: "Text_heading_account"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textcolours"
+      CODE: "CodeBlock_copy_textcolours"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textmaxlinesandoverflow"
+      CODE: "CodeBlock_copy_textmaxlinesandoverflow"
+# Maximum lines and overflow
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_two_lines"
+- assertVisible:
+    id: "Text_two_lines"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textminlines"
+      CODE: "CodeBlock_copy_textminlines"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textalignment"
+      CODE: "CodeBlock_copy_textalignment"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textselectable"
+      CODE: "CodeBlock_copy_textselectable"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textannotated"
+      CODE: "CodeBlock_copy_textannotated"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textinlinecontent"
+      CODE: "CodeBlock_copy_textinlinecontent"

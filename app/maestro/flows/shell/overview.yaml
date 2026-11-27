@@ -1,0 +1,14 @@
+# The overview: the app opens on it, and "Start with Button" opens the Button page.
+appId: ${APP_ID}
+tags:
+  - shell
+  - smoke
+---
+- launchApp:
+    stopApp: true
+- assertVisible:
+    id: "Button_browse"
+- tapOn:
+    id: "Button_start"
+- assertVisible:
+    id: "Breadcrumb_page.Item_button"

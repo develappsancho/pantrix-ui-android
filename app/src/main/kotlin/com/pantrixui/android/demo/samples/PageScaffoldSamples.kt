@@ -1,0 +1,261 @@
+package com.pantrixui.android.demo.samples
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.container.card.PantrixCard
+import com.pantrixui.android.components.container.page.PageAction
+import com.pantrixui.android.components.container.page.PageScaffoldStyle
+import com.pantrixui.android.components.container.page.PageScroll
+import com.pantrixui.android.components.container.page.PageTitlePlacement
+import com.pantrixui.android.components.container.page.PageWidth
+import com.pantrixui.android.components.container.page.PantrixLazyPageScaffold
+import com.pantrixui.android.components.container.page.PantrixPageScaffold
+import com.pantrixui.android.components.container.scaffold.LocalPantrixScaffoldPadding
+import com.pantrixui.android.components.container.scaffold.PantrixScaffold
+import com.pantrixui.android.components.container.surface.PantrixSurface
+import com.pantrixui.android.components.container.tab.PantrixTabs
+import com.pantrixui.android.components.container.tab.TabItem
+import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
+import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.demo.catalog.DemoExample
+import com.pantrixui.android.demo.catalog.DemoPage
+import com.pantrixui.android.demo.navigation.DemoComponent
+import com.pantrixui.android.foundation.a11y.scrollPadding
+import com.pantrixui.android.foundation.adaptive.WindowWidthClass
+import com.pantrixui.android.foundation.icons.PantrixIcons
+import com.pantrixui.android.foundation.theme.PantrixTheme
+
+/**
+ * Bir uygulamanın kabuğunun içindeki bir ekran: başında adı ve yapabildikleri, altında gösterdiği. Kabuk bir kez bir
+ * `PantrixScaffold` ile kurulur, gezinmesi dar pencerede altta, geniş pencerede yanda; her ekranı bu çerçeveler. Bu
+ * sayfadaki sayfalar kenarlı bir yüzeyin içindedir: sınırları böyle görünür. Kartın pencere seçicisiyle aynı sayfanın
+ * dar ve geniş hâli görülür.
+ *
+ * - **Bar.** Sayfa kendi `PantrixTopBar`'ını çizer, scaffold çizmez: sayfa değişirken başlık da sayfayla gider. Bar'da
+ *   `title`, `subtitle`, `onBack` verilince bir geri düğmesi ve eylemler durur. Bar'ın başlığı içerikle aynı hizadan,
+ *   sayfanın kenar boşluğundan başlar. İçerik bar'ın altına kayınca bar'ın alt kenarına bir çizgi çekilir.
+ * - **Geniş sayfada başlık.** `titlePlacement = PageTitlePlacement.Adaptive` ile Expanded'dan itibaren bar yoktur:
+ *   başlık içeriğin başında büyük yazılır, altında alt başlık, yanında eylemler etiketli düğmelerdir. Daha dar sayfada
+ *   bar'dadırlar. `PageTitlePlacement.Content` ile başlık her genişlikte içeriktedir ve sayfanın hiç barı yoktur: kendi
+ *   barını çizen bir kabuğun sayfası.
+ * - **Büyük başlık.** `largeTitle` ile başlık bar'ın altında büyük yazılır ve içerik kaydıkça bar'a çıkar.
+ * - **Başlığın altındakiler.** `header` başlığın altında içerikle birlikte kayar: bir açıklama, bir uyarı.
+ *   `stickyHeader` bar'ın altında durur: sekmeler, arama, süzgeçler. Çizgi o zaman onun altındadır.
+ * - **Eylemler.** `actions` yere göre dizilir: geniş sayfada etiketli düğmeler, birincil olan dolu; Compact'ta ikonlar,
+ *   adları tooltip'te ve TalkBack'te. Sığmayan, Compact'ta ikonu olmayan, verildiği sırayla "…" menüsündedir.
+ *   `onAction` basılanın anahtarını alır. `trailing` her zaman onların arkasındadır: uygulamanın kendi düğmeleri.
+ * - **Kaydırma.** `PageScroll.Page` ile başlık, `header` ve içerik birlikte kayar. `PageScroll.None` ile içerik bar'ın
+ *   altındaki yeri doldurur ve kendisi kayar, bırakacağı payı `contentPadding` ile alır. Bir listenin sayfası
+ *   `PantrixLazyPageScaffold`'dur: başlığı ve `header`'ı listenin ilk satırlarıdır, satırları listenin payını
+ *   `contentPadding`'den okur (`LazyPageScope`).
+ * - **Genişlik.** Sayfa varsayılan olarak (`PageWidth.Full`) geniş pencerede de bütün genişliği alır: kartlar, bir
+ *   tablo, bir pano. `PageWidth.Content` okunan bir sayfayı temanın içerik genişliğinde, başlığın hizasında tutar.
+ * - **Paylar ve klavye.** Sayfa çevresindeki `PantrixScaffold`'un payını kendisi okur (`LocalPantrixScaffoldPadding`)
+ *   ve içindekilere geçirmez: bir sayfanın içindeki sayfa aynı payı bir daha bırakmaz. Sayfa klavyenin üstünde biter;
+ *   odak alan bir alan alt bar'ın arkasında kalmaz.
+ * - **TalkBack, olay ve etiketler.** Başlık sayfanın başlığı ve bölmenin adıdır: TalkBack sayfa göründüğünde onu
+ *   söyler. `tagKey` verilen sayfa her açılışında bir `show` olayı bildirir, başlığını değil etiketini; içine konanlar
+ *   `TestScope(tagKey)` içindedir.
+ */
+@DemoPage(
+    DemoComponent.PageScaffold,
+    api = [
+        "PantrixPageScaffold",
+        "PantrixLazyPageScaffold",
+        "PageAction",
+        "PageTitlePlacement",
+        "PageWidth",
+        "PageScroll",
+        "PageScaffoldScope",
+        "LazyPageScope",
+        "PageScaffoldStyle",
+        "LocalPantrixScaffoldPadding"
+    ]
+)
+internal object PageScaffoldDemo
+
+/**
+ * Bir yönetim panelinin siparişler sayfası. `titlePlacement = PageTitlePlacement.Adaptive`: kartın seçicisinde
+ * "Geniş"e geç, başlık ve eylemler içeriğin başına iner ve bar kalkar; "Dar"da bar'dadırlar ve eylemler ikonlara döner.
+ * "Arşivle"nin ikonu yoktur: dar sayfada "…" menüsündedir. Basılan eylemin anahtarı sayfanın içinde yazar.
+ */
+@DemoExample(DemoComponent.PageScaffold, "Bir yönetim sayfası", windowed = true)
+@Composable
+internal fun PageScaffoldOrders() {
+    var pressed by rememberSaveable { mutableStateOf<String?>(null) }
+    PageExampleFrame {
+        PantrixPageScaffold(
+            title = "Siparişler",
+            subtitle = "12 açık",
+            actions = listOf(
+                PageAction(key = "new", label = "Yeni sipariş", icon = PantrixIcons.Plus, primary = true),
+                PageAction(key = "export", label = "Dışa aktar", icon = PantrixIcons.Download),
+                PageAction(key = "archive", label = "Arşivle")
+            ),
+            onAction = { pressed = it },
+            header = {
+                PantrixText("Son 30 günün siparişleri", color = PantrixTheme.colors.textSecondary)
+            },
+            titlePlacement = PageTitlePlacement.Adaptive,
+            tagKey = "orders"
+        ) {
+            PantrixText(pressed?.let { "Son basılan: $it" } ?: "Henüz bir eyleme basılmadı")
+            repeat(5) { index ->
+                PantrixCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    PantrixText("Sipariş #${1040 + index}", modifier = Modifier.padding(16.dp))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Sekmeler bar'ın altında durur (`stickyHeader`), liste kendisi kayar (`scroll = PageScroll.None`) ve sayfanın bıraktığı
+ * payı `contentPadding` ile alır: son satırı payın içinde, kenar boşluğu satırların içinde. Listeyi kaydır: çizgi
+ * sekmelerin altında belirir. Geri düğmesine basınca alt başlık sayar.
+ */
+@DemoExample(DemoComponent.PageScaffold, "Bar'ın altında sekmeler, kendi kayan bir liste", windowed = true)
+@Composable
+internal fun PageScaffoldProducts() {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var backs by rememberSaveable { mutableIntStateOf(0) }
+    val tabs = listOf(TabItem("Tümü"), TabItem("Satışta"), TabItem("Tükendi"))
+    PageExampleFrame {
+        PantrixPageScaffold(
+            title = "Ürünler",
+            subtitle = if (backs == 0) null else "Geri'ye $backs kez basıldı",
+            onBack = { backs++ },
+            stickyHeader = { PantrixTabs(tabs = tabs, selectedIndex = tab, onSelect = { tab = it }, tagKey = "stock") },
+            scroll = PageScroll.None,
+            tagKey = "products"
+        ) {
+            LazyColumn(contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(List(20) { "${tabs[tab].label}: ürün ${it + 1}" }) { product -> PantrixText(product) }
+            }
+        }
+    }
+}
+
+/**
+ * Bir listenin sayfası: `PantrixLazyPageScaffold`. Satırlar göründükçe kurulur; `header` listenin ilk satırıdır.
+ * `largeTitle = true`: başlık bar'ın altında büyük yazılır, liste kaydıkça bar'a çıkar. `trailing` bar'ın sonuna
+ * uygulamanın kendi düğmesini koyar. `width = PageWidth.Content`: okunan bir liste geniş pencerede temanın içerik
+ * genişliğinde kalır. `contentPadding` listenin kenarlarında bıraktığı paydır: her satır onu `Modifier.scrollPadding`
+ * ile söyler, ve klavyeyle odağı alan bir satır alttaki bir bar'ın arkasında kalmaz.
+ */
+@DemoExample(DemoComponent.PageScaffold, "Büyük başlık ve bir liste")
+@Composable
+internal fun PageScaffoldInbox() {
+    PageExampleFrame {
+        PantrixLazyPageScaffold(
+            title = "Gelen kutusu",
+            trailing = {
+                PantrixIconButton(PantrixIcons.Search, contentDescription = "Ara", onClick = {}, tagKey = "search")
+            },
+            header = { PantrixText("4 okunmamış ileti", color = PantrixTheme.colors.textSecondary) },
+            largeTitle = true,
+            width = PageWidth.Content,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            tagKey = "inbox"
+        ) {
+            val shown = Modifier.scrollPadding(contentPadding)
+            items(List(30) { "İleti ${it + 1}" }) { message -> PantrixText(message, modifier = shown) }
+        }
+    }
+}
+
+/**
+ * Kabuğun içinde bir sayfa: `PantrixScaffold`'un alt bar'ı var, sayfa onun payını kendisi okur ve son satırını
+ * bar'ın üstünde bırakır. `padding` verilmese de odur (`LocalPantrixScaffoldPadding.current`); burada açıkça
+ * yazılı. `style` sayfanın kenar boşluğunu ve bölümlerin arasını değiştirir.
+ */
+@DemoExample(DemoComponent.PageScaffold, "Kabuğun içinde, kendi ölçüleriyle")
+@Composable
+internal fun PageScaffoldInShell() {
+    PageExampleFrame {
+        PantrixScaffold(
+            bottomBar = { insets ->
+                PantrixSurface(modifier = Modifier.fillMaxWidth().padding(insets).height(56.dp)) {
+                    PantrixText("Alt bar", modifier = Modifier.align(Alignment.Center))
+                }
+            }
+        ) {
+            PantrixPageScaffold(
+                title = "Ayarlar",
+                header = { PantrixText("Kenar boşluğu 24 dp, bölümlerin arası 8 dp") },
+                padding = LocalPantrixScaffoldPadding.current,
+                style = PageScaffoldStyle(horizontalPadding = 24.dp, sectionGap = 8.dp),
+                tagKey = "settings"
+            ) {
+                repeat(12) { index -> PantrixText("Ayar ${index + 1}", modifier = Modifier.padding(vertical = 8.dp)) }
+            }
+        }
+    }
+}
+
+/**
+ * Kendi barını çizen bir kabuğun içinde bir sayfa: kabuğun barında uygulamanın adı ve belgelerin sekmeleri var, sayfanın
+ * ikinci bir barı olmaz. `titlePlacement = PageTitlePlacement.Content`: başlık her genişlikte içeriğin başında, büyük
+ * yazıyla, eylemi yanında bir düğmedir; bölmenin adı, `show` olayı ve klavyeden kaçış sayfanınkiler olarak kalır.
+ * Geniş pencerede başlık `titleStyle` ile temanın display yazısında, altındaki satır `subtitleStyle` ile callout'ta
+ * durur, bir açılış ekranı gibi. `PageWidth.Centered`: sayfa temanın içerik genişliğinde, başlığıyla birlikte ortada
+ * durur; bunu yalnızca bir Large pencere gösterir, içerik genişliği oradan sınırlanır. `PageScaffoldStyle`'ın
+ * `headingGap`'i başlıkla altındaki satırın arasına 8 dp koyar, `subtitleMaxWidth` o satırı en çok 720 dp tutar.
+ * Kartın seçicisinde "Dar"a geç: başlık yine içeriktedir, temanın headline'ında.
+ */
+@DemoExample(DemoComponent.PageScaffold, "Kendi barı olan bir kabuğun içinde", windowed = true)
+@Composable
+internal fun PageScaffoldTitleInContent() {
+    PageExampleFrame {
+        val wide = PantrixTheme.window.widthClass != WindowWidthClass.Compact
+        PantrixScaffold(
+            topBar = { insets ->
+                PantrixSurface(modifier = Modifier.fillMaxWidth().padding(insets).height(48.dp)) {
+                    PantrixText("Uygulamanın kendi barı", modifier = Modifier.align(Alignment.Center))
+                }
+            }
+        ) {
+            PantrixPageScaffold(
+                title = "Bir şey yapıştırın",
+                subtitle = "JSON, CSV, YAML ya da düz metin",
+                actions = listOf(PageAction(key = "open", label = "Dosya aç", icon = PantrixIcons.Folder, primary = true)),
+                titlePlacement = PageTitlePlacement.Content,
+                titleStyle = if (wide) PantrixTheme.typography.display else null,
+                subtitleStyle = if (wide) PantrixTheme.typography.callout else null,
+                width = PageWidth.Centered,
+                style = PageScaffoldStyle(headingGap = 8.dp, subtitleMaxWidth = 720.dp),
+                tagKey = "start"
+            ) {
+                PantrixText("Yapıştırılan metin burada okunur.", color = PantrixTheme.colors.textSecondary)
+            }
+        }
+    }
+}
+
+/** Bir örnek sayfanın yeri: kenarlı bir yüzey, sayfanın kendisi gibi sınırlı bir yükseklikte. */
+@Composable
+private fun PageExampleFrame(content: @Composable () -> Unit) {
+    PantrixSurface(
+        modifier = Modifier.fillMaxWidth().height(PAGE_EXAMPLE_HEIGHT),
+        border = PantrixTheme.colors.divider
+    ) {
+        Box { content() }
+    }
+}
+
+/** Bir örnek sayfanın yüksekliği: bar'ı, başlığı ve birkaç satırı gösterecek kadar. */
+private val PAGE_EXAMPLE_HEIGHT = 420.dp

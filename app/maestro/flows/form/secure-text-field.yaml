@@ -1,0 +1,73 @@
+# Secure Text Field: every example's card and its code, and what is typed is not shown.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "secure-text-field"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_securetextfieldplain"
+      CODE: "CodeBlock_copy_securetextfieldplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_securetextfieldobfuscation"
+      CODE: "CodeBlock_copy_securetextfieldobfuscation"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_securetextfieldsupportingte"
+      CODE: "CodeBlock_copy_securetextfieldsupportingte"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_securetextfieldbuttonsandic"
+      CODE: "CodeBlock_copy_securetextfieldbuttonsandic"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_securetextfieldloginform"
+      CODE: "CodeBlock_copy_securetextfieldloginform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_securetextfieldaccountform"
+      CODE: "CodeBlock_copy_securetextfieldaccountform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_securetextfieldpin"
+      CODE: "CodeBlock_copy_securetextfieldpin"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_securetextfielddisabledandr"
+      CODE: "CodeBlock_copy_securetextfielddisabledandr"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_securetextfieldowncolorsand"
+      CODE: "CodeBlock_copy_securetextfieldowncolorsand"
+# Last, as typing leaves the keyboard up over the page.
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "secure-text-field"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SecureTextField_wifi_password"
+# Typed into: SecureTextFieldPlain
+- tapOn:
+    id: "SecureTextField_wifi_password"
+- inputText: "secret42"
+- assertVisible:
+    id: "SecureTextField_wifi_password"
+- assertNotVisible:
+    id: "SecureTextField_wifi_password"
+    text: ".*secret42.*"

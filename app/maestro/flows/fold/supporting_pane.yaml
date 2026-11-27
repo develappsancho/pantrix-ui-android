@@ -1,0 +1,26 @@
+# A supporting pane on a foldable held like a book: shown when it is asked for, beside the main pane rather than over
+# it, and put away again from the main pane.
+appId: ${APP_ID}
+tags:
+  - fold
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "adaptive-supporting-pane"
+- runFlow:
+    file: ../../subflows/assert_book.yaml
+    env:
+      KEY: "adaptivesupportingpanetoggle"
+- runFlow:
+    file: ../../subflows/show.yaml
+    env:
+      ID: "Button_notes_show"
+- tapOn:
+    id: "Button_notes_show"
+- assertVisible:
+    id: "Text_notes_title"
+- tapOn:
+    id: "Button_notes_hide"
+- assertNotVisible:
+    id: "Text_notes_title"

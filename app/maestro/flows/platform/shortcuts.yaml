@@ -1,0 +1,41 @@
+# Keyboard shortcuts: every example's card and its code, and the field whose shortcuts save a note takes what is typed.
+appId: ${APP_ID}
+tags:
+  - page
+  - platform
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "shortcuts"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_shortcutsonascreen"
+      CODE: "CodeBlock_copy_shortcutsonascreen"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_shortcutswritten"
+      CODE: "CodeBlock_copy_shortcutswritten"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_shortcutsinafield"
+      CODE: "CodeBlock_copy_shortcutsinafield"
+# Last, as typing leaves the keyboard up over the page.
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "shortcuts"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "TextField_shortcut_note"
+# Typed into: ShortcutsOnAScreen
+- tapOn:
+    id: "TextField_shortcut_note"
+- inputText: "Ada 42"
+- assertVisible:
+    id: "TextField_shortcut_note"
+    text: ".*Ada 42.*"

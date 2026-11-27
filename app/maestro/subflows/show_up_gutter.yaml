@@ -1,0 +1,42 @@
+# show_up.yaml for a page whose examples hold a scroller of their own, as show_gutter.yaml is for show.yaml.
+appId: ${APP_ID}
+---
+- scrollUntilVisible:
+    element:
+      id: "${ID}"
+    direction: UP
+    centerElement: true
+    timeout: 8000
+    optional: true
+# A scroll that went past it, and left it under the bar at the other edge, is brought back to the middle.
+- scrollUntilVisible:
+    element:
+      id: "${ID}"
+    direction: DOWN
+    centerElement: true
+    timeout: 4000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: "${ID}"
+    commands:
+      - repeat:
+          times: 25
+          while:
+            notVisible:
+              id: "${ID}"
+          commands:
+            - swipe:
+                start: "98%, 35%"
+                end: "98%, 70%"
+                duration: 500
+      # In from the head of the screen: down, clear of the bar.
+      - swipe:
+          start: "98%, 40%"
+          end: "98%, 60%"
+          duration: 500
+- scrollUntilVisible:
+    element:
+      id: "${ID}"
+    direction: UP

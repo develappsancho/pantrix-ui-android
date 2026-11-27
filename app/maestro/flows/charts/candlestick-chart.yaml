@@ -1,0 +1,52 @@
+# Candlestick Chart: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "candlestick-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_candlestickchartplain"
+      CODE: "CodeBlock_copy_candlestickchartplain"
+# Three weeks of a price
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Chart_plain"
+- assertVisible:
+    id: "Chart_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_candlestickchartohlc"
+      CODE: "CodeBlock_copy_candlestickchartohlc"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_candlestickchartowncolors"
+      CODE: "CodeBlock_copy_candlestickchartowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_candlestickchartwithaverage"
+      CODE: "CodeBlock_copy_candlestickchartwithaverage"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_candlestickchartwithvolume"
+      CODE: "CodeBlock_copy_candlestickchartwithvolume"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_candlestickchartintime"
+      CODE: "CodeBlock_copy_candlestickchartintime"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_candlestickchartpress"
+      CODE: "CodeBlock_copy_candlestickchartpress"

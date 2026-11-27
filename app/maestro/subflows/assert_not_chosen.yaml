@@ -1,0 +1,6 @@
+# Asserts that the control tagged ID is there and not chosen, or off: the other side of assert_chosen.yaml.
+appId: ${APP_ID}
+---
+- assertVisible:
+    id: ${ID}
+    checked: false

@@ -1,0 +1,46 @@
+# Analytics connector: every example's card and its code, and consent to analytics is withdrawn and given again.
+appId: ${APP_ID}
+tags:
+  - page
+  - platform
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "analytics-connector"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_analyticsconnectorplan"
+      CODE: "CodeBlock_copy_analyticsconnectorplan"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_analyticsconnectorgenericev"
+      CODE: "CodeBlock_copy_analyticsconnectorgenericev"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_analyticsconnectorconsent"
+      CODE: "CodeBlock_copy_analyticsconnectorconsent"
+# Consent
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SwitchButton_consent"
+- tapOn:
+    id: "SwitchButton_consent"
+- tapOn:
+    id: "SwitchButton_consent"
+- tapOn:
+    id: "Button_like"
+- tapOn:
+    id: "Button_send_now"
+- assertVisible:
+    id: "Button_send_now"
+    enabled: true
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_analyticsconnectoroffline"
+      CODE: "CodeBlock_copy_analyticsconnectoroffline"

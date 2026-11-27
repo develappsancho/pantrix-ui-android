@@ -1,0 +1,33 @@
+# Analytics: every example's card and its code, and a press and a switch are reported to the analytics with their tags.
+appId: ${APP_ID}
+tags:
+  - page
+  - platform
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "analytics"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_analyticsofcomponents"
+      CODE: "CodeBlock_copy_analyticsofcomponents"
+# The components' events
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_save"
+- tapOn:
+    id: "Button_save"
+- assertVisible:
+    text: "Button · click · Button_save.*"
+- tapOn:
+    id: "SwitchButton_notify"
+- assertVisible:
+    text: "SwitchButton · .* · SwitchButton_notify.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_analyticsoftheapp"
+      CODE: "CodeBlock_copy_analyticsoftheapp"

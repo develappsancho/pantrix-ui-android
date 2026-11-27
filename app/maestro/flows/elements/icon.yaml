@@ -1,0 +1,61 @@
+# Icon: every example's card and its code, and an icon with a name is there, and a disabled button with an icon is told
+# as disabled.
+appId: ${APP_ID}
+tags:
+  - page
+  - elements
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "icon"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_icondecorativeandnamed"
+      CODE: "CodeBlock_copy_icondecorativeandnamed"
+# A decorative icon and a named one
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Icon_alert"
+- assertVisible:
+    id: "Icon_alert"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconsizes"
+      CODE: "CodeBlock_copy_iconsizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_icontintandcontentcolour"
+      CODE: "CodeBlock_copy_icontintandcontentcolour"
+# Tint and the colour of where it sits
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_refresh_disabled"
+- assertVisible:
+    id: "Button_refresh_disabled"
+    enabled: false
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconsources"
+      CODE: "CodeBlock_copy_iconsources"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconrighttoleft"
+      CODE: "CodeBlock_copy_iconrighttoleft"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_icongallery"
+      CODE: "CodeBlock_copy_icongallery"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_iconstyleoverride"
+      CODE: "CodeBlock_copy_iconstyleoverride"

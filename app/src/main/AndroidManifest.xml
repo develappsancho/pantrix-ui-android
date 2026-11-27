@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -11,15 +11,44 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.PantrixUI">
+        <!--
+            adjustResize: klavye açılınca sistem pencereyi kaydırmaz, klavyenin yerini inset olarak bildirir. Uygulama
+            kenardan kenara çizildiği için içerik klavye kadar kendisi pad'lenir (imePadding). Bu satır olmazsa sistem
+            ayrıca pencereyi kaydırır: sayfa durum çubuğunun altına girer, klavyeyle arasında boşluk kalır.
+
+            configChanges: pencerenin değişimlerini (döndürme, katlama ve açma, çoklu pencerede boyut değişimi, yoğunluğu
+            başka olan öteki ekrana geçiş) uygulama kendisi üstlenir. Sistem bunlarda etkinliği yeniden kurmaz: Compose
+            pencerenin yeni boyutunu okur ve içerik yalnızca yeniden çizilir. `PantrixTheme.window` yeni sınıfı söyler,
+            kompozisyon ve hatırladıkları yerinde kalır. Listede olmayan değişimlerde (koyu tema, dil, yazı boyutu,
+            klavye) etkinlik yine yeniden kurulur: `enableEdgeToEdge` sistem çubuklarının ikon rengini `onCreate`'te
+            seçer, koyu temaya geçiş onu yeniden çalıştırmalıdır.
+
+            launchMode singleTask ve ikinci intent-filter: `pantrixui-android://page/<key>` bağlantısı uygulamayı o
+            sayfada açar (DemoLinks). Uygulama açıkken gelen bağlantı yeni bir etkinlik kurmaz, açık olanın
+            onNewIntent'ine gelir. Şema derlemeden gelir (demoLinkScheme, build.gradle.kts): hata ayıklama derlemesi
+            `pantrixui-android-debug`'ı dinler.
+        -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
             android:exported="true"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.PantrixUI"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="page"
+                    android:scheme="${demoLinkScheme}" />
             </intent-filter>
         </activity>
     </application>

@@ -1,6 +1,6 @@
 # Demo'nun detekt ayarı. Demo, kütüphaneyi kullanan bir uygulama gibi denetlenir: yalnızca Pantrix'in bir uygulamanın
-# da uyduğu kuralları çalışır, detekt'in kendi kuralları kapalı. NoMaterialImport, demo'nun Material kullanmamasını
-# tutar (CONTRIBUTING.md).
+# da uyduğu kuralları çalışır, detekt'in kendi kuralları kapalı. NoMaterialImport, demo'nun Material'ı bağımlılık
+# olarak tutup hiçbir şeyini kullanmaması kuralını tutar (CONTRIBUTING.md). Örnek uygulamalar da böyle denetlenir.
 
 build:
   # Bu ikisi bildirir ama derlemeyi durdurmaz: ağırlığı sıfır olan bulgu maxIssues'a sayılmaz.
@@ -31,6 +31,8 @@ PantrixUIRule:
   active: true
   NoMaterialImport:
     active: true
+    # Material 3 örneği (samples/pantrix-material3) bir Material uygulamasıdır: Material'ı doğrudan kullanır.
+    excludes: [ '**/samples/pantrix-material3/**' ]
   FixedSideLayout:
     active: true
   ImageWithoutDescription:

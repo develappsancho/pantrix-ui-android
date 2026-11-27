@@ -1,0 +1,47 @@
+# Polar Chart: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "polar-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_polarchartplain"
+      CODE: "CodeBlock_copy_polarchartplain"
+# The hours of a day
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "PolarChart_plain"
+- assertVisible:
+    id: "PolarChart_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_polarchartgrouped"
+      CODE: "CodeBlock_copy_polarchartgrouped"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_polarchartstacked"
+      CODE: "CodeBlock_copy_polarchartstacked"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_polarchartpolygon"
+      CODE: "CodeBlock_copy_polarchartpolygon"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_polarchartownlook"
+      CODE: "CodeBlock_copy_polarchartownlook"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_polarchartexported"
+      CODE: "CodeBlock_copy_polarchartexported"

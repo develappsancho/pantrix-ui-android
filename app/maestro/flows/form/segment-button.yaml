@@ -1,0 +1,80 @@
+# Segment Button: every example's card and its code, and a segment is chosen in place of the one that was.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "segment-button"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_segmentbuttonfullwidth"
+      CODE: "CodeBlock_copy_segmentbuttonfullwidth"
+# Segments that share the width equally
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SegmentButton_sort.Segment_cheapest"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_sort.Segment_newest"
+- tapOn:
+    id: "SegmentButton_sort.Segment_cheapest"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_sort.Segment_cheapest"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "SegmentButton_sort.Segment_newest"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_segmentbuttonaswideasitslab"
+      CODE: "CodeBlock_copy_segmentbuttonaswideasitslab"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_segmentbuttonicons"
+      CODE: "CodeBlock_copy_segmentbuttonicons"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_segmentbuttonnothingselecte"
+      CODE: "CodeBlock_copy_segmentbuttonnothingselecte"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_segmentbuttonowncolors"
+      CODE: "CodeBlock_copy_segmentbuttonowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_segmentbuttondisabled"
+      CODE: "CodeBlock_copy_segmentbuttondisabled"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_segmentbuttonownstyle"
+      CODE: "CodeBlock_copy_segmentbuttonownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_segmentbuttonownlabelstyle"
+      CODE: "CodeBlock_copy_segmentbuttonownlabelstyle"
+# In a type of its own
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SegmentButton_mode.Segment_dark"
+- tapOn:
+    id: "SegmentButton_mode.Segment_dark"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_mode.Segment_dark"

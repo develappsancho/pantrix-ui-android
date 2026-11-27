@@ -1,0 +1,75 @@
+# Two panes: every example's card and its code, two panes are put one under the other and side by side again, and a handle is dragged.
+appId: ${APP_ID}
+tags:
+  - page
+  - adaptive
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "adaptive-two-pane"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetwopaneinbox"
+      CODE: "CodeBlock_copy_adaptivetwopaneinbox"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetwopanecount"
+      CODE: "CodeBlock_copy_adaptivetwopanecount"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetwopanetabletop"
+      CODE: "CodeBlock_copy_adaptivetwopanetabletop"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetwopanesizes"
+      CODE: "CodeBlock_copy_adaptivetwopanesizes"
+# Share, size of its own, orientation and reading direction
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SegmentButton_orientation.Segment_stacked"
+- tapOn:
+    id: "SegmentButton_orientation.Segment_stacked"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_orientation.Segment_stacked"
+- tapOn:
+    id: "SegmentButton_orientation.Segment_side_by_side"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_orientation.Segment_side_by_side"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetwopanehandle"
+      CODE: "CodeBlock_copy_adaptivetwopanehandle"
+# A handle between the text and the tree: half each at first, and a drag down makes the text taller
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "TwoPaneHandle_split"
+- assertVisible:
+    text: ".*× 172 dp"
+- swipe:
+    from:
+      id: "TwoPaneHandle_split"
+    direction: DOWN
+- assertNotVisible:
+    text: ".*× 172 dp"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetwopanefoldsinnode"
+      CODE: "CodeBlock_copy_adaptivetwopanefoldsinnode"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivetwopanewindowframe"
+      CODE: "CodeBlock_copy_adaptivetwopanewindowframe"

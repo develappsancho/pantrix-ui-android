@@ -1,0 +1,67 @@
+# Diagnostics: every example's card and its code, and the controls the checks find fault with are there to be found.
+appId: ${APP_ID}
+tags:
+  - page
+  - platform
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "diagnostics"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticslowcontrast"
+      CODE: "CodeBlock_copy_diagnosticslowcontrast"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticsmissingname"
+      CODE: "CodeBlock_copy_diagnosticsmissingname"
+# A blank name
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "IconButton_close"
+- assertVisible:
+    id: "IconButton_close"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticssmalltouchtarget"
+      CODE: "CodeBlock_copy_diagnosticssmalltouchtarget"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticsduplicatetag"
+      CODE: "CodeBlock_copy_diagnosticsduplicatetag"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticsnostrings"
+      CODE: "CodeBlock_copy_diagnosticsnostrings"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticsshadowedshortcut"
+      CODE: "CodeBlock_copy_diagnosticsshadowedshortcut"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticsgraphcycle"
+      CODE: "CodeBlock_copy_diagnosticsgraphcycle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticspressreach"
+      CODE: "CodeBlock_copy_diagnosticspressreach"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticsowncomponent"
+      CODE: "CodeBlock_copy_diagnosticsowncomponent"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticslog"
+      CODE: "CodeBlock_copy_diagnosticslog"

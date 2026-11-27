@@ -1,0 +1,80 @@
+# Dialog: every example's card and its code, and a dialog opens, is turned away and opens again to be confirmed.
+appId: ${APP_ID}
+tags:
+  - page
+  - overlays
+  - smoke
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "dialog"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dialogconfirm"
+      CODE: "CodeBlock_copy_dialogconfirm"
+# Confirmation
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_open_delete"
+- tapOn:
+    id: "Button_open_delete"
+- assertVisible:
+    id: "Dialog_delete_file"
+- tapOn:
+    id: "Button_cancel_delete"
+- assertNotVisible:
+    id: "Dialog_delete_file"
+- tapOn:
+    id: "Button_open_delete"
+- tapOn:
+    id: "Button_confirm_delete"
+- assertNotVisible:
+    id: "Dialog_delete_file"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dialogwithicon"
+      CODE: "CodeBlock_copy_dialogwithicon"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dialogwithform"
+      CODE: "CodeBlock_copy_dialogwithform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dialogrequiredchoice"
+      CODE: "CodeBlock_copy_dialogrequiredchoice"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dialoglongbody"
+      CODE: "CodeBlock_copy_dialoglongbody"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dialogwidth"
+      CODE: "CodeBlock_copy_dialogwidth"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dialogowncolors"
+      CODE: "CodeBlock_copy_dialogowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dialogownstyle"
+      CODE: "CodeBlock_copy_dialogownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dialogintheothertheme"
+      CODE: "CodeBlock_copy_dialogintheothertheme"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_dialogleaving"
+      CODE: "CodeBlock_copy_dialogleaving"

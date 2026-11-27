@@ -1,0 +1,76 @@
+# Code Block: every example's card and its code, and a block that copies has its copy button and says it copied, and one
+# that does not copy has none.
+appId: ${APP_ID}
+tags:
+  - page
+  - data
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "code-block"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_codeblocksnippet"
+      CODE: "CodeBlock_copy_codeblocksnippet"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_codeblockfile"
+      CODE: "CodeBlock_copy_codeblockfile"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_codeblockfinding"
+      CODE: "CodeBlock_copy_codeblockfinding"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_codeblockchanges"
+      CODE: "CodeBlock_copy_codeblockchanges"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_codeblocksteps"
+      CODE: "CodeBlock_copy_codeblocksteps"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_codeblockwrapped"
+      CODE: "CodeBlock_copy_codeblockwrapped"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_codeblockcopy"
+      CODE: "CodeBlock_copy_codeblockcopy"
+# Copying, and the end of the header
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "CodeBlock_copied.Button_copy"
+- assertNotVisible:
+    id: "CodeBlock_plain.Button_copy"
+- tapOn:
+    id: "CodeBlock_copied.Button_copy"
+# The line stands under the second block, which a phone can leave under the bottom bar.
+- scrollUntilVisible:
+    element:
+      id: "Text_log_codeblockcopy"
+      text: ".*(Code copied|panoya kopyalandı).*"
+    direction: DOWN
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_codeblocktabs"
+      CODE: "CodeBlock_copy_codeblocktabs"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_codeblockinacard"
+      CODE: "CodeBlock_copy_codeblockinacard"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_codeblockhandtokens"
+      CODE: "CodeBlock_copy_codeblockhandtokens"

@@ -1,0 +1,113 @@
+# Sheet: every example's card and its code, and a sheet opens over the page in a window of its own, a choice in it
+# closes it, and it opens again on that choice; the menu from the start edge closes on a choice too.
+appId: ${APP_ID}
+tags:
+  - page
+  - overlays
+  - smoke
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "sheet"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetsorting"
+      CODE: "CodeBlock_copy_sheetsorting"
+# Sorting
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_open_sort"
+- tapOn:
+    id: "Button_open_sort"
+- assertVisible:
+    id: "Sheet_sort_by"
+- tapOn:
+    id: "RadioGroup_sort.RadioButton_date"
+- assertNotVisible:
+    id: "Sheet_sort_by"
+- tapOn:
+    id: "Button_open_sort"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "RadioGroup_sort.RadioButton_date"
+- tapOn:
+    id: "RadioGroup_sort.RadioButton_name"
+- assertNotVisible:
+    id: "Sheet_sort_by"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetwithform"
+      CODE: "CodeBlock_copy_sheetwithform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetoverthekeyboard"
+      CODE: "CodeBlock_copy_sheetoverthekeyboard"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheethalfopenlist"
+      CODE: "CodeBlock_copy_sheethalfopenlist"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetfullscreen"
+      CODE: "CodeBlock_copy_sheetfullscreen"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetrequiredchoice"
+      CODE: "CodeBlock_copy_sheetrequiredchoice"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetsidedetails"
+      CODE: "CodeBlock_copy_sheetsidedetails"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetsideform"
+      CODE: "CodeBlock_copy_sheetsideform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetstartmenu"
+      CODE: "CodeBlock_copy_sheetstartmenu"
+# The menu from the start edge
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_open_menu"
+- tapOn:
+    id: "Button_open_menu"
+- assertVisible:
+    id: "Sheet_menu"
+- tapOn:
+    id: "menu_1"
+- assertNotVisible:
+    id: "Sheet_menu"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetowncolors"
+      CODE: "CodeBlock_copy_sheetowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetownstyle"
+      CODE: "CodeBlock_copy_sheetownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetintheothertheme"
+      CODE: "CodeBlock_copy_sheetintheothertheme"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sheetadaptiveedge"
+      CODE: "CodeBlock_copy_sheetadaptiveedge"

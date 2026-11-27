@@ -43,8 +43,10 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
 | `ui/testing` | `com.pantrixui.android.testing`: helpers for an app's tests: finding by tag, `PantrixTestTheme`, doubles of the platform's services, assertions, and a test clock that announces what the test changed |
 | `ui/material3` | `com.pantrixui.android.material3`: the bridge between Pantrix's theme and Material 3's, the one module that may use Material |
 | `tooling/detekt-rules` | `com.pantrixui.android.detekt`: the rule set `PantrixUIRule`, the library's rules and the ones an app keeps |
-| `app` | The demo: `com.pantrixui.android.demo` |
-| `build-logic` | The convention plugins: `pantrix.android.library`, `pantrix.android.compose`, `pantrix.android.app`, `pantrix.codequality` (detekt, ktlint, Kover, Roborazzi), `pantrix.demo.detekt`, `pantrix.lint`, `pantrix.coverage`, `pantrix.parity`, `pantrix.parity.tokens`; the ABI dump and the parameter order (`abi/`), the size budgets (`size/`) and the parity checks of the ABI and of the screenshots (`parity/`, `checkParity` and `checkImageParity`), with their tests |
+| `app` | The demo, `com.pantrixui.android.demo`: `samples/` (one file per page), `navigation/DemoComponent.kt` (the pages and their sections), `translations/`; `app/maestro`, a Maestro flow for each page in its section's folder (opened by `pantrixui-android://page/<key>`), the shell's and the foldable's, run by `:app:maestroTest` and kept with the pages by `MaestroFlowsTest` |
+| `samples/pantrix-analytics` | A sample app, never published: the connector between the components' events and an analytics product (`ProductAnalytics`), its tracking plan, a checkout screen and their tests |
+| `samples/pantrix-material3` | A sample app, never published: one theme, Material's or Pantrix's, made into the other by the bridge (`SampleThemes`), one form in both systems' components and their tests |
+| `build-logic` | The convention plugins: `pantrix.android.library`, `pantrix.android.compose`, `pantrix.android.sample` (a sample's library), `pantrix.android.app`, `pantrix.codequality` (detekt, ktlint, Kover, Roborazzi), `pantrix.demo.detekt`, `pantrix.demo.catalog` (the demo's catalogue, written from its examples and the library's sources: `generateDemoCatalog`), `pantrix.demo.maestro` (`maestroTest`), `pantrix.lint`, `pantrix.coverage` (with `updateLineCoverage`), `pantrix.parity`, `pantrix.parity.tokens`; the ABI dump and the parameter order (`abi/`), the size budgets (`size/`) and the parity checks of the ABI and of the screenshots (`parity/`, `checkParity` and `checkImageParity`), with their tests |
 | `config/detekt` | `detekt.yml` for the library, `demo.yml` for the demo |
 | `docs` | `JETPACK_COMPOSE_LIBRARY.md`, the design; `OPEN_ITEMS.md` |
 
@@ -68,6 +70,11 @@ Android: minSdk 24, compileSdk 37.1, targetSdk 36. Versions in `gradle/libs.vers
   `cmpDesignTokens` (`pantrix.parity.tokens`) writes into the build.
 - **Bundle size:** `checkBundleSize`, by hand, not part of `build`: each module's release AAR against its
   `size-budget.txt`. Raising a budget (`updateBundleSize`) is the owner's decision.
-- **Coverage:** `:koverVerify`, by hand: the merged modules' lines at 94 percent at the least (owner, 2026-11-05).
+- **Coverage:** `:koverVerify :updateLineCoverage`, by hand: the merged modules' lines at 94 percent at the least
+  (owner, 2026-11-05), and the rewritten `line-coverage.txt`, which the demo's overview shows, in the same change.
+- **The demo:** `:app:testDebugUnitTest` (Robolectric: every page in both languages, the catalogue, the flows kept with
+  the pages); the flows the change reaches on the emulator, `:app:maestroTest -Pmaestro.flows=… -Pmaestro.device=…`.
+- **The samples:** `:samples:pantrix-analytics:shared:testDebugUnitTest` and
+  `:samples:pantrix-material3:shared:testDebugUnitTest`.
 - Never `./gradlew --stop`: it stops the IDE's daemon too.
 - Say what was verified, on which device, and what was not.

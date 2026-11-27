@@ -1,0 +1,38 @@
+# Diagnostics Inspector: every example's card and its code, and the inspector counts what it found on the screen, lists
+# it and outlines a finding chosen in the list.
+appId: ${APP_ID}
+tags:
+  - page
+  - overlays
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "diagnostics-inspector"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticsinspectoroverasc"
+      CODE: "CodeBlock_copy_diagnosticsinspectoroverasc"
+# Over a screen
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_orders_findings"
+- extendedWaitUntil:
+    visible:
+      id: "Button_orders_findings"
+    timeout: 5000
+- tapOn:
+    id: "Button_orders_findings"
+- assertVisible:
+    id: "Sheet_orders_list"
+- tapOn:
+    id: "Card_orders_finding_1"
+- assertNotVisible:
+    id: "Sheet_orders_list"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_diagnosticsinspectorattheto"
+      CODE: "CodeBlock_copy_diagnosticsinspectorattheto"

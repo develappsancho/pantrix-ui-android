@@ -1,0 +1,42 @@
+# Language and words: every example's card and its code, and a control in a language pack of the app's own is there.
+appId: ${APP_ID}
+tags:
+  - page
+  - platform
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "language"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_languagepacks"
+      CODE: "CodeBlock_copy_languagepacks"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_languageownpack"
+      CODE: "CodeBlock_copy_languageownpack"
+# A language Pantrix does not know
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "PageSize_german_size"
+- assertVisible:
+    id: "PageSize_german_size"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_languagetimewords"
+      CODE: "CodeBlock_copy_languagetimewords"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_languagedateandlist"
+      CODE: "CodeBlock_copy_languagedateandlist"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_languagesearch"
+      CODE: "CodeBlock_copy_languagesearch"

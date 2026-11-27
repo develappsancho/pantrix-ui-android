@@ -1,0 +1,13 @@
+# Asserts that the device is a foldable held like a book, as the fold's flows ask: the card of the example whose key in
+# its tags is KEY (`AutoText_now_<KEY>`) says the window's posture. The Resizable emulator becomes a foldable's open
+# screen with `adb emu resize-display 1`, and its hinge is half opened with `adb emu sensor set hinge-angle0 90`;
+# `adb emu sensor set hinge-angle0 180` and `adb emu resize-display 0` make it a phone again.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: show.yaml
+    env:
+      ID: "AutoText_now_${KEY}"
+- assertVisible:
+    id: "AutoText_now_${KEY}"
+    text: ".*(book posture|kitap duruşu).*"

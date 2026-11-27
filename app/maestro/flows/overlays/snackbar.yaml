@@ -1,0 +1,63 @@
+# Snackbar: every example's card and its code, and a snackbar comes with its action, and the action puts it away.
+appId: ${APP_ID}
+tags:
+  - page
+  - overlays
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "snackbar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_snackbarmessage"
+      CODE: "CodeBlock_copy_snackbarmessage"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_snackbartones"
+      CODE: "CodeBlock_copy_snackbartones"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_snackbarundo"
+      CODE: "CodeBlock_copy_snackbarundo"
+# An action and its result
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_archive"
+- tapOn:
+    id: "Button_archive"
+- assertVisible:
+    id: "Snackbar_archived"
+- tapOn:
+    id: "SnackbarAction_archived"
+- assertNotVisible:
+    id: "Snackbar_archived"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_snackbardurations"
+      CODE: "CodeBlock_copy_snackbardurations"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_snackbarqueue"
+      CODE: "CodeBlock_copy_snackbarqueue"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_snackbardismissedbytheapp"
+      CODE: "CodeBlock_copy_snackbardismissedbytheapp"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_snackbarowncolors"
+      CODE: "CodeBlock_copy_snackbarowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_snackbarownhost"
+      CODE: "CodeBlock_copy_snackbarownhost"

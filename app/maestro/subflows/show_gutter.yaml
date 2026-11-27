@@ -1,0 +1,45 @@
+# show.yaml for a page whose examples hold a scroller of their own, a long document in a fixed height. Maestro scrolls
+# by a swipe in the middle of the screen; there it can land on that scroller, which takes it and leaves the page where
+# it is. Then the page is swiped in its gutter at the end, beside the cards, clear of a rail at the start. The
+# fallback costs some seconds at each step, as a condition waits to be sure: only those pages take it.
+appId: ${APP_ID}
+---
+- scrollUntilVisible:
+    element:
+      id: "${ID}"
+    direction: DOWN
+    centerElement: true
+    timeout: 8000
+    optional: true
+# A scroll that went past it, and left it under the bar at the other edge, is brought back to the middle.
+- scrollUntilVisible:
+    element:
+      id: "${ID}"
+    direction: UP
+    centerElement: true
+    timeout: 4000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: "${ID}"
+    commands:
+      - repeat:
+          times: 25
+          while:
+            notVisible:
+              id: "${ID}"
+          commands:
+            - swipe:
+                start: "98%, 70%"
+                end: "98%, 35%"
+                duration: 500
+      # In from the foot of the screen: up, clear of the bar.
+      - swipe:
+          start: "98%, 60%"
+          end: "98%, 40%"
+          duration: 500
+- scrollUntilVisible:
+    element:
+      id: "${ID}"
+    direction: DOWN

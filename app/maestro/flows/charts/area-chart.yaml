@@ -1,0 +1,42 @@
+# Area Chart: every example's card and its code, and its chart is drawn and named.
+appId: ${APP_ID}
+tags:
+  - page
+  - charts
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "area-chart"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_areachartplain"
+      CODE: "CodeBlock_copy_areachartplain"
+# A single amount
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Chart_plain"
+- assertVisible:
+    id: "Chart_plain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_areachartfills"
+      CODE: "CodeBlock_copy_areachartfills"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_areachartbelowzero"
+      CODE: "CodeBlock_copy_areachartbelowzero"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_areachartstepped"
+      CODE: "CodeBlock_copy_areachartstepped"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_areachartstacked"
+      CODE: "CodeBlock_copy_areachartstacked"

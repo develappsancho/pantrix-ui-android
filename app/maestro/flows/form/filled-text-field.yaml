@@ -1,0 +1,76 @@
+# Filled Text Field: every example's card and its code, and what is typed is in the field.
+appId: ${APP_ID}
+tags:
+  - page
+  - form
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "filled-text-field"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextfieldplain"
+      CODE: "CodeBlock_copy_filledtextfieldplain"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextfieldlabelandplac"
+      CODE: "CodeBlock_copy_filledtextfieldlabelandplac"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextfieldsupportingte"
+      CODE: "CodeBlock_copy_filledtextfieldsupportingte"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextfieldsearch"
+      CODE: "CodeBlock_copy_filledtextfieldsearch"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextfieldtransformati"
+      CODE: "CodeBlock_copy_filledtextfieldtransformati"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextfieldtransferform"
+      CODE: "CodeBlock_copy_filledtextfieldtransferform"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextfieldfixedheight"
+      CODE: "CodeBlock_copy_filledtextfieldfixedheight"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextfielddisabledandr"
+      CODE: "CodeBlock_copy_filledtextfielddisabledandr"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextfieldowncolors"
+      CODE: "CodeBlock_copy_filledtextfieldowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_filledtextfieldownstyle"
+      CODE: "CodeBlock_copy_filledtextfieldownstyle"
+# Last, as typing leaves the keyboard up over the page.
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "filled-text-field"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "FilledTextField_city"
+# Typed into: FilledTextFieldPlain
+- tapOn:
+    id: "FilledTextField_city"
+- inputText: "Ada 42"
+- assertVisible:
+    id: "FilledTextField_city"
+    text: ".*Ada 42.*"

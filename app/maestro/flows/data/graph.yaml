@@ -1,0 +1,57 @@
+# Graph: every example's card and its code; the graph's own Fit shows a phone all of the order, and an item's card is
+# chosen in place of the customer's. A graph takes a swipe that lands on it, so the page is scrolled in its gutter.
+appId: ${APP_ID}
+tags:
+  - page
+  - data
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "graph"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_graphdocument"
+      CODE: "CodeBlock_copy_graphdocument"
+# A document's structure: at its own size it is wider than a phone, so it is fitted first.
+- runFlow:
+    file: ../../subflows/show_gutter.yaml
+    env:
+      ID: "order.IconButton_fit"
+- tapOn:
+    id: "order.IconButton_fit"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Graph_order.Node_customer"
+- tapOn:
+    id: "Graph_order.Node_item_0"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Graph_order.Node_item_0"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "Graph_order.Node_customer"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_graphteam"
+      CODE: "CodeBlock_copy_graphteam"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_graphpipeline"
+      CODE: "CodeBlock_copy_graphpipeline"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_graphlarge"
+      CODE: "CodeBlock_copy_graphlarge"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_graphownlook"
+      CODE: "CodeBlock_copy_graphownlook"

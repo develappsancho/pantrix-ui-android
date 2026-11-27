@@ -1,0 +1,86 @@
+# Pagination: every example's card and its code, and its next step goes to the next page and its previous step back to
+# the first, where there is none before it.
+appId: ${APP_ID}
+tags:
+  - page
+  - data
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "pagination"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_paginationplain"
+      CODE: "CodeBlock_copy_paginationplain"
+# Moving between pages
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Pagination_plain.Step_next"
+# What it shows between its steps follows its room: the page numbers on a wider phone, the page it is on on a narrower
+# one. Its first step tells the page it is on either way.
+- assertVisible:
+    id: "Pagination_plain.Step_previous"
+    enabled: false
+- tapOn:
+    id: "Pagination_plain.Step_next"
+- assertVisible:
+    id: "Pagination_plain.Step_previous"
+    enabled: true
+- tapOn:
+    id: "Pagination_plain.Step_previous"
+- assertVisible:
+    id: "Pagination_plain.Step_previous"
+    enabled: false
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_paginationorders"
+      CODE: "CodeBlock_copy_paginationorders"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_paginationsiblings"
+      CODE: "CodeBlock_copy_paginationsiblings"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_paginationfirstlast"
+      CODE: "CodeBlock_copy_paginationfirstlast"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_paginationnarrow"
+      CODE: "CodeBlock_copy_paginationnarrow"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_paginationcompact"
+      CODE: "CodeBlock_copy_paginationcompact"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_paginationdisabled"
+      CODE: "CodeBlock_copy_paginationdisabled"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_paginationfoot"
+      CODE: "CodeBlock_copy_paginationfoot"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_paginationarabic"
+      CODE: "CodeBlock_copy_paginationarabic"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_paginationowncolors"
+      CODE: "CodeBlock_copy_paginationowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_paginationsizes"
+      CODE: "CodeBlock_copy_paginationsizes"

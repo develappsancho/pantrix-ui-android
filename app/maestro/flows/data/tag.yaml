@@ -1,0 +1,70 @@
+# Tag: every example's card and its code, and a tag with a dot and the tags of a row are there.
+appId: ${APP_ID}
+tags:
+  - page
+  - data
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "tag"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tagtonesandvariants"
+      CODE: "CodeBlock_copy_tagtonesandvariants"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tagiconsanddots"
+      CODE: "CodeBlock_copy_tagiconsanddots"
+# Icon and dot
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Tag_online"
+- assertVisible:
+    id: "Tag_online"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_taginarow"
+      CODE: "CodeBlock_copy_taginarow"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tagtopics"
+      CODE: "CodeBlock_copy_tagtopics"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tagonafill"
+      CODE: "CodeBlock_copy_tagonafill"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tagowncolors"
+      CODE: "CodeBlock_copy_tagowncolors"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tagwithamenu"
+      CODE: "CodeBlock_copy_tagwithamenu"
+# A status that opens a menu of the statuses, and changes as one is chosen.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Tag_status"
+- tapOn:
+    id: "Tag_status"
+- assertVisible:
+    text: "(Status|Durum)"
+- tapOn:
+    id: "Menu_status.MenuItem_success"
+- assertVisible:
+    text: "(Published|Yayında)"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tagownstyle"
+      CODE: "CodeBlock_copy_tagownstyle"

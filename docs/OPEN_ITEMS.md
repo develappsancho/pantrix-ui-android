@@ -109,6 +109,10 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Nerede: foundation'ın KDoc'u, bugünkü kütüphanenin rehberlerine (`docs/guide/<anahtar>/…`) başvuruyor.
     *   Ne: rehberler 12.7'de bu projeye gelir; o zamana dek başvurular burada var olmayan dosyaları gösteriyor.
     *   Öneri: 12.7'de rehberler yazılırken başvurular onlara bağlanır, olmayan bir rehber kalmaz.
+    *   12.6'da görülen (2026-11-27): başvurular foundation'la sınırlı değil. Bileşenlerde `DatePicker.kt` ve
+        `TimePicker.kt`, köprüde `MaterialThemes.kt`, demo'da `AnalyticsSamples.kt` ve `AnalyticsConnectorSamples.kt`
+        da bir rehber adlıyor; demo'nun API sekmelerinin Türkçesi de (`app/src/main/translations/tr/…`) onları
+        taşıyor. 12.7'de hepsi birlikte bağlanır.
 *   [ ] **Robolectric'te bir durum değişikliği, saat ilerletilince duyurulmuyor (2026-11-05).**
     *   Nerede: foundation'ın testleri (`src/test/.../TestClock.kt`), ileride `ui/testing`'in uygulamalar için saat
         yardımcıları.
@@ -370,8 +374,22 @@ yarım kalan ya da doğrulanamayan bir şey.
 
 ## 5. Demo
 
-*   [ ] **Demo'nun simgesi şablonunki (2026-11-05).** Bugünkü demo'nun simgesi (sitenin #2264FF üstündeki P'si) 12.6'da
+*   [x] **Demo'nun simgesi şablonunki (2026-11-05).** Bugünkü demo'nun simgesi (sitenin #2264FF üstündeki P'si) 12.6'da
     gelir.
+    *   Tamamlandı (2026-11-27, 12.6): bugünkü demo'nun simgesi, `mipmap-anydpi-v26`'da uyarlanabilir; API 26'nın
+        altında aynı iki katman üst üste (`mipmap-anydpi`). Şablonun yeşil simgeleri kalktı.
+*   [ ] **`ui/testing`, bir uygulamanın testine Pantrix'in katmanlarını Robolectric'te açmanın yolunu vermiyor
+    (2026-11-27, 12.6).**
+    *   Nerede: `app/src/test/.../Windows.kt`; kütüphanede `ui/components/src/test/.../TestSupport.kt`.
+    *   Ne: Robolectric'te bir diyalog ya da sheet penceresinin ilk çizimini bekler ve 500 ms sonra girer; bir açılır
+        pencerenin dışına basış o pencereye `ACTION_OUTSIDE` olarak söylenmelidir; Escape `ViewRootImpl`'in adımlarından
+        geçer; bir tuş pencereleri dokunma kipinden çıkarır. Kütüphanenin testleri bunları `TestSupport.kt`'nin
+        yardımcılarıyla karşılıyor; demo'nun testleri aynılarını (`untilShown`, `pressOutsideThePopup`,
+        `pressBesideThePopup`, `pressAsTheWindowDoes`, `leaveTouchModeAsAKeyDoes`) kopyalamak zorunda kaldı. Pantrix'i
+        kullanan her uygulamanın testi aynı yere düşer.
+    *   Öneri: dördü `ui/testing`'e genel API olarak girer (`advanceTimeBy` gibi), test rehberine yazılır (12.7); demo'nun
+        ve kütüphanenin kopyaları kalkar. Bugünkü kütüphanenin `ui/testing`'inde karşılığı yok: masaüstünde gerekmiyor.
+        Genel API olduğu için sahibinin kararı.
 
 ## 6. Notlar
 
@@ -401,6 +419,20 @@ yarım kalan ya da doğrulanamayan bir şey.
         olduğu için test kapanırken düşüyor: alana odak bir dokunuşla değil `requestFocus`'la veriliyor. Popover'ın
         dışına basış ona `pressBesideThePopup`'la söyleniyor; pencere genişliği `LocalWindowInfo` yerine testin
         `@Config(qualifiers = …)`'ıyla veriliyor, açılır pencere de onu görsün diye.
+*   **Demo'nun testleri Robolectric'te (2026-11-27, 12.6):** bugünkü demo'nun masaüstünde koşan 27 test sınıfı
+    taşındı (306 test). Taşınırken çıkanlar:
+    *   Klavye kipine geçen Android odağı hemen ilk denetime verir: o denetime sonra `requestFocus` demek hiçbir şey
+        istemez. Bir ucu sınayan test (`HorizontalScrollFrameTest`) önce başka bir düğmeye odaklanıyor.
+    *   Penceresinin dışında kalan bir düğümün `boundsInRoot`'u hiçe kırpılır: uzağa kaydıran test düğümün
+        kırpılmamış sınırlarını okuyor. Yana kayan bir çerçevenin içindeki bir düğüme `performScrollTo` sayfayı
+        kaydırmıyor: kartı önce görünür yere getiriliyor.
+    *   Masaüstüne ya da web'e özgü testler gelmedi: web yazı tiplerinin ön yüklemesi (`WebFontPreloadTest`), başka bir
+        platformun ölçüleriyle çizim (`PlatformType`), web adresleri ve tarayıcı geçmişi (yerine bağlantılar,
+        Navigation 3'ün yığını ve onun kaydedilip geri okunması sınanıyor), dilden ve tanılamadan önceki ayar kayıtları
+        (Android demo'sunun eski bir kaydı yok).
+    *   Ölçüler Android'inkiler: sayfalamanın öğesi 40 dp, çevresinde 48 dp'lik dokunma hedefi; kartın "Kitap" penceresi
+        katlanabilirin 841 × 701 dp'lik iç ekranı, kat yeri ortada ve kalınlıksız; telefonların yoğunlukları ldpi'den
+        xxxhdpi'ye.
 *   **`lifecycle`'ın lint kuralları (2026-11-05):** etkinlik ve Compose `lifecycle` 2.9.4 getiriyor; onun lint jar'ı AGP
     9.5'in lint'inde yüklenemiyor ve uyarılar hata sayıldığı için demo'nun lint'i duruyordu. Demo 2.11.0'ı açıkça
     istiyor (`gradle/libs.versions.toml`); `lifecycle`'ın kütüphaneleri kendi aralarında tek sürümde kalıyor.

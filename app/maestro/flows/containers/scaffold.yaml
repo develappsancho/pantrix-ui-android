@@ -1,0 +1,108 @@
+# Scaffold: every example's card and its code, and the bottom bar of a scaffold goes from one destination to another.
+appId: ${APP_ID}
+tags:
+  - page
+  - containers
+---
+- runFlow:
+    file: ../../subflows/open_page.yaml
+    env:
+      PAGE: "scaffold"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scaffoldtopbar"
+      CODE: "CodeBlock_copy_scaffoldtopbar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scaffoldbottombar"
+      CODE: "CodeBlock_copy_scaffoldbottombar"
+# Bottom bar
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "NavigationBar_scaffold_bottom.Item_people"
+- assertVisible:
+    id: "NavigationBar_scaffold_bottom.Item_inbox"
+    selected: true
+- tapOn:
+    id: "NavigationBar_scaffold_bottom.Item_people"
+- assertVisible:
+    id: "NavigationBar_scaffold_bottom.Item_people"
+    selected: true
+- assertVisible:
+    id: "NavigationBar_scaffold_bottom.Item_inbox"
+    selected: false
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scaffoldfocusbetweenthebars"
+      CODE: "CodeBlock_copy_scaffoldfocusbetweenthebars"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scaffoldsidebar"
+      CODE: "CodeBlock_copy_scaffoldsidebar"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scaffoldadaptivenavigation"
+      CODE: "CodeBlock_copy_scaffoldadaptivenavigation"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scaffoldownthreshold"
+      CODE: "CodeBlock_copy_scaffoldownthreshold"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scaffoldtabletop"
+      CODE: "CodeBlock_copy_scaffoldtabletop"
+# A foldable on a table: its window is wide enough for a rail, and the navigation stays at the foot, on the half that
+# lies on the table. Held like a book, the same scaffold puts a rail at the start.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SegmentButton_win_scaffoldtabletop.Segment_tabletop"
+- tapOn:
+    id: "SegmentButton_win_scaffoldtabletop.Segment_tabletop"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "NavigationBar_scaffold_tabletop"
+- assertNotVisible:
+    id: "NavigationRail_scaffold_tabletop"
+- runFlow:
+    file: ../../subflows/show_up.yaml
+    env:
+      ID: "SegmentButton_win_scaffoldtabletop.Segment_book"
+- tapOn:
+    id: "SegmentButton_win_scaffoldtabletop.Segment_book"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "NavigationRail_scaffold_tabletop"
+- assertNotVisible:
+    id: "NavigationBar_scaffold_tabletop"
+- runFlow:
+    file: ../../subflows/show_up.yaml
+    env:
+      ID: "SegmentButton_win_scaffoldtabletop.Segment_real"
+- tapOn:
+    id: "SegmentButton_win_scaffoldtabletop.Segment_real"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scaffoldsnackbars"
+      CODE: "CodeBlock_copy_scaffoldsnackbars"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scaffoldinsets"
+      CODE: "CodeBlock_copy_scaffoldinsets"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_scaffoldcolors"
+      CODE: "CodeBlock_copy_scaffoldcolors"
