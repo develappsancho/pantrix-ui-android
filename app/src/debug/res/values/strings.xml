@@ -1,4 +1,4 @@
 <resources>
     <!-- Hata ayıklama derlemesinin adı: sürüm derlemesinin yanında ayırt edilsin diye. -->
-    <string name="app_name">Pantrix UI Android Debug</string>
+    <string name="app_name">Px Android Debug</string>
 </resources>

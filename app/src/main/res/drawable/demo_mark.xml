@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The demo's mark: Pantrix's P in the outline of a hexagon, in one colour on a transparent ground. The hexagon tells
+    this library's demo from the Compose Multiplatform one, whose mark is the P alone. The launcher's icon draws it on
+    the brand's blue (ic_launcher_foreground), and the menu's header tints it with the theme. Its 72dp are what a
+    launcher shows of an adaptive icon's 108.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <group
+        android:translateX="-18"
+        android:translateY="-18">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M54,24L79.98,39L79.98,69L54,84L28.02,69L28.02,39ZM54,28.8L75.82,41.4L75.82,66.6L54,79.2L32.18,66.6L32.18,41.4Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M45.36,65.7L45.36,42.3L54.34,42.3Q56.76,42.3 58.63,43.14Q60.5,44 61.57,45.66Q62.64,47.32 62.64,49.77Q62.64,52.16 61.55,53.82Q60.47,55.49 58.6,56.35Q56.73,57.22 54.34,57.22L50.23,57.22L50.23,65.7L45.36,65.7ZM50.23,52.98L54.38,52.98Q55.41,52.98 56.16,52.57Q56.92,52.16 57.35,51.44Q57.77,50.72 57.77,49.77Q57.77,48.8 57.35,48.08Q56.92,47.36 56.16,46.95Q55.41,46.54 54.38,46.54L50.23,46.54L50.23,52.98Z" />
+    </group>
+</vector>

@@ -19,9 +19,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.scaffold.ScaffoldNavigationPlacement
+import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.navigation.common.NavigationItem
 import com.pantrixui.android.components.navigation.navigationbar.PantrixNavigationBar
@@ -30,6 +32,7 @@ import com.pantrixui.android.components.navigation.sidebar.SidebarGroup
 import com.pantrixui.android.components.navigation.sidebar.SidebarItem
 import com.pantrixui.android.components.navigation.sidebar.SidebarSlotScope
 import com.pantrixui.android.components.navigation.sidebar.SidebarStyle
+import com.pantrixui.android.demo.R
 import com.pantrixui.android.demo.catalog.DemoLanguage
 import com.pantrixui.android.demo.catalog.LocalDemoLanguage
 import com.pantrixui.android.demo.navigation.DemoCategory
@@ -109,8 +112,8 @@ private fun DemoSidebar(
 }
 
 /**
- * Menünün başı: uygulamanın işareti ve yanında adı. Menü şeride indiğinde yalnızca işaret kalır; başlık, menünün
- * hangi hâlde olduğunu kapsamından öğrenir ([SidebarSlotScope.collapsed]).
+ * Menünün başı: uygulamanın işareti, simgesindeki gibi bir altıgenin içinde P, ve yanında adı. Menü şeride indiğinde
+ * yalnızca işaret kalır; başlık, menünün hangi hâlde olduğunu kapsamından öğrenir ([SidebarSlotScope.collapsed]).
  */
 @Composable
 private fun SidebarSlotScope.Brand() {
@@ -126,10 +129,11 @@ private fun SidebarSlotScope.Brand() {
             modifier = Modifier.size(MARK).background(PantrixTheme.colors.primary.color, PantrixTheme.shapes.md),
             contentAlignment = Alignment.Center
         ) {
-            PantrixText(
-                text = "P",
-                style = PantrixTheme.typography.title,
-                color = PantrixTheme.colors.primary.onColor
+            PantrixIcon(
+                painter = painterResource(R.drawable.demo_mark),
+                contentDescription = null,
+                size = MARK,
+                tint = PantrixTheme.colors.primary.onColor
             )
         }
         if (!markAlone) {

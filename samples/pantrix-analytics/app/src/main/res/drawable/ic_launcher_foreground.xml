@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    The sample's A in the outline of a hexagon, the demo's mark with the sample's letter: the hexagon tells this
+    library's apps from the Compose Multiplatform ones. It is the monochrome layer too.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -6,5 +10,9 @@
     android:viewportHeight="108">
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M36.85,72L49.02,36L58.98,36L71.15,72L62.99,72L60.57,64.66L47.38,64.66L44.96,72L36.85,72ZM49.46,58.13L58.49,58.13L52.99,41.12L55.01,41.12L49.46,58.13Z" />
+        android:fillType="evenOdd"
+        android:pathData="M54,24L79.98,39L79.98,69L54,84L28.02,69L28.02,39ZM54,28.8L75.82,41.4L75.82,66.6L54,79.2L32.18,66.6L32.18,41.4Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42.85,65.7L50.76,42.3L57.24,42.3L65.15,65.7L59.84,65.7L58.27,60.93L49.7,60.93L48.12,65.7L42.85,65.7ZM51.05,56.68L56.92,56.68L53.34,45.63L54.66,45.63L51.05,56.68Z" />
 </vector>

@@ -161,6 +161,7 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
     *   Testler: bugünkü demo'nun 27 test sınıfı Robolectric'te, 306 test. Masaüstüne ve web'e özgü olanlar gelmedi; Android'in ölçülerine göre uyarlananlar `OPEN_ITEMS.md`'nin notlarında.
     *   Maestro: 133 akış (126 sayfa, kabuğun dördü, katlanabilirin üçü) ve 13 ortak adım, yalnızca Android'in; `./gradlew :app:maestroTest`. Hepsi emülatörde koştu ve geçti (2026-11-27): 130'u Android 14'lü, 411dp'lik bir telefonda (2 sa 53 dk), katlanabilirin üçü aynı emülatör katlanabilirin açık ekranına çevrilip menteşesi yarı açılınca.
     *   Demo'nun simgesi bugünkü demo'nunki; iki örnek uygulama (analitikte 22, Material 3'te 4 test) Android'in uygulamalarıyla.
+        *   Aynı gün, 12.7'den sonra, sahibinin kararıyla simgeler ayrıldı: iki kütüphanenin uygulamaları aynı cihazda aynı simgelerle duruyordu. Bu kütüphanenin demosunun ve iki örneğinin simgesi, mavi zeminde bir altıgen çerçevenin içindeki P, A ve M3'tür; tematik simgede de altıgen görünür. Menünün başındaki işaret simgeninkidir (`demo_mark`). Uygulamaların adında Pantrix "Px"e kısalır: demo "Px Android", örnekler "Px Analytics" ve "Px Material 3"tür. Launcher on harften sonrasını kesiyordu: "Pantrix UI Android" "Pantrix UI …" olup bugünkü demo'nun "PantrixUI"sine benziyor, "Pantrix Android" ile "Pantrix Analytics" ikisi de "Pantrix An…" oluyordu.
 
 ## 10. Araçlar ve Belgeler
 

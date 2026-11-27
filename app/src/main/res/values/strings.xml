@@ -1,3 +1,5 @@
 <resources>
-    <string name="app_name">Pantrix UI Android</string>
+    <!-- Launcher on harften sonrasını keser: "Px", adı hem Compose Multiplatform demosunun "PantrixUI"ından hem
+         örneklerin adlarından o sınırın önünde ayırır. -->
+    <string name="app_name">Px Android</string>
 </resources>
