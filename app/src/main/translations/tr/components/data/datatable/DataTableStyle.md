@@ -63,6 +63,33 @@ Bir `PantrixDataTable` satırını açan düğmenin nerede durduğu.
 > After the last column, at the row's end, where a list's row has its chevron. It stays there while the columns scroll.
 Son kolondan sonra, satırın sonunda, bir listenin satırında okun durduğu yerde. Kolonlar kayarken orada kalır.
 
+> What the header of a column that sorts shows in a `PantrixDataTable` while the rows are not in its order.
+Bir `PantrixDataTable`'da sıralayan bir kolonun başlığının, satırlar onun sırasında değilken gösterdiği.
+
+> Nothing until a pointer or the focus is on it, when the arrow shows faintly which way a press would order.
+Bir imleç ya da odak üstüne gelene dek hiçbir şey; o zaman ok, bir basışın hangi yöne sıralayacağını soluk gösterir.
+
+> A mark of both ways, a chevron up over a chevron down, on every header that sorts: a report whose reader is to see at a glance which of its columns order the rows.
+Sıralayan her başlıkta iki yönlü bir işaret, aşağıyı gösteren bir okun üstünde yukarıyı gösteren bir ok: okuru kolonlarından hangilerinin satırları sıraladığını bir bakışta görecek bir rapor için.
+
+> Where the arrow of a column's order stands by its name in a `PantrixDataTable`'s header.
+Bir `PantrixDataTable`'ın başlığında bir kolonun sırasının okunun adının neresinde durduğu.
+
+> On the side of the name away from the column's edge: after it, and before it in a column that ends at its end, so that the name stands over the column's values.
+Adın kolonun kenarından uzak yanında: ardında, sonuna yaslanan bir kolonda ise önünde; böylece ad kolonun değerlerinin üstünde durur.
+
+> After the name in every column, as the name is read: at the end of a column that ends at its end.
+Her kolonda, adın okunduğu gibi, adın ardında: sonuna yaslanan bir kolonun sonunda.
+
+> Which way the chevron that opens a row of a `PantrixDataTable` points.
+Bir `PantrixDataTable`'ın satırını açan okun hangi yöne baktığı.
+
+> Down while the row is closed, and up once it is open, as a disclosure under a list's row points.
+Satır kapalıyken aşağı, açılınca yukarı; bir listenin satırının altındaki bir açıcının baktığı gibi.
+
+> Along the row, towards its end, while it is closed, and down once it is open, as a tree's branch points.
+Satır kapalıyken satır boyunca, sonuna doğru, açılınca aşağı; bir ağacın dalının baktığı gibi.
+
 > `PantrixDataTable`'s geometry: how tall a header and a row are at the least, the room a cell has around what it shows, and the edge.
 `PantrixDataTable`'ın geometrisi: bir başlığın ve bir satırın en az ne kadar yüksek olduğu, bir hücrenin gösterdiğinin çevresindeki boşluk ve kenar.
 
@@ -102,6 +129,30 @@ Bundan dar olan bir `DataTableLayout.Auto` tablosu kayıtların listesi olarak �
 > Where the button that opens a row stands: at the row's end, as a list's chevron does. Null leaves it as it is.
 Satırı açan düğmenin nerede durduğu: satırın sonunda, bir listenin okunun durduğu gibi. Null olduğu gibi bırakır.
 
+> How far what a row shows stands from the table's sides: the `cellPadding` of the cells nearest them unless given. A table whose columns stand further apart or closer together than its rows stand from its card's edges gives it, as one inside a card's own room gives none, and its header's fill and its lines still run to the sides.
+Bir satırın gösterdiğinin tablonun yanlarından ne kadar uzakta durduğu: verilmedikçe onlara en yakın hücrelerin `cellPadding`'i. Kolonları, satırlarının kartının kenarlarından durduğundan daha uzak ya da daha yakın duran bir tablo onu verir, bir kartın kendi payının içinde duran bir tablonun hiç vermediği gibi; başlığın dolgusu ve çizgileri yine yanlara kadar uzanır.
+
+> How the lines between the rows are broken into dashes, or null for solid lines. The header's line, the lines down the columns and the edge stay solid.
+Satırların arasındaki çizgilerin kesiklere nasıl bölündüğü; düz çizgiler için null. Başlığın çizgisi, kolonların arasındaki çizgiler ve kenar düz kalır.
+
+> What the header of a column that sorts shows while the rows are not in its order: nothing until a pointer or the focus is on it unless given.
+Sıralayan bir kolonun başlığının, satırlar onun sırasında değilken gösterdiği: verilmezse, bir imleç ya da odak üstüne gelene dek hiçbir şey.
+
+> Where the arrow of a column's order stands by its name: on the side away from the column's edge unless given.
+Bir kolonun sırasının okunun adının neresinde durduğu: verilmezse, kolonun kenarından uzak yanda.
+
+> Which way the chevron that opens a row points: down unless given.
+Satırı açan okun hangi yöne baktığı: verilmezse aşağı.
+
+> How wide the mark at a row's start edge is, where the table's `rowAccent` gives the row one.
+Tablonun `rowAccent`'i satıra bir işaret verdiğinde, satırın baş kenarındaki o işaretin genişliği.
+
+> How far that mark stands from the row's top and from its foot: nought runs it the row's whole height.
+O işaretin satırın üstünden ve altından ne kadar uzakta durduğu: sıfır, onu satırın bütün yüksekliği boyunca uzatır.
+
+> How round the mark's two corners away from the edge are: nought keeps them square.
+İşaretin kenardan uzak iki köşesinin ne kadar yuvarlak olduğu: sıfır onları köşeli bırakır.
+
 > What a `PantrixDataTable` is painted with, for a table that does not take the theme's colours: a colour that is set is used, and one that is left out stays the theme's.
 Temanın renklerini almayan bir `PantrixDataTable`'ın neyle boyandığı: verilen renk kullanılır, verilmeyen temanınki kalır.
 
@@ -128,3 +179,6 @@ Seçili bir satırın arkasındaki dolgu: temanın kendi zeminlerinde temanın `
 
 > The lines between the rows and the columns, and the edge. The theme's `divider` on the theme's own grounds. On a fill, where that line would not read, a share of `content`: the edge a subtle button has.
 Satırların ve kolonların arasındaki çizgiler ve kenar. Temanın kendi zeminlerinde temanın `divider`'ı. O çizginin okunmayacağı bir dolgunun üstünde `content`'in bir payı: soluk bir düğmenin kenarı gibi.
+
+> The name and the arrow of the column the rows are in the order of: `headerContent` unless given, as a design that marks the sorting column in its brand's colour gives it. A column with a tone keeps the colour the theme pairs with its fill.
+Satırların dizildiği kolonun adı ve oku: verilmezse `headerContent`; sıralayan kolonu markasının rengiyle işaretleyen bir tasarım bunu verir. Tonu olan bir kolon, temanın onun dolgusuyla eşlediği rengi korur.

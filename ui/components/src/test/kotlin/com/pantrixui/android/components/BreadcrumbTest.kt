@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.width
 import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbColors
 import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbItem
+import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbSeparator
 import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbStyle
 import com.pantrixui.android.components.navigation.breadcrumb.FoldedTrail
 import com.pantrixui.android.components.navigation.breadcrumb.PantrixBreadcrumb
@@ -77,6 +78,8 @@ import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.testing.TestScope
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.testing.RecordingAnalytics
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -85,7 +88,6 @@ import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -363,6 +365,27 @@ class BreadcrumbTest {
     }
 
     /**
+     * A trail marked by slashes keeps a mark's room between its pages, as one marked by arrows does, so that it folds
+     * as that one does; and its slashes say nothing to a screen reader.
+     */
+    @Test
+    fun a_trail_marked_by_slashes_keeps_a_mark_s_room_and_says_nothing_of_its_slashes() = runComposeUiTest {
+        var separator by mutableStateOf(BreadcrumbSeparator.Chevron)
+        setContent { TestTheme { Trail(items = DEEP.take(3), style = BreadcrumbStyle(separator = separator)) } }
+
+        fun rooms(): List<Dp> = listOf(
+            bounds(item("library")).left - bounds(item("home")).right,
+            bounds(item("components")).left - bounds(item("library")).right
+        )
+        val arrows = rooms()
+        separator = BreadcrumbSeparator.Slash
+        waitForIdle()
+        assertDps(arrows, rooms())
+        assertEquals(listOf("Home", "Library", "Components"), saidIn(TRAIL))
+        assertTrue(onAllNodes(hasText("/")).fetchSemanticsNodes().isEmpty())
+    }
+
+    /**
      * A trail told a lower row is as tall as its names, to sit as a line of text over a title. A touch beside a name,
      * above the row, still follows it: the theme gives a small target its touch without room in the layout.
      */
@@ -503,7 +526,11 @@ class BreadcrumbTest {
                         items = pages,
                         onSelect = {},
                         textStyle = PantrixTheme.typography.footnote,
-                        style = BreadcrumbStyle(itemGap = 6.dp, separatorSize = 12.dp, iconSize = 20.dp),
+                        style = BreadcrumbStyle(
+                            itemGap = 6.dp,
+                            separatorSize = 12.dp,
+                            iconSize = IconSizeSpec.Fixed(20.dp)
+                        ),
                         tagKey = "docs"
                     )
                 }
@@ -675,7 +702,7 @@ class BreadcrumbTest {
                         PantrixBreadcrumb(items = DEEP.take(2), onSelect = {}, style = marks, tagKey = "marks")
                     }
                     Row(Modifier.testTag("as_its_icons").height(IntrinsicSize.Min)) {
-                        val icons = BreadcrumbStyle(iconSize = 72.dp)
+                        val icons = BreadcrumbStyle(iconSize = IconSizeSpec.Fixed(72.dp))
                         PantrixBreadcrumb(items = ICONS_ALONE, onSelect = {}, style = icons, tagKey = "icons")
                     }
                 }
@@ -777,7 +804,7 @@ class BreadcrumbTest {
      */
     @Test
     fun an_icon_before_a_name_is_drawn_as_one_that_stands_alone_is() = runComposeUiTest {
-        val sizes = BreadcrumbStyle(separatorSize = 20.dp, iconSize = 12.dp)
+        val sizes = BreadcrumbStyle(separatorSize = 20.dp, iconSize = IconSizeSpec.Fixed(12.dp))
         val pages = listOf(
             BreadcrumbItem(key = "home", label = "Home", icon = PantrixIcons.Folder),
             BreadcrumbItem(key = "files", label = "Files", icon = PantrixIcons.Folder, iconOnly = true),

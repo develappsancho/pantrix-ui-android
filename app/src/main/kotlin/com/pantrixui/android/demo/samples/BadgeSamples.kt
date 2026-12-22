@@ -39,6 +39,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * - **Sayı ya da nokta.** `count` verilirse sayıyı yazan bir haptır, verilmezse bir nokta. Tek haneli sayı bir
  *   dairenin içindedir.
  * - **Taşan sayı.** `maxCount`'u aşan sayı "99+" diye yazılır ve hap orada büyümeyi bırakır.
+ * - **Kısa yazılan sayı.** `compact = true` sayıyı bir kartın rakamı gibi, temanın dilinde binlerle kısaltır: "884.4K".
+ *   Bir Int'in tutamayacağı sayı Long olarak verilir.
  * - **Sıfır da bir sayıdır.** Sıfır "0" olarak çizilir: sayacak bir şey kalmadığında rozeti kaldırmak çağıranın
  *   işidir. Sıfırın altındaki bir sayı da "0" olur.
  * - **Altı ton.** `tone` rozeti temanın bir rolüyle doldurur; `colors` rol dışı bir renk verir.
@@ -87,6 +89,33 @@ internal fun BadgeMaxCount() {
         PantrixBadge(count = 100)
         PantrixBadge(count = 2500)
         PantrixBadge(count = 12, maxCount = 9)
+    }
+}
+
+/**
+ * `compact = true` sayıyı binlerle kısaltır, bir kartın rakamı gibi ve temanın dilinde: İngilizcede "884.4K",
+ * Türkçede "884,4 B". Binin altındaki sayı tam yazılır, `maxCount` onu kesmez. Bir günlüğün kayıtları ya da bir sayfanın
+ * görüntülenmeleri bir Int'in tuttuğunu aşabilir: sayı bir Long olarak da verilir, son rozetteki gibi.
+ *
+ * Ekran okuyucu yine `contentDescription`'ı duyar; sayının tamamını orada söylemek doğrudur.
+ */
+@DemoExample(DemoComponent.Badge, "Kısa yazılan sayı")
+@Composable
+internal fun BadgeCompact() {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.md),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PantrixBadge(count = 999, compact = true)
+        PantrixBadge(count = 884_400, compact = true)
+        PantrixBadge(count = 1_250_000, tone = BadgeTone.Info, compact = true)
+        PantrixBadge(
+            count = 3_200_000_000L,
+            tone = BadgeTone.Neutral,
+            contentDescription = "3.200.000.000 istek",
+            compact = true,
+            tagKey = "requests"
+        )
     }
 }
 
@@ -266,3 +295,19 @@ private val TONE_COUNTS = listOf(1, 12, 5, 8, 120, 0)
 
 private const val START_UNREAD = 5
 private const val MANY = 50
+
+/**
+ * Atan bir nokta (`pulse`): canlı bir şeyin işareti, akan bir kayıt gibi. Halka yer kaplamaz; sistem daha az hareket
+ * isterse çizilmez. Sayılı bir rozet atmaz.
+ */
+@DemoExample(DemoComponent.Badge, "Canlı nokta")
+@Composable
+internal fun BadgeLive() {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PantrixBadge(tone = BadgeTone.Success, contentDescription = "Canlı", pulse = true, tagKey = "live")
+        PantrixText(text = "Kayıtlar akıyor")
+    }
+}

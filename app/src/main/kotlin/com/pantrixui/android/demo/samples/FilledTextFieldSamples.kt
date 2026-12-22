@@ -36,6 +36,7 @@ import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import kotlinx.coroutines.launch
 
@@ -165,7 +166,7 @@ internal fun FilledTextFieldSupportingTextAndError() {
 
 /**
  * `leadingIcon` etiketin ve metnin önünde durur. Yuva içine konanı boyutlandırmaz; ikon, dolgulu alanın stilindeki
- * boyutu alır: `PantrixTheme.style(FilledTextFieldStyle).iconSize`. `showClearButton` alan boş değilken onu boşaltan
+ * boyutu alır: `PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp()`. `showClearButton` alan boş değilken onu boşaltan
  * düğmeyi gösterir: düğme imleci alanda bırakır ve Tab durağı değildir.
  *
  * `keyboardOptions` klavyenin eylem tuşunu "Ara" yapar; `onKeyboardAction` o tuşa basılınca çağrılır. Bir şey yazıp
@@ -185,7 +186,7 @@ internal fun FilledTextFieldSearch() {
             PantrixIcon(
                 imageVector = PantrixIcons.Search,
                 contentDescription = null,
-                size = PantrixTheme.style(FilledTextFieldStyle).iconSize
+                size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp()
             )
         },
         showClearButton = true,

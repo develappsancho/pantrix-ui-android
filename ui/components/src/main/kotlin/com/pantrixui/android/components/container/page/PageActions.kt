@@ -18,6 +18,7 @@ import com.pantrixui.android.components.elements.button.LabelledButton
 import com.pantrixui.android.components.elements.button.colors
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
+import com.pantrixui.android.components.elements.iconbutton.asIconButtonStyle
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
 import com.pantrixui.android.components.overlay.menu.PantrixMenu
 import com.pantrixui.android.components.overlay.menu.PantrixMenuItem
@@ -121,7 +122,7 @@ private fun ActionButton(
                 touchTarget = PantrixTheme.platform.minTouchTarget,
                 interactionSource = null,
                 insetRing = false,
-                style = style
+                style = style.asIconButtonStyle()
             )
         }
     } else {
@@ -210,7 +211,7 @@ private fun MoreButton(
             touchTarget = PantrixTheme.platform.minTouchTarget,
             interactionSource = null,
             insetRing = false,
-            style = PantrixTheme.style(ButtonStyle)
+            style = PantrixTheme.style(ButtonStyle).asIconButtonStyle()
         )
     }
 }

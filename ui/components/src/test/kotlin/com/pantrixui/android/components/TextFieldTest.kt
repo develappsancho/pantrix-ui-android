@@ -86,6 +86,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.testing.RecordingAnalytics
 import org.junit.runner.RunWith
@@ -1108,7 +1109,7 @@ private fun SlotIcon(key: String) {
     PantrixIcon(
         imageVector = PantrixIcons.Search,
         contentDescription = null,
-        size = PantrixTheme.style(TextFieldStyle).iconSize,
+        size = PantrixTheme.style(TextFieldStyle).iconSize.toDp(),
         tagKey = key
     )
 }
@@ -1132,15 +1133,15 @@ private val ANDROID_WIDTH = ANDROID.minWidth
 private val ANDROID_HEIGHT = ANDROID.height
 private val ANDROID_PADDING = ANDROID.horizontalPadding
 private val ANDROID_VERTICAL_PADDING = ANDROID.verticalPadding
-private val ANDROID_ICON = ANDROID.iconSize
+private val ANDROID_ICON = ANDROID.iconSize.onOwnScale
 private val ANDROID_ICON_INSET = ANDROID.iconPadding
 
 /** A slot is the icon and its padding each way, and the text beside it starts where the box's own padding would. */
-private val ANDROID_SLOT = ANDROID.iconSize + ANDROID.iconPadding * 2
+private val ANDROID_SLOT = ANDROID.iconSize.onOwnScale + ANDROID.iconPadding * 2
 private val ANDROID_TEXT_BESIDE_SLOT = ANDROID_SLOT + ANDROID.horizontalPadding - ANDROID.iconPadding
 
 /** The clear button's circle, and the platform's touch target, which its slot is at least as wide as. */
-private val ANDROID_CLEAR = ANDROID.iconSize + ANDROID.iconPadding
+private val ANDROID_CLEAR = ANDROID.iconSize.onOwnScale + ANDROID.iconPadding
 private val ANDROID_TOUCH_TARGET = PantrixPlatform.of().minTouchTarget
 
 /** Outside the clear button's circle and inside the touch target around it. */

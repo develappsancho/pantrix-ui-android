@@ -6,6 +6,8 @@ import com.pantrixui.android.components.navigation.common.NavigationIndicator
 import com.pantrixui.android.components.navigation.navigationbar.NavigationBarStyle
 import com.pantrixui.android.components.navigation.navigationrail.NavigationRailStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.pantrixStyles
 import org.junit.runner.RunWith
@@ -101,7 +103,7 @@ class NavigationRailStyleTest {
             NavigationRailStyle(verticalPadding = 12.dp),
             NavigationRailStyle(verticalPadding = 8.dp).scaled(1.5f)
         )
-        val marks = NavigationRailStyle(indicatorWidth = 48.dp, indicatorHeight = 24.dp, iconSize = 20.dp)
+        val marks = NavigationRailStyle(indicatorWidth = 48.dp, indicatorHeight = 24.dp, iconSize = IconSizeRole.Large)
         assertEquals(marks, marks.scaled(1.5f))
         val marked = NavigationRailStyle(indicator = NavigationIndicator.None, divider = false)
         assertEquals(marked, marked.scaled(1.5f))
@@ -118,7 +120,7 @@ class NavigationRailStyleTest {
         assertNotEquals<Any>(ALL, NavigationIndicator.Pill)
         assertEquals(
             "NavigationRailStyle(width=${80.dp}, indicatorWidth=${56.dp}, indicatorHeight=${28.dp}, " +
-                "iconSize=${20.dp}, labelGap=${4.dp}, itemMinHeight=${56.dp}, itemSpacing=${4.dp}, " +
+                "iconSize=${IconSizeRole.Large}, labelGap=${4.dp}, itemMinHeight=${56.dp}, itemSpacing=${4.dp}, " +
                 "headerGap=${8.dp}, verticalPadding=${8.dp}, indicator=Pill, divider=true)",
             ALL.toString()
         )
@@ -143,7 +145,7 @@ class NavigationRailStyleTest {
             width = 88.dp,
             indicatorWidth = 60.dp,
             indicatorHeight = 30.dp,
-            iconSize = 22.dp,
+            iconSize = IconSizeSpec.Fixed(22.dp),
             labelGap = 6.dp,
             itemMinHeight = 60.dp,
             itemSpacing = 2.dp,
@@ -182,7 +184,7 @@ private val ALL = NavigationRailStyle(
     width = 80.dp,
     indicatorWidth = 56.dp,
     indicatorHeight = 28.dp,
-    iconSize = 20.dp,
+    iconSize = IconSizeRole.Large,
     labelGap = 4.dp,
     itemMinHeight = 56.dp,
     itemSpacing = 4.dp,
@@ -203,7 +205,7 @@ private val CHANGES: List<Pair<String, (NavigationRailStyle) -> NavigationRailSt
     "width" to { it.with(width = 88.dp) },
     "indicatorWidth" to { it.with(indicatorWidth = 60.dp) },
     "indicatorHeight" to { it.with(indicatorHeight = 30.dp) },
-    "iconSize" to { it.with(iconSize = 22.dp) },
+    "iconSize" to { it.with(iconSize = IconSizeSpec.Fixed(22.dp)) },
     "labelGap" to { it.with(labelGap = 6.dp) },
     "itemMinHeight" to { it.with(itemMinHeight = 60.dp) },
     "itemSpacing" to { it.with(itemSpacing = 2.dp) },
@@ -217,7 +219,7 @@ private fun NavigationRailStyle.dimensions(): List<Dp> = listOf(
     width,
     indicatorWidth,
     indicatorHeight,
-    iconSize,
+    iconSize.onOwnScale,
     labelGap,
     itemMinHeight,
     itemSpacing,
@@ -231,7 +233,7 @@ private fun NavigationRailStyle.with(
     width: Dp = this.width,
     indicatorWidth: Dp = this.indicatorWidth,
     indicatorHeight: Dp = this.indicatorHeight,
-    iconSize: Dp = this.iconSize,
+    iconSize: IconSizeSpec = this.iconSize,
     labelGap: Dp = this.labelGap,
     itemMinHeight: Dp = this.itemMinHeight,
     itemSpacing: Dp = this.itemSpacing,

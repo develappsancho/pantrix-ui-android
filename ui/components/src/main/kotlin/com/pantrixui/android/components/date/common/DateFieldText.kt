@@ -94,8 +94,7 @@ private fun <T> DateFieldFormat.parts(
  * else gets in by its digits, in any script's digits and written as `0` to `9`, and nothing else; an edit that would
  * make more than a whole day's digits is turned down whole, and the caret stays after the digit it was after.
  *
- * What an edit put in comes from Foundation's list of changes, which is experimental in Compose: it is the only way to
- * tell a paste from what was there.
+ * What an edit put in comes from Foundation's list of changes: it is the only way to tell a paste from what was there.
  */
 internal data class DateDigitsInput(
     private val format: DateFieldFormat,

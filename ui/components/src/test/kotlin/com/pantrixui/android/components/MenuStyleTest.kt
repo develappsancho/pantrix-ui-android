@@ -1,14 +1,19 @@
 package com.pantrixui.android.components
 
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.overlay.menu.MenuStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.shadow.ShadowSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.pantrixStyles
+import com.pantrixui.android.foundation.token.typography.TypeRole
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -46,8 +51,19 @@ class MenuStyleTest {
         assertEquals(base.with(verticalPadding = 2.dp), base.merge(MenuStyle(verticalPadding = 2.dp)))
         assertEquals(base.with(itemHeight = 56.dp), base.merge(MenuStyle(itemHeight = 56.dp)))
         assertEquals(base.with(itemHorizontalPadding = 20.dp), base.merge(MenuStyle(itemHorizontalPadding = 20.dp)))
-        assertEquals(base.with(iconSize = 18.dp), base.merge(MenuStyle(iconSize = 18.dp)))
+        assertEquals(
+            base.with(iconSize = IconSizeSpec.Fixed(18.dp)),
+            base.merge(MenuStyle(iconSize = IconSizeSpec.Fixed(18.dp)))
+        )
         assertEquals(base.with(iconGap = 6.dp), base.merge(MenuStyle(iconGap = 6.dp)))
+        assertEquals(base.with(horizontalPadding = 6.dp), base.merge(MenuStyle(horizontalPadding = 6.dp)))
+        assertEquals(base.with(itemShape = ShapeRole.Small), base.merge(MenuStyle(itemShape = ShapeRole.Small)))
+        assertEquals(base.with(labelRole = TypeRole.Footnote), base.merge(MenuStyle(labelRole = TypeRole.Footnote)))
+        assertEquals(
+            base.with(labelWeight = FontWeight.SemiBold),
+            base.merge(MenuStyle(labelWeight = FontWeight.SemiBold))
+        )
+        assertEquals(base.with(checksSelected = false), base.merge(MenuStyle(checksSelected = false)))
         assertEquals(base, base.merge(MenuStyle()))
         assertSame(base, base.merge(null))
     }
@@ -56,7 +72,9 @@ class MenuStyleTest {
     fun a_style_that_sets_nothing_has_nothing_set() {
         val unset = MenuStyle()
         assertEquals(ShapeSpec.Unspecified, unset.shape)
+        assertEquals(ShapeSpec.Unspecified, unset.itemShape)
         assertEquals(List(size = DIMENSIONS) { Dp.Unspecified }, unset.dimensions())
+        assertEquals(listOf(null, null, null), listOf(unset.labelRole, unset.labelWeight, unset.checksSelected))
     }
 
     /**
@@ -77,8 +95,9 @@ class MenuStyleTest {
             iconGap = 6.dp
         )
         assertEquals(halved, ANDROID.scaled(0.5f))
-        // A field that is not set stays so.
+        // A field that is not set stays so, and the room at the panel's sides is air too.
         assertEquals(MenuStyle(), MenuStyle().scaled(0.5f))
+        assertEquals(MenuStyle(horizontalPadding = 3.dp), MenuStyle(horizontalPadding = 6.dp).scaled(0.5f))
         PantrixDensity.entries.forEach { density ->
             assertEquals(
                 ANDROID.scaled(density.scale),
@@ -102,13 +121,20 @@ class MenuStyleTest {
         assertNotEquals(ANDROID, ANDROID.with(verticalPadding = 9.dp))
         assertNotEquals(ANDROID, ANDROID.with(itemHeight = 49.dp))
         assertNotEquals(ANDROID, ANDROID.with(itemHorizontalPadding = 13.dp))
-        assertNotEquals(ANDROID, ANDROID.with(iconSize = 25.dp))
+        assertNotEquals(ANDROID, ANDROID.with(iconSize = IconSizeSpec.Fixed(25.dp)))
         assertNotEquals(ANDROID, ANDROID.with(iconGap = 13.dp))
+        assertNotEquals(ANDROID, ANDROID.with(horizontalPadding = 6.dp))
+        assertNotEquals(ANDROID, ANDROID.with(itemShape = ShapeRole.Small))
+        assertNotEquals(ANDROID, ANDROID.with(labelRole = TypeRole.Footnote))
+        assertNotEquals(ANDROID, ANDROID.with(labelWeight = FontWeight.SemiBold))
+        assertNotEquals(ANDROID, ANDROID.with(checksSelected = false))
         assertNotEquals<Any>(ANDROID, ShapeRole.Medium)
         assertEquals(
             "MenuStyle(shape=Medium, minWidth=${112.dp}, maxWidth=${280.dp}, maxHeight=${320.dp}, " +
                 "elevation=${3.dp}, gap=${8.dp}, margin=${8.dp}, verticalPadding=${8.dp}, itemHeight=${48.dp}, " +
-                "itemHorizontalPadding=${12.dp}, iconSize=${24.dp}, iconGap=${12.dp})",
+                "itemHorizontalPadding=${12.dp}, iconSize=${IconSizeRole.ExtraLarge}, iconGap=${12.dp}, " +
+                "shadow=Unspecified, horizontalPadding=${Dp.Unspecified}, itemShape=Unspecified, labelRole=null, " +
+                "labelWeight=null, checksSelected=null)",
             ANDROID.toString()
         )
     }
@@ -127,8 +153,13 @@ class MenuStyleTest {
             ANDROID.with(verticalPadding = 9.dp),
             ANDROID.with(itemHeight = 49.dp),
             ANDROID.with(itemHorizontalPadding = 13.dp),
-            ANDROID.with(iconSize = 25.dp),
-            ANDROID.with(iconGap = 13.dp)
+            ANDROID.with(iconSize = IconSizeSpec.Fixed(25.dp)),
+            ANDROID.with(iconGap = 13.dp),
+            ANDROID.with(horizontalPadding = 6.dp),
+            ANDROID.with(itemShape = ShapeRole.Small),
+            ANDROID.with(labelRole = TypeRole.Footnote),
+            ANDROID.with(labelWeight = FontWeight.SemiBold),
+            ANDROID.with(checksSelected = false)
         )
         others.forEach { other -> assertNotEquals(ANDROID.hashCode(), other.hashCode(), "$other") }
     }
@@ -136,7 +167,7 @@ class MenuStyleTest {
     @Test
     fun a_brand_s_tokens_become_a_style_and_without_any_there_is_none() {
         val brand = ComponentTokenOverrides(
-            shapes = mapOf("menu.shape" to ShapeRole.Full),
+            shapes = mapOf("menu.shape" to ShapeRole.Full, "menu.itemShape" to ShapeRole.Small),
             dimensions = mapOf(
                 "menu.minWidth" to 200.dp,
                 "menu.maxWidth" to 480.dp,
@@ -148,7 +179,8 @@ class MenuStyleTest {
                 "menu.itemHeight" to 56.dp,
                 "menu.itemHorizontalPadding" to 20.dp,
                 "menu.iconSize" to 18.dp,
-                "menu.iconGap" to 6.dp
+                "menu.iconGap" to 6.dp,
+                "menu.horizontalPadding" to 6.dp
             )
         )
         assertEquals(
@@ -163,8 +195,10 @@ class MenuStyleTest {
                 verticalPadding = 2.dp,
                 itemHeight = 56.dp,
                 itemHorizontalPadding = 20.dp,
-                iconSize = 18.dp,
-                iconGap = 6.dp
+                iconSize = IconSizeSpec.Fixed(18.dp),
+                iconGap = 6.dp,
+                horizontalPadding = 6.dp,
+                itemShape = ShapeRole.Small
             ),
             MenuStyle.brandOverride(brand)
         )
@@ -197,12 +231,12 @@ private val ANDROID = MenuStyle(
     verticalPadding = 8.dp,
     itemHeight = 48.dp,
     itemHorizontalPadding = 12.dp,
-    iconSize = 24.dp,
+    iconSize = IconSizeRole.ExtraLarge,
     iconGap = 12.dp
 )
 
 /** How many of a menu style's fields are lengths. */
-private const val DIMENSIONS = 11
+private const val DIMENSIONS = 12
 
 /** This style's lengths, in the order they are declared. */
 private fun MenuStyle.dimensions(): List<Dp> = listOf(
@@ -215,8 +249,9 @@ private fun MenuStyle.dimensions(): List<Dp> = listOf(
     verticalPadding,
     itemHeight,
     itemHorizontalPadding,
-    iconSize,
-    iconGap
+    iconSize.onOwnScale,
+    iconGap,
+    horizontalPadding
 )
 
 /** This style with the fields given here in place of its own. */
@@ -232,8 +267,14 @@ private fun MenuStyle.with(
     verticalPadding: Dp = this.verticalPadding,
     itemHeight: Dp = this.itemHeight,
     itemHorizontalPadding: Dp = this.itemHorizontalPadding,
-    iconSize: Dp = this.iconSize,
-    iconGap: Dp = this.iconGap
+    iconSize: IconSizeSpec = this.iconSize,
+    iconGap: Dp = this.iconGap,
+    shadow: ShadowSpec = this.shadow,
+    horizontalPadding: Dp = this.horizontalPadding,
+    itemShape: ShapeSpec = this.itemShape,
+    labelRole: TypeRole? = this.labelRole,
+    labelWeight: FontWeight? = this.labelWeight,
+    checksSelected: Boolean? = this.checksSelected
 ): MenuStyle = MenuStyle(
     shape,
     minWidth,
@@ -246,5 +287,11 @@ private fun MenuStyle.with(
     itemHeight,
     itemHorizontalPadding,
     iconSize,
-    iconGap
+    iconGap,
+    shadow,
+    horizontalPadding,
+    itemShape,
+    labelRole,
+    labelWeight,
+    checksSelected
 )

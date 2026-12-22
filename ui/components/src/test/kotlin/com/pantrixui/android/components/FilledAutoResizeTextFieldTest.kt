@@ -45,14 +45,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.IntRect
@@ -72,6 +67,7 @@ import com.pantrixui.android.components.inputs.filledtextfield.PantrixFilledText
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.testing.TestScope
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeBy
 import org.junit.runner.RunWith
@@ -288,7 +284,7 @@ class FilledAutoResizeTextFieldTest {
         assertTrue(moved <= 1f, "the long placeholder is at $long, $moved off the line of the short one at $short")
     }
 
-    /** What is fitted is what is shown, whichever text field is underneath: not the text that is held. */
+    /** What is fitted is what is shown, not the text that is held. */
     @Test
     fun the_text_is_fitted_as_it_is_shown() = runComposeUiTest {
         setContent {
@@ -301,23 +297,13 @@ class FilledAutoResizeTextFieldTest {
                         outputTransformation = WithManyZerosAfter,
                         tagKey = "state"
                     )
-                    PantrixFilledAutoResizeTextField(
-                        value = SHORT,
-                        onValueChange = {},
-                        modifier = Modifier.width(BOX),
-                        textStyle = LARGE,
-                        visualTransformation = ShownWithManyZerosAfter,
-                        tagKey = "value"
-                    )
                 }
             }
         }
-        listOf("state", "value").forEach { key ->
-            val layout = field(key).textLayout()
-            assertEquals(LONG, layout.layoutInput.text.text)
-            assertTrue(layout.layoutInput.style.fontSize < LARGE.fontSize, "$key is set in its largest size")
-            assertTrue(layout.multiParagraph.maxIntrinsicWidth <= ROOM_PX, "$key is laid out wider than its room")
-        }
+        val layout = field("state").textLayout()
+        assertEquals(LONG, layout.layoutInput.text.text)
+        assertTrue(layout.layoutInput.style.fontSize < LARGE.fontSize, "it is set in its largest size")
+        assertTrue(layout.multiParagraph.maxIntrinsicWidth <= ROOM_PX, "it is laid out wider than its room")
     }
 
     /** The filled field grows with its text as the text field does, and this one does not. */
@@ -632,7 +618,6 @@ class FilledAutoResizeTextFieldTest {
                         onValueChange = { held = it },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { searches++ }),
-                        visualTransformation = PasswordVisualTransformation(),
                         contentType = CARD,
                         contentDescription = "Card number",
                         tagKey = "value",
@@ -672,7 +657,6 @@ class FilledAutoResizeTextFieldTest {
         waitForIdle()
         assertEquals("12", bound.value)
         assertEquals("12$ZEROS_AFTER", field("state").textLayout().layoutInput.text.text)
-        assertEquals(DOT.repeat(held.length), field("value").textLayout().layoutInput.text.text)
     }
 
     /** The field [key]. */
@@ -935,7 +919,7 @@ private fun SlotIcon() {
     PantrixIcon(
         imageVector = PantrixIcons.Search,
         contentDescription = null,
-        size = PantrixTheme.style(FilledTextFieldStyle).iconSize
+        size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp()
     )
 }
 
@@ -959,19 +943,6 @@ private val WithZerosAfter = OutputTransformation { append(ZEROS_AFTER) }
 /** As many zeros after the short text as make it the long one, shown and never held. */
 private val MANY_ZEROS_AFTER = "0".repeat(11)
 private val WithManyZerosAfter = OutputTransformation { append(MANY_ZEROS_AFTER) }
-private val ShownWithManyZerosAfter = VisualTransformation { text ->
-    TransformedText(AnnotatedString(text.text + MANY_ZEROS_AFTER), ShownAfter(text.length))
-}
-
-/** Where the caret goes in a text shown with more after it: nowhere past what is held. */
-private class ShownAfter(private val held: Int) : OffsetMapping {
-    override fun originalToTransformed(offset: Int): Int = offset
-
-    override fun transformedToOriginal(offset: Int): Int = offset.coerceAtMost(held)
-}
-
-/** The character a password's transformation draws each character as. */
-private const val DOT = "\u2022"
 
 /**
  * The Android preset, which the tests that measure a field are drawn in. What is expected is worked out from the

@@ -13,6 +13,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.card.CardVariant
 import com.pantrixui.android.components.container.card.PantrixCard
@@ -317,6 +319,31 @@ internal fun RadioButtonAtTheEnd() {
     )
 }
 
+/**
+ * `labelStyle` etiketin yazısıdır; verilmezse temanın `label`'ı. Burada seçenekler birer model adıdır ve kodun yazısıyla
+ * yazılır, seçili olanın adı `primary` renginde. Halka, yazı ne olursa olsun etiketin ilk satırında durur. Yazının
+ * rengi, düğme etkinken etiketin rengidir; devre dışı bir düğme etiketini devre dışı renkte yazar.
+ */
+@DemoExample(DemoComponent.RadioButton, "Etiketin yazısı", uses = ["MODELS"])
+@Composable
+internal fun RadioButtonLabelStyle() {
+    var model by rememberSaveable { mutableStateOf("sonnet") }
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.xs)) {
+        MODELS.forEach { (key, name) ->
+            PantrixRadioButton(
+                selected = model == key,
+                onClick = { model = key },
+                label = name,
+                labelStyle = PantrixTheme.typography.code.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = if (model == key) PantrixTheme.colors.primary.color else Color.Unspecified
+                ),
+                tagKey = key
+            )
+        }
+    }
+}
+
 /** Teslimat seçenekleri: her birinin altında süresi yazar, sonuncusu seçilemez. */
 private val DELIVERIES = listOf(
     RadioOption("standard", "Standart", supportingText = "Üç ila beş iş günü", tagKey = "standard"),
@@ -333,4 +360,34 @@ private val DELIVERIES = listOf(
 /** Bedenler: dar bir ekranda ikinci satıra taşacak kadar çok; tükenen beden seçilemez. */
 private val SIZES = listOf("XS", "S", "M", "L", "XL", "XXL").map { size ->
     RadioOption(value = size.lowercase(), label = size, enabled = size != "XL", tagKey = size.lowercase())
+}
+
+/** Modeller: adları kodun yazısıyla yazılır. */
+private val MODELS = listOf("sonnet" to "claude-sonnet-4-6", "haiku" to "claude-haiku-4-5")
+
+/**
+ * Yardım metninin kendi rengi (`supportingTextStyle`): saklanamayan bir anahtar isteyen sağlayıcının notu uyarı
+ * renginde. Renk, düğme etkinken ve hatada değilken geçerlidir; devre dışı düğme onu devre dışı renkte yazar.
+ */
+@DemoExample(DemoComponent.RadioButton, "Yardımın rengi")
+@Composable
+internal fun RadioSupportingColor() {
+    var provider by rememberSaveable { mutableStateOf("pantrix") }
+    Column(Modifier.selectableGroup()) {
+        PantrixRadioButton(
+            selected = provider == "pantrix",
+            onClick = { provider = "pantrix" },
+            label = "Pantrix",
+            supportingText = "Sunucunun kendi modeli",
+            tagKey = "pantrix"
+        )
+        PantrixRadioButton(
+            selected = provider == "other",
+            onClick = { provider = "other" },
+            label = "Dış sağlayıcı",
+            supportingText = "Bu sunucunun saklayamadığı bir anahtar ister",
+            supportingTextStyle = PantrixTheme.typography.footnote.copy(color = PantrixTheme.colors.warning.color),
+            tagKey = "other"
+        )
+    }
 }

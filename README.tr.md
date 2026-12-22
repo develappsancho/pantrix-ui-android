@@ -17,7 +17,7 @@ Hangi kütüphanenin alınacağı projeye göre değişir:
 
 **Durum:** yazılıyor, henüz yayımlanmadı. `ui/annotations`, `ui/foundation`, `ui/testing` ve Material 3 köprüsü
 `ui/material3` yazıldı; `ui/components` 108 bileşenin hepsini tutuyor; demo'da her birinin ve temellerin birer sayfası
-var, hepsi 126, yanında iki örnek uygulamayla; rehberler ve kodlama asistanlarının belgeleri yazıldı. Yayın
+var, hepsi 127, yanında iki örnek uygulamayla; rehberler ve kodlama asistanlarının belgeleri yazıldı. Yayın
 [kurgunun](./docs/JETPACK_COMPOSE_LIBRARY.md) 13. bölümündeki son aşamayla gelir.
 
 ## Başlarken
@@ -85,7 +85,7 @@ detekt'inin uyduğu kuralları verir.
 
 ## Derlemek ve denetlemek
 
-JDK 21 ve platform 37.1'li Android SDK.
+JDK 21 ve platform 37.2'li Android SDK.
 
 | Ne | Komut |
 | :--- | :--- |
@@ -173,7 +173,7 @@ Kütüphanenin kendi numaraları vardır. Her sürüm Compose Multiplatform küt
 
 | Pantrix UI Android | Pantrix UI (Compose Multiplatform) |
 | :--- | :--- |
-| 0.1.0 (gelecek) | sabitlenen commit'inki (bugün `7a2606c9`, `0.2.1`) |
+| 0.1.0 (gelecek) | sabitlenen commit'inki (bugün `59c25b16`, `0.4.0`) |
 
 ## Lisans
 

@@ -11,13 +11,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainHeight
 import com.pantrixui.android.components.container.surface.PantrixSurface
+import com.pantrixui.android.components.elements.button.ButtonColors
+import com.pantrixui.android.components.elements.button.ButtonSize
+import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
 import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.style.toShape
@@ -31,6 +36,11 @@ import com.pantrixui.android.foundation.token.style.toShape
  * either side it stands over the place, at the end of the plot that the place's values are not at. It takes no
  * press: what is under it is pressed as if it were not there.
  *
+ * A tooltip that [pin]s stays where a place is pressed: a mouse that moves on or leaves takes it nowhere, a press on
+ * another place moves it there, and a close at its head, Escape and a second touch on the place close it. A place the
+ * screen sets as the chart state's `selection`, or the keys go to, is held the same way, so that a screen can open a
+ * place's figures as it opens. Its close is the one press it takes.
+ *
  * `null` in its place shows none. The place pointed at is still marked, and still told to the chart's state.
  *
  * @property shared Whether the tooltip is of the place, with the value every series has there, or of the one series
@@ -41,6 +51,8 @@ import com.pantrixui.android.foundation.token.style.toShape
  * @property format How a value is written in the tooltip and to a screen reader, where that is not how the axis
  *   writes it: a chart with no axis of values says here what its numbers are. Left out, the axis' `format` writes
  *   them, and the theme's language where the axis has none.
+ * @property pin Whether a press holds the tooltip open, with a close at its head, until the reader closes it or
+ *   presses another place: a place whose figures are read at leisure, as a day of a trend opened beside it.
  * @property content The card's own content, in the place of the heading and the rows: given the values at the place,
  *   the one pointed at where the series are told apart. The card around it stays the chart's.
  */
@@ -49,22 +61,24 @@ public class ChartTooltip(
     public val shared: Boolean = true,
     public val crosshair: Boolean = true,
     public val format: ((Double) -> String)? = null,
+    public val pin: Boolean = false,
     public val content: (@Composable (points: List<ChartPoint>) -> Unit)? = null
 ) {
     /** Everything a tooltip is: two that agree in all of it are one tooltip. */
-    private val all: List<Any?> get() = listOf(shared, crosshair, format, content)
+    private val all: List<Any?> get() = listOf(shared, crosshair, format, pin, content)
 
     override fun equals(other: Any?): Boolean = this === other || (other is ChartTooltip && all == other.all)
 
     override fun hashCode(): Int = all.hashCode()
 
-    override fun toString(): String = "ChartTooltip(shared=$shared, crosshair=$crosshair, own=${content != null})"
+    override fun toString(): String =
+        "ChartTooltip(shared=$shared, crosshair=$crosshair, pin=$pin, own=${content != null})"
 }
 
 /**
  * The card: the place as its heading, where it has one, and under it a row for each value, with the sample of its
  * series, the series' name and the value. One thing to a screen reader, which hears the place and its values
- * together.
+ * together. A card held open by a press has a close at its head, which [onClose] closes it by.
  *
  * The card is no taller than the chart gives it room for. Where its rows do not all fit, it shows as many as do and
  * says under them how many it leaves out ("+3 more"). The caller's own [content] is given the room as it is.
@@ -76,7 +90,8 @@ internal fun ChartTooltipCard(
     swatches: List<Swatch>,
     content: (@Composable (points: List<ChartPoint>) -> Unit)?,
     look: ChartLook,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClose: (() -> Unit)? = null
 ) {
     val style = look.style
     val paint = look.paint
@@ -93,16 +108,27 @@ internal fun ChartTooltipCard(
             horizontal = style.tooltipHorizontalPadding,
             vertical = style.tooltipVerticalPadding
         )
-        if (content != null) {
-            Column(
-                // As wide as its widest line.
-                modifier = inside.width(IntrinsicSize.Max),
-                verticalArrangement = Arrangement.spacedBy(style.tooltipVerticalPadding / 2)
-            ) {
-                content(points)
+        val card: @Composable (Modifier) -> Unit = { around ->
+            if (content != null) {
+                Column(
+                    // As wide as its widest line.
+                    modifier = around.width(IntrinsicSize.Max),
+                    verticalArrangement = Arrangement.spacedBy(style.tooltipVerticalPadding / 2)
+                ) {
+                    content(points)
+                }
+            } else {
+                TooltipLines(heading, points, swatches, look, around)
             }
+        }
+        if (onClose == null) {
+            card(inside)
         } else {
-            TooltipLines(heading, points, swatches, look, inside)
+            // Held open: a close at the head, the one press the card takes.
+            Row(verticalAlignment = Alignment.Top) {
+                card(inside.weight(1f, fill = false))
+                TooltipClose(look, onClose)
+            }
         }
     }
 }
@@ -215,6 +241,25 @@ private fun TooltipRow(
             maxLines = 1
         )
     }
+}
+
+/**
+ * The close at the head of a card held open, in the card's quieter colour: a small button with no fill, named by the
+ * theme's word for closing, and tagged inside the chart's tooltip.
+ */
+@Composable
+private fun TooltipClose(
+    look: ChartLook,
+    onClose: () -> Unit
+) {
+    PantrixIconButton(
+        imageVector = PantrixIcons.Close,
+        contentDescription = PantrixTheme.strings.close,
+        onClick = onClose,
+        modifier = Modifier.pantrixTestTag(look.tag?.let { "$it.Tooltip.Close" }),
+        size = ButtonSize.ExtraSmall,
+        colors = ButtonColors(container = Color.Transparent, content = look.paint.tooltipLabel)
+    )
 }
 
 /** The lines of the card that are not rows, by which the card composes them. */

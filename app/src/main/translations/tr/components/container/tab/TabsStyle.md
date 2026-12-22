@@ -15,6 +15,15 @@ Seçili sekmenin arkasında, `primary` rolünün soluk dolgusunda bir hap. Kenar
 > No indicator: the selected tab is marked by its colour alone.
 İşaret çizilmez: seçili sekmeyi yalnızca rengi işaretler.
 
+> How wide a `TabIndicator.Underline` or a `TabIndicator.Top` line is.
+Bir `TabIndicator.Underline` ya da `TabIndicator.Top` çizgisinin genişliği.
+
+> As wide as the tab, its padding with it. The default.
+Sekme kadar geniş, iç boşluğuyla birlikte. Varsayılandır.
+
+> As wide as what the tab holds, its icon, label and badge, without the padding around them.
+Sekmenin tuttuğu kadar geniş: ikonu, etiketi ve rozeti, çevrelerindeki boşluk olmadan.
+
 > `PantrixTabs`' geometry, and how it marks the selected tab.
 `PantrixTabs`'in geometrisi ve seçili sekmeyi nasıl işaretlediği.
 
@@ -53,6 +62,21 @@ Bir `TabIndicator.Pill` ile işaretlediği sekmenin kenarları arasındaki boşl
 
 > How thick the hairline under the row is: 1dp, and nought for none, as for tabs that stand in a bar whose own edge is under them.
 Satırın altındaki ince çizginin kalınlığı: 1dp; hiç çizgi olmasın diye sıfır, kendi kenarı altlarında duran bir bar'daki sekmeler için.
+
+> How wide a line under or over the selected tab is: the tab's width unless given, or what the tab holds alone, as a design whose tabs stand apart underlines the chosen label.
+Seçili sekmenin altındaki ya da üstündeki çizginin genişliği: verilmezse sekmenin genişliği, ya da yalnızca sekmenin tuttuğu; sekmeleri ayrı duran bir tasarımın seçili etiketin altını çizmesi gibi.
+
+> The role of the type scale a tab's label is set in: the theme's `label` unless given.
+Bir sekmenin etiketinin yazıldığı yazı ölçeğinin rolü: verilmezse temanın `label`'ı.
+
+> The weight of a label of a tab that is not selected: its role's own unless given.
+Seçili olmayan bir sekmenin etiketinin kalınlığı: verilmezse rolünün kendi kalınlığı.
+
+> The weight of the selected tab's label: `labelWeight` unless given, as a design that writes the chosen tab in bold and the others in semibold. A label a tab changes the weight of keeps its tab's width only in a row that shares the width: a row that scrolls lays the tabs out anew.
+Seçili sekmenin etiketinin kalınlığı: verilmezse `labelWeight`; seçili sekmeyi kalın, ötekileri yarı kalın yazan bir tasarım gibi. Kalınlığı değişen bir etiket sekmesinin genişliğini yalnızca genişliği paylaşan bir satırda korur: kayan bir satır sekmeleri yeniden dizer.
+
+> Between two tabs, outside both: none unless given. A design whose labels stand apart and whose first label starts at the row's edge gives the tabs no `horizontalPadding`, no `edgePadding` and this gap, with `TabIndicatorWidth.Content`. It follows the density.
+İki sekmenin arasında, ikisinin de dışında: verilmezse hiç. Etiketleri ayrı duran ve ilk etiketi satırın kenarından başlayan bir tasarım sekmelere `horizontalPadding` ve `edgePadding` vermez, bu boşluğu `TabIndicatorWidth.Content` ile verir. Yoğunluğu izler.
 
 > What `PantrixTabs` is painted with, for a row that does not take the theme's: a colour that is set is used, and one that is left out stays the theme's role.
 Temanın renklerini almayan bir satır için `PantrixTabs`'in neyle boyandığı: verilen renk kullanılır, verilmeyen temanın rolünde kalır.

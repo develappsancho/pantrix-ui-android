@@ -16,6 +16,9 @@ import com.pantrixui.android.components.data.codeblock.orTheme
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixColor
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -51,7 +54,7 @@ public class DiffViewStyle(
     public val gutterGap: Dp = Dp.Unspecified,
     public val borderWidth: Dp = Dp.Unspecified,
     public val barWidth: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified
 ) : PantrixStyle<DiffViewStyle> {
     override fun merge(other: DiffViewStyle?): DiffViewStyle = if (other == null) {
         this
@@ -109,7 +112,7 @@ public class DiffViewStyle(
             gutterGap = 8.dp,
             borderWidth = 1.dp,
             barWidth = 3.dp,
-            iconSize = 16.dp
+            iconSize = IconSizeRole.Medium
         )
 
         override fun brandOverride(overrides: ComponentTokenOverrides): DiffViewStyle? =
@@ -122,7 +125,7 @@ public class DiffViewStyle(
                     gutterGap = overrides.dimension("diffView.gutterGap"),
                     borderWidth = overrides.dimension("diffView.borderWidth"),
                     barWidth = overrides.dimension("diffView.barWidth"),
-                    iconSize = overrides.dimension("diffView.iconSize")
+                    iconSize = overrides.iconSize("diffView.iconSize")
                 )
             } else {
                 null

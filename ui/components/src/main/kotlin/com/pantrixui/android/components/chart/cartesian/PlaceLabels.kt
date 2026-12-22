@@ -2,7 +2,6 @@ package com.pantrixui.android.components.chart.cartesian
 
 import androidx.compose.ui.geometry.Rect
 import com.pantrixui.android.components.chart.common.share
-import com.pantrixui.android.components.chart.common.shortenedTo
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.sqrt
@@ -41,13 +40,32 @@ internal fun Room.widestPlace(words: PlotWords): Float? = when {
 internal fun Room.turnedTall(widest: Float): Float = (minOf(widest, longestTurned) + line) / SQRT_TWO
 
 /**
- * How far the names of the places reach down from the plot's foot, the gap under the plot not counted: a line, or,
- * [turned], as far as the widest of them, [widest] wide, does.
+ * How far the names of the places reach down from the plot's foot, the gap under the plot not counted: a line, or
+ * the tallest of them where a name has a second line under it; or, [turned], as far as the widest of them, [widest]
+ * wide, does, each on one line.
  */
 internal fun Room.placesTall(
     turned: Boolean,
-    widest: Float?
-): Float = if (turned && widest != null) turnedTall(widest) else line
+    widest: Float?,
+    words: PlotWords
+): Float {
+    val stacked = widest != null && words.places.any { (styledName(it)?.lines?.size ?: 1) > 1 }
+    return when {
+        // Turned, a name of two lines is written on one, and is as long as that.
+        turned && widest != null -> {
+            val longest = if (stacked) widestOf(words.places.map(::nameOnOneLine), measure).toFloat() else widest
+            turnedTall(longest)
+        }
+
+        stacked -> {
+            maxOf(line, words.places.maxOf { measure(it).height }.toFloat())
+        }
+
+        else -> {
+            line
+        }
+    }
+}
 
 /** The longest a turned name is written: one that would reach down further than a third of the box is cut short. */
 private val Room.longestTurned: Float get() = (size.height / TURNED_SHARE * SQRT_TWO - line).coerceAtLeast(line)
@@ -111,13 +129,14 @@ private fun Room.placedAt(
     PlacedWords(text, (x - width / 2f).coerceIn(0f, farthest(width)), plot.bottom + metrics.labelGap)
 }
 
-/** The name [text] of a place that stands at [x], turned under [plot]: see [placedAt]. */
+/** The name [given] of a place that stands at [x], turned under [plot], on one line: see [placedAt]. */
 private fun Room.turnedAt(
-    text: String,
+    given: String,
     x: Float,
     plot: Rect,
     end: Boolean
 ): PlacedWords? {
+    val text = nameOnOneLine(given)
     // How far the words reach past where they are turned about, at their end, or from the right their start.
     val past = line / 2f / SQRT_TWO
     val width = size.width.toFloat()
@@ -127,7 +146,7 @@ private fun Room.turnedAt(
     val longest = minOf(longestTurned, room)
     // Measured once where they are written whole, as most are.
     val whole = wide(text).toFloat()
-    val fitting = { most: Float -> shortenedTo(text, most) { wide(it).toFloat() } }
+    val fitting = { most: Float -> shortenedName(text, most) { wide(it).toFloat() } }
     // Another place's name that the box alone would cut short is left out: an end's is cut short.
     val placed = when {
         whole <= longest -> text to inside

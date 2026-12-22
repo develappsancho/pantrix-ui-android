@@ -4,6 +4,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.data.treeview.TreeViewStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -75,8 +77,8 @@ class TreeViewStyleTest {
         assertEquals(others.size + 1, (others + ANDROID).map { it.hashCode() }.toSet().size, "two of them hash alike")
         assertNotEquals<Any>(ANDROID, ShapeRole.Small)
         assertEquals(
-            "TreeViewStyle(shape=Small, rowHeight=${48.dp}, indent=${24.dp}, iconSize=${20.dp}, gap=${8.dp}, " +
-                "horizontalPadding=${8.dp}, guideWidth=${1.dp}, labelRole=Body)",
+            "TreeViewStyle(shape=Small, rowHeight=${48.dp}, indent=${24.dp}, iconSize=${IconSizeRole.Large}, " +
+                "gap=${8.dp}, horizontalPadding=${8.dp}, guideWidth=${1.dp}, labelRole=Body)",
             ANDROID.toString()
         )
     }
@@ -98,7 +100,7 @@ class TreeViewStyleTest {
             shape = ShapeRole.Full,
             rowHeight = 40.dp,
             indent = 18.dp,
-            iconSize = 22.dp,
+            iconSize = IconSizeSpec.Fixed(22.dp),
             gap = 10.dp,
             horizontalPadding = 12.dp,
             guideWidth = 2.dp
@@ -123,7 +125,7 @@ private val ANDROID = TreeViewStyle(
     shape = ShapeRole.Small,
     rowHeight = 48.dp,
     indent = 24.dp,
-    iconSize = 20.dp,
+    iconSize = IconSizeRole.Large,
     gap = 8.dp,
     horizontalPadding = 8.dp,
     guideWidth = 1.dp,
@@ -138,7 +140,7 @@ private val CHANGES: List<Pair<String, (TreeViewStyle) -> TreeViewStyle>> = list
     "shape" to { it.with(shape = ShapeRole.Full) },
     "rowHeight" to { it.with(rowHeight = 40.dp) },
     "indent" to { it.with(indent = 18.dp) },
-    "iconSize" to { it.with(iconSize = 22.dp) },
+    "iconSize" to { it.with(iconSize = IconSizeSpec.Fixed(22.dp)) },
     "gap" to { it.with(gap = 10.dp) },
     "horizontalPadding" to { it.with(horizontalPadding = 12.dp) },
     "guideWidth" to { it.with(guideWidth = 2.dp) },
@@ -146,7 +148,7 @@ private val CHANGES: List<Pair<String, (TreeViewStyle) -> TreeViewStyle>> = list
 )
 
 private fun TreeViewStyle.dimensions(): List<Dp> =
-    listOf(rowHeight, indent, iconSize, gap, horizontalPadding, guideWidth)
+    listOf(rowHeight, indent, iconSize.onOwnScale, gap, horizontalPadding, guideWidth)
 
 /** [this] with the fields given changed, and the rest as they are. */
 @Suppress("LongParameterList") // One for each field of the style.
@@ -154,7 +156,7 @@ private fun TreeViewStyle.with(
     shape: ShapeSpec = this.shape,
     rowHeight: Dp = this.rowHeight,
     indent: Dp = this.indent,
-    iconSize: Dp = this.iconSize,
+    iconSize: IconSizeSpec = this.iconSize,
     gap: Dp = this.gap,
     horizontalPadding: Dp = this.horizontalPadding,
     guideWidth: Dp = this.guideWidth,

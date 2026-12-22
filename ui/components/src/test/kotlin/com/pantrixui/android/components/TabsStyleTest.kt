@@ -5,6 +5,8 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.tab.TabIndicator
 import com.pantrixui.android.components.container.tab.TabsStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.pantrixStyles
 import org.junit.runner.RunWith
@@ -31,7 +33,7 @@ class TabsStyleTest {
                 indicatorHeight = 3.dp,
                 minTabWidth = 90.dp,
                 edgePadding = 52.dp,
-                iconSize = 24.dp,
+                iconSize = IconSizeRole.ExtraLarge,
                 iconGap = 8.dp,
                 indicator = TabIndicator.Underline,
                 indicatorPadding = 4.dp,
@@ -64,7 +66,7 @@ class TabsStyleTest {
                 indicatorHeight = 3.dp,
                 minTabWidth = 90.dp,
                 edgePadding = 52.dp * scale,
-                iconSize = 24.dp,
+                iconSize = IconSizeRole.ExtraLarge,
                 iconGap = 8.dp * scale,
                 indicator = TabIndicator.Underline,
                 indicatorPadding = 4.dp * scale,
@@ -94,8 +96,9 @@ class TabsStyleTest {
         val none = Dp.Unspecified
         assertEquals(
             "TabsStyle(height=${40.dp}, horizontalPadding=$none, indicatorHeight=$none, minTabWidth=$none, " +
-                "edgePadding=$none, iconSize=$none, iconGap=$none, indicator=Top, indicatorPadding=$none, " +
-                "dividerWidth=$none)",
+                "edgePadding=$none, iconSize=${IconSizeSpec.Unspecified}, iconGap=$none, indicator=Top, " +
+                "indicatorPadding=$none, dividerWidth=$none, indicatorWidth=null, labelRole=null, labelWeight=null, " +
+                "selectedLabelWeight=null, gap=$none)",
             style.toString()
         )
     }
@@ -109,7 +112,7 @@ class TabsStyleTest {
             TabsStyle(indicatorHeight = 1.dp),
             TabsStyle(minTabWidth = 1.dp),
             TabsStyle(edgePadding = 1.dp),
-            TabsStyle(iconSize = 1.dp),
+            TabsStyle(iconSize = IconSizeSpec.Fixed(1.dp)),
             TabsStyle(iconGap = 1.dp),
             TabsStyle(indicator = TabIndicator.None),
             TabsStyle(indicatorPadding = 1.dp),
@@ -140,7 +143,7 @@ class TabsStyleTest {
                 indicatorHeight = 4.dp,
                 minTabWidth = 96.dp,
                 edgePadding = 24.dp,
-                iconSize = 18.dp,
+                iconSize = IconSizeSpec.Fixed(18.dp),
                 iconGap = 4.dp,
                 indicatorPadding = 2.dp,
                 dividerWidth = 0.dp

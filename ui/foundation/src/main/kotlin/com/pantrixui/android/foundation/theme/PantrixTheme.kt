@@ -67,9 +67,15 @@ import com.pantrixui.android.foundation.token.density.rememberPantrixDensity
 import com.pantrixui.android.foundation.token.elevation.LocalPantrixElevation
 import com.pantrixui.android.foundation.token.elevation.PantrixElevation
 import com.pantrixui.android.foundation.token.elevation.rememberPantrixElevation
+import com.pantrixui.android.foundation.token.iconsize.LocalPantrixIconSizes
+import com.pantrixui.android.foundation.token.iconsize.PantrixIconSizes
+import com.pantrixui.android.foundation.token.iconsize.rememberPantrixIconSizes
 import com.pantrixui.android.foundation.token.motion.LocalPantrixMotion
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.foundation.token.motion.rememberSystemMotion
+import com.pantrixui.android.foundation.token.shadow.LocalPantrixShadows
+import com.pantrixui.android.foundation.token.shadow.PantrixShadows
+import com.pantrixui.android.foundation.token.shadow.rememberPantrixShadows
 import com.pantrixui.android.foundation.token.shape.LocalPantrixShapes
 import com.pantrixui.android.foundation.token.shape.PantrixShapes
 import com.pantrixui.android.foundation.token.shape.rememberPantrixShapes
@@ -130,6 +136,10 @@ import com.pantrixui.android.foundation.token.typography.rememberPantrixTypograp
  * @param followSystemBars whether the outermost theme makes the icons of the status bar and the navigation bar follow
  *   its colours rather than the system's dark mode. A theme inside another changes nothing of it. An app that sets them
  *   itself, or whose bars are coloured, turns it off. docs/guide/system-bars/SYSTEM_BARS_GUIDE.md has the whole of it.
+ * @param iconSizes the sizes icons are drawn at, which the density does not scale, as it does not scale type: an
+ *   enclosing theme's, or Pantrix's own.
+ * @param shadows the shadows the components' styles ask a step of, drawn as a page's are: an enclosing theme's, or
+ *   Pantrix's own.
  * @param content what the theme is in effect for.
  */
 @Composable
@@ -154,6 +164,8 @@ public fun PantrixTheme(
     haptics: PantrixHaptics = inheritedOr(LocalPantrixHaptics) { rememberPlatformHaptics() },
     diagnostics: PantrixDiagnostics = inheritedOr(LocalPantrixDiagnostics) { PantrixDiagnostics.Off },
     followSystemBars: Boolean = true,
+    iconSizes: PantrixIconSizes = inheritedOr(LocalPantrixIconSizes) { rememberPantrixIconSizes() },
+    shadows: PantrixShadows = inheritedOr(LocalPantrixShadows) { rememberPantrixShadows() },
     content: @Composable () -> Unit
 ) {
     ProvidePantrixTheme(
@@ -177,6 +189,8 @@ public fun PantrixTheme(
         diagnostics = diagnostics,
         preset = preset,
         followSystemBars = followSystemBars,
+        iconSizes = iconSizes,
+        shadows = shadows,
         content = content
     )
 }
@@ -226,6 +240,10 @@ public fun PantrixTheme(
  * @param followSystemBars whether the outermost theme makes the icons of the status bar and the navigation bar follow
  *   its colours rather than the system's dark mode. A theme inside another changes nothing of it. An app that sets them
  *   itself, or whose bars are coloured, turns it off. docs/guide/system-bars/SYSTEM_BARS_GUIDE.md has the whole of it.
+ * @param iconSizes the sizes icons are drawn at, which the density does not scale, as it does not scale type: an
+ *   enclosing theme's, or Pantrix's own.
+ * @param shadows the shadows the components' styles ask a step of, drawn as a page's are: an enclosing theme's, or
+ *   Pantrix's own.
  * @param content what the theme is in effect for.
  */
 @Composable
@@ -251,6 +269,8 @@ public fun PantrixTheme(
     haptics: PantrixHaptics = inheritedOr(LocalPantrixHaptics) { rememberPlatformHaptics() },
     diagnostics: PantrixDiagnostics = inheritedOr(LocalPantrixDiagnostics) { PantrixDiagnostics.Off },
     followSystemBars: Boolean = true,
+    iconSizes: PantrixIconSizes = inheritedOr(LocalPantrixIconSizes) { rememberPantrixIconSizes() },
+    shadows: PantrixShadows = inheritedOr(LocalPantrixShadows) { rememberPantrixShadows() },
     content: @Composable () -> Unit
 ) {
     ProvidePantrixTheme(
@@ -275,10 +295,13 @@ public fun PantrixTheme(
         // The look is still the one the theme around this one built on a preset, where it did.
         preset = inheritedPreset(),
         followSystemBars = followSystemBars,
+        iconSizes = iconSizes,
+        shadows = shadows,
         content = content
     )
 }
 
+@Suppress("LongMethod") // One provider for each part of the theme: splitting it would only scatter the list.
 @Composable
 private fun ProvidePantrixTheme(
     colors: PantrixColors,
@@ -301,6 +324,8 @@ private fun ProvidePantrixTheme(
     diagnostics: PantrixDiagnostics,
     preset: DesignPreset?,
     followSystemBars: Boolean,
+    iconSizes: PantrixIconSizes,
+    shadows: PantrixShadows,
     content: @Composable () -> Unit
 ) {
     val scaledSpacing = remember(spacing, density) { spacing.scaled(density.scale) }
@@ -321,9 +346,8 @@ private fun ProvidePantrixTheme(
     val windowRoot = inherited(LocalWindowRoot) ?: remember { WindowRoot(currentWindow) }
     // What the checks of the window suspect, kept for the window as its overlays are.
     val diagnosticsDesk = inherited(LocalDiagnosticsDesk) ?: rememberDiagnosticsDesk()
-    val viewConfiguration = LocalViewConfiguration.current
-    val pantrixViewConfiguration = remember(viewConfiguration, scaledPlatform) {
-        PantrixViewConfiguration(viewConfiguration, scaledPlatform.minTouchTarget)
+    val pantrixViewConfiguration = LocalViewConfiguration.current.let { base ->
+        remember(base, scaledPlatform) { PantrixViewConfiguration(base, scaledPlatform.minTouchTarget) }
     }
     val selectionColors = rememberSelectionColors(colors)
 
@@ -337,6 +361,8 @@ private fun ProvidePantrixTheme(
         LocalPantrixShapes provides shapes,
         LocalPantrixMotion provides motion,
         LocalPantrixSpacing provides scaledSpacing,
+        LocalPantrixIconSizes provides iconSizes,
+        LocalPantrixShadows provides shadows,
         LocalPantrixElevation provides elevation,
         LocalPantrixPlatform provides scaledPlatform,
         LocalPantrixWindow provides window,
@@ -469,6 +495,16 @@ public data object PantrixTheme {
     public val spacing: PantrixSpacing
         @Composable @ReadOnlyComposable
         get() = LocalPantrixSpacing.current
+
+    /** The icon size scale in effect, which the density does not scale: `PantrixTheme.iconSizes.md`. */
+    public val iconSizes: PantrixIconSizes
+        @Composable @ReadOnlyComposable
+        get() = LocalPantrixIconSizes.current
+
+    /** The shadow scale in effect, drawn as a page's shadows are: `PantrixTheme.shadows.sm`. */
+    public val shadows: PantrixShadows
+        @Composable @ReadOnlyComposable
+        get() = LocalPantrixShadows.current
 
     /** The depths of the shadows in effect. */
     public val elevation: PantrixElevation

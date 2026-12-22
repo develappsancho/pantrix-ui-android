@@ -83,11 +83,13 @@ class TextFieldColorsTest {
             supportingText = theme.textSecondary,
             icon = theme.textSecondary,
             cursor = theme.primary.color,
-            scrollBar = theme.borderStrong
+            scrollBar = theme.borderStrong,
+            // The error's own colour, which the label of a wrong field takes unless told otherwise.
+            errorLabel = theme.danger.color
         )
         assertEquals(themes, none)
         assertEquals(themes, empty)
-        assertEquals(CHANGES.map { change -> change(themes) }, changed)
+        assertEquals(CHANGES.map { change -> change(themes) }.map(::errorLabelFollows), changed)
         // Every change shows: no two come to the same colours, and none comes to the theme's.
         assertEquals(CHANGES.size + 1, (changed + themes).toSet().size)
     }
@@ -167,7 +169,8 @@ class TextFieldColorsTest {
             }
         }
         pixelsOf("bare").assertEdge(OWN.error, THIN, OWN.container, "a field in error")
-        assertEquals(OWN.error, colorOfText("Email"))
+        // The label of a wrong field takes the error label's colour, here a colour of its own.
+        assertEquals(OWN.errorLabel, colorOfText("Email"))
         assertEquals(OWN.error, colorOfText("Enter a valid email"))
         // Text set in code can pass the limit, and the count then says so in the same colour.
         assertEquals(OWN.error, colorOfText("11/5"))
@@ -454,8 +457,14 @@ private val OWN = TextFieldColors(
     supportingText = Color(0xFF455A64),
     icon = Color(0xFF827717),
     cursor = Color(0xFF00B8D4),
-    scrollBar = Color(0xFFBF360C)
+    scrollBar = Color(0xFFBF360C),
+    errorLabel = Color(0xFF3E2723)
 )
+
+/** [colors] as the theme resolves them: a field given an error colour and no error label writes its label in it. */
+private fun errorLabelFollows(colors: TextFieldColors): TextFieldColors {
+    return if (colors.error == OWN.error) colors.copy(errorLabel = OWN.error) else colors
+}
 
 /** Each colour set by itself: what one change makes of a field's colours. */
 private val CHANGES: List<(TextFieldColors) -> TextFieldColors> = listOf(
@@ -470,7 +479,8 @@ private val CHANGES: List<(TextFieldColors) -> TextFieldColors> = listOf(
     { it.copy(supportingText = OWN.supportingText) },
     { it.copy(icon = OWN.icon) },
     { it.copy(cursor = OWN.cursor) },
-    { it.copy(scrollBar = OWN.scrollBar) }
+    { it.copy(scrollBar = OWN.scrollBar) },
+    { it.copy(errorLabel = OWN.errorLabel) }
 )
 
 /** A border at rest, and the thicker one of the focus, in pixels where a dp is one. */

@@ -1,9 +1,14 @@
 package com.pantrixui.android.components.chart.common
 
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.LayoutIdParentData
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -29,6 +34,41 @@ internal fun MeasureScope.chartHeightIn(
     constraints.maxHeight
 } else {
     (style.height.roundToPx() + over).coerceIn(constraints.minHeight, constraints.maxHeight)
+}
+
+/**
+ * How tall a chart [width] wide says it is before it is laid out: as tall as [chartHeightIn] makes it where nothing
+ * tells it its height. That is its [style]'s height, with [over], what else it has above or under its plot, and the
+ * legend's entries where they stand above or under the plot, as tall as they say they are at the chart's width, the
+ * least or the most as [size] asks, with the legend's gap. Entries beside the plot make it no taller. A row as tall
+ * as its tallest child asks this of a chart before it lays it out, and a chart that answered less than it is would
+ * have its foot cut off there.
+ *
+ * @param measurables The chart's parts, of which the one laid out as [slot] is the legend's entries, where it has
+ *   them.
+ * @param legend Where the legend stands, where the chart has one.
+ */
+internal fun IntrinsicMeasureScope.chartIntrinsicHeight(
+    measurables: List<IntrinsicMeasurable>,
+    width: Int,
+    legend: ChartLegend?,
+    slot: Any,
+    style: ChartStyle,
+    size: IntrinsicSize,
+    over: Int = 0
+): Int {
+    val entries = measurables.firstOrNull { (it.parentData as? LayoutIdParentData)?.layoutId == slot }
+    val side = LegendSide(legend?.position, layoutDirection == LayoutDirection.Rtl)
+    // As wide as the chart is laid out (chartWidthIn): where nothing bounds its width, as wide as a chart is where
+    // nothing says.
+    val wide = if (width == Constraints.Infinity) UNBOUNDED_CHART_WIDTH.roundToPx() else width
+    val gap = style.legendGap.roundToPx()
+    val taken = when {
+        entries == null || side.beside -> 0
+        size == IntrinsicSize.Min -> entries.minIntrinsicHeight(wide) + gap
+        else -> entries.maxIntrinsicHeight(wide) + gap
+    }
+    return style.height.roundToPx() + over + taken
 }
 
 /**

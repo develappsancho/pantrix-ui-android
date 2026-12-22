@@ -17,7 +17,7 @@ Which library to take depends on the project:
 
 **Status:** being written, and not published yet. `ui/annotations`, `ui/foundation`, `ui/testing` and the bridge to
 Material 3, `ui/material3`, are written, `ui/components` holds all 108 components, and the demo has a page for each of
-them and for the foundations, 126 in all, with the two sample apps beside it, and the guides and the documents for
+them and for the foundations, 127 in all, with the two sample apps beside it, and the guides and the documents for
 coding assistants are written. The release comes in the last stage of [the design](./docs/JETPACK_COMPOSE_LIBRARY.md),
 13.
 
@@ -86,7 +86,7 @@ own detekt keeps.
 
 ## Building and checking
 
-JDK 21 and the Android SDK with platform 37.1.
+JDK 21 and the Android SDK with platform 37.2.
 
 | What | Command |
 | :--- | :--- |
@@ -175,7 +175,7 @@ The library has numbers of its own. Each release follows the API of a release of
 
 | Pantrix UI Android | Pantrix UI (Compose Multiplatform) |
 | :--- | :--- |
-| 0.1.0 (to come) | the pinned commit's (today `7a2606c9`, `0.2.1`) |
+| 0.1.0 (to come) | the pinned commit's (today `59c25b16`, `0.4.0`) |
 
 ## Licence
 

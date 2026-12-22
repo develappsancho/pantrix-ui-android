@@ -21,8 +21,6 @@ import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.common.rememberChartState
 import com.pantrixui.android.components.chart.scatter.PantrixScatterChart
 import com.pantrixui.android.components.chart.scatter.ScatterSeries
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /** The scatter chart of the tests, and its parts. */
 internal const val SCATTER = "ScatterChart_study"

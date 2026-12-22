@@ -45,6 +45,9 @@ Sürükleme tutamacının ne kadar kalın olduğu: ne kadar uzun olduğu `handle
 > Above and below the handle.
 Tutamağın üstündeki ve altındaki boşluk.
 
+> The sheet's shadow, drawn as a page draws one, in place of `elevation`. Unspecified keeps the elevation.
+Alt sayfanın `elevation`'ın yerine bir sayfanın çizdiği gibi çizilen gölgesi. Belirsiz olursa yükseltiyi korur.
+
 > What a `PantrixSheet` is painted with, for a call that does not take the theme's colours: a colour that is set is used, and one that is left out stays the theme's.
 Temanın renklerini almayan bir çağrı için bir `PantrixSheet`'in boyandığı renkler: verilen renk kullanılır, verilmeyen temanın kalır.
 

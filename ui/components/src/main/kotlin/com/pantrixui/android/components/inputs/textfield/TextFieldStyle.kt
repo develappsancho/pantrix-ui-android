@@ -1,17 +1,24 @@
 package com.pantrixui.android.components.inputs.textfield
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -49,6 +56,25 @@ import com.pantrixui.android.foundation.token.typography.get
  * @property focusedBorderWidth How thick the border is while the field has the focus: the border is what shows it.
  * @property textRole The role of the type scale the text is typed in, and its placeholder set in: the body's, 16sp, as
  *   Material 3 types a field. A select's box and the fields made on this style take it as well.
+ * @property labelRole The role of the type scale the label is set in: the label's role unless given.
+ * @property labelWeight The label's weight: its role's own unless given, as a design whose labels are bold gives it.
+ * @property labelGap The room between the label and the box: the theme's `xs` step unless given, the room between the
+ *   box and what is under it.
+ * @property supportingRole The role the help under the box and an error's message are set in: the footnote's unless
+ *   given.
+ * @property errorWeight The weight of an error's message under the box: its role's own unless given, as a design
+ *   whose errors are written heavier than its help gives it.
+ * @property textWeight The weight of the typed text, and of what a select's or a picker's box shows: its role's own
+ *   unless given, as a design that types its fields a step heavier than its body gives it. The placeholder keeps its
+ *   role's weight, so that what is typed and what only stands for it are told apart.
+ * @property countPlacement Where the count of a field with a limit stands: under the box at its end unless given, or
+ *   at the label's end, over the box, as a form that writes "Optional" there writes the count too. A field with no
+ *   label keeps it under the box.
+ * @property labelPlacement Where the label stands: over the box unless given, or in a column at the box's start, the
+ *   box beside it, as a wide form lines its names up. The word for a field that may stay empty and a count at the
+ *   label stand under the label in that column.
+ * @property labelWidth How wide the column at the box's start is, where the label stands there: 160dp unless given.
+ *   The label wraps inside it.
  */
 @Immutable
 public class TextFieldStyle(
@@ -58,10 +84,19 @@ public class TextFieldStyle(
     public val horizontalPadding: Dp = Dp.Unspecified,
     public val verticalPadding: Dp = Dp.Unspecified,
     public val iconPadding: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val borderWidth: Dp = Dp.Unspecified,
     public val focusedBorderWidth: Dp = Dp.Unspecified,
-    public val textRole: TypeRole? = null
+    public val textRole: TypeRole? = null,
+    public val labelRole: TypeRole? = null,
+    public val labelWeight: FontWeight? = null,
+    public val labelGap: Dp = Dp.Unspecified,
+    public val supportingRole: TypeRole? = null,
+    public val errorWeight: FontWeight? = null,
+    public val textWeight: FontWeight? = null,
+    public val countPlacement: FieldCountPlacement? = null,
+    public val labelPlacement: FieldLabelPlacement? = null,
+    public val labelWidth: Dp = Dp.Unspecified
 ) : PantrixStyle<TextFieldStyle> {
     override fun merge(other: TextFieldStyle?): TextFieldStyle = if (other == null) {
         this
@@ -76,7 +111,16 @@ public class TextFieldStyle(
             iconSize = other.iconSize.takeOrElse { iconSize },
             borderWidth = other.borderWidth.takeOrElse { borderWidth },
             focusedBorderWidth = other.focusedBorderWidth.takeOrElse { focusedBorderWidth },
-            textRole = other.textRole ?: textRole
+            textRole = other.textRole ?: textRole,
+            labelRole = other.labelRole ?: labelRole,
+            labelWeight = other.labelWeight ?: labelWeight,
+            labelGap = other.labelGap.takeOrElse { labelGap },
+            supportingRole = other.supportingRole ?: supportingRole,
+            errorWeight = other.errorWeight ?: errorWeight,
+            textWeight = other.textWeight ?: textWeight,
+            countPlacement = other.countPlacement ?: countPlacement,
+            labelPlacement = other.labelPlacement ?: labelPlacement,
+            labelWidth = other.labelWidth.takeOrElse { labelWidth }
         )
     }
 
@@ -108,26 +152,28 @@ public class TextFieldStyle(
             iconSize = iconSize,
             borderWidth = borderWidth,
             focusedBorderWidth = focusedBorderWidth,
-            textRole = textRole
+            textRole = textRole,
+            labelRole = labelRole,
+            labelWeight = labelWeight,
+            labelGap = labelGap.scaledForDensity(scale),
+            supportingRole = supportingRole,
+            errorWeight = errorWeight,
+            textWeight = textWeight,
+            countPlacement = countPlacement,
+            labelPlacement = labelPlacement,
+            labelWidth = labelWidth.scaledForDensity(scale)
         )
     }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        return other is TextFieldStyle &&
-            shape == other.shape &&
-            height == other.height &&
-            minWidth == other.minWidth &&
-            horizontalPadding == other.horizontalPadding &&
-            verticalPadding == other.verticalPadding &&
-            iconPadding == other.iconPadding &&
-            iconSize == other.iconSize &&
-            borderWidth == other.borderWidth &&
-            focusedBorderWidth == other.focusedBorderWidth &&
-            textRole == other.textRole
+        return other is TextFieldStyle && fields().contentEquals(other.fields())
     }
 
-    override fun hashCode(): Int = arrayOf(
+    override fun hashCode(): Int = fields().contentHashCode()
+
+    /** Every field of the style, in their order: what two styles are compared and hashed by. */
+    private fun fields(): Array<Any?> = arrayOf(
         shape,
         height,
         minWidth,
@@ -137,12 +183,24 @@ public class TextFieldStyle(
         iconSize,
         borderWidth,
         focusedBorderWidth,
-        textRole
-    ).contentHashCode()
+        textRole,
+        labelRole,
+        labelWeight,
+        labelGap,
+        supportingRole,
+        errorWeight,
+        textWeight,
+        countPlacement,
+        labelPlacement,
+        labelWidth
+    )
 
     override fun toString(): String = "TextFieldStyle(shape=$shape, height=$height, minWidth=$minWidth, " +
         "horizontalPadding=$horizontalPadding, verticalPadding=$verticalPadding, iconPadding=$iconPadding, " +
-        "iconSize=$iconSize, borderWidth=$borderWidth, focusedBorderWidth=$focusedBorderWidth, textRole=$textRole)"
+        "iconSize=$iconSize, borderWidth=$borderWidth, focusedBorderWidth=$focusedBorderWidth, textRole=$textRole, " +
+        "labelRole=$labelRole, labelWeight=$labelWeight, labelGap=$labelGap, supportingRole=$supportingRole, " +
+        "errorWeight=$errorWeight, textWeight=$textWeight, countPlacement=$countPlacement, " +
+        "labelPlacement=$labelPlacement, labelWidth=$labelWidth)"
 
     /** The text field's style key: `PantrixTheme.style(TextFieldStyle)`. */
     public companion object : PantrixStyleKey<TextFieldStyle>("textField") {
@@ -153,7 +211,7 @@ public class TextFieldStyle(
             horizontalPadding = 14.dp,
             verticalPadding = 11.dp,
             iconPadding = 10.dp,
-            iconSize = 24.dp,
+            iconSize = IconSizeRole.ExtraLarge,
             borderWidth = 1.dp,
             focusedBorderWidth = 2.dp,
             textRole = TypeRole.Body
@@ -168,9 +226,11 @@ public class TextFieldStyle(
                     horizontalPadding = overrides.dimension("textField.horizontalPadding"),
                     verticalPadding = overrides.dimension("textField.verticalPadding"),
                     iconPadding = overrides.dimension("textField.iconPadding"),
-                    iconSize = overrides.dimension("textField.iconSize"),
+                    iconSize = overrides.iconSize("textField.iconSize"),
                     borderWidth = overrides.dimension("textField.borderWidth"),
-                    focusedBorderWidth = overrides.dimension("textField.focusedBorderWidth")
+                    focusedBorderWidth = overrides.dimension("textField.focusedBorderWidth"),
+                    labelGap = overrides.dimension("textField.labelGap"),
+                    labelWidth = overrides.dimension("textField.labelWidth")
                 )
             } else {
                 null
@@ -179,10 +239,29 @@ public class TextFieldStyle(
     }
 }
 
-/** What a field of this style types in: its [TextFieldStyle.textRole] on the theme's scale, the body's where unset. */
+/**
+ * What a field of this style types in: its [TextFieldStyle.textRole] on the theme's scale, the body's where unset, in
+ * its [TextFieldStyle.textWeight].
+ */
 @Composable
 @ReadOnlyComposable
-internal fun TextFieldStyle.typed(): TextStyle = PantrixTheme.typography[textRole ?: TypeRole.Body]
+internal fun TextFieldStyle.typed(): TextStyle {
+    val type = placeholderType()
+    return if (textWeight == null) type else type.copy(fontWeight = textWeight)
+}
+
+/** What a field of this style sets its placeholder in: its [TextFieldStyle.textRole], in the role's own weight. */
+@Composable
+@ReadOnlyComposable
+internal fun TextFieldStyle.placeholderType(): TextStyle = PantrixTheme.typography[textRole ?: TypeRole.Body]
+
+/** What this style's label is set in: its [TextFieldStyle.labelRole], the label's where unset, in its weight. */
+@Composable
+@ReadOnlyComposable
+internal fun TextFieldStyle.labelled(): TextStyle {
+    val type = PantrixTheme.typography[labelRole ?: TypeRole.Label]
+    return if (labelWeight == null) type else type.copy(fontWeight = labelWeight)
+}
 
 /**
  * What [PantrixTextField] is painted with, for a field that does not take the theme's: a colour that is set is used,
@@ -216,6 +295,8 @@ internal fun TextFieldStyle.typed(): TextStyle = PantrixTheme.typography[textRol
  * @property cursor The caret, and with it the handles and the highlight of a selection. The theme's `primary`.
  * @property scrollBar The bar that shows how far the text of a box of several lines is scrolled. The theme's
  *   `borderStrong`: it is a mark beside the text, and the box's soft edge would not be seen there.
+ * @property errorLabel The label of a field whose text is wrong. [error], unless given: a design that says the error
+ *   with the border and the message alone gives the label's own colour.
  */
 @Immutable
 public data class TextFieldColors(
@@ -230,32 +311,91 @@ public data class TextFieldColors(
     public val supportingText: Color = Color.Unspecified,
     public val icon: Color = Color.Unspecified,
     public val cursor: Color = Color.Unspecified,
-    public val scrollBar: Color = Color.Unspecified
+    public val scrollBar: Color = Color.Unspecified,
+    public val errorLabel: Color = Color.Unspecified
 )
 
 /**
- * These colours with the theme's roles where one is not set: what a field is drawn in. The label is the one colour
- * that can stay unset, which leaves it to what a text is drawn in where the field stands.
+ * The colours every field takes where it is given none of its own: those of the nearest [ProvideTextFieldColors], and
+ * outside one none, which leaves the theme's roles.
+ */
+public val LocalTextFieldColors: ProvidableCompositionLocal<TextFieldColors> =
+    staticCompositionLocalOf { TextFieldColors() }
+
+/**
+ * Gives every field in [content] that sets no colours of its own [colors]: a brand whose placeholders, help or error
+ * labels are drawn otherwise than the theme's roles gives them once, around its screens, where it would otherwise
+ * give them to every field.
+ *
+ * ```
+ * ProvideTextFieldColors(TextFieldColors(placeholder = brand.quiet, errorLabel = PantrixTheme.colors.textPrimary)) {
+ *     content()
+ * }
+ * ```
+ *
+ * @param colors the colours, the ones it sets over those around; what it leaves out stays as it was.
+ * @param content what takes them.
+ */
+@Composable
+public fun ProvideTextFieldColors(colors: TextFieldColors, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalTextFieldColors provides colors.over(LocalTextFieldColors.current), content = content)
+}
+
+/** These colours, with [under]'s where one is not set. */
+private fun TextFieldColors.over(under: TextFieldColors): TextFieldColors = TextFieldColors(
+    container = container.takeOrElse { under.container },
+    border = border.takeOrElse { under.border },
+    hoveredBorder = hoveredBorder.takeOrElse { under.hoveredBorder },
+    focusedBorder = focusedBorder.takeOrElse { under.focusedBorder },
+    error = error.takeOrElse { under.error },
+    text = text.takeOrElse { under.text },
+    label = label.takeOrElse { under.label },
+    placeholder = placeholder.takeOrElse { under.placeholder },
+    supportingText = supportingText.takeOrElse { under.supportingText },
+    icon = icon.takeOrElse { under.icon },
+    cursor = cursor.takeOrElse { under.cursor },
+    scrollBar = scrollBar.takeOrElse { under.scrollBar },
+    errorLabel = errorLabel.takeOrElse { under.errorLabel }
+)
+
+/**
+ * These colours with those around and then the theme's roles where one is not set: what a field is drawn in. The label
+ * is the one colour that can stay unset, which leaves it to what a text is drawn in where the field stands.
  */
 @Composable
 @ReadOnlyComposable
 internal fun TextFieldColors?.orTheme(): TextFieldColors {
     val theme = PantrixTheme.colors
-    val own = this ?: TextFieldColors()
+    val own = (this ?: TextFieldColors()).over(LocalTextFieldColors.current)
+    val error = own.error.takeOrElse { theme.danger.color }
     return TextFieldColors(
         container = own.container.takeOrElse { theme.surface },
         border = own.border.takeOrElse { theme.border },
         hoveredBorder = own.hoveredBorder.takeOrElse { theme.borderHover },
         focusedBorder = own.focusedBorder.takeOrElse { theme.primary.color },
-        error = own.error.takeOrElse { theme.danger.color },
+        error = error,
         text = own.text.takeOrElse { theme.textPrimary },
         label = own.label,
         placeholder = own.placeholder.takeOrElse { theme.textSecondary },
         supportingText = own.supportingText.takeOrElse { theme.textSecondary },
         icon = own.icon.takeOrElse { theme.textSecondary },
         cursor = own.cursor.takeOrElse { theme.primary.color },
-        scrollBar = own.scrollBar.takeOrElse { theme.borderStrong }
+        scrollBar = own.scrollBar.takeOrElse { theme.borderStrong },
+        errorLabel = own.errorLabel.takeOrElse { error }
     )
+}
+
+/** The help's, the message's and the count's type: the style's role, the footnote's unless it gives one. */
+@Composable
+@ReadOnlyComposable
+internal fun TextFieldStyle.supporting(): TextStyle = PantrixTheme.typography[supportingRole ?: TypeRole.Footnote]
+
+/** An error's message: the help's type at the style's error weight, if it gives one. */
+@Composable
+@ReadOnlyComposable
+internal fun TextFieldStyle.erring(): TextStyle {
+    val type = supporting()
+    return if (errorWeight == null) type else type.copy(fontWeight = errorWeight)
 }
 
 /**
@@ -268,3 +408,24 @@ internal fun ShapeSpec.forLines(singleLine: Boolean): ShapeSpec = if (!singleLin
 } else {
     this
 }
+
+/** Where a field's count of its limit stands. */
+public enum class FieldCountPlacement {
+    /** Under the box, at its end, after the help. The default. */
+    Below,
+
+    /** At the label's end, over the box, where a field that may stay empty writes the word for it. */
+    Label
+}
+
+/** Where a field's label stands. */
+public enum class FieldLabelPlacement {
+    /** Over the box. The default. */
+    Above,
+
+    /** In a column at the box's start, as wide as the style's `labelWidth`, the box beside it. */
+    Start
+}
+
+/** How wide the column at a field's start is, where its label stands there and its style gives no width. */
+internal val LABEL_COLUMN_WIDTH = 160.dp

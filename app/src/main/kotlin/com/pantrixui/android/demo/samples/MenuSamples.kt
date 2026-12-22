@@ -40,6 +40,7 @@ import com.pantrixui.android.demo.page.LocalExampleEvents
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 
 /**
@@ -76,6 +77,8 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
  *   bağlamak uygulamanın işidir.
  * - **Seçili satır.** Her biri tek bir şey seçen satırlar arasında, bir dil ya da bir sıra, geçerli olan
  *   `selected`'dır: sonunda etiketin renginde bir işaret durur ve TalkBack'e seçili olduğu söylenir.
+ * - **Başlık.** `title` satırların üstünde soluk bir satırdır, dar pencerede sheet'in başlığı. `titleTrailing` o
+ *   satırın sonuna başlığın yazısında ve renginde bir parça koyar: bir sayı.
  * - **Dar pencerede sheet.** `presentation` varsayılanı `OverlayPresentation.Adaptive`: dar (`Compact`) bir pencerede
  *   menü alttan bir sheet'tir, daha geniş pencerede çapanın yanında bir panel. Sheet'te satırlar sheet kadar geniş ve
  *   dokunma hedefi kadar yüksektir, başlık yoktur, aşağı sürüklemek kapatır; kısayollar yazılmaz. `Popover` ve `Sheet`
@@ -279,6 +282,9 @@ internal fun MenuSupportingText() {
  * sheet olduğunda sheet'in başlığıdır, ekran okuyucu da menüyü bu adla duyurur. `trailingText` satırın sonunda kısa
  * bir metindir: burada her biçimde kaç belgenin olduğu, kod yazısıyla (`trailingTextStyle`). Kısayoldan farklı
  * olarak sheet'te de yazılır.
+ *
+ * `titleTrailing` başlığın satırının sonuna uygulamanın kendi parçasını koyar, başlığın yazısında ve renginde: burada
+ * kaç biçim olduğu. Sheet'te de başlığın sonundadır ve ekran okuyucu onu başlıktan sonra okur.
  */
 @DemoExample(DemoComponent.Menu, "Başlık ve satırın sonunda bir sayı")
 @Composable
@@ -297,6 +303,7 @@ internal fun MenuTitleAndTrailingText() {
             )
         },
         title = "Belgenin biçimi",
+        titleTrailing = { PantrixText(text = "3 biçim") },
         tagKey = "format"
     ) {
         listOf("JSON" to 12, "CSV" to 3, "YAML" to 0).forEach { (name, count) ->
@@ -545,7 +552,12 @@ internal fun MenuOwnStyle() {
                 tagKey = "open_account"
             )
         },
-        style = MenuStyle(shape = ShapeRole.Large, minWidth = 240.dp, itemHeight = 56.dp, iconSize = 28.dp),
+        style = MenuStyle(
+            shape = ShapeRole.Large,
+            minWidth = 240.dp,
+            itemHeight = 56.dp,
+            iconSize = IconSizeSpec.Fixed(28.dp)
+        ),
         presentation = OverlayPresentation.Popover,
         tagKey = "account"
     ) {
@@ -808,3 +820,42 @@ private val ALIGNMENTS = listOf(
     SegmentOption(value = PopoverAlignment.Center, label = "Orta", tagKey = "center"),
     SegmentOption(value = PopoverAlignment.End, label = "Son", tagKey = "end")
 )
+
+/**
+ * Menüyü kapatmayan bir satır (`PantrixMenuItem(closes = false)`): "Rolü değiştir" menünün yerinde rolleri açar, bir
+ * geri satırıyla. Rol seçilince menü kapanır.
+ */
+@DemoExample(DemoComponent.Menu, "Menüde kalan bir satır")
+@Composable
+internal fun MenuStaysOpen() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var roles by rememberSaveable { mutableStateOf(false) }
+    var role by rememberSaveable { mutableStateOf("Üye") }
+    PantrixMenu(
+        visible = open,
+        onDismissRequest = {
+            open = false
+            roles = false
+        },
+        anchor = { PantrixButton(text = "Üye: $role", onClick = { open = true }, tagKey = "open_member") },
+        tagKey = "member"
+    ) {
+        if (roles) {
+            PantrixMenuItem(text = "‹ Geri", onClick = { roles = false }, closes = false, tagKey = "back")
+            listOf("Yönetici", "Üye", "İzleyici").forEach { name ->
+                PantrixMenuItem(
+                    text = name,
+                    onClick = {
+                        role = name
+                        roles = false
+                    },
+                    selected = name == role,
+                    tagKey = name
+                )
+            }
+        } else {
+            PantrixMenuItem(text = "Rolü değiştir ›", onClick = { roles = true }, closes = false, tagKey = "change_role")
+            PantrixMenuItem(text = "Üyelikten çıkar", onClick = {}, destructive = true, tagKey = "remove")
+        }
+    }
+}

@@ -45,6 +45,24 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_segmentbuttonslots"
+      CODE: "CodeBlock_copy_segmentbuttonslots"
+# Counts and coloured dots: a status group is chosen, and its count is read with its label.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SegmentButton_status.Segment_4xx"
+- tapOn:
+    id: "SegmentButton_status.Segment_4xx"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "SegmentButton_status.Segment_4xx"
+- assertVisible:
+    text: "30"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_segmentbuttonnothingselecte"
       CODE: "CodeBlock_copy_segmentbuttonnothingselecte"
 - runFlow:

@@ -233,6 +233,25 @@ class SidebarRailTest {
         assertNull(barOf(SIDEBAR), "a bar at the left edge")
     }
 
+    /**
+     * The column draws no bar unless its style asks: then the bar is on its edge beside the row the app is at, as long
+     * as the row and shorter by half the padding at each end.
+     */
+    @Test
+    fun a_column_draws_the_bar_where_its_style_asks() = runComposeUiTest {
+        var marked by mutableStateOf<Boolean?>(null)
+        setContent {
+            TestTheme(colors = TOLD_APART) { Rail(collapsed = false, style = SidebarStyle(columnMarker = marked)) }
+        }
+        assertNull(barOf(SIDEBAR), "a bar on a column that asks for none")
+        marked = true
+        waitForIdle()
+        val row = bounds(item("overview"))
+        val top = row.top - bounds(SIDEBAR).top
+        val ends = dp(PADDING) / 2
+        assertEquals((top + ends).roundToInt() until (top + row.height - ends).roundToInt(), barOf(SIDEBAR))
+    }
+
     /** The bar is the marker's colour where the sidebar has one of its own. */
     @Test
     fun a_marker_of_the_sidebar_s_own_is_the_bar_s_colour() = runComposeUiTest {
@@ -1142,6 +1161,7 @@ private fun Rail(
     expanded: Set<String> = emptySet(),
     header: (@Composable SidebarSlotScope.() -> Unit)? = null,
     colors: SidebarColors? = null,
+    style: SidebarStyle? = null,
     insets: PaddingValues = PaddingValues(),
     height: Dp = HEIGHT,
     key: String = "main",
@@ -1162,6 +1182,7 @@ private fun Rail(
             collapsed = collapsed,
             adaptive = false,
             flyout = flyout,
+            style = style,
             colors = colors,
             header = header,
             footerItems = footerItems,

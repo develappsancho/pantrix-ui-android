@@ -520,6 +520,36 @@ class SecureTextFieldTest {
     }
 
     /**
+     * A field of a style lower than the touch target keeps that height with its button that shows the text: the
+     * button's target reaches over and under the box and takes no room in it, so the field stands as tall as a text
+     * field of the same style above it.
+     */
+    @Test
+    fun the_reveal_button_leaves_the_box_the_height_its_style_says() = runComposeUiTest {
+        val low = TextFieldStyle(height = 44.dp)
+        var edge = Color.Unspecified
+        setContent {
+            TestTheme {
+                edge = PantrixTheme.colors.border
+                Column {
+                    PantrixTextField(state = TextFieldState("aylin@pantrix.io"), style = low, tagKey = "email")
+                    PantrixSecureTextField(state = TextFieldState("secret"), style = low, tagKey = "password")
+                }
+            }
+        }
+
+        // From the box's top edge to its bottom one, down the middle of the box.
+        fun boxOf(tag: String): Int {
+            val drawn = onNodeWithTag(tag).captureToImage().toPixelMap()
+            val rows = (0 until drawn.height).filter { y -> drawn[drawn.width / 2, y].isCloseTo(edge) }
+            return rows.last() - rows.first() + 1
+        }
+        assertEquals(with(density) { 44.dp.roundToPx() }, boxOf("TextField_email"), "the text field's box")
+        assertEquals(boxOf("TextField_email"), boxOf("SecureTextField_password"), "the secure field's box")
+        reveal("password").assertHeightIsEqualTo(BUTTON)
+    }
+
+    /**
      * At the box's end stand the clear button, the button that shows the text, and the caller's own icon, in that
      * order: what empties the text is next to it, and the caller's icon is at the edge, as it is in a text field.
      * Each button is a small circle in a slot at least a touch target wide.
@@ -540,7 +570,7 @@ class SecureTextFieldTest {
         val slot = maxOf(SLOT, TOUCH_TARGET)
         val top = (ANDROID.height - BUTTON) / 2
         onNodeWithTag("Icon_why", useUnmergedTree = true)
-            .assertLeftPositionInRootIsEqualTo(ANDROID.minWidth - ANDROID.iconPadding - ANDROID.iconSize)
+            .assertLeftPositionInRootIsEqualTo(ANDROID.minWidth - ANDROID.iconPadding - ANDROID.iconSize.onOwnScale)
         reveal("password")
             .assertWidthIsEqualTo(BUTTON)
             .assertHeightIsEqualTo(BUTTON)
@@ -730,8 +760,8 @@ private fun OnThePage(
 private val ANDROID = TextFieldStyle.preset
 
 /** An icon's slot, the circle of a button in one, and the room a finger needs on the platform the tests draw. */
-private val SLOT = ANDROID.iconSize + ANDROID.iconPadding * 2
-private val BUTTON = ANDROID.iconSize + ANDROID.iconPadding
+private val SLOT = ANDROID.iconSize.onOwnScale + ANDROID.iconPadding * 2
+private val BUTTON = ANDROID.iconSize.onOwnScale + ANDROID.iconPadding
 private val TOUCH_TARGET = PantrixPlatform.of().minTouchTarget
 
 /** A press in the room around the eye and outside its circle, from the circle's own corner. */

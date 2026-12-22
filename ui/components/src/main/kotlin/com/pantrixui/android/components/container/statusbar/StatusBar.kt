@@ -40,6 +40,7 @@ import com.pantrixui.android.components.elements.button.LabelledButton
 import com.pantrixui.android.components.elements.divider.PantrixHorizontalDivider
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
+import com.pantrixui.android.components.elements.iconbutton.asIconButtonStyle
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.overlay.menu.MenuRow
 import com.pantrixui.android.components.overlay.menu.PantrixMenu
@@ -534,7 +535,7 @@ private fun MoreButton(
         touchTarget = 0.dp,
         interactionSource = source,
         insetRing = false,
-        style = PantrixTheme.style(ButtonStyle),
+        style = PantrixTheme.style(ButtonStyle).asIconButtonStyle(),
         inner = if (probe) Modifier else Modifier.checkTouchTarget(min, look.beyond)
     )
 }

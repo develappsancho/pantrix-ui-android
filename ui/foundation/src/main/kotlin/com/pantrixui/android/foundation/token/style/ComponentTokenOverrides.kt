@@ -2,6 +2,7 @@ package com.pantrixui.android.foundation.token.style
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 
@@ -29,6 +30,14 @@ public class ComponentTokenOverrides(
 
     /** The dimension set at [path], or `Dp.Unspecified`, which leaves the preset's. */
     public fun dimension(path: String): Dp = dimensions[path] ?: Dp.Unspecified
+
+    /**
+     * The icon size set at [path], a fixed size, or [IconSizeSpec.Unspecified], which leaves the preset's.
+     *
+     * @param path the style's name and the field, as in `"button.size.small.iconSize"`.
+     */
+    public fun iconSize(path: String): IconSizeSpec = dimensions[path]?.let { IconSizeSpec.Fixed(it) }
+        ?: IconSizeSpec.Unspecified
 
     override fun equals(other: Any?): Boolean = this === other ||
         (other is ComponentTokenOverrides && shapes == other.shapes && dimensions == other.dimensions)

@@ -27,7 +27,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.form.FormField
 import com.pantrixui.android.components.elements.form.Rules
@@ -84,28 +83,25 @@ class FilledTextFieldOverloadsTest {
     }
 
     @Test
-    fun a_field_of_a_value_runs_its_keyboard_action_and_shows_a_password_as_dots() = runComposeUiTest {
-        var password by mutableStateOf("")
+    fun a_field_of_a_value_runs_its_keyboard_action() = runComposeUiTest {
+        var name by mutableStateOf("")
         var done = 0
         setContent {
             TestTheme {
                 PantrixFilledTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = "Password",
+                    value = name,
+                    onValueChange = { name = it },
+                    label = "Name",
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { done++ }),
-                    visualTransformation = PasswordVisualTransformation(),
-                    tagKey = "password"
+                    tagKey = "name"
                 )
             }
         }
-        field("password").performTextInput("secret")
-        field("password").performImeAction()
-        assertEquals("secret" to 1, password to done)
-        field("password")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(DOT.repeat(6))))
-            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
+        field("name").performTextInput("Ada")
+        field("name").performImeAction()
+        assertEquals("Ada" to 1, name to done)
+        field("name").assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("Ada")))
     }
 
     /**
@@ -223,6 +219,3 @@ class FilledTextFieldOverloadsTest {
     /** The field [key] as it is drawn, with what is behind it. */
     private fun ComposeUiTest.pixelsOf(key: String): PixelMap = field(key).captureToImage().toPixelMap()
 }
-
-/** The character a password's letters are drawn as. */
-private const val DOT = "•"

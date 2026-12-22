@@ -9,6 +9,9 @@ Hedefin ikonunun arkasında, `primary` rolünün container renginde bir hap: And
 > No shape: the destination's icon and its label are in the brand's colour alone. A style that asks for it gets it; Android's own bar and rail mark the destination with a pill.
 Şekil yok: hedefin ikonu ve etiketi yalnızca markanın rengindedir. Bunu isteyen stil alır; Android'in kendi bar'ı ve rayı hedefi bir haple işaretler.
 
+> No shape behind the icon, as with `None`, and a short line under the current destination's label in the same colour, as a design that marks its tabs with a bar under them does: a bar's alone, which a rail draws as `None`.
+`None`'daki gibi ikonun arkasında biçim yok ve geçerli hedefin etiketinin altında aynı renkte kısa bir çizgi, sekmelerini altlarındaki bir çubukla işaretleyen bir tasarımın yaptığı gibi: yalnızca bir çubuğun; bir ray bunu `None` olarak çizer.
+
 > What a navigation bar or a navigation rail is painted with, where it does not take the theme's colours: a colour that is set is used, and one that is left out stays the theme's. The two take the same colours, so a screen that shows one or the other by the window's width paints both with one set.
 Temanın renklerini almadığı yerde bir navigation bar'ın ya da bir rayın renkleri: verilen renk kullanılır, verilmeyen temanınki kalır. İkisi aynı renkleri alır. Böylece pencerenin genişliğine göre birini ya da ötekini gösteren bir ekran ikisini de tek bir renk kümesiyle boyar.
 

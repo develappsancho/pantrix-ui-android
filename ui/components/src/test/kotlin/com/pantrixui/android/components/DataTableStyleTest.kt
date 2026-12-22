@@ -2,9 +2,15 @@ package com.pantrixui.android.components
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.data.datatable.DataTableChevron
 import com.pantrixui.android.components.data.datatable.DataTableExpander
+import com.pantrixui.android.components.data.datatable.DataTableSortArrowPlace
+import com.pantrixui.android.components.data.datatable.DataTableSortMark
 import com.pantrixui.android.components.data.datatable.DataTableStyle
+import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -37,7 +43,7 @@ class DataTableStyleTest {
         val preset = DataTableStyle.preset
         assertTrue(LINE + preset.cellVerticalPadding * 2 <= preset.rowMinHeight, "a row")
         assertTrue(preset.rowMinHeight <= preset.headerMinHeight, "the header is lower than a row")
-        assertTrue(preset.sortIconSize <= LINE, "the arrow is taller than the header's name")
+        assertTrue(preset.sortIconSize.onOwnScale <= LINE, "the arrow is taller than the header's name")
     }
 
     @Test
@@ -57,6 +63,56 @@ class DataTableStyleTest {
         assertEquals(ShapeSpec.Unspecified, unset.shape)
         assertEquals(List(DIMENSIONS) { Dp.Unspecified }, unset.dimensions())
         assertNull(unset.expander)
+        assertEquals(Dp.Unspecified, unset.edgePadding)
+        assertNull(unset.rowDash)
+        assertNull(unset.sortMark)
+        assertNull(unset.sortArrowPlace)
+        assertNull(unset.expanderChevron)
+    }
+
+    /**
+     * The preset marks no column that sorts before it does, writes the arrow after an end column's name or points the
+     * chevron along the row: each is a design's own choice, which a style makes on every platform at once, and which
+     * density leaves as it is.
+     */
+    @Test
+    fun the_sort_s_mark_and_place_and_the_chevron_s_way_are_a_style_s_to_set() {
+        val preset = DataTableStyle.preset
+        assertNull(preset.sortMark)
+        assertNull(preset.sortArrowPlace)
+        assertNull(preset.expanderChevron)
+        val design = DataTableStyle(
+            sortMark = DataTableSortMark.Always,
+            sortArrowPlace = DataTableSortArrowPlace.AfterName,
+            expanderChevron = DataTableChevron.Along
+        )
+        val styles = pantrixStyles(DataTableStyle.override(design))
+        val resolved = DataTableStyle.resolve(styles = styles)
+        assertEquals(DataTableSortMark.Always, resolved.sortMark)
+        assertEquals(DataTableSortArrowPlace.AfterName, resolved.sortArrowPlace)
+        assertEquals(DataTableChevron.Along, resolved.expanderChevron)
+        assertEquals(DataTableStyle.preset.dimensions(), resolved.dimensions())
+        assertEquals(design, design.scaled(1.5f))
+        assertEquals(listOf(DataTableSortMark.OnHover, DataTableSortMark.Always), DataTableSortMark.entries)
+        assertEquals(
+            listOf(DataTableSortArrowPlace.Inner, DataTableSortArrowPlace.AfterName),
+            DataTableSortArrowPlace.entries
+        )
+        assertEquals(listOf(DataTableChevron.Down, DataTableChevron.Along), DataTableChevron.entries)
+    }
+
+    /**
+     * No preset has room at the sides of its own or dashed rows: a table's sides are its cells' room, and its lines
+     * solid. The room at the sides is air, and follows the density; a dash is a mark, and stays.
+     */
+    @Test
+    fun the_room_at_the_sides_follows_the_density_and_a_dash_stays_as_it_is() {
+        val preset = DataTableStyle.preset
+        assertEquals(Dp.Unspecified, preset.edgePadding)
+        assertNull(preset.rowDash)
+        val dashed = DataTableStyle(edgePadding = 16.dp, rowDash = DividerDash(dash = 3.dp))
+        assertEquals(DataTableStyle(edgePadding = 24.dp, rowDash = DividerDash(dash = 3.dp)), dashed.scaled(1.5f))
+        assertEquals(DividerDash(dash = 3.dp, gap = 3.dp), dashed.rowDash, "a gap as long as the dash unless told")
     }
 
     /**
@@ -75,12 +131,16 @@ class DataTableStyleTest {
         assertEquals(listOf(DataTableExpander.Start, DataTableExpander.End), DataTableExpander.entries)
     }
 
-    /** The room around the words is air. A column's width, an arrow, a line and a shape are marks, and stay. */
+    /**
+     * The room around the words is air. A column's width, an arrow, a line, the mark at a row's start and a shape are
+     * marks, and stay.
+     */
     @Test
     fun density_scales_the_heights_and_the_room_in_a_cell_and_leaves_the_rest() {
         assertSame(ANDROID, ANDROID.scaled(1f))
         val scaled = ANDROID.scaled(1.5f)
-        assertEquals(listOf(84.dp, 78.dp, 24.dp, 12.dp, 96.dp, 18.dp, 1.dp, 600.dp), scaled.dimensions())
+        val dimensions = listOf(84.dp, 78.dp, 24.dp, 12.dp, 96.dp, 16.dp, 1.dp, 600.dp, 3.dp, 0.dp, 0.dp)
+        assertEquals(dimensions, scaled.dimensions())
         assertEquals(ANDROID.shape, scaled.shape)
         PantrixDensity.entries.forEach { density ->
             val resolved = DataTableStyle.resolve(density = density)
@@ -109,8 +169,10 @@ class DataTableStyleTest {
         assertNotEquals<Any>(ANDROID, ShapeRole.Medium)
         assertEquals(
             "DataTableStyle(shape=Medium, headerMinHeight=${56.dp}, rowMinHeight=${52.dp}, cellPadding=${16.dp}, " +
-                "cellVerticalPadding=${8.dp}, columnMinWidth=${96.dp}, sortIconSize=${18.dp}, borderWidth=${1.dp}, " +
-                "compactWidth=${600.dp}, expander=End)",
+                "cellVerticalPadding=${8.dp}, columnMinWidth=${96.dp}, sortIconSize=${IconSizeRole.Medium}, " +
+                "borderWidth=${1.dp}, compactWidth=${600.dp}, expander=End, edgePadding=${Dp.Unspecified}, " +
+                "rowDash=null, sortMark=null, sortArrowPlace=null, expanderChevron=null, accentWidth=${3.dp}, " +
+                "accentInset=${0.dp}, accentCorner=${0.dp})",
             ANDROID.toString()
         )
     }
@@ -127,7 +189,11 @@ class DataTableStyleTest {
                 "dataTable.columnMinWidth" to 120.dp,
                 "dataTable.sortIconSize" to 22.dp,
                 "dataTable.borderWidth" to 2.dp,
-                "dataTable.compactWidth" to 480.dp
+                "dataTable.compactWidth" to 480.dp,
+                "dataTable.edgePadding" to 24.dp,
+                "dataTable.accentWidth" to 4.dp,
+                "dataTable.accentInset" to 6.dp,
+                "dataTable.accentCorner" to 2.dp
             )
         )
         val branded = DataTableStyle(
@@ -137,9 +203,13 @@ class DataTableStyleTest {
             cellPadding = 20.dp,
             cellVerticalPadding = 10.dp,
             columnMinWidth = 120.dp,
-            sortIconSize = 22.dp,
+            sortIconSize = IconSizeSpec.Fixed(22.dp),
             borderWidth = 2.dp,
-            compactWidth = 480.dp
+            compactWidth = 480.dp,
+            edgePadding = 24.dp,
+            accentWidth = 4.dp,
+            accentInset = 6.dp,
+            accentCorner = 2.dp
         )
         assertEquals(branded, DataTableStyle.brandOverride(brand))
         // One token is enough: the other fields stay unset, and the preset keeps them.
@@ -172,17 +242,20 @@ private val ANDROID = DataTableStyle(
     cellPadding = 16.dp,
     cellVerticalPadding = 8.dp,
     columnMinWidth = 96.dp,
-    sortIconSize = 18.dp,
+    sortIconSize = IconSizeRole.Medium,
     borderWidth = 1.dp,
     compactWidth = 600.dp,
-    expander = DataTableExpander.End
+    expander = DataTableExpander.End,
+    accentWidth = 3.dp,
+    accentInset = 0.dp,
+    accentCorner = 0.dp
 )
 
 /** The height of a line of the control label's type, which a cell of plain text is written in. */
 private val LINE = 20.dp
 
 /** How many of a style's fields are sizes: all but its shape. */
-private const val DIMENSIONS = 8
+private const val DIMENSIONS = 11
 
 /** Each field changed by itself, by its name. */
 private val CHANGES: List<Pair<String, (DataTableStyle) -> DataTableStyle>> = listOf(
@@ -192,10 +265,18 @@ private val CHANGES: List<Pair<String, (DataTableStyle) -> DataTableStyle>> = li
     "cellPadding" to { it.with(cellPadding = 20.dp) },
     "cellVerticalPadding" to { it.with(cellVerticalPadding = 10.dp) },
     "columnMinWidth" to { it.with(columnMinWidth = 120.dp) },
-    "sortIconSize" to { it.with(sortIconSize = 22.dp) },
+    "sortIconSize" to { it.with(sortIconSize = IconSizeSpec.Fixed(22.dp)) },
     "borderWidth" to { it.with(borderWidth = 2.dp) },
     "compactWidth" to { it.with(compactWidth = 480.dp) },
-    "expander" to { it.with(expander = DataTableExpander.Start) }
+    "expander" to { it.with(expander = DataTableExpander.Start) },
+    "edgePadding" to { it.with(edgePadding = 24.dp) },
+    "rowDash" to { it.with(rowDash = DividerDash(dash = 3.dp)) },
+    "sortMark" to { it.with(sortMark = DataTableSortMark.Always) },
+    "sortArrowPlace" to { it.with(sortArrowPlace = DataTableSortArrowPlace.AfterName) },
+    "expanderChevron" to { it.with(expanderChevron = DataTableChevron.Along) },
+    "accentWidth" to { it.with(accentWidth = 4.dp) },
+    "accentInset" to { it.with(accentInset = 6.dp) },
+    "accentCorner" to { it.with(accentCorner = 2.dp) }
 )
 
 private fun DataTableStyle.dimensions(): List<Dp> = listOf(
@@ -204,9 +285,12 @@ private fun DataTableStyle.dimensions(): List<Dp> = listOf(
     cellPadding,
     cellVerticalPadding,
     columnMinWidth,
-    sortIconSize,
+    sortIconSize.onOwnScale,
     borderWidth,
-    compactWidth
+    compactWidth,
+    accentWidth,
+    accentInset,
+    accentCorner
 )
 
 /** This style with the fields that are given changed: what `copy` would be, had a style one. */
@@ -218,10 +302,18 @@ private fun DataTableStyle.with(
     cellPadding: Dp = this.cellPadding,
     cellVerticalPadding: Dp = this.cellVerticalPadding,
     columnMinWidth: Dp = this.columnMinWidth,
-    sortIconSize: Dp = this.sortIconSize,
+    sortIconSize: IconSizeSpec = this.sortIconSize,
     borderWidth: Dp = this.borderWidth,
     compactWidth: Dp = this.compactWidth,
-    expander: DataTableExpander? = this.expander
+    expander: DataTableExpander? = this.expander,
+    edgePadding: Dp = this.edgePadding,
+    rowDash: DividerDash? = this.rowDash,
+    sortMark: DataTableSortMark? = this.sortMark,
+    sortArrowPlace: DataTableSortArrowPlace? = this.sortArrowPlace,
+    expanderChevron: DataTableChevron? = this.expanderChevron,
+    accentWidth: Dp = this.accentWidth,
+    accentInset: Dp = this.accentInset,
+    accentCorner: Dp = this.accentCorner
 ): DataTableStyle = DataTableStyle(
     shape = shape,
     headerMinHeight = headerMinHeight,
@@ -232,5 +324,13 @@ private fun DataTableStyle.with(
     sortIconSize = sortIconSize,
     borderWidth = borderWidth,
     compactWidth = compactWidth,
-    expander = expander
+    expander = expander,
+    edgePadding = edgePadding,
+    rowDash = rowDash,
+    sortMark = sortMark,
+    sortArrowPlace = sortArrowPlace,
+    expanderChevron = expanderChevron,
+    accentWidth = accentWidth,
+    accentInset = accentInset,
+    accentCorner = accentCorner
 )

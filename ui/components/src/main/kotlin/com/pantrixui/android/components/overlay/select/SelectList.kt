@@ -83,13 +83,13 @@ import com.pantrixui.android.components.inputs.textfield.fieldTextStyle
 import com.pantrixui.android.components.inputs.textfield.typed
 import com.pantrixui.android.components.overlay.anchored.LocalOverlayIsAbove
 import com.pantrixui.android.components.overlay.menu.Hairline
-import com.pantrixui.android.components.overlay.menu.RowLabel
 import com.pantrixui.android.components.overlay.menu.walkedByTheKeyboard
 import com.pantrixui.android.foundation.a11y.focusRing
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithColor
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 import kotlinx.coroutines.flow.drop
 import kotlin.math.roundToInt
@@ -106,6 +106,9 @@ import kotlin.math.roundToInt
  * @property search The field the list is searched by, or null for a list that is not searched.
  * @property inASheet Whether the list is shown in a sheet, with no panel of its own: its rows reach the sheet's edges
  *   and what they say stands as far in as a sheet's content does.
+ * @property footer What stands under the options, or null for nothing.
+ * @property empty What the list says where it has no rows, given what is searched, or null for the theme's words.
+ * @property loading Whether the options are still being read: rows of placeholders stand after those there are.
  */
 @Immutable
 @Suppress("LongParameterList") // What the list holds, what it is drawn with, whose it is, and where it stands.
@@ -118,7 +121,10 @@ internal class SelectListSpec<T>(
     val tag: String?,
     val tagKey: String?,
     val search: SelectSearch? = null,
-    val inASheet: Boolean = false
+    val inASheet: Boolean = false,
+    val footer: (@Composable () -> Unit)? = null,
+    val empty: (@Composable (query: String) -> Unit)? = null,
+    val loading: Boolean = false
 ) {
     val component: String get() = kind.component
     val several: Boolean get() = kind.several
@@ -216,19 +222,20 @@ internal fun <T> SelectList(
             }
             Rows(
                 spec = spec,
-                rows = ListedRows(listed, first, marked.row, rowHeight),
+                rows = ListedRows(listed, first, marked.row, rowHeight, typed),
                 modifier = Modifier.layoutId(ROWS_SLOT),
                 scroll = scroll,
                 onPick = onPick
             )
+            spec.footer?.let { footer -> ListFooter(spec, footer) }
         }
     }
 }
 
 /**
- * A list's search field and its rows, one over the other: the field first, or last where [fieldLast]. The rows have
- * what the field leaves of the height, and are no taller than they need to be, so the two together are as tall as a
- * search leaves them.
+ * A list's search field, its rows and what stands under them, one over another: the field first, or last where
+ * [fieldLast], and the footer right under the rows. The rows have what the field and the footer leave of the height,
+ * and are no taller than they need to be, so that all of them together are as tall as a search leaves them.
  */
 @Composable
 private fun FieldAndRows(
@@ -238,15 +245,23 @@ private fun FieldAndRows(
     Layout(content = content) { measurables, constraints ->
         val loose = constraints.copy(minHeight = 0)
         val field = measurables.firstOrNull { it.layoutId == FIELD_SLOT }?.measure(loose)
+        val footer = measurables.firstOrNull { it.layoutId == FOOTER_SLOT }?.measure(loose)
         val fieldHeight = field?.height ?: 0
+        val footerHeight = footer?.height ?: 0
         val bounded = loose.hasBoundedHeight
-        val forRows = if (bounded) (loose.maxHeight - fieldHeight).coerceAtLeast(0) else Constraints.Infinity
+        val forRows = if (bounded) {
+            (loose.maxHeight - fieldHeight - footerHeight).coerceAtLeast(0)
+        } else {
+            Constraints.Infinity
+        }
         val rows = measurables.first { it.layoutId == ROWS_SLOT }.measure(loose.copy(maxHeight = forRows))
-        val width = constraints.constrainWidth(maxOf(field?.width ?: 0, rows.width))
-        val height = constraints.constrainHeight(fieldHeight + rows.height)
+        val width = constraints.constrainWidth(maxOf(field?.width ?: 0, rows.width, footer?.width ?: 0))
+        val height = constraints.constrainHeight(fieldHeight + rows.height + footerHeight)
         layout(width, height) {
-            rows.place(x = 0, y = if (fieldLast) 0 else fieldHeight)
-            field?.place(x = 0, y = if (fieldLast) rows.height else 0)
+            val rowsTop = if (fieldLast) 0 else fieldHeight
+            rows.place(x = 0, y = rowsTop)
+            footer?.place(x = 0, y = rowsTop + rows.height)
+            field?.place(x = 0, y = if (fieldLast) rows.height + footerHeight else 0)
         }
     }
 }
@@ -258,13 +273,15 @@ private fun FieldAndRows(
  * @property first The place of the row the list first looks at and its keyboard starts from, or null.
  * @property marked The place of the row the keyboard is on while the focus is in the search field, or null.
  * @property height The least a row is tall.
+ * @property query What is searched, or nothing where the list is not.
  */
 @Immutable
 private class ListedRows(
     val listed: List<Int>,
     val first: Int?,
     val marked: Int?,
-    val height: Dp
+    val height: Dp,
+    val query: String
 )
 
 /**
@@ -298,14 +315,23 @@ private fun <T> Rows(
             .verticalScroll(scroll)
             .then(if (spec.several) Modifier else Modifier.selectableGroup())
     ) {
-        if (rows.listed.isEmpty()) {
-            QuietRow(
+        val empty = spec.empty
+        when {
+            rows.listed.isNotEmpty() || spec.loading -> Unit
+
+            empty != null -> EmptyPlace(spec, rows.height) { empty(rows.query) }
+
+            else -> QuietRow(
                 text = if (spec.options.isEmpty()) strings.noOptions else strings.noMatches,
                 spec = spec,
                 height = rows.height
             )
         }
-        rows.listed.forEach { index ->
+        rows.listed.forEachIndexed { at, index ->
+            val group = spec.options[index].group
+            if (group != null && (at == 0 || spec.options[rows.listed[at - 1]].group != group)) {
+                GroupHeader(name = group, count = rows.listed.countRunFrom(at, spec.options), spec = spec)
+            }
             SelectRow(
                 spec = spec,
                 index = index,
@@ -319,6 +345,7 @@ private fun <T> Rows(
                 onPick = onPick
             )
         }
+        if (spec.loading) LoadingRows(spec, rows.height)
     }
 }
 
@@ -352,6 +379,7 @@ private fun <T> SelectRow(
 ) {
     val option = spec.options[index]
     val style = spec.style
+    val iconSize = style.iconSize.toDp()
     val paint = spec.paint
     val platform = PantrixTheme.platform
     val chosen = index in spec.chosen
@@ -394,20 +422,20 @@ private fun <T> SelectRow(
                     Modifier.selectable(chosen, source, press, option.enabled, Role.RadioButton) { onPick(index) }
                 }
             )
-            // The label starts the style's padding from the panel's edge, the hairline counted in.
-            .padding(horizontal = spec.rowInset()),
+            // The label starts the style's padding from the panel's edge, the hairline counted in; a label with a note
+            // under it keeps a little room above and below, so that two lines taller than a row do not meet the next.
+            .padding(
+                horizontal = spec.rowInset(),
+                vertical = if (option.supportingText != null) PantrixTheme.spacing.xs else 0.dp
+            ),
         horizontalArrangement = Arrangement.spacedBy(style.iconGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (spec.several) CheckboxMark(state = ToggleableState(chosen), enabled = option.enabled)
-        option.icon?.let { icon ->
-            PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize, tint = ink)
-        }
-        // The label takes the room that is left, which makes the row as wide as the panel and puts the tick at the
-        // row's end.
-        RowLabel(text = option.label, color = ink)
+        val quiet = if (option.enabled) paint.quiet else paint.disabled
+        OptionWords(option, ink, iconSize, quiet, gap = style.iconGap)
         if (filled) {
-            PantrixIcon(imageVector = PantrixIcons.Check, contentDescription = null, size = style.iconSize, tint = ink)
+            PantrixIcon(imageVector = PantrixIcons.Check, contentDescription = null, size = iconSize, tint = ink)
         }
     }
 }
@@ -498,7 +526,7 @@ private fun SearchRow(
     val search = field.search
     val words = search.placeholder ?: PantrixTheme.strings.search
     val look = search.lookOn(field.paint)
-    val parts = searchParts(words, look.style.iconSize)
+    val parts = searchParts(words, look.style.iconSize.toDp())
     val input = FieldInput(
         lineLimits = TextFieldLineLimits.SingleLine,
         // What is typed is looked for as it is typed: a keyboard that puts a word of its own in its place, as
@@ -733,7 +761,7 @@ private class Once {
  * counted in, or a sheet's content padding in a sheet.
  */
 @Composable
-private fun <T> SelectListSpec<T>.rowInset(): Dp =
+internal fun <T> SelectListSpec<T>.rowInset(): Dp =
     if (inASheet) PantrixTheme.spacing.lg else style.horizontalPadding - Hairline
 
 /** The least a row is tall: the style's height, and Android's touch target where that is the taller. */
@@ -759,6 +787,7 @@ internal fun <T> SelectListSpec<T>.leastHeight(
 /** The two parts of a list's panel, as its layout tells them apart. */
 private const val FIELD_SLOT = "field"
 private const val ROWS_SLOT = "rows"
+internal const val FOOTER_SLOT = "footer"
 
 /**
  * The places of the options whose label holds [typed], whatever its capitals: all of them for an empty search, which

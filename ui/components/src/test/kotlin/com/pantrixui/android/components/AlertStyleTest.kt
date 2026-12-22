@@ -5,6 +5,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.alert.AlertStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -38,6 +40,7 @@ class AlertStyleTest {
         assertEquals(BASE.with(accentWidth = 6.dp), BASE.merge(AlertStyle(accentWidth = 6.dp)))
         assertEquals(BASE.with(horizontalPadding = 14.dp), BASE.merge(AlertStyle(horizontalPadding = 14.dp)))
         assertEquals(BASE.with(verticalPadding = 6.dp), BASE.merge(AlertStyle(verticalPadding = 6.dp)))
+        assertEquals(BASE.with(iconSize = IconSizeRole.Medium), BASE.merge(AlertStyle(iconSize = IconSizeRole.Medium)))
         assertEquals(BASE, BASE.merge(AlertStyle()))
         assertSame(BASE, BASE.merge(null))
     }
@@ -46,6 +49,7 @@ class AlertStyleTest {
     fun a_style_given_nothing_sets_nothing() {
         val unset = AlertStyle()
         assertEquals(ShapeSpec.Unspecified, unset.shape)
+        assertEquals(IconSizeSpec.Unspecified, unset.iconSize)
         assertEquals(
             List(DIMENSIONS) { Dp.Unspecified },
             listOf(
@@ -79,6 +83,8 @@ class AlertStyleTest {
             AlertStyle(horizontalPadding = 21.dp, verticalPadding = 18.dp),
             AlertStyle(horizontalPadding = 14.dp, verticalPadding = 12.dp).scaled(1.5f)
         )
+        // The icon is a mark, and a denser screen draws it as large.
+        assertEquals(AlertStyle(iconSize = IconSizeRole.Small), AlertStyle(iconSize = IconSizeRole.Small).scaled(1.5f))
     }
 
     @Test
@@ -93,14 +99,16 @@ class AlertStyleTest {
             BASE.with(borderWidth = 2.dp),
             BASE.with(accentWidth = 6.dp),
             BASE.with(horizontalPadding = 14.dp),
-            BASE.with(verticalPadding = 6.dp)
+            BASE.with(verticalPadding = 6.dp),
+            BASE.with(iconSize = IconSizeRole.Medium)
         )
         others.forEach { other -> assertNotEquals(BASE, other) }
         assertEquals(others.size + 1, (others + BASE).map { it.hashCode() }.toSet().size, "two of them hash alike")
         assertNotEquals<Any>(BASE, ShapeRole.Medium)
         assertEquals(
             "AlertStyle(shape=Medium, padding=${12.dp}, contentGap=${8.dp}, borderWidth=${1.dp}, " +
-                "accentWidth=${4.dp}, horizontalPadding=${Dp.Unspecified}, verticalPadding=${Dp.Unspecified})",
+                "accentWidth=${4.dp}, horizontalPadding=${Dp.Unspecified}, verticalPadding=${Dp.Unspecified}, " +
+                "iconSize=${IconSizeSpec.Unspecified})",
             BASE.toString()
         )
     }
@@ -115,7 +123,8 @@ class AlertStyleTest {
                 "alert.borderWidth" to 2.dp,
                 "alert.accentWidth" to 6.dp,
                 "alert.horizontalPadding" to 14.dp,
-                "alert.verticalPadding" to 10.dp
+                "alert.verticalPadding" to 10.dp,
+                "alert.iconSize" to 18.dp
             )
         )
         assertEquals(
@@ -126,7 +135,8 @@ class AlertStyleTest {
                 borderWidth = 2.dp,
                 accentWidth = 6.dp,
                 horizontalPadding = 14.dp,
-                verticalPadding = 10.dp
+                verticalPadding = 10.dp,
+                iconSize = IconSizeSpec.Fixed(18.dp)
             ),
             AlertStyle.brandOverride(brand)
         )
@@ -166,6 +176,7 @@ private val BASE = AlertStyle(ShapeRole.Medium, padding = 12.dp, contentGap = 8.
 private const val DIMENSIONS = 6
 
 /** [this] with the fields given changed, and the rest as they are. */
+@Suppress("LongParameterList") // Each of the style's fields, as a data class's copy takes them.
 private fun AlertStyle.with(
     shape: ShapeSpec = this.shape,
     padding: Dp = this.padding,
@@ -173,5 +184,7 @@ private fun AlertStyle.with(
     borderWidth: Dp = this.borderWidth,
     accentWidth: Dp = this.accentWidth,
     horizontalPadding: Dp = this.horizontalPadding,
-    verticalPadding: Dp = this.verticalPadding
-): AlertStyle = AlertStyle(shape, padding, contentGap, borderWidth, accentWidth, horizontalPadding, verticalPadding)
+    verticalPadding: Dp = this.verticalPadding,
+    iconSize: IconSizeSpec = this.iconSize
+): AlertStyle =
+    AlertStyle(shape, padding, contentGap, borderWidth, accentWidth, horizontalPadding, verticalPadding, iconSize)

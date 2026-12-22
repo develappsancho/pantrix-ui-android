@@ -45,6 +45,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -68,6 +70,7 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -391,6 +394,49 @@ class RadioButtonTest {
         assertClose(colors.primary.color, on[dot.center.x, dot.center.y], "the dot")
         assertClose(colors.primary.color, on[ring.center.x, ring.top + 1], "the line of a selected ring")
         assertClose(colors.surface, on[ring.center.x, dot.top - 2], "between the line and the dot")
+    }
+
+    /**
+     * The label is set in the theme's label type unless the radio button is given another, as a name in the code's
+     * type, and the ring stands on its first line in that type too. A colour in the type given is the label's while
+     * the radio button is enabled.
+     */
+    @Test
+    fun the_label_is_set_in_the_type_given_and_the_ring_stands_on_its_first_line() = runComposeUiTest {
+        var enabled by mutableStateOf(true)
+        lateinit var colors: PantrixColors
+        lateinit var code: TextStyle
+        setContent {
+            TestTheme {
+                colors = PantrixTheme.colors
+                code = PantrixTheme.typography.headline.copy(fontWeight = FontWeight.Bold, color = colors.primary.color)
+                OnASurface {
+                    PantrixRadioButton(
+                        selected = false,
+                        onClick = {},
+                        enabled = enabled,
+                        label = "claude-sonnet",
+                        labelStyle = code,
+                        tagKey = "code"
+                    )
+                    PantrixRadioButton(selected = false, onClick = {}, label = "Plain", tagKey = "plain")
+                }
+            }
+        }
+
+        fun drawn(label: String): TextStyle =
+            onNodeWithText(label, useUnmergedTree = true).textLayout().layoutInput.style
+        val name = drawn("claude-sonnet")
+        assertEquals(code.fontSize to FontWeight.Bold, name.fontSize to name.fontWeight)
+        assertNotEquals(code.fontSize, drawn("Plain").fontSize, "a radio button given no type")
+        val row = onNodeWithTag("RadioButton_code").fetchSemanticsNode().boundsInRoot
+        val ring = assertNotNull(pixelsOf("code").ringBounds(colors), "the ring of a label of large type")
+        val firstLineMiddle = boundsOfText("claude-sonnet").top - row.top + boundsOfText("claude-sonnet").height / 2f
+        assertEquals(firstLineMiddle, (ring.top + ring.bottom) / 2f, ONE_PIXEL, "the ring against the first line")
+        assertEquals(colors.primary.color, colorOfText("claude-sonnet"), "the type's own colour, while it is enabled")
+        enabled = false
+        waitForIdle()
+        assertEquals(colors.textDisabled, colorOfText("claude-sonnet"), "a disabled radio button's label")
     }
 
     /**

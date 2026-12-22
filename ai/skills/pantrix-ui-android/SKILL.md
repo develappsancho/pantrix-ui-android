@@ -38,8 +38,9 @@ Every name, parameter and example of the library is in its documents; nothing ab
    `BasicText`, `BasicTextField` or `BasicSecureTextField`: those miss the theme's type, its colours and what TalkBack
    is told.
 3. **Values from the theme.** Colours come from `PantrixTheme.colors`, type from `PantrixTheme.typography`, gaps from
-   `PantrixTheme.spacing` and corners from `PantrixTheme.shapes`, not from a `Color(0xFF…)` or a `dp` written into a
-   screen. A component's own look changes through its `style` and `colors` parameters.
+   `PantrixTheme.spacing`, icon sizes from `PantrixTheme.iconSizes` and corners from `PantrixTheme.shapes`, not from
+   a `Color(0xFF…)` or a `dp` written into a screen. A component's own look changes through its `style` and `colors`
+   parameters.
 4. **Every control a `tagKey`.** A button, a field, a switch, a select gets a `tagKey`, the same in every language:
    `PantrixButton(tagKey = "save")` is tagged `Button_save`, and inside `TestScope("Checkout") { … }` it is
    `Checkout.Button_save`. A control bound to a form's field takes the field's `id` instead. A tag is never built from
@@ -94,13 +95,13 @@ Every name, parameter and example of the library is in its documents; nothing ab
 | `ListItem` | `PantrixListItem` |
 | A `LazyColumn` of nested rows that open and close: a project's files, a document of another format | `PantrixLazyTreeView` with `rememberTreeViewState()`, which `scrollToKey` brings a row into view by; a short tree in a page that scrolls is `PantrixTreeView`; a tree too large for a list takes a `TreeSource`, which gives each open branch's children as they are shown |
 | A `Column` of an `Icon`, a `Text` and a `Button` centred where a list or a search has nothing to show | `PantrixEmptyState(title, description, icon, action)` |
-| Two texts compared by hand, removed and added lines in red and green `Text`s side by side | `PantrixDiffView(before, after)`: lines aligned by Myers' diff, changed words marked, unchanged runs folded; `rememberDiffViewState()`'s `scrollToChange` goes to a change |
+| Two texts compared by hand, removed and added lines in red and green `Text`s side by side | `PantrixDiffView(before, after)`: lines aligned by Myers' diff, changed words marked, unchanged runs folded; `rememberDiffViewState()`'s `scrollToChange` goes to a change; a review's finding goes under its line as a `CodeMark`, `diffLines(before, after).map { it.copy(afterMark = …) }` given to `PantrixDiffView(lines = …)` |
 | A JSON text pretty-printed into a `LazyColumn` by hand, its objects folding, a line kept in step with a text's caret | `PantrixJsonView(json)`: `selectedPath` and `onSelect` select a line, and `rememberJsonViewState()`'s `scrollToPath` opens the way to one and brings it into view |
 | `Snackbar`, `SnackbarHost` | `PantrixSnackbarState.show`, `PantrixSnackbarHost` |
 | `TooltipBox` | `PantrixTooltip` |
 | `TabRow` | `PantrixTabs` |
 | `Card`, `Surface`, `HorizontalDivider` | `PantrixCard`, `PantrixSurface`, `PantrixHorizontalDivider` |
-| `AssistChip`, `FilterChip`, `InputChip` | `PantrixChip` |
+| `AssistChip`, `FilterChip`, `InputChip` | `PantrixChip`; one of a row chosen, `PantrixChoiceChip` |
 | `Badge`, `BadgedBox` | `PantrixBadge`, `PantrixBadgedBox` |
 | Boxes and lines drawn on a `Canvas` with `graphicsLayer` pan and zoom: a document's structure, an org chart, a pipeline | `PantrixGraph(nodes, links)` with `GraphNode` and `GraphLink`: it lays the cards out as a tree or in layers, pans, zooms and walks them with the keys; `rememberGraphState()` fits it and `bringIntoView(key)` |
 | A shortcut written as text beside a command, such as `Text("Ctrl+K")` | `PantrixKeycaps(shortcut)`: each key on a cap, in Android's order, read once by TalkBack |

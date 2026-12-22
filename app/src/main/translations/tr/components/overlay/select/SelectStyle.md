@@ -3,8 +3,8 @@
 > The list a `PantrixSelect` opens: the panel it is drawn in, how far that sits from the box it belongs to and from the edges of the window, and its rows.
 Bir `PantrixSelect`'in açtığı liste: çizildiği panel, bu panelin ait olduğu kutudan ve pencerenin kenarlarından ne kadar uzakta durduğu ve satırları.
 
-> The box is no part of it: a select's box is a text field's box, and is drawn by `TextFieldStyle`. The list is as wide as the box, whatever this style says, and has the box's corners unless a product gives it its own.
-Kutu bunun parçası değildir: bir select'in kutusu bir metin alanının kutusudur ve `TextFieldStyle` ile çizilir. Liste, bu stil ne derse desin kutu kadar geniştir ve bir ürün ona kendi köşelerini vermedikçe kutunun köşelerini taşır.
+> The box is no part of it: a select's box is a text field's box, and is drawn by `TextFieldStyle`. The list is as wide as the box, or `minListWidth` where that is more, and has the box's corners unless a product gives it its own.
+Kutu onun parçası değildir: bir seçicinin kutusu bir metin alanının kutusudur ve `TextFieldStyle` ile çizilir. Liste kutu kadar, `minListWidth` daha fazlaysa o kadar geniştir ve bir ürün kendininkini vermedikçe kutunun köşelerini alır.
 
 > The air follows density: the gap, the margin, the padding above the first row and below the last, a row's height and the padding and the gap inside it. The tallest height, the corners, the shadow and the icon do not. A row is never shorter than Android's touch target, whatever the density. A list's colours are not part of its style: they are the theme's, and `SelectColors` where a call has its own.
 Hava yoğunlukla ölçeklenir: kutuya uzaklık, kenar boşluğu, ilk satırın üstündeki ve son satırın altındaki iç boşluk, bir satırın yüksekliği ile içindeki iç boşluk ve aralık. En çok yükseklik, köşeler, gölge ve ikon ölçeklenmez. Yoğunluk ne olursa olsun bir satır Android'in dokunma hedefinden kısa olmaz. Bir listenin renkleri stilinin parçası değildir: temanındır, kendi renkleri olan bir çağrıda `SelectColors`'tan gelir.
@@ -38,6 +38,15 @@ Bir seçeneğin ikonu ve seçili olanın yanındaki onay işareti.
 
 > Between a row's parts: its check box, its icon, its label and its tick.
 Bir satırın parçalarının arası: onay kutusu, ikonu, etiketi ve onay işareti.
+
+> The least the list is wide, where its box is narrower: a role's list with a line under each name, under a box as wide as a role's name. It lines up with the box's start, and is no wider than the window leaves it. Unspecified, the list is as wide as its box.
+Kutusu daha dar olduğunda listenin en az genişliği: bir rolün adı kadar geniş bir kutunun altında, her adın altında bir satırı olan bir rol listesi. Kutunun başıyla hizalanır ve pencerenin bıraktığından geniş olmaz. Belirtilmezse liste kutusu kadar geniştir.
+
+> The role of the type scale a group's head is set in: the theme's `footnote` unless given, as its `caption`.
+Bir grup başlığının yazıldığı yazı ölçeğinin rolü: verilmezse temanın `footnote`'u; temanın `caption`'ı gibi.
+
+> The weight of a group's head: its role's own unless given, as a design that writes its groups in bold.
+Bir grup başlığının kalınlığı: verilmezse rolünün kendi kalınlığı; gruplarını kalın yazan bir tasarım gibi.
 
 > What the list of a `PantrixSelect` is painted with, for a call that does not take the theme's colours: a colour that is set is used, and one that is left out stays the theme's. The box's colours are `TextFieldColors`.
 Temanın renklerini almayan bir çağrı için bir `PantrixSelect`'in listesinin boyandığı renkler: verilen renk kullanılır, verilmeyen temanın kalır. Kutunun renkleri `TextFieldColors`'tır.

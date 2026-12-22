@@ -15,8 +15,8 @@ ikon üstünde rozet, bildirim rozeti, sayılı ikon, köşe rozeti
 > A count or a status dot, usually put on another element with `PantrixBadgedBox`.
 Bir sayı ya da bir durum noktası. Çoğunlukla `PantrixBadgedBox` ile başka bir öğenin üstüne konur.
 
-> Without a `count` the badge is a dot. With one it is a pill that grows with its number, and a circle around one digit. Above `maxCount` it reads that number and a plus, `99+` by default, and stops growing. Zero is drawn as `0`: taking a badge away when there is nothing to count is the caller's to do. A count below zero is drawn as `0` too: a number a server got wrong is no reason to bring an app down.
-`count` verilmeyen rozet bir noktadır. Verilen rozet sayısıyla birlikte büyüyen bir haptır, tek hanenin çevresinde ise bir daire. `maxCount`'un üstünde o sayıyı ve bir artıyı yazar, varsayılan olarak `99+`, ve büyümeyi bırakır. Sıfır `0` olarak çizilir: sayacak bir şey olmadığında rozeti kaldırmak çağıranın işidir. Sıfırın altındaki bir sayı da `0` olarak çizilir: sunucudan yanlış gelen bir sayı uygulamayı çökertmek için sebep değildir.
+> Without a `count` the badge is a dot. With one it is a pill that grows with its number, and a circle around one digit. Above `maxCount` it reads that number and a plus, `99+` by default, and stops growing. Zero is drawn as `0`: taking a badge away when there is nothing to count is the caller's to do. A count below zero is drawn as `0` too: a number a server got wrong is no reason to bring an app down. A `compact` badge writes its count short instead, by the thousand, and a count past what an Int holds is given to the overload that takes a Long.
+`count` verilmeyen rozet bir noktadır. Verilen, sayısıyla büyüyen bir hap ve tek haneli bir sayının çevresinde bir dairedir. `maxCount`'un üstünde o sayıyı ve bir artıyı yazar, varsayılan olarak `99+`, ve büyümeyi bırakır. Sıfır `0` olarak çizilir: sayacak bir şey kalmadığında rozeti kaldırmak çağıranın işidir. Sıfırın altındaki bir sayı da `0` çizilir: bir sunucunun yanlış verdiği bir sayı bir uygulamayı çökertmek için bir neden değildir. `compact` bir rozet sayısını bunun yerine binlerle kısaltarak yazar; bir Int'in tuttuğunu aşan bir sayı Long alan aşırı yüklemeye verilir.
 
 > The number is set in the theme's caption type and grows with the font scale, and the pill with it. It is always at least as wide as it is tall.
 Sayı temanın caption stiliyle yazılır ve yazı ölçeğiyle birlikte büyür, hap da onunla. Hap her zaman en az yüksekliği kadar geniştir.
@@ -45,8 +45,26 @@ Bu çağrının kendi stili: çevresindeki her stili ezer, yoğunluk ona da uygu
 > what a screen reader says for the badge, or null to hide the badge from it.
 Ekran okuyucunun rozet için söylediği. Rozeti okuyucudan gizlemek için null.
 
+> whether the count is written short, by the thousand, as a card writes its figure: `884.4K` and `1.2M`, in the theme's language as `PantrixStrings.compact` writes it, `884,4 B` in Turkish. Below a thousand it is written whole, and `maxCount` does not cut it. A screen reader still hears `contentDescription`.
+Sayının bir kartın rakamı gibi binlerle kısaltılarak yazılıp yazılmadığı: `884.4K` ve `1.2M`, temanın dilinde `PantrixStrings.compact`'ın yazdığı gibi, Türkçede `884,4 B`. Binin altında tam yazılır ve `maxCount` onu kesmez. Ekran okuyucu yine `contentDescription`'ı duyar.
+
+> whether a ring grows out of a dot and fades, again and again: the mark of something live, as a stream that is being received. The ring takes no room. It is not drawn where the system asks for less motion, nor around a badge with a count.
+bir noktadan bir halkanın büyüyüp tekrar tekrar solup solmadığı: canlı bir şeyin işareti, alınmakta olan bir akış gibi. Halka yer kaplamaz. Sistem daha az hareket istediğinde ve sayılı bir rozetin çevresinde çizilmez.
+
 > the badge's automation key: it is `Badge_<tagKey>`, and is tagged only when given one.
 Rozetin otomasyon anahtarı: rozet `Badge_<tagKey>` etiketini taşır ve yalnızca anahtar verildiğinde etiketlenir.
+
+> A badge of a count that is a Long, as a log's entries or a page's views can pass what an Int holds: the same badge as `PantrixBadge` of an Int, which says what each part of it does. Given as the first argument, the count chooses this overload: `PantrixBadge(count = requests, compact = true)`.
+Long olan bir sayının rozeti; bir günlüğün kayıtları ya da bir sayfanın görüntülenmeleri bir Int'in tuttuğunu aşabilir: her parçasının ne yaptığını söyleyen, bir Int'in `PantrixBadge`'iyle aynı rozet. İlk argüman olarak verilen sayı bu aşırı yüklemeyi seçer: `PantrixBadge(count = requests, compact = true)`.
+
+> the largest number that is written out, unless the badge is `compact`. It has to be positive.
+Rozet `compact` değilse tam yazılan en büyük sayı. Pozitif olmalıdır.
+
+> this call's own style: over every enclosing one and under the density.
+Bu çağrının kendi stili: çevresindeki her stilin üstünde, yoğunluğun altında.
+
+> whether the count is written short, by the thousand, in the theme's language: `884.4K`.
+Sayının temanın dilinde binlerle kısaltılarak yazılıp yazılmadığı: `884.4K`.
 
 > Puts `badge` on `content`, with its middle on a corner of it, and takes no room for it.
 `badge`'i `content`'in üstüne, ortası bir köşesine gelecek şekilde koyar ve rozet için yer ayırmaz.

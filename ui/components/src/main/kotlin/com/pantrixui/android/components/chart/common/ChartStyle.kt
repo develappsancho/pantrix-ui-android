@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.foundation.theme.PantrixTheme
@@ -82,6 +83,10 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  *   otherwise.
  * @property nodeWidth How wide a node of a sankey is.
  * @property nodeGap Between two nodes of a column of a sankey.
+ * @property gridDash The dash the grid's lines are drawn in: none unless given, which draws them whole. A design whose
+ *   grid is a dotted guide behind the data gives one.
+ * @property areaAlpha How much of a series' colour a gradient fill has at its line, from nought to one, where it is
+ *   strongest: Pantrix's own share unless given.
  */
 @Immutable
 public class ChartStyle(
@@ -117,7 +122,9 @@ public class ChartStyle(
     public val markBandAlpha: Float = Float.NaN,
     public val patterns: Boolean? = null,
     public val nodeWidth: Dp = Dp.Unspecified,
-    public val nodeGap: Dp = Dp.Unspecified
+    public val nodeGap: Dp = Dp.Unspecified,
+    public val gridDash: DividerDash? = null,
+    public val areaAlpha: Float = Float.NaN
 ) : PantrixStyle<ChartStyle> {
     init {
         require(barBandShare.isNaN() || (barBandShare > 0f && barBandShare <= 1f)) {
@@ -125,6 +132,9 @@ public class ChartStyle(
         }
         require(markBandAlpha.isNaN() || markBandAlpha in 0f..1f) {
             "A band is drawn in nought to all of its colour: $markBandAlpha"
+        }
+        require(areaAlpha.isNaN() || areaAlpha in 0f..1f) {
+            "A fill is drawn in nought to all of its colour: $areaAlpha"
         }
     }
 
@@ -164,7 +174,9 @@ public class ChartStyle(
             markBandAlpha = if (other.markBandAlpha.isNaN()) markBandAlpha else other.markBandAlpha,
             patterns = other.patterns ?: patterns,
             nodeWidth = other.nodeWidth.takeOrElse { nodeWidth },
-            nodeGap = other.nodeGap.takeOrElse { nodeGap }
+            nodeGap = other.nodeGap.takeOrElse { nodeGap },
+            gridDash = other.gridDash ?: gridDash,
+            areaAlpha = if (other.areaAlpha.isNaN()) areaAlpha else other.areaAlpha
         )
     }
 
@@ -204,7 +216,9 @@ public class ChartStyle(
             markBandAlpha = markBandAlpha,
             patterns = patterns,
             nodeWidth = nodeWidth,
-            nodeGap = nodeGap.scaledForDensity(scale)
+            nodeGap = nodeGap.scaledForDensity(scale),
+            gridDash = gridDash,
+            areaAlpha = areaAlpha
         )
     }
 
@@ -242,7 +256,9 @@ public class ChartStyle(
         markBandAlpha,
         patterns,
         nodeWidth,
-        nodeGap
+        nodeGap,
+        gridDash,
+        areaAlpha
     )
 
     override fun equals(other: Any?): Boolean = this === other || (other is ChartStyle && all == other.all)
@@ -259,7 +275,7 @@ public class ChartStyle(
         "meterHeight=$meterHeight, trackerHeight=$trackerHeight, bubbleMinSize=$bubbleMinSize, " +
         "bubbleMaxSize=$bubbleMaxSize, navigatorHeight=$navigatorHeight, barBandShare=$barBandShare, " +
         "markLineWidth=$markLineWidth, markBandAlpha=$markBandAlpha, patterns=$patterns, nodeWidth=$nodeWidth, " +
-        "nodeGap=$nodeGap)"
+        "nodeGap=$nodeGap, gridDash=$gridDash, areaAlpha=$areaAlpha)"
 
     /** The chart's style key: `PantrixTheme.style(ChartStyle)`. */
     public companion object : PantrixStyleKey<ChartStyle>("chart") {

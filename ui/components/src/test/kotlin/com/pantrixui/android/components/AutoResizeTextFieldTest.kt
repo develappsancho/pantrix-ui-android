@@ -47,15 +47,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.TextUnit
@@ -77,6 +72,7 @@ import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.testing.TestScope
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.typography.LocalPantrixTypography
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeBy
@@ -515,14 +511,6 @@ class AutoResizeTextFieldTest {
                     Amount(state, outputTransformation = WithZerosAfter)
                     // One that styles what it shows, which only a text field lets it do: the text is fitted still.
                     Amount(rememberTextFieldState(SHORT), key = "styled", outputTransformation = WithStyledZerosAfter)
-                    PantrixAutoResizeTextField(
-                        value = SHORT,
-                        onValueChange = {},
-                        modifier = Modifier.width(BOX),
-                        textStyle = LARGE,
-                        visualTransformation = ShownWithZerosAfter,
-                        tagKey = "value"
-                    )
                     // A line break is shown as a space in a field of one line, and takes a space's room.
                     Amount(rememberTextFieldState(BROKEN), key = "broken")
                 }
@@ -530,7 +518,7 @@ class AutoResizeTextFieldTest {
         }
         assertEquals(SHORT, state.text.toString())
         assertTrue(field("broken").textLayout().multiParagraph.maxIntrinsicWidth <= ROOM_PX, "a text with a line break")
-        listOf("amount", "styled", "value").forEach { key ->
+        listOf("amount", "styled").forEach { key ->
             val layout = field(key).textLayout()
             assertEquals(SHORT + ZEROS_AFTER, layout.layoutInput.text.text)
             assertTrue(layout.multiParagraph.maxIntrinsicWidth <= ROOM_PX, "$key is laid out wider than its room")
@@ -542,15 +530,14 @@ class AutoResizeTextFieldTest {
     }
 
     /**
-     * The field follows what it is given, each by itself: another way to show the text, another state, another value
-     * and another way to show a value.
+     * The field follows what it is given, each by itself: another way to show the text, another state and another
+     * value.
      */
     @Test
     fun a_state_a_value_and_a_transformation_that_change_are_fitted() = runComposeUiTest {
         var state by mutableStateOf(TextFieldState(SHORT))
         var shown by mutableStateOf<OutputTransformation?>(null)
         var value by mutableStateOf(SHORT)
-        var shownValue by mutableStateOf(VisualTransformation.None)
         setContent {
             TestTheme {
                 OnThePage {
@@ -560,7 +547,6 @@ class AutoResizeTextFieldTest {
                         onValueChange = {},
                         modifier = Modifier.width(BOX),
                         textStyle = LARGE,
-                        visualTransformation = shownValue,
                         tagKey = "value"
                     )
                 }
@@ -579,12 +565,6 @@ class AutoResizeTextFieldTest {
         state = TextFieldState(LONG)
         waitForIdle()
         assertEquals(fitted, size("amount"))
-        shownValue = ShownWithZerosAfter
-        waitForIdle()
-        assertEquals(fitted, size("value"))
-        shownValue = VisualTransformation.None
-        waitForIdle()
-        assertEquals(LARGE.fontSize, size("value"))
         value = LONG
         waitForIdle()
         assertEquals(fitted, size("value"))
@@ -842,7 +822,6 @@ class AutoResizeTextFieldTest {
                         onValueChange = { held = it },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { searches++ }),
-                        visualTransformation = PasswordVisualTransformation(),
                         contentType = CARD,
                         contentDescription = "Card number",
                         tagKey = "value",
@@ -881,7 +860,6 @@ class AutoResizeTextFieldTest {
         field("form").performTextInput("345")
         waitForIdle()
         assertEquals("12", bound.value)
-        assertEquals(DOT.repeat(held.length), field("value").textLayout().layoutInput.text.text)
     }
 
     /** The field [key]. */
@@ -1168,7 +1146,7 @@ private fun SlotIcon() {
     PantrixIcon(
         imageVector = PantrixIcons.Search,
         contentDescription = null,
-        size = PantrixTheme.style(TextFieldStyle).iconSize
+        size = PantrixTheme.style(TextFieldStyle).iconSize.toDp()
     )
 }
 
@@ -1185,23 +1163,8 @@ private val NoSpaces = InputTransformation {
     if (' ' in typed) replace(0, length, typed.replace(" ", ""))
 }
 
-/** The character a password's transformation draws each character as. */
-private const val DOT = "\u2022"
-
 /** Zeros drawn after the text and never part of it, as an amount's decimals might be. */
 private val WithZerosAfter = OutputTransformation { append(ZEROS_AFTER) }
-
-/** The same zeros after a value. */
-private val ShownWithZerosAfter = VisualTransformation { text ->
-    TransformedText(AnnotatedString(text.text + ZEROS_AFTER), ZerosAfterMapping(text.length))
-}
-
-/** Where the caret goes in a text shown with zeros after it: nowhere past what is held. */
-private class ZerosAfterMapping(private val held: Int) : OffsetMapping {
-    override fun originalToTransformed(offset: Int): Int = offset
-
-    override fun transformedToOriginal(offset: Int): Int = offset.coerceAtMost(held)
-}
 
 /** The same zeros, in a colour of their own. */
 private val WithStyledZerosAfter = OutputTransformation {

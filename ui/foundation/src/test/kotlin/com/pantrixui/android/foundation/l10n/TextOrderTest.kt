@@ -98,7 +98,8 @@ class TextOrderTest {
         val orders = mutableListOf<Comparator<String>>()
         setContent {
             PantrixTheme(locale = locale) {
-                turn.toString()
+                // Read, so that a change of it composes this again.
+                check(turn >= 0)
                 orders += rememberTextOrder()
             }
         }

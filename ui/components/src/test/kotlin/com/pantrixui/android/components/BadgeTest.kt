@@ -45,6 +45,7 @@ import com.pantrixui.android.components.elements.badge.BadgeStyle
 import com.pantrixui.android.components.elements.badge.BadgeTone
 import com.pantrixui.android.components.elements.badge.PantrixBadge
 import com.pantrixui.android.components.elements.badge.badgeLabel
+import com.pantrixui.android.foundation.l10n.PantrixStrings
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.Dark
 import com.pantrixui.android.foundation.token.color.Light
@@ -81,7 +82,7 @@ class BadgeTest {
         assertEquals("99+", badgeLabel(count = 100, maxCount = 99))
         assertEquals("9+", badgeLabel(count = 10, maxCount = 9))
         assertEquals("9", badgeLabel(count = 9, maxCount = 9))
-        assertEquals("999+", badgeLabel(count = Int.MAX_VALUE, maxCount = 999))
+        assertEquals("999+", badgeLabel(count = Long.MAX_VALUE, maxCount = 999))
     }
 
     /** Nothing to count is still a count: taking the badge away is the caller's to do. */
@@ -95,7 +96,7 @@ class BadgeTest {
     @Test
     fun a_count_below_zero_is_written_as_zero() {
         assertEquals("0", badgeLabel(count = -1, maxCount = 99))
-        assertEquals("0", badgeLabel(count = Int.MIN_VALUE, maxCount = 1))
+        assertEquals("0", badgeLabel(count = Long.MIN_VALUE, maxCount = 1))
     }
 
     /** The most is written by the developer and not counted: a wrong one is a mistake to hear of at once. */
@@ -105,6 +106,49 @@ class BadgeTest {
         assertFailsWith<IllegalArgumentException> { badgeLabel(count = 3, maxCount = -1) }
         assertFailsWith<IllegalArgumentException> { badgeLabel(count = null, maxCount = 0) }
         assertEquals("1+", badgeLabel(count = 2, maxCount = 1))
+    }
+
+    /**
+     * A compact badge writes its count short by the thousand, as a card writes its figure, whole below a thousand and
+     * uncut by its most; in Turkish as Turkish writes a quantity short, and in Arabic in Arabic's digits.
+     */
+    @Test
+    fun a_compact_count_is_written_short_by_the_thousand_in_the_language() {
+        val english = PantrixStrings.English
+        assertEquals("884.4K", badgeLabel(count = 884_400, maxCount = 99, compact = true, strings = english))
+        assertEquals("999", badgeLabel(count = 999, maxCount = 9, compact = true, strings = english))
+        assertEquals("3.2B", badgeLabel(count = 3_200_000_000, maxCount = 99, compact = true, strings = english))
+        assertEquals("0", badgeLabel(count = -4, maxCount = 99, compact = true, strings = english))
+        assertNull(badgeLabel(count = null, maxCount = 99, compact = true, strings = english))
+        val turkish = PantrixStrings.Turkish
+        assertEquals("884,4\u00A0B", badgeLabel(count = 884_400, maxCount = 99, compact = true, strings = turkish))
+        val arabic = PantrixStrings.Arabic
+        val written = badgeLabel(count = 884_400, maxCount = 99, compact = true, strings = arabic)
+        assertEquals(arabic.compact(884_400), written)
+        assertTrue(written.orEmpty().none { it in '0'..'9' }, "Arabic's digits: $written")
+        assertEquals("\u0669\u0669+", badgeLabel(count = 120, maxCount = 99, strings = arabic))
+    }
+
+    /** A count as a Long draws the same badge as an Int, and one past an Int's range is written too. */
+    @Test
+    fun a_badge_of_a_long_count_and_a_compact_one_read_what_they_show() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Column {
+                    PantrixBadge(count = 884_400, contentDescription = UNREAD, compact = true, tagKey = "short")
+                    PantrixBadge(count = 3L, contentDescription = UNREAD, tagKey = "long")
+                    PantrixBadge(count = 3_200_000_000L, contentDescription = UNREAD, compact = true, tagKey = "huge")
+                    PantrixBadge(count = 120L, maxCount = 99, contentDescription = UNREAD, tagKey = "capped")
+                    PantrixBadge(count = null as Long?, contentDescription = UNREAD, tagKey = "dot")
+                }
+            }
+        }
+        onNodeWithTag("Badge_short").assertTextEquals("884.4K")
+        onNodeWithTag("Badge_long").assertTextEquals("3")
+        onNodeWithTag("Badge_huge").assertTextEquals("3.2B")
+        onNodeWithTag("Badge_capped").assertTextEquals("99+")
+        onNodeWithTag("Badge_dot").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
+        onNodeWithTag("Badge_short").assertContentDescriptionEquals(UNREAD)
     }
 
     /** A described badge has its number for its text, which is how a test reads what it shows. */

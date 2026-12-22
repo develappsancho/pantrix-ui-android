@@ -216,17 +216,127 @@ public fun PantrixTopBar(
     insets: PaddingValues = PaddingValues(),
     tagKey: String? = null
 ) {
-    val resolved = PantrixTheme.style(TopBarStyle, style)
     val paint = colors.orTheme()
+    val lines = titleLines(title, subtitle, titleStyle, subtitleStyle, paint)
+    TopBarFrame(
+        style = style,
+        paint = paint,
+        modifier = modifier,
+        navigationIcon = navigationIcon,
+        actions = actions,
+        scrolled = scrolled,
+        insets = insets,
+        tagKey = tagKey,
+        words = {
+            listOfNotNull(
+                ContrastPair("title on container", paint.title, paint.container, ContrastNeed.Text),
+                ContrastPair("subtitle on container", paint.subtitle, paint.container, ContrastNeed.Text)
+                    .takeIf { subtitle != null }
+            )
+        },
+        title = { resolved, place ->
+            Titles(
+                lines = lines,
+                centred = resolved.titleAlignment == TopBarTitleAlignment.Center,
+                modifier = place.comingInWith(state)
+            )
+        },
+        band = state?.let { collapsing ->
+            { resolved, tag, place ->
+                TitleBand(lines = lines, style = resolved, state = collapsing, tag = tag, modifier = place)
+            }
+        }
+    )
+}
+
+/**
+ * The bar with something of the app's own in its title's place: a logo where a screen's name would stand, a search
+ * that opens a command palette, a picker of the workspace. It stands where the title does, between the navigation
+ * icon and the actions, at the start or in the middle as its style has it, and is cut short where it is wider than
+ * the room between them; the bar keeps its height, its insets, its line and its colours.
+ *
+ * What [title] shows says itself to a screen reader: a logo its description, a search field its name. It is drawn in
+ * the bar's title colour where it gives none of its own. A bar with a title of its own has no collapsing band: a
+ * large title is words.
+ *
+ * ```
+ * PantrixTopBar(
+ *     title = { PantrixImage(painter = painterResource(R.drawable.logo), contentDescription = appName) },
+ *     actions = { Notifications() },
+ *     tagKey = "home"
+ * )
+ * ```
+ *
+ * @param title what stands in the title's place.
+ * @param modifier the bar's modifier.
+ * @param navigationIcon what stands before the title: a [PantrixBackButton], or a button that opens a drawer. Null
+ *   for none, and the title then starts at the bar's own inset.
+ * @param actions what stands after the title, in a row: icon buttons for what the screen can do, the most used
+ *   first.
+ * @param scrolled whether a line is drawn along the bar's bottom edge, to part it from what is under it.
+ * @param style this bar's own geometry. Only the fields it sets change.
+ * @param colors this bar's own colours, or null for the theme's.
+ * @param insets the room the bar keeps clear at its edges, the status bar's and a cutout's.
+ * @param tagKey the bar's automation key, the same in every language: the bar is tagged `TopBar_<tagKey>`.
+ */
+@Composable
+public fun PantrixTopBar(
+    title: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    navigationIcon: (@Composable () -> Unit)? = null,
+    actions: (@Composable RowScope.() -> Unit)? = null,
+    scrolled: Boolean = false,
+    style: TopBarStyle? = null,
+    colors: TopBarColors? = null,
+    insets: PaddingValues = PaddingValues(),
+    tagKey: String? = null
+) {
+    val paint = colors.orTheme()
+    TopBarFrame(
+        style = style,
+        paint = paint,
+        modifier = modifier,
+        navigationIcon = navigationIcon,
+        actions = actions,
+        scrolled = scrolled,
+        insets = insets,
+        tagKey = tagKey,
+        words = { emptyList() },
+        title = { _, place ->
+            Box(modifier = place.padding(vertical = TITLE_ROOM), propagateMinConstraints = false) {
+                ProvidePantrixContentColor(paint.title) { title() }
+            }
+        },
+        band = null
+    )
+}
+
+/**
+ * What both bars are: the fill, the line, the insets and the order a screen reader goes in, the navigation icon and
+ * the actions, and [title] between them, with [band] under them for a collapsing one. [words] are the pairs of colours
+ * the bar writes words in, which its contrast is checked on beside its buttons'.
+ */
+@Composable
+private fun TopBarFrame(
+    style: TopBarStyle?,
+    paint: TopBarPaint,
+    modifier: Modifier,
+    navigationIcon: (@Composable () -> Unit)?,
+    actions: (@Composable RowScope.() -> Unit)?,
+    scrolled: Boolean,
+    insets: PaddingValues,
+    tagKey: String?,
+    words: () -> List<ContrastPair>,
+    title: @Composable (resolved: TopBarStyle, place: Modifier) -> Unit,
+    band: (@Composable (resolved: TopBarStyle, tag: String?, place: Modifier) -> Unit)?
+) {
+    val resolved = PantrixTheme.style(TopBarStyle, style)
     val tag = rememberPantrixTestTag("TopBar", tagKey = tagKey)
     Box(
         modifier = modifier
             .pantrixTestTag(tag)
             .checkContrast("TopBar") {
-                listOfNotNull(
-                    ContrastPair("title on container", paint.title, paint.container, ContrastNeed.Text),
-                    ContrastPair("subtitle on container", paint.subtitle, paint.container, ContrastNeed.Text)
-                        .takeIf { subtitle != null },
+                words() + listOfNotNull(
                     ContrastPair("slots on container", paint.slots, paint.container, ContrastNeed.Mark)
                         .takeIf { navigationIcon != null || actions != null }
                 )
@@ -249,24 +359,15 @@ public fun PantrixTopBar(
                     // A back button here draws the icon this bar's own style says, where it has one.
                     CompositionLocalProvider(LocalTopBarCallStyle provides style) { navigationIcon?.invoke() }
                 }
-                val lines = titleLines(title, subtitle, titleStyle, subtitleStyle, paint)
-                Titles(
-                    lines = lines,
-                    centred = resolved.titleAlignment == TopBarTitleAlignment.Center,
-                    modifier = Modifier.layoutId(TopBarSlot.Title).comingInWith(state)
-                )
+                title(resolved, Modifier.layoutId(TopBarSlot.Title))
                 Row(modifier = Modifier.layoutId(TopBarSlot.Actions), verticalAlignment = Alignment.CenterVertically) {
                     actions?.invoke(this)
                 }
-                if (state != null) {
-                    TitleBand(
-                        lines = lines,
-                        style = resolved,
-                        state = state,
-                        tag = rememberPartTestTag(control = tag, controlKey = tagKey, part = "Title", key = "large"),
-                        modifier = Modifier.layoutId(TopBarSlot.Band)
-                    )
-                }
+                band?.invoke(
+                    resolved,
+                    rememberPartTestTag(control = tag, controlKey = tagKey, part = "Title", key = "large"),
+                    Modifier.layoutId(TopBarSlot.Band)
+                )
             }
         }
     }

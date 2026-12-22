@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.LayoutDirection
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
@@ -112,6 +113,12 @@ import com.pantrixui.android.foundation.token.color.PantrixColors
  * @param controlPosition where the ring stands: before the label, as a list of choices has it, or after it. After it,
  *   the ring is at the end of the width the row is given, `Modifier.fillMaxWidth()` lining it up with the others, or
  *   right after the label where the row is given none; the label wraps in what the ring leaves.
+ * @param labelStyle the type the label is set in: the theme's `label` unless given, as a name in the code's type for an
+ *   option that is code. The ring stands on its first line at any size. A colour in it is the label's while the radio
+ *   button is enabled; a disabled one writes it in the disabled colour.
+ * @param supportingTextStyle the type [supportingText] is set in: the theme's `footnote` unless given. A colour in it
+ *   is the help's while the radio button is enabled and not in error, as a warning's colour for an option that needs
+ *   something more; a disabled one writes it in the disabled colour, and one in error in the danger role's.
  * @param tagKey the radio button's automation key: the row is `RadioButton_<tagKey>`. A press is reported as a
  *   `RadioButton` event, and never by its label.
  */
@@ -170,6 +177,8 @@ public fun PantrixRadioButton(
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
     controlPosition: ControlPosition = ControlPosition.Start,
+    labelStyle: TextStyle = PantrixTheme.typography.label,
+    supportingTextStyle: TextStyle = PantrixTheme.typography.footnote,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("RadioButton", tagKey = tagKey)
@@ -187,7 +196,9 @@ public fun PantrixRadioButton(
         contentDescription = contentDescription,
         tag = tag,
         interactionSource = interactionSource,
-        controlPosition = controlPosition
+        labelStyle = labelStyle,
+        controlPosition = controlPosition,
+        supportingStyle = supportingTextStyle
     )
 }
 
@@ -543,6 +554,7 @@ private fun <T> RadioOptions(
                 contentDescription = null,
                 tag = rememberPartTestTag(groupTag, groupKey, "RadioButton", option.tagKey ?: index.toString()),
                 interactionSource = null,
+                labelStyle = PantrixTheme.typography.label,
                 controlPosition = controlPosition
             )
         }
@@ -572,7 +584,9 @@ private fun Radio(
     contentDescription: String?,
     tag: String?,
     interactionSource: MutableInteractionSource?,
-    controlPosition: ControlPosition
+    labelStyle: TextStyle,
+    controlPosition: ControlPosition,
+    supportingStyle: TextStyle = PantrixTheme.typography.footnote
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val theme = PantrixTheme.colors
@@ -611,6 +625,8 @@ private fun Radio(
         supportingText = supportingText,
         enabled = enabled,
         error = messageError,
+        labelStyle = labelStyle,
+        supportingStyle = supportingStyle,
         controlPosition = controlPosition
     ) {
         RadioRing(selected = selected, colors = ringColors, style = style, interactionSource = source)

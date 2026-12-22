@@ -144,6 +144,7 @@ enum class DemoComponent(
     Colors(title = "Renkler", category = DemoCategory.Foundations, english = "Colours"),
     Typography(title = "Tipografi", category = DemoCategory.Foundations, english = "Typography"),
     Spacing(title = "Boşluklar", category = DemoCategory.Foundations, english = "Spacing"),
+    IconSizes(title = "İkon boyutları", category = DemoCategory.Foundations, english = "Icon sizes"),
     Shapes(title = "Şekiller", category = DemoCategory.Foundations, english = "Shapes"),
     Elevation(title = "Yükselti", category = DemoCategory.Foundations, english = "Elevation"),
     Motion(title = "Hareket", category = DemoCategory.Foundations, english = "Motion"),

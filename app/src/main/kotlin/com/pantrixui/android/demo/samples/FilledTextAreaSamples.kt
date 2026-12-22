@@ -33,6 +33,7 @@ import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import kotlinx.coroutines.launch
 
@@ -303,7 +304,7 @@ internal fun FilledTextAreaRightToLeft() {
                 PantrixIcon(
                     imageVector = PantrixIcons.Person,
                     contentDescription = null,
-                    size = PantrixTheme.style(FilledTextFieldStyle).iconSize
+                    size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp()
                 )
             },
             showClearButton = true,

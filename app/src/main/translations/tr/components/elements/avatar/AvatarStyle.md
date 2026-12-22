@@ -9,8 +9,8 @@ Avatar, Material 3'ün bir liste satırının yanına koyduğu gibi, 40dp çapı
 > The two shares are fractions of the avatar and not sizes of their own, so an avatar given a size, a large one at the top of a profile or a small one in a comment, keeps its proportions without a second style.
 İki pay kendi başına birer boyut değil, avatarın kesirleridir. Bu yüzden boyut verilen bir avatar, bir profilin tepesindeki büyük bir avatar ya da bir yorumdaki küçük bir avatar, ikinci bir stil gerekmeden oranlarını korur.
 
-> None of the four follows the density: an avatar is a row's identity, and a denser row does not make it smaller.
-Dördünden hiçbiri yoğunluğu izlemez: avatar bir satırın kimliğidir ve daha sık bir satır onu küçültmez.
+> None of them follows the density: an avatar is a row's identity, and a denser row does not make it smaller.
+Hiçbiri yoğunluğa uymaz: avatar bir satırın kimliğidir ve daha sık bir satır onu küçültmez.
 
 > The avatar's width and height.
 Avatarın genişliği ve yüksekliği.
@@ -24,6 +24,12 @@ Baş harflerin yazıldığı yükseklik: avatarın kısa kenarının bir kesri.
 > The icon's width and height, as a fraction of the avatar's shorter side.
 İkonun genişliği ve yüksekliği: avatarın kısa kenarının bir kesri.
 
+> The width of the edge drawn around an avatar whose `AvatarColors.border` gives it a colour: a picture on a fill of its own, as a logo on the card's ground, stands inside it. 1dp unless given.
+`AvatarColors.border`'ın renk verdiği bir avatarın çevresine çizilen kenarın genişliği: kendi dolgusu olan bir resim, kartın zeminindeki bir logo gibi, onun içinde durur. Verilmedikçe 1dp.
+
+> The weight the initials are set in: the theme's `label` weight unless given, as a brand whose marks are heavier gives it.
+Baş harflerin yazıldığı kalınlık: verilmedikçe temanın `label` kalınlığı; işaretleri daha kalın olan bir markanın verdiği gibi.
+
 > What `PantrixAvatar` is painted with, for an avatar that does not take its tone's colours: a colour that is set is used, and one that is left out stays the tone's.
 Tonunun renklerini almayan bir avatar için `PantrixAvatar`'ın boyandığı renkler: verilen renk kullanılır, verilmeyen tonun renginde kalır.
 
@@ -35,3 +41,6 @@ Baş harflerin ya da ikonun altında duran ve bir resmin örttüğü dolgu. Tonu
 
 > The initials or the icon: the colour that reads on `container`. The `onColor` of the tone's role.
 Baş harfler ya da ikon: `container` üstünde okunan renk. Tonun rolünün `onColor` rengi.
+
+> The edge around the avatar, over its picture, `AvatarStyle.borderWidth` wide: none unless given.
+Avatarın çevresindeki, resminin üstündeki kenar, `AvatarStyle.borderWidth` genişliğinde: verilmedikçe yok.

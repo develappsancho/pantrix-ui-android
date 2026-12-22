@@ -29,7 +29,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -63,6 +68,7 @@ import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithCol
 import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import kotlin.math.roundToInt
 
 /**
@@ -121,11 +127,14 @@ internal fun <T> HeaderRow(
 /**
  * A column's name, and the arrow of the order where the rows are in this column's: it points up where the smallest
  * comes first. A column that sorts is a button, which says how the rows are ordered by it now, and among how many
- * columns where there are several.
+ * columns where there are several. The name and the arrow of a column the rows are in the order of are written in
+ * the sorting header's colour and type.
  *
  * In a table the arrow stands after the name, and before it in a column that ends at its end, so that the name stays
- * over the values. Its place is kept while there is no arrow in it: a name does not move when its column is sorted.
- * Under a pointer and with the focus it shows faintly which way a press would order the rows.
+ * over the values, unless the style places it after the name in every column. Its place is kept while there is no
+ * arrow in it: a name does not move when its column is sorted. Under a pointer and with the focus it shows faintly
+ * which way a press would order the rows; where the style marks every column that sorts, a mark of both ways stands
+ * in its place.
  *
  * Over the list a name stands over no value and the strip is short of room: the arrow is there only while the
  * records are in the column's order, always after the name, and no place is kept for one that is not there.
@@ -152,13 +161,14 @@ internal fun HeaderLabel(
 ) {
     val tone = column.tone?.of(PantrixTheme.colors)
     val band = tone?.container ?: Color.Unspecified
-    val ink = tone?.onContainer ?: look.paint.headerInk
     val place = sort.indexOfFirst { it.columnKey == column.key }
     val sorted = sort.getOrNull(place)
+    val ink = tone?.onContainer ?: if (sorted != null) look.paint.sortedHeaderInk else look.paint.headerInk
+    val type = if (sorted != null) look.sortedHeaderType else look.headerType
     val among = place.takeIf { sorted != null && sort.size > 1 }
     val source = remember { MutableInteractionSource() }
     val sorts = onSort != null && column.sorts
-    val arrow = arrowOf(column, sorted, fitted)
+    val arrow = arrowOf(column, sorted, fitted, look.style.sortArrowPlace)
     Row(
         modifier = modifier
             .thenIf(band.isSpecified) { background(band) }
@@ -181,14 +191,14 @@ internal fun HeaderLabel(
             PantrixText(
                 text = column.header,
                 modifier = name,
-                style = look.headerType,
+                style = type,
                 color = ink,
                 textAlign = align,
                 maxLines = 1
             )
         } else {
             Column(modifier = name, horizontalAlignment = column.alignment) {
-                PantrixText(text = column.header, style = look.headerType, color = ink, textAlign = align, maxLines = 1)
+                PantrixText(text = column.header, style = type, color = ink, textAlign = align, maxLines = 1)
                 PantrixText(
                     text = subtitle,
                     style = PantrixTheme.typography.caption,
@@ -207,7 +217,7 @@ private enum class ArrowPlace {
     /** The header has no arrow, and keeps no place for one. */
     None,
 
-    /** Before the name: in a table's column that ends at its end. */
+    /** Before the name: in a table's column that ends at its end, where the style keeps the arrow inside. */
     Before,
 
     /** After the name. */
@@ -216,17 +226,18 @@ private enum class ArrowPlace {
 
 /**
  * Where the arrow of [column] stands. In a table, where the header is [fitted] to its column, every column that
- * sorts has one, shown or not: after the name, and before it where the column ends at its end. Over the list only a
- * column the records are [sorted] by has one, after its name.
+ * sorts has one, shown or not: after the name, and before it where the column ends at its end unless the style's
+ * [place] is after the name. Over the list only a column the records are [sorted] by has one, after its name.
  */
 private fun arrowOf(
     column: DataTableColumn<*>,
     sorted: DataTableSort?,
-    fitted: Boolean
+    fitted: Boolean,
+    place: DataTableSortArrowPlace?
 ): ArrowPlace = when {
     !column.sorts -> ArrowPlace.None
     !fitted -> if (sorted == null) ArrowPlace.None else ArrowPlace.After
-    column.alignment == Alignment.End -> ArrowPlace.Before
+    column.alignment == Alignment.End && place != DataTableSortArrowPlace.AfterName -> ArrowPlace.Before
     else -> ArrowPlace.After
 }
 
@@ -279,8 +290,9 @@ private fun Modifier.sortsAtAPress(
 
 /**
  * The arrow of a column's order, and after it the column's place in the order where several columns make it: it
- * points up where the smallest comes first and down where the largest does, whichever way the row is read. It is a
- * picture of what the header says in words, and is passed over by a screen reader.
+ * points up where the smallest comes first and down where the largest does, whichever way the row is read. Where the
+ * rows are not in the column's order and the style marks every column that sorts, a mark of both ways stands in its
+ * place. It is a picture of what the header says in words, and is passed over by a screen reader.
  */
 @Composable
 private fun SortArrow(
@@ -303,17 +315,27 @@ private fun SortArrow(
         hovered || focused -> HINT
         else -> 0f
     }
+    val bothWays = sorted == null && look.style.sortMark == DataTableSortMark.Always
     Row(verticalAlignment = Alignment.CenterVertically) {
-        // The arrow is one that points along the row and turns with the row's direction: drawn as a row read from
-        // the left has it, a quarter turn stands it up the same way everywhere.
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        if (bothWays) {
             PantrixIcon(
-                imageVector = PantrixIcons.ArrowForward,
+                imageVector = BothWays,
                 contentDescription = null,
-                modifier = Modifier.rotate(turn),
-                size = look.style.sortIconSize,
-                tint = ink.copy(alpha = ink.alpha * strength)
+                size = look.style.sortIconSize.toDp(),
+                tint = ink
             )
+        } else {
+            // The arrow is one that points along the row and turns with the row's direction: drawn as a row read
+            // from the left has it, a quarter turn stands it up the same way everywhere.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                PantrixIcon(
+                    imageVector = PantrixIcons.ArrowForward,
+                    contentDescription = null,
+                    modifier = Modifier.rotate(turn),
+                    size = look.style.sortIconSize.toDp(),
+                    tint = ink.copy(alpha = ink.alpha * strength)
+                )
+            }
         }
         if (among != null) {
             PantrixText(
@@ -456,3 +478,37 @@ private const val HINT = 0.4f
 
 /** What stands the arrow up: a quarter turn one way points it down, and the other way up. */
 private const val QUARTER_TURN = 90f
+
+/** The grid the mark of both ways is drawn on, and its stroke: the library's icons'. */
+private const val MARK_GRID = 24f
+private const val MARK_STROKE = 2f
+
+/**
+ * The mark of a column that sorts while the rows are not in its order: a chevron up over a chevron down, drawn as the
+ * library's icons are, on a 24-unit grid in a stroke 2 units wide and round at its ends. Each straight line is drawn
+ * on its own, so that where two meet their round ends make a round corner: Skia draws the join of a vector's stroke
+ * mitred whatever it is asked for (see `PantrixIcons`). Up and down read the same in every language: it never mirrors.
+ */
+@Suppress("MagicNumber") // An icon's points on its grid are its drawing.
+private val BothWays: ImageVector = ImageVector.Builder(
+    name = "DataTableSortBothWays",
+    defaultWidth = MARK_GRID.dp,
+    defaultHeight = MARK_GRID.dp,
+    viewportWidth = MARK_GRID,
+    viewportHeight = MARK_GRID
+).addPath(
+    pathData = PathBuilder().apply {
+        moveTo(7f, 9f)
+        lineTo(12f, 4f)
+        moveTo(12f, 4f)
+        lineTo(17f, 9f)
+        moveTo(7f, 15f)
+        lineTo(12f, 20f)
+        moveTo(12f, 20f)
+        lineTo(17f, 15f)
+    }.nodes,
+    stroke = SolidColor(Color.Black),
+    strokeLineWidth = MARK_STROKE,
+    strokeLineCap = StrokeCap.Round,
+    strokeLineJoin = StrokeJoin.Round
+).build()

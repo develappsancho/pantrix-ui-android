@@ -56,6 +56,7 @@ import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixColors
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeBy
 import org.junit.runner.RunWith
@@ -158,7 +159,7 @@ class FilledTextAreaTest {
         val box = field("note").getUnclippedBoundsInRoot()
         val icon = onNodeWithTag("Icon_lead", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val clear = onNodeWithTag("FilledTextAreaClear_note").getUnclippedBoundsInRoot()
-        assertEquals(box.top + (ANDROID.height - ANDROID.iconSize) / 2, icon.top, "the icon's top")
+        assertEquals(box.top + (ANDROID.height - ANDROID.iconSize.onOwnScale) / 2, icon.top, "the icon's top")
         val firstLineMiddle = box.top + ANDROID.height / 2
         assertEquals(firstLineMiddle, (clear.top + clear.bottom) / 2, "the clear button's middle")
     }
@@ -474,7 +475,7 @@ private fun SlotIcon(key: String) {
     PantrixIcon(
         imageVector = PantrixIcons.Search,
         contentDescription = null,
-        size = PantrixTheme.style(FilledTextFieldStyle).iconSize,
+        size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp(),
         tagKey = key
     )
 }

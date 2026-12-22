@@ -105,6 +105,9 @@ The rows of a menu given a `tagKey` are named inside it for automation: the test
 > "Belgenin biçimi"
 "The document's format"
 
+> "3 biçim"
+"3 formats"
+
 > "CSV"
 "CSV"
 
@@ -321,6 +324,27 @@ The rows of a menu given a `tagKey` are named inside it for automation: the test
 > "Orta"
 "Centre"
 
+> "Üye"
+"Member"
+
+> "Üye: $role"
+"Member: $role"
+
+> "‹ Geri"
+"‹ Back"
+
+> "Yönetici"
+"Admin"
+
+> "İzleyici"
+"Viewer"
+
+> "Rolü değiştir ›"
+"Change role ›"
+
+> "Üyelikten çıkar"
+"Remove from the workspace"
+
 > // Kartın penceresi örnek kadar uzundur: dar bir pencerede açılan sheet'e yer kalsın diye örnek uzun tutulur.
 // The card's window is as tall as the example: the example is kept tall so that a sheet opened in a narrow window has room.
 
@@ -353,6 +377,9 @@ A title, and a number at the row's end
 
 > `title` menünün en üstünde, satırlardan önce, ne seçildiğini söyleyen soluk bir satırdır; dar bir pencerede menü bir sheet olduğunda sheet'in başlığıdır, ekran okuyucu da menüyü bu adla duyurur. `trailingText` satırın sonunda kısa bir metindir: burada her biçimde kaç belgenin olduğu, kod yazısıyla (`trailingTextStyle`). Kısayoldan farklı olarak sheet'te de yazılır.
 `title` is a quiet line at the top of the menu, before its rows, that says what is chosen; in a narrow window, where the menu is a sheet, it is the sheet's title, and a screen reader announces the menu by it. `trailingText` is a short text at the row's end: here how many documents there are of each format, in the code's type (`trailingTextStyle`). Unlike a shortcut, it is written in the sheet too.
+
+> `titleTrailing` başlığın satırının sonuna uygulamanın kendi parçasını koyar, başlığın yazısında ve renginde: burada kaç biçim olduğu. Sheet'te de başlığın sonundadır ve ekran okuyucu onu başlıktan sonra okur.
+`titleTrailing` puts a piece of the app's own at the end of the title's line, in the title's type and colour: here, how many formats there are. In the sheet it stands at the end of the title too, and a screen reader reads it after the title.
 
 > Yön ve hiza
 Side and alignment
@@ -441,6 +468,12 @@ The same menu by the window's width: pick "Narrow" in the card's window selector
 > Menü açılırken seçilir: açıkken pencere değişse de sheet sheet, panel panel kalır; sonraki açılış yeni pencereye göredir. Varsayılan budur; `presentation = OverlayPresentation.Adaptive` yalnızca görünsün diye yazılı.
 The menu is chosen as it opens: while it is open the sheet stays a sheet and the panel a panel, even if the window changes; the next opening goes by the new window. This is the default; `presentation = OverlayPresentation.Adaptive` is written only so that it shows.
 
+> Menüde kalan bir satır
+A row that keeps the menu open
+
+> Menüyü kapatmayan bir satır (`PantrixMenuItem(closes = false)`): "Rolü değiştir" menünün yerinde rolleri açar, bir geri satırıyla. Rol seçilince menü kapanır.
+A row that does not close the menu (`PantrixMenuItem(closes = false)`): "Change role" opens the roles in the menu's place, with a way back. Choosing a role closes the menu.
+
 > Bir öğenin eylemlerini o öğenin yanında açılan bir panelde listeler: bir "daha fazla" düğmesinin açtığı liste, bir satırın eylemleri. Scrim yoktur, sayfa çevresinde görünmeye devam eder; panel çapasının (`anchor`) yanında durur ve içerik kaydıkça onunla birlikte yer değiştirir.
 A list of actions for one element, in a panel that opens beside it: what a "more" button opens, or the actions of a row. There is no scrim, and the page stays in view around it; the panel sits beside its anchor (`anchor`) and follows it as the content moves.
 
@@ -479,6 +512,9 @@ The menu does not close itself. Choosing a row, a press outside, the back gestur
 
 > **Seçili satır.** Her biri tek bir şey seçen satırlar arasında, bir dil ya da bir sıra, geçerli olan `selected`'dır: sonunda etiketin renginde bir işaret durur ve TalkBack'e seçili olduğu söylenir.
 **Chosen row.** Among rows that each choose one thing, a language or an order, the one in effect is `selected`: a check stands at its end, in the label's colour, and TalkBack is told it is selected.
+
+> **Başlık.** `title` satırların üstünde soluk bir satırdır, dar pencerede sheet'in başlığı. `titleTrailing` o satırın sonuna başlığın yazısında ve renginde bir parça koyar: bir sayı.
+**Title.** `title` is a quiet line over the rows, and the sheet's title in a narrow window. `titleTrailing` puts a piece at that line's end, in the title's type and colour: a count.
 
 > **Dar pencerede sheet.** `presentation` varsayılanı `OverlayPresentation.Adaptive`: dar (`Compact`) bir pencerede menü alttan bir sheet'tir, daha geniş pencerede çapanın yanında bir panel. Sheet'te satırlar sheet kadar geniş ve dokunma hedefi kadar yüksektir, başlık yoktur, aşağı sürüklemek kapatır; kısayollar yazılmaz. `Popover` ve `Sheet` her pencerede birini seçer. Menü açılırken seçilir, kapanana kadar değişmez.
 **A sheet in a narrow window.** `presentation`'s default is `OverlayPresentation.Adaptive`: in a narrow (`Compact`) window the menu is a sheet from the bottom, in a wider one a panel beside the anchor. In the sheet the rows are as wide as the sheet and as tall as the touch target, there is no title, and a drag down closes it; the shortcuts are not written. `Popover` and `Sheet` choose one of the two in every window. It is chosen as the menu opens, and does not change until it closes.

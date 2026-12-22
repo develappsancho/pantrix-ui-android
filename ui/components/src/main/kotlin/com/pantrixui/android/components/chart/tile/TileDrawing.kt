@@ -56,7 +56,9 @@ internal fun DrawScope.drawTiles(
     }
     drawWordsOf(geometry, look, writing)
     cutAt(geometry.window) {
-        geometry.rules.forEach { if (it.over) drawRule(it, look.paint.crosshair, look) }
+        geometry.rules.forEach { rule ->
+            if (rule.over) drawRule(rule, if (rule.axis) look.paint.axis else look.paint.crosshair, look)
+        }
         geometry.of(pointed)?.let { drawRing(it, radius, look) }
     }
 }
@@ -77,7 +79,7 @@ private fun DrawScope.drawUnder(
     geometry.ribbons.forEach { drawRibbon(it, pointed, shown) }
     geometry.rules.forEach { if (!it.over) drawRule(it, look.paint.grid, look) }
     geometry.blanks.forEach { drawRoundRect(blank, it.topLeft, it.size, CornerRadius(radius)) }
-    geometry.marks.forEach { drawMark(it, shown) }
+    geometry.marks.forEach { drawMark(it, shown, radius) }
 }
 
 /** A line of the chart, as wide as the grid's lines and on whole pixels: none where those have no width. */
@@ -123,7 +125,8 @@ private fun DrawScope.drawTileFill(
     color: Color
 ) {
     val rect = tile.drawn
-    if (tile.outline.isNotEmpty()) {
+    // A shape of its own, or corners of its own: a standing bar is square where it stands, and under its mark.
+    if (tile.outline.isNotEmpty() || tile.foot != null || !tile.round) {
         drawPath(tile.shapeOf(radius), color)
     } else if (tile.share >= 1f) {
         drawRoundRect(color, rect.topLeft, rect.size, CornerRadius(radius))
@@ -173,8 +176,8 @@ private fun DrawScope.drawRing(
 }
 
 /**
- * What is written in [tile]: its lines under each other, in the rectangle's middle or at its top where lines
- * start, a pad in from its sides. Where the rectangle is cut with a texture, each line stands on a patch of its
+ * What is written in [tile]: its lines under each other, in the middle of what is drawn of it or at its top where
+ * lines start, a pad in from its sides. Where the rectangle is cut with a texture, each line stands on a patch of its
  * colour inside [patch], its shape.
  */
 private fun DrawScope.drawLines(
@@ -188,16 +191,18 @@ private fun DrawScope.drawLines(
     if (laid.isEmpty()) return
     val pad = TILE_PAD.toPx()
     val tall = laid.sumOf { it.size.height }
-    var y = if (centred) tile.rect.center.y - tall / 2f else tile.rect.top + pad
+    // In what is drawn of the rectangle: a bar that stands in its row has its words on it, and not on the row.
+    val box = tile.drawn
+    var y = if (centred) box.center.y - tall / 2f else box.top + pad
     val fill = tile.color.compositeOver(look.paint.ground)
     val ink = inkOn(fill)
     laid.forEach { line ->
         val start = if (layoutDirection == LayoutDirection.Rtl) {
-            tile.rect.right - pad - line.size.width
+            box.right - pad - line.size.width
         } else {
-            tile.rect.left + pad
+            box.left + pad
         }
-        val x = if (centred) tile.rect.center.x - line.size.width / 2f else start
+        val x = if (centred) box.center.x - line.size.width / 2f else start
         val at = Offset(x.roundToInt().toFloat(), y.roundToInt().toFloat())
         if (patch == null) drawWords(line, ink, at) else drawOnPatch(line, at, ink, fill, patch)
         y += line.size.height

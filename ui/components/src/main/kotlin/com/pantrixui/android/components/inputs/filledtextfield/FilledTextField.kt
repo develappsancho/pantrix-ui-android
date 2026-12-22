@@ -33,7 +33,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.lerp
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -76,6 +75,7 @@ import com.pantrixui.android.foundation.diagnostics.ContrastNeed
 import com.pantrixui.android.foundation.diagnostics.ContrastPair
 import com.pantrixui.android.foundation.diagnostics.checkContrast
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 import kotlin.math.roundToInt
 
@@ -110,7 +110,8 @@ import kotlin.math.roundToInt
  * @param error whether the text is wrong: the box is outlined in the danger role's colour, the supporting text and
  *   the caret turn to it, and a screen reader is told.
  * @param leadingIcon what stands before the label and the text, in the secondary text colour. A slot does not size
- *   what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize)` is the style's size.
+ *   what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp())` is the style's
+ *   size.
  * @param trailingIcon what stands after the text, and after the clear button.
  * @param showClearButton shows a button that empties the field, while the field can be typed into and is not empty.
  *   It leaves the caret in the field, and is no stop for Tab.
@@ -285,10 +286,10 @@ public fun PantrixFilledTextField(
  * What comes back may differ from what was asked for, which is how this overload filters: a change the callback does
  * not take is not shown.
  *
- * It speaks the vocabulary of the text field underneath: [singleLine], [minLines] and [maxLines] for its lines,
- * [keyboardActions] for the keyboard's action key, and [visualTransformation] for how the text is shown, a password's
- * dots among them. That text field does not tell how far its text is scrolled, so a box of several lines has no bar
- * here.
+ * It speaks the vocabulary of the text field underneath: [singleLine], [minLines] and [maxLines] for its lines, and
+ * [keyboardActions] for the keyboard's action key. It draws the text as it is: how the text is shown is the
+ * `TextFieldState` overload's `outputTransformation`, and a password is `PantrixSecureTextField`'s. That text field
+ * does not tell how far its text is scrolled, so a box of several lines has no bar here.
  *
  * @param value the text the field shows.
  * @param onValueChange asked for each change the user makes, with the whole new text, and by the clear button with
@@ -315,8 +316,6 @@ public fun PantrixFilledTextField(
  * @param maxLines the most lines the box grows to before its text scrolls, in a field of several.
  * @param keyboardOptions the keyboard's type, its capitals, its corrections and its action key.
  * @param keyboardActions what the keyboard's action key does, for the action [keyboardOptions] names.
- * @param visualTransformation how the text is shown, without changing it: `PasswordVisualTransformation()` draws a
- *   dot for each character.
  * @param contentType what the field holds, for Android's autofill to fill it in.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
  * @param colors this call's own colours, in place of the theme's roles: the ones it sets are used, and the rest stay
@@ -347,7 +346,6 @@ public fun PantrixFilledTextField(
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
     contentType: ContentType? = null,
     style: FilledTextFieldStyle? = null,
     colors: FilledTextFieldColors? = null,
@@ -389,7 +387,6 @@ public fun PantrixFilledTextField(
             maxLines = maxLines,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
-            visualTransformation = visualTransformation,
             contentType = contentType,
             maxLength = maxLength
         ),
@@ -628,7 +625,7 @@ private fun FilledBox(
     val shape = style.shape.forLines(look.singleLine).toShape()
     // A disabled filled field has no fill: its icons, like its text, stand on whatever the field is put on.
     val tint = if (look.enabled) look.colors.icon else PantrixTheme.colors.textDisabled
-    val slot = style.iconSize + style.iconPadding * 2
+    val slot = style.iconSize.toDp() + style.iconPadding * 2
     val clears = parts.showClearButton && look.editable && frame.length > 0
     val button = frame.button
     val trailing: (@Composable () -> Unit)? = if (clears || button != null || parts.trailingIcon != null) {
@@ -636,10 +633,10 @@ private fun FilledBox(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (clears) {
                     IconSlot(slot, tint) {
-                        ClearButton(component, style.iconSize, style.iconPadding, tint, tagKey, frame.onClear)
+                        ClearButton(component, style.iconSize.toDp(), style.iconPadding, tint, tagKey, frame.onClear)
                     }
                 }
-                if (button != null) IconSlot(slot, tint) { button(style.iconSize, style.iconPadding, tint) }
+                if (button != null) IconSlot(slot, tint) { button(style.iconSize.toDp(), style.iconPadding, tint) }
                 parts.trailingIcon?.let { icon -> IconSlot(slot, tint, icon) }
             }
         }

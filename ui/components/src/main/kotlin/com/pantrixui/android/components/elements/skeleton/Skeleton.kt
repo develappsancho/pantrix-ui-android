@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -39,8 +42,10 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * PantrixSkeletonText(lines = 3, colors = SkeletonColors(base = brand.container))
  * ```
  *
- * @property base The block's own colour, and all of it under reduced motion. The theme's `disabledContent`.
- * @property highlight The lighter band that moves across the block. The theme's `divider`.
+ * @property base The block's own colour, and all of it under reduced motion. The nearest [ProvideSkeletonColors]'s, or
+ *   the theme's `disabledContent`.
+ * @property highlight The lighter band that moves across the block. The nearest [ProvideSkeletonColors]'s, or the
+ *   theme's `divider`.
  */
 @Immutable
 public data class SkeletonColors(
@@ -48,15 +53,49 @@ public data class SkeletonColors(
     public val highlight: Color = Color.Unspecified
 )
 
-/** These colours with the theme's roles where one is not set: what a skeleton is drawn in. */
+/**
+ * The colours every skeleton takes where it is given none of its own: those of the nearest [ProvideSkeletonColors],
+ * and outside one none, which leaves the theme's roles.
+ */
+public val LocalSkeletonColors: ProvidableCompositionLocal<SkeletonColors> =
+    staticCompositionLocalOf { SkeletonColors() }
+
+/**
+ * Gives every skeleton in [content] that sets no colours of its own [colors], the ones a component draws for itself
+ * while it loads among them: a brand whose placeholders are lighter than the theme's disabled colour gives its own
+ * once, around its screens, where it would otherwise give them to every call.
+ *
+ * ```
+ * ProvideSkeletonColors(SkeletonColors(base = brand.placeholder, highlight = brand.placeholderShine)) {
+ *     content()
+ * }
+ * ```
+ *
+ * @param colors the colours, the ones it sets over those around; what it leaves out stays as it was.
+ * @param content what takes them.
+ */
+@Composable
+public fun ProvideSkeletonColors(colors: SkeletonColors, content: @Composable () -> Unit) {
+    val around = LocalSkeletonColors.current
+    val merged = SkeletonColors(
+        base = colors.base.takeOrElse { around.base },
+        highlight = colors.highlight.takeOrElse { around.highlight }
+    )
+    CompositionLocalProvider(LocalSkeletonColors provides merged, content = content)
+}
+
+/**
+ * These colours with those around and then the theme's roles where one is not set: what a skeleton is drawn in.
+ */
 @Composable
 @ReadOnlyComposable
 internal fun SkeletonColors?.orTheme(): SkeletonColors {
     val theme = PantrixTheme.colors
     val own = this ?: SkeletonColors()
+    val around = LocalSkeletonColors.current
     return SkeletonColors(
-        base = own.base.takeOrElse { theme.disabledContent },
-        highlight = own.highlight.takeOrElse { theme.divider }
+        base = own.base.takeOrElse { around.base.takeOrElse { theme.disabledContent } },
+        highlight = own.highlight.takeOrElse { around.highlight.takeOrElse { theme.divider } }
     )
 }
 

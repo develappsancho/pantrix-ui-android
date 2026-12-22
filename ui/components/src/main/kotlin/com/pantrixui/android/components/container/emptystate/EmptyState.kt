@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.annotations.PantrixComponent
@@ -26,14 +28,18 @@ import com.pantrixui.android.foundation.diagnostics.checkContrast
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
+import com.pantrixui.android.foundation.token.style.toShape
+import com.pantrixui.android.foundation.token.typography.TypeRole
+import com.pantrixui.android.foundation.token.typography.get
 
 /**
  * What a place shows while it has nothing to show: a list before its first item, a search that found nothing, a pane
  * that waits for a document. It says what the place is for and what to do there, and gives the way to do it.
  *
- * - **Its parts.** An [icon] in a circle of the theme's neutral fill, a [title], a [description] under it in the
- *   callout's type, and an [action] under them all: the app's own button, which it tags and whose press it hears.
- *   Only the title is needed.
+ * - **Its parts.** An [icon] on the theme's neutral fill, in a circle unless the style gives a tile, a [title] in the
+ *   title's type, a [description] under it in the callout's, unless the style gives other roles or weights, and an
+ *   [action] under them all: the app's own button, which it tags and whose press it hears. Only the title is needed.
  * - **Its place.** It fills the width it is given, and stands in the middle of it: the title and the description run
  *   no wider than the style's `maxTextWidth`, centred. Its height is what it holds: a screen centres it in a taller
  *   room by the box it puts it in.
@@ -54,7 +60,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * @param title what the place has none of, or what it waits for: `Nothing opened yet`.
  * @param modifier the empty state's modifier. It fills the width it is given.
  * @param description what to do there, in a line or two, or null for the title alone.
- * @param icon what the place holds when it is not empty, drawn in a circle over the title, or null for none.
+ * @param icon what the place holds when it is not empty, drawn over the title in a circle, or in the shape the
+ *   style's `iconShape` gives, or null for none.
  * @param action what is done about it, under the words: the app's own button, `PantrixButton`, which is tagged by the
  *   app. Null for none.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets
@@ -130,10 +137,15 @@ public fun PantrixEmptyState(
             Box(
                 modifier = Modifier
                     .size(resolved.iconContainerSize)
-                    .background(paint.iconContainer, CircleShape),
+                    .background(paint.iconContainer, resolved.iconShape.toShape()),
                 contentAlignment = Alignment.Center
             ) {
-                PantrixIcon(imageVector = icon, contentDescription = null, size = resolved.iconSize, tint = paint.icon)
+                PantrixIcon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    size = resolved.iconSize.toDp(),
+                    tint = paint.icon
+                )
             }
         }
         Words(title, description, paint, resolved, Modifier.padding(top = if (icon != null) resolved.iconGap else 0.dp))
@@ -157,19 +169,27 @@ private fun Words(
     ) {
         PantrixText(
             text = title,
-            style = PantrixTheme.typography.title,
+            style = typeOf(style.titleRole ?: TypeRole.Title, style.titleWeight),
             color = paint.title,
             textAlign = TextAlign.Center
         )
         if (description != null) {
             PantrixText(
                 text = description,
-                style = PantrixTheme.typography.callout,
+                style = typeOf(style.descriptionRole ?: TypeRole.Callout, style.descriptionWeight),
                 color = paint.description,
                 textAlign = TextAlign.Center
             )
         }
     }
+}
+
+/** The type of [role], in [weight] where one is given. */
+@Composable
+@ReadOnlyComposable
+private fun typeOf(role: TypeRole, weight: FontWeight?): TextStyle {
+    val type = PantrixTheme.typography[role]
+    return if (weight == null) type else type.copy(fontWeight = weight)
 }
 
 /** What the empty state is called in its tags and its findings. */

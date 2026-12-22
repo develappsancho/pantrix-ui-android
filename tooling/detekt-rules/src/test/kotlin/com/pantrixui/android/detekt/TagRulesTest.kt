@@ -35,6 +35,7 @@ class TagRulesTest {
         val finding = rule.lint("fun f() { PantrixButton(text = strings.save, onClick = {}) }").single()
         assertTrue("PantrixButton is given no tagKey" in finding.message)
         assertEquals(1, rule.lint("fun f() { PantrixTextArea(state = comment) }").size)
+        assertEquals(1, rule.lint("fun f() { PantrixChoiceChip(name, selected = on, onSelect = { pick(name) }) }").size)
         assertEquals(1, rule.lint("fun f() { PantrixButton(onClick = {}) { PantrixText(text, Modifier.testTag(\"x\")) } }").size)
         val tagged =
             """

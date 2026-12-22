@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.VisualTransformation
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.elements.form.FormField
@@ -70,13 +69,19 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   colours and says so.
  * @param readOnly whether the text can only be read: it can still be focused, selected, copied and scrolled.
  * @param label what the field is for, written above the box: the field's name for a screen reader.
+ * @param optional whether the field may stay empty: the theme's word for it, `Optional`, stands at the end of the
+ *   [label], and a screen reader hears it after the label's words.
+ * @param required whether the field has to be filled: the theme's word for it, `Required`, stands at the end of the
+ *   [label] in the place of the word for one that may stay empty, and a screen reader hears it after the label's words.
+ *   It says so and checks nothing: a form's rule holds the field to it.
  * @param placeholder shown in the box while it is empty. It is no label: it goes as soon as the user types.
  * @param supportingText help under the box, in a smaller type. With [error] it is the message that says what to put
  *   right, which a screen reader announces as the error.
  * @param error whether the text is wrong: the border, the label, the supporting text and the caret turn to the danger
  *   role, and a screen reader is told. A text past a soft [maxLength] is drawn in error as well.
  * @param leadingIcon what stands before the text, at its first line, in the secondary text colour. A slot does not
- *   size what is put in it: `PantrixIcon(size = PantrixTheme.style(TextFieldStyle).iconSize)` is the style's size.
+ *   size what is put in it: `PantrixIcon(size = PantrixTheme.style(TextFieldStyle).iconSize.toDp())` is the style's
+ *   size.
  * @param trailingIcon what stands after the text at its first line, and after the clear button.
  * @param showClearButton shows a button at the first line that empties the field, while the field can be typed into
  *   and is not empty. It leaves the caret in the field. It is no stop for Tab, and a screen reader still reaches it as
@@ -197,6 +202,8 @@ public fun PantrixTextArea(
     colors: TextFieldColors? = null,
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
+    optional: Boolean = false,
+    required: Boolean = false,
     tagKey: String? = null
 ) {
     requireAreaLimits(minLines, maxLines, maxLength)
@@ -211,6 +218,8 @@ public fun PantrixTextArea(
         error = error || past,
         parts = FieldParts(
             label = label,
+            optional = optional,
+            required = required,
             placeholder = placeholder,
             supportingText = supportingText,
             leadingIcon = leadingIcon,
@@ -255,6 +264,11 @@ public fun PantrixTextArea(
  *   colours and says so.
  * @param readOnly whether the text can only be read: it can still be focused, selected and copied.
  * @param label what the field is for, written above the box: the field's name for a screen reader.
+ * @param optional whether the field may stay empty: the theme's word for it, `Optional`, stands at the end of the
+ *   [label], and a screen reader hears it after the label's words.
+ * @param required whether the field has to be filled: the theme's word for it, `Required`, stands at the end of the
+ *   [label] in the place of the word for one that may stay empty, and a screen reader hears it after the label's words.
+ *   It says so and checks nothing: a form's rule holds the field to it.
  * @param placeholder shown in the box while it is empty.
  * @param supportingText help under the box. With [error] it is the message that says what to put right, which a
  *   screen reader announces as the error.
@@ -309,6 +323,8 @@ public fun PantrixTextArea(
     colors: TextFieldColors? = null,
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
+    optional: Boolean = false,
+    required: Boolean = false,
     tagKey: String? = null
 ) {
     requireAreaLimits(minLines, maxLines, maxLength)
@@ -324,6 +340,8 @@ public fun PantrixTextArea(
     )
     val parts = FieldParts(
         label = label,
+        optional = optional,
+        required = required,
         placeholder = placeholder,
         supportingText = supportingText,
         leadingIcon = leadingIcon,
@@ -349,7 +367,6 @@ public fun PantrixTextArea(
             maxLines = maxLines,
             keyboardOptions = keyboardOptions.forAnArea(),
             keyboardActions = KeyboardActions.Default,
-            visualTransformation = VisualTransformation.None,
             contentType = null,
             maxLength = maxLength.takeIf { overLimit == TextLimit.Block }
         ),
@@ -382,6 +399,11 @@ public fun PantrixTextArea(
  * @param enabled whether the field can be typed into.
  * @param readOnly whether the text can only be read.
  * @param label what the field is for, written above the box: the field's name for a screen reader.
+ * @param optional whether the field may stay empty: the theme's word for it, `Optional`, stands at the end of the
+ *   [label], and a screen reader hears it after the label's words.
+ * @param required whether the field has to be filled: the theme's word for it, `Required`, stands at the end of the
+ *   [label] in the place of the word for one that may stay empty, and a screen reader hears it after the label's words.
+ *   It says so and checks nothing: a form's rule holds the field to it.
  * @param placeholder shown in the box while it is empty.
  * @param supportingText help under the box, while the field has no error to show there.
  * @param leadingIcon what stands before the text, at its first line.
@@ -430,7 +452,9 @@ public fun PantrixTextArea(
     style: TextFieldStyle? = null,
     colors: TextFieldColors? = null,
     contentDescription: String? = null,
-    interactionSource: MutableInteractionSource? = null
+    interactionSource: MutableInteractionSource? = null,
+    optional: Boolean = false,
+    required: Boolean = false
 ) {
     requireAreaLimits(minLines, maxLines, maxLength)
     val limited = rememberLimited(inputTransformation, maxLength.takeIf { overLimit == TextLimit.Block })
@@ -457,6 +481,8 @@ public fun PantrixTextArea(
         error = field.error != null || past,
         parts = FieldParts(
             label = label,
+            optional = optional,
+            required = required,
             placeholder = placeholder,
             supportingText = field.error ?: supportingText,
             leadingIcon = leadingIcon,

@@ -1,4 +1,5 @@
-# Diff View: every example's card and its code, and a change of a long text brought into view by its button.
+# Diff View: every example's card and its code, a change of a long text brought into view by its button, and a
+# finding's action under its line.
 appId: ${APP_ID}
 tags:
   - page
@@ -45,6 +46,24 @@ tags:
     env:
       VIEW: "SegmentButton_view_diffviewownlines"
       CODE: "CodeBlock_copy_diffviewownlines"
+- runFlow:
+    file: ../../subflows/example_gutter.yaml
+    env:
+      VIEW: "SegmentButton_view_diffviewmarks"
+      CODE: "CodeBlock_copy_diffviewmarks"
+# The finding under the line the change put in: its action, a button of its own, says what it did under the card. The
+# line is the sixth of the comparison in either layout, and its mark is of the text after.
+- runFlow:
+    file: ../../subflows/show_gutter.yaml
+    env:
+      ID: "DiffView_marks\\.NoteAction_5_after_1"
+- tapOn:
+    id: "DiffView_marks\\.NoteAction_5_after_1"
+- scrollUntilVisible:
+    element:
+      id: "Text_log_diffviewmarks"
+      text: ".*(Issue opened|Sorun açıldı).*"
+    direction: DOWN
 - runFlow:
     file: ../../subflows/example_gutter.yaml
     env:

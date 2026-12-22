@@ -19,7 +19,13 @@ public enum class NavigationIndicator {
      * No shape: the destination's icon and its label are in the brand's colour alone. A style that asks for it gets
      * it; Android's own bar and rail mark the destination with a pill.
      */
-    None
+    None,
+
+    /**
+     * No shape behind the icon, as with [None], and a short line under the current destination's label in the same
+     * colour, as a design that marks its tabs with a bar under them does: a bar's alone, which a rail draws as [None].
+     */
+    Underline
 }
 
 /**

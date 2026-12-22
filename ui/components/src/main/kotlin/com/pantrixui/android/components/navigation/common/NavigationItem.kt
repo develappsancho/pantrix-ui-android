@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.pantrixui.android.components.elements.badge.BadgeColors
 import com.pantrixui.android.components.elements.badge.BadgeTone
+import com.pantrixui.android.components.elements.badge.DEFAULT_MAX_COUNT
 
 /**
  * A badge on a destination of a navigation bar or a navigation rail: a count, or a dot where there is nothing to
@@ -19,28 +20,63 @@ import com.pantrixui.android.components.elements.badge.BadgeTone
  *
  * @property contentDescription What TalkBack says of the badge, after the destination's label, or null to say
  *   nothing.
- * @property count The number to show, or null for a dot. It is capped as a badge's is: `99+`.
+ * @property count The number to show, or null for a dot. Above [maxCount] it reads that number and a plus, as a
+ *   badge's does: `99+` unless told. A Long, as a queue's jobs can pass what an Int holds; the constructor that takes
+ *   an Int makes the same badge. A count below zero is drawn as `0`.
  * @property tone The colour role the badge is filled from.
  * @property colors The badge's own colours, in place of its tone's: the ones it sets, with the tone's for the rest.
+ * @property maxCount The largest number that is written out, as a `PantrixBadge`'s: a destination whose count runs
+ *   into the hundreds, as a queue's jobs, raises it to `999` and reads `186` where `99+` would hide how many. It has to
+ *   be positive, and a [compact] badge has none. A bar's destination is narrow: a count of three digits is as wide as
+ *   its icon.
+ * @property compact Whether the count is written short, by the thousand, as a card writes its figure: `884.4K` and
+ *   `1.2M`, in the theme's language as `PantrixStrings.compact` writes it, `884,4 B` in Turkish. Below a thousand it
+ *   is written whole, and [maxCount] does not cut it. TalkBack still hears [contentDescription].
  */
 @Immutable
 public class NavigationBadge(
     public val contentDescription: String?,
-    public val count: Int? = null,
+    public val count: Long? = null,
     public val tone: BadgeTone = BadgeTone.Danger,
-    public val colors: BadgeColors? = null
+    public val colors: BadgeColors? = null,
+    public val maxCount: Int = DEFAULT_MAX_COUNT,
+    public val compact: Boolean = false
 ) {
+    init {
+        require(maxCount > 0) { "maxCount must be positive, was $maxCount" }
+    }
+
+    /**
+     * The badge of a count that is an Int, as most are: the same badge as the one of that count as a Long.
+     *
+     * @param contentDescription what a screen reader says of the badge, as [NavigationBadge.contentDescription].
+     * @param count the number to show, or null for a dot, as [NavigationBadge.count].
+     * @param tone the colour role the badge is filled from.
+     * @param colors the badge's own colours, in place of its tone's.
+     * @param maxCount the largest number that is written out, as [NavigationBadge.maxCount].
+     * @param compact whether the count is written short, by the thousand, as [NavigationBadge.compact].
+     */
+    public constructor(
+        contentDescription: String?,
+        count: Int?,
+        tone: BadgeTone = BadgeTone.Danger,
+        colors: BadgeColors? = null,
+        maxCount: Int = DEFAULT_MAX_COUNT,
+        compact: Boolean = false
+    ) : this(contentDescription, count?.toLong(), tone, colors, maxCount, compact)
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         return other is NavigationBadge &&
             contentDescription == other.contentDescription && count == other.count && tone == other.tone &&
-            colors == other.colors
+            colors == other.colors && maxCount == other.maxCount && compact == other.compact
     }
 
-    override fun hashCode(): Int = arrayOf(contentDescription, count, tone, colors).contentHashCode()
+    override fun hashCode(): Int =
+        arrayOf(contentDescription, count, tone, colors, maxCount, compact).contentHashCode()
 
-    override fun toString(): String =
-        "NavigationBadge(contentDescription=$contentDescription, count=$count, tone=$tone, colors=$colors)"
+    override fun toString(): String = "NavigationBadge(contentDescription=$contentDescription, count=$count, " +
+        "tone=$tone, colors=$colors, maxCount=$maxCount, compact=$compact)"
 }
 
 /**

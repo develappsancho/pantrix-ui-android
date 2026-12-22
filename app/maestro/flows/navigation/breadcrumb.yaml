@@ -59,5 +59,10 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_breadcrumbslashes"
+      CODE: "CodeBlock_copy_breadcrumbslashes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_breadcrumbowncolors"
       CODE: "CodeBlock_copy_breadcrumbowncolors"

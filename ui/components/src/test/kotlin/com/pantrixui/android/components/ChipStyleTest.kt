@@ -1,14 +1,19 @@
 package com.pantrixui.android.components
 
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.chip.ChipStyle
+import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.foundation.a11y.PantrixPlatform
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.pantrixStyles
+import com.pantrixui.android.foundation.token.typography.TypeRole
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -30,7 +35,8 @@ class ChipStyleTest {
      */
     @Test
     fun a_chip_is_material_s() {
-        assertEquals(ChipStyle(ShapeRole.Medium, 32.dp, 16.dp, 8.dp, iconSize = 20.dp, 1.dp), ChipStyle.preset)
+        val material = ChipStyle(ShapeRole.Medium, 32.dp, 16.dp, 8.dp, iconSize = IconSizeRole.Large, 1.dp)
+        assertEquals(material, ChipStyle.preset)
     }
 
     /** An icon stands nearer the edge than text does: the rule the two paddings are there for. */
@@ -39,7 +45,7 @@ class ChipStyleTest {
         val preset = ChipStyle.preset
         assertTrue(preset.iconPadding < preset.horizontalPadding, "the icon's padding")
         // The remove button is the cross with this room on both of its sides: a pointer's 24dp at the least.
-        assertTrue(preset.iconSize + preset.iconPadding * 2 >= POINTER_TARGET, "the remove button")
+        assertTrue(preset.iconSize.onOwnScale + preset.iconPadding * 2 >= POINTER_TARGET, "the remove button")
         assertTrue(preset.height >= POINTER_TARGET, "the chip's height")
     }
 
@@ -52,7 +58,7 @@ class ChipStyleTest {
     fun the_ring_around_the_cross_fits_in_the_chip_in_high_contrast_too() {
         val preset = ChipStyle.preset
         val ring = PantrixPlatform.of(highContrast = true).focusRingWidth
-        val around = preset.iconSize + ring * RING_AND_GAP * 2
+        val around = preset.iconSize.onOwnScale + ring * RING_AND_GAP * 2
         assertTrue(around <= preset.height, "the ring around the cross is $around across")
     }
 
@@ -62,8 +68,14 @@ class ChipStyleTest {
         assertEquals(BASE.with(height = 40.dp), BASE.merge(ChipStyle(height = 40.dp)))
         assertEquals(BASE.with(horizontalPadding = 20.dp), BASE.merge(ChipStyle(horizontalPadding = 20.dp)))
         assertEquals(BASE.with(iconPadding = 10.dp), BASE.merge(ChipStyle(iconPadding = 10.dp)))
-        assertEquals(BASE.with(iconSize = 24.dp), BASE.merge(ChipStyle(iconSize = 24.dp)))
+        assertEquals(
+            BASE.with(iconSize = IconSizeSpec.Fixed(24.dp)),
+            BASE.merge(ChipStyle(iconSize = IconSizeSpec.Fixed(24.dp)))
+        )
         assertEquals(BASE.with(borderWidth = 2.dp), BASE.merge(ChipStyle(borderWidth = 2.dp)))
+        assertEquals(TypeRole.Footnote, BASE.merge(ChipStyle(labelRole = TypeRole.Footnote)).labelRole)
+        assertEquals(FontWeight.Bold, BASE.merge(ChipStyle(labelWeight = FontWeight.Bold)).labelWeight)
+        assertEquals(TypeRole.Caption, BASE.merge(ChipStyle(countRole = TypeRole.Caption)).countRole)
         assertEquals(BASE, BASE.merge(ChipStyle()))
         assertSame(BASE, BASE.merge(null))
     }
@@ -74,7 +86,13 @@ class ChipStyleTest {
         assertEquals(ShapeSpec.Unspecified, unset.shape)
         assertEquals(
             List(DIMENSIONS) { Dp.Unspecified },
-            listOf(unset.height, unset.horizontalPadding, unset.iconPadding, unset.iconSize, unset.borderWidth)
+            listOf(
+                unset.height,
+                unset.horizontalPadding,
+                unset.iconPadding,
+                unset.iconSize.onOwnScale,
+                unset.borderWidth
+            )
         )
     }
 
@@ -83,7 +101,14 @@ class ChipStyleTest {
     fun density_scales_the_height_and_the_paddings_and_leaves_the_icon_the_edge_and_the_shape() {
         assertSame(BASE, BASE.scaled(1f))
         assertEquals(
-            ChipStyle(ShapeRole.Medium, height = 48.dp, 24.dp, iconPadding = 12.dp, iconSize = 20.dp, 1.dp),
+            ChipStyle(
+                ShapeRole.Medium,
+                height = 48.dp,
+                24.dp,
+                iconPadding = 12.dp,
+                iconSize = IconSizeRole.Large,
+                1.dp
+            ),
             BASE.scaled(1.5f)
         )
         PantrixDensity.entries.forEach { density ->
@@ -100,25 +125,40 @@ class ChipStyleTest {
         assertEquals(ShapeSpec.Unspecified, partial.shape)
         assertEquals(
             List(DIMENSIONS - 1) { Dp.Unspecified },
-            listOf(partial.horizontalPadding, partial.iconPadding, partial.iconSize, partial.borderWidth)
+            listOf(
+                partial.horizontalPadding,
+                partial.iconPadding,
+                partial.iconSize.onOwnScale,
+                partial.borderWidth
+            )
         )
     }
 
     @Test
     fun styles_with_the_same_values_are_equal_and_name_their_fields() {
-        val same = ChipStyle(ShapeRole.Medium, 32.dp, 16.dp, 8.dp, 20.dp, 1.dp)
+        val same = ChipStyle(ShapeRole.Medium, 32.dp, 16.dp, 8.dp, IconSizeRole.Large, 1.dp)
         assertEquals(BASE, same)
         assertEquals(BASE.hashCode(), same.hashCode())
         assertNotEquals(BASE, BASE.with(shape = ShapeRole.Full))
         assertNotEquals(BASE, BASE.with(height = 28.dp))
         assertNotEquals(BASE, BASE.with(horizontalPadding = 12.dp))
         assertNotEquals(BASE, BASE.with(iconPadding = 6.dp))
-        assertNotEquals(BASE, BASE.with(iconSize = 16.dp))
+        assertNotEquals(BASE, BASE.with(iconSize = IconSizeSpec.Fixed(16.dp)))
         assertNotEquals(BASE, BASE.with(borderWidth = 2.dp))
+        listOf(
+            ChipStyle(labelRole = TypeRole.Footnote),
+            ChipStyle(labelWeight = FontWeight.Bold),
+            ChipStyle(countRole = TypeRole.Caption),
+            ChipStyle(reservesTouchTarget = false)
+        ).forEach { change ->
+            assertNotEquals(BASE, BASE.merge(change), "after $change")
+            assertNotEquals(BASE.hashCode(), BASE.merge(change).hashCode(), "the hash after $change")
+        }
         assertNotEquals<Any>(BASE, 32.dp)
         assertEquals(
             "ChipStyle(shape=Medium, height=${32.dp}, horizontalPadding=${16.dp}, iconPadding=${8.dp}, " +
-                "iconSize=${20.dp}, borderWidth=${1.dp})",
+                "iconSize=${IconSizeRole.Large}, borderWidth=${1.dp}, labelRole=null, " +
+                "labelWeight=null, countRole=null, reservesTouchTarget=null, borderDash=null)",
             BASE.toString()
         )
     }
@@ -136,7 +176,14 @@ class ChipStyleTest {
             )
         )
         assertEquals(
-            ChipStyle(ShapeRole.Full, 36.dp, 14.dp, iconPadding = 10.dp, iconSize = 20.dp, borderWidth = 2.dp),
+            ChipStyle(
+                ShapeRole.Full,
+                36.dp,
+                14.dp,
+                iconPadding = 10.dp,
+                iconSize = IconSizeSpec.Fixed(20.dp),
+                borderWidth = 2.dp
+            ),
             ChipStyle.brandOverride(brand)
         )
         // One token is enough: the other fields stay unset, and the preset keeps them.
@@ -158,6 +205,20 @@ class ChipStyleTest {
             ChipStyle.resolve(brand, styles, PantrixDensity.Spacious)
         )
     }
+
+    /**
+     * A dashed edge is a style's choice like any other field: none in the preset, set by a call, kept where an
+     * enclosing style leaves it out, and left as it is by the density, as a divider's dashes are.
+     */
+    @Test
+    fun a_dashed_edge_is_set_merged_and_left_by_the_density() {
+        val dash = DividerDash(dash = 3.dp)
+        assertNull(ChipStyle.preset.borderDash)
+        assertEquals(dash, ChipStyle().merge(ChipStyle(borderDash = dash)).borderDash)
+        assertEquals(dash, ChipStyle(borderDash = dash).merge(ChipStyle(height = 28.dp)).borderDash)
+        assertEquals(dash, ChipStyle(borderDash = dash).scaled(1.5f).borderDash)
+        assertNotEquals(ChipStyle(), ChipStyle(borderDash = dash))
+    }
 }
 
 /** [this] with the fields given, and its own for the rest. */
@@ -166,7 +227,7 @@ private fun ChipStyle.with(
     height: Dp = this.height,
     horizontalPadding: Dp = this.horizontalPadding,
     iconPadding: Dp = this.iconPadding,
-    iconSize: Dp = this.iconSize,
+    iconSize: IconSizeSpec = this.iconSize,
     borderWidth: Dp = this.borderWidth
 ): ChipStyle = ChipStyle(shape, height, horizontalPadding, iconPadding, iconSize, borderWidth)
 
@@ -176,7 +237,7 @@ private val BASE = ChipStyle(
     height = 32.dp,
     horizontalPadding = 16.dp,
     iconPadding = 8.dp,
-    iconSize = 20.dp,
+    iconSize = IconSizeRole.Large,
     borderWidth = 1.dp
 )
 

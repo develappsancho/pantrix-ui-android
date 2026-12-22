@@ -52,6 +52,7 @@ import com.pantrixui.android.foundation.diagnostics.checkContrast
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 
 /**
  * A hierarchy of many rows that scrolls in a room of its own: a document's values, a project's files, an outline of
@@ -370,7 +371,18 @@ private fun LazyTree(
     SideEffect { state.shows(shape) }
     val walk = remember { TreeWalk() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val look = TreeLook(resolved, paint, tag, tagKey, guides, rtl, language, trailing, rowAction)
+    val look = TreeLook(
+        resolved,
+        paint,
+        tag,
+        tagKey,
+        guides,
+        rtl,
+        language,
+        trailing,
+        rowAction,
+        resolved.iconSize.toDp()
+    )
     val list = state.listState
     val tree = TreeScene(shape, look, TreeChoice(selection, selected, checks), loading, walk, acts, closed) {
         stopInView(shape, walk, selected, list)

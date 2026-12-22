@@ -39,6 +39,7 @@ import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -205,7 +206,7 @@ internal fun SecureTextFieldButtonsAndIcon() {
             PantrixIcon(
                 imageVector = if (longEnough) PantrixIcons.Success else PantrixIcons.Warning,
                 contentDescription = if (longEnough) "Yeterince uzun" else "Henüz kısa",
-                size = PantrixTheme.style(TextFieldStyle).iconSize
+                size = PantrixTheme.style(TextFieldStyle).iconSize.toDp()
             )
         },
         showClearButton = true,

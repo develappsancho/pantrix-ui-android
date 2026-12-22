@@ -27,6 +27,21 @@ The pill slides under the segment that is selected, and that segment's label is 
 > "Görünüm"
 "View"
 
+> "2xx"
+"2xx"
+
+> "4xx"
+"4xx"
+
+> "5xx"
+"5xx"
+
+> "Tümü"
+"All"
+
+> "Durum kodları"
+"Status codes"
+
 > "Bu sayfa işinize yaradı mı?"
 "Was this page helpful?"
 
@@ -108,6 +123,15 @@ Icons and a segment that cannot be selected
 > `contentDescription` grubun adıdır: TalkBack segmentlerden önce "Görünüm" der, hangi seçimin yapıldığını.
 `contentDescription` is the group's name: before the segments TalkBack says "View", what the choice is of.
 
+> Sayılar ve renkli noktalar
+Counts and coloured dots
+
+> `SegmentOption`'ın iki yuvası etiketin iki yanına uygulamanın kendi parçasını koyar: `leading` önüne, ikonun yerine ve bir ikondan büyük olmadan; `trailing` arkasına. İkisine de segmentin durumundaki etiket rengi ve yazısı verilir: buradaki sayılar seçili segmentte ana renkte, ötekilerde sessiz renktedir. Bir yuva kendi rengini seçebilir: her durum grubunun noktası kendi rengindedir.
+`SegmentOption`'s two slots put a piece of the app's own on either side of the label: `leading` before it, in place of the icon and no larger than one; `trailing` after it. Both are given the label's colour of the segment's state and its type: the counts here are in the primary colour on the chosen segment and quiet on the others. A slot may choose its own colour: each status group's dot is in its own.
+
+> Segmentin adı yine etiketidir; ekran okuyucu sayıyı ondan sonra okur: "4xx, 30". Seçenekler `remember` içinde kurulur: iki seçenek yuvaları aynı lambdaysa eşittir.
+The segment is still named by its label; a screen reader reads the count after it: "4xx, 30". The options are built in a `remember`: two options are equal when their slots are the same lambdas.
+
 > Hiçbiri seçili değilken
 With none selected
 
@@ -164,6 +188,9 @@ It is for two to five options of a word or two. For more options, or longer ones
 
 > **İkonlar.** `SegmentOption(icon = …)` etiketin önüne, etiketin renginde bir ikon koyar; ekran okuyucu onu atlar.
 **Icons.** `SegmentOption(icon = …)` puts an icon before the label, in the label's colour; a screen reader passes over it.
+
+> **Yuvalar.** `leading` ikonun yerine, `trailing` etiketin arkasına uygulamanın kendi parçasını koyar: bir sayı, renkli bir nokta. İkisi de etiketin rengini ve yazısını alır; segmentin adı yine etiketidir.
+**Slots.** `leading` puts a piece of the app's own in place of the icon, and `trailing` after the label: a count, a coloured dot. Both take the label's colour and type; the segment is still named by its label.
 
 > **Seçilemeyen segment.** `SegmentOption(enabled = false)` tek bir segmenti kapatır: basılmaz ve ok tuşları onu atlar. Kontrolün `enabled = false`'u hepsini kapatır; hap yerinde kalır ve seçim okunmaya devam eder.
 **A segment that cannot be selected.** `SegmentOption(enabled = false)` disables a single segment: a press on it does nothing and the arrow keys skip it. The control's `enabled = false` disables them all; the pill stays where it is and the selection can still be read.

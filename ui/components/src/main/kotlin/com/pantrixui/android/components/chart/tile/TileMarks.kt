@@ -1,29 +1,43 @@
 package com.pantrixui.android.components.chart.tile
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.common.ChartLook
 import com.pantrixui.android.components.chart.common.ChartWriting
 import com.pantrixui.android.components.chart.common.drawOnPlate
 import com.pantrixui.android.components.chart.export.drawWords
+import com.pantrixui.android.components.elements.divider.DividerDash
 import kotlin.math.roundToInt
 
 /**
  * A shape of a chart of rectangles that stands for no value of its own and is not pointed at: the bar of a Gantt
- * chart's group, which sums its tasks up.
+ * chart's group, which sums its tasks up, and what a funnel's stage lost against the one before it.
  *
  * @property outline Its corners, one after another around it.
  * @property color What it is filled with.
+ * @property border The colour of the line around it, a hairline wide, or `Color.Unspecified` for none.
+ * @property dash How that line is broken into dashes, or null for a solid line.
+ * @property foot The side a rectangle of a mark stands on, where it is rounded at its other end as a bar is: a funnel's
+ *   loss over a standing bar. Null for a mark drawn with the corners it is given.
  */
 @Immutable
 internal class TileMark(
     val outline: List<Offset>,
-    val color: Color
+    val color: Color,
+    val border: Color = Color.Unspecified,
+    val dash: DividerDash? = null,
+    val foot: TileFoot? = null
 )
 
 /**
@@ -38,20 +52,59 @@ internal class TileArrow(
     val head: Float
 )
 
-/** [mark], filled in its colour, as much of it as [shown] says: it comes in with the rectangles. */
+/**
+ * [mark], filled in its colour, as much of it as [shown] says: it comes in with the rectangles. A rectangle that stands
+ * on a [TileMark.foot] is rounded at its other end by [radius].
+ */
 internal fun DrawScope.drawMark(
     mark: TileMark,
-    shown: Float
+    shown: Float,
+    radius: Float = 0f
 ) {
     if (mark.outline.isEmpty()) return
-    val path = Path().apply {
-        mark.outline.forEachIndexed { place, corner ->
-            if (place == 0) moveTo(corner.x, corner.y) else lineTo(corner.x, corner.y)
-        }
-        close()
+    val rounded = mark.foot?.takeIf { mark.outline.size == RECTANGLE_CORNERS }?.let { foot ->
+        roundedAwayFrom(boundsOf(mark.outline), foot, CornerRadius(radius))
     }
-    drawPath(path, mark.color.copy(alpha = mark.color.alpha * shown.coerceIn(0f, 1f)))
+    val path = Path().apply {
+        if (rounded != null) {
+            addRoundRect(rounded)
+        } else {
+            mark.outline.forEachIndexed { place, corner ->
+                if (place == 0) moveTo(corner.x, corner.y) else lineTo(corner.x, corner.y)
+            }
+            close()
+        }
+    }
+    val seen = shown.coerceIn(0f, 1f)
+    drawPath(path, mark.color.copy(alpha = mark.color.alpha * seen))
+    if (mark.border.isSpecified && mark.border.alpha > 0f) {
+        val width = MARK_EDGE.toPx()
+        val dashes = mark.dash?.let { PathEffect.dashPathEffect(floatArrayOf(it.dash.toPx(), it.gap.toPx())) }
+        // Inside the shape: an edge half outside it would stand over what is next to it.
+        val inside = Path().apply {
+            val inset = width / 2f
+            val box = boundsOf(mark.outline).deflate(inset)
+            val foot = mark.foot
+            val corner = CornerRadius((radius - inset).coerceAtLeast(0f))
+            if (foot == null) addRect(box) else addRoundRect(roundedAwayFrom(box, foot, corner))
+        }
+        drawPath(
+            path = if (mark.outline.size == RECTANGLE_CORNERS) inside else path,
+            color = mark.border.copy(alpha = mark.border.alpha * seen),
+            style = Stroke(width = width, pathEffect = dashes)
+        )
+    }
 }
+
+/** The rectangle around [corners]. */
+private fun boundsOf(corners: List<Offset>): Rect =
+    Rect(corners.minOf { it.x }, corners.minOf { it.y }, corners.maxOf { it.x }, corners.maxOf { it.y })
+
+/** How wide the line around a mark is: a hairline, as a dashed chip's edge. */
+private val MARK_EDGE = 1.dp
+
+/** How many corners a mark that is a rectangle has. */
+private const val RECTANGLE_CORNERS = 4
 
 /**
  * [arrow] in [color]: a line as wide as the chart's grid lines, a pixel at the least, along its points to the foot
@@ -132,11 +185,17 @@ internal fun DrawScope.drawWordsOf(
 ) {
     geometry.words.forEach { words ->
         val at = Offset(words.x.roundToInt().toFloat(), words.y.roundToInt().toFloat())
-        val laid = writing.layout(words.text)
-        if (geometry.plated) {
-            drawOnPlate(laid, at, look.paint.label, look.paint.tooltipContainer)
+        val weight = words.weight
+        val laid = if (weight == null) {
+            writing.layout(words.text)
         } else {
-            drawWords(laid, look.paint.label, at)
+            writing.layout(words.text, weight, smaller = false)
+        }
+        val ink = words.color.takeOrElse { look.paint.label }
+        if (geometry.plated) {
+            drawOnPlate(laid, at, ink, look.paint.tooltipContainer)
+        } else {
+            drawWords(laid, ink, at)
         }
     }
 }

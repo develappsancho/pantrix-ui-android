@@ -1,17 +1,16 @@
 [versions]
 agp = "9.5.3"
 android-compileSdk = "37"
-# Compose 1.13 is built against Android 37.1, and has a library or an app that uses it compile against it too.
-android-compileSdkMinor = "1"
+# Compose 1.13 is built against Android 37.2, and has a library or an app that uses it compile against it too.
+android-compileSdkMinor = "2"
 # Google's Compose works from API 23 and navigationevent from API 24 (docs/JETPACK_COMPOSE_LIBRARY.md, 3).
 android-minSdk = "24"
 #noinspection OldTargetApi
 android-targetSdk = "36"
-kotlin = "2.4.21"
-# Google's Compose: 1.13.0 (owner, 2026-11-25), a release ahead of the 1.12.1 Pantrix UI's Compose Multiplatform library
-# builds on.
-composeBom = "2026.11.01"
-androidx-activity = "1.13.0"
+kotlin = "2.5.0"
+# Google's Compose: 1.13.1. Pantrix UI's Compose Multiplatform library builds on 1.13.0 (0.4.0).
+composeBom = "2026.12.00"
+androidx-activity = "1.13.1"
 # The activity and Compose bring an older lifecycle, whose lint checks AGP 9.5's lint cannot load: the demo asks for 2.11.1,
 # and lifecycle's libraries keep to one version among themselves.
 androidx-lifecycle = "2.11.1"
@@ -21,7 +20,7 @@ kotlinx-coroutines = "1.11.0"
 androidx-window = "1.5.1"
 # androidx.core: the icons a modal window shows in the system bars. Compose UI brings it already, so the library adds
 # no library to an app.
-androidx-core = "1.19.1"
+androidx-core = "1.20.0"
 # androidx.navigationevent: the back a scaffold's pane and sheet take, with the system's back gesture as it goes. The
 # activity brings 1.1, and the library asks for 1.2.0, the version its design names (docs/JETPACK_COMPOSE_LIBRARY.md, 3).
 androidx-navigationevent = "1.2.0"
@@ -37,13 +36,13 @@ slf4j = "2.0.20"
 networknt-jsonSchemaValidator = "3.0.9"
 junit = "4.13.2"
 robolectric = "4.18.1"
-roborazzi = "1.79.0"
+roborazzi = "1.82.0"
 detekt = "1.23.8"
-kotlinter = "5.7.0"
+kotlinter = "6.0.0"
 kover = "0.9.11"
 # Pantrix UI's Compose Multiplatform library, the one this library follows (docs/JETPACK_COMPOSE_LIBRARY.md, 6): the
 # commit whose files the parity check reads. Nothing of that library is a dependency of this project.
-pantrix-cmpCommit = "7a2606c9"
+pantrix-cmpCommit = "59c25b16"
 
 [libraries]
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }

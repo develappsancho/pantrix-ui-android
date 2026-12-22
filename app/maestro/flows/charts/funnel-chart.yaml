@@ -28,6 +28,18 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_funnelchartsteps"
+      CODE: "CodeBlock_copy_funnelchartsteps"
+# Steps with their losses: each step's head and foot stand about it.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Funnel_steps.Stage_2"
+- assertVisible:
+    text: "2. (Üyelik|Sign-ups)"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_funnelchartrates"
       CODE: "CodeBlock_copy_funnelchartrates"
 - runFlow:

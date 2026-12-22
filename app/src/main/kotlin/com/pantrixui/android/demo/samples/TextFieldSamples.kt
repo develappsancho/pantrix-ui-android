@@ -3,8 +3,11 @@ package com.pantrixui.android.demo.samples
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -20,10 +23,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.form.Rules
@@ -31,6 +34,8 @@ import com.pantrixui.android.components.elements.form.field
 import com.pantrixui.android.components.elements.form.rememberFormState
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.components.inputs.textfield.FieldCountPlacement
+import com.pantrixui.android.components.inputs.textfield.FieldLabelPlacement
 import com.pantrixui.android.components.inputs.textfield.PantrixTextField
 import com.pantrixui.android.components.inputs.textfield.TextFieldColors
 import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
@@ -42,7 +47,9 @@ import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.platform.numberKeyboardOptions
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.shape.ShapeRole
+import com.pantrixui.android.foundation.token.typography.TypeRole
 import kotlinx.coroutines.launch
 
 /**
@@ -60,11 +67,16 @@ import kotlinx.coroutines.launch
  *   süzmeyi `onValueChange` yapar. `field` alan biçim değerini, hatasını ve adını formdaki alanından alır.
  * - **Etiket ve yer tutucu.** `label` kutunun üstünde yazar ve alanın TalkBack'teki adıdır; etikete basmak da imleci
  *   kutuya koyar. `placeholder` alan boşken görünür. Etiketi olmayan alanın adını `contentDescription` söyler.
+ * - **İsteğe bağlı alan.** `optional` etiketin sonuna temanın dilinde "İsteğe bağlı" yazar; TalkBack onu etiketten
+ *   sonra okur. Etiketin yazısını stilin `labelRole`'ü ve `labelWeight`'i, etiketle kutu arasını `labelGap` verir.
  * - **Yardım metni ve hata.** `supportingText` kutunun altında yazar. `error` kenarlığı, etiketi, yardım metnini ve
  *   imleci `danger` rolüne çevirir; yardım metni o zaman neyin düzeltileceğini söyleyen mesajdır ve TalkBack'e hata
  *   olarak bildirilir.
  * - **İkonlar ve temizleme düğmesi.** `leadingIcon` metnin önünde, `trailingIcon` arkasında durur. `showClearButton`
  *   alan boş değilken onu boşaltan bir düğme gösterir: düğme imleci alanda bırakır ve Tab durağı değildir.
+ * - **Önek ve sonek.** `prefix` metnin önünde, `suffix` arkasında kutunun içinde duran sözlerdir: bir adresin baştaki
+ *   parçası, bir sayının birimi. Yer tutucunun renginde yazılırlar ve metnin parçası değildirler; TalkBack onları
+ *   metinle birlikte okur. Yalnızca tek satırlık alan gösterir.
  * - **Uzunluk sınırı.** `maxLength` sınırı aşacak değişikliği bütünüyle geri çevirir ve kutunun altına sayacı yazar
  *   ("12/120"); `showCharacterCount = false` sayacı gizler.
  * - **Birkaç satır.** `lineLimits = TextFieldLineLimits.MultiLine(...)` ile kutu metniyle birlikte uzar ve Enter yeni
@@ -90,6 +102,8 @@ import kotlinx.coroutines.launch
     api = [
         "PantrixTextField",
         "TextFieldStyle",
+        "FieldCountPlacement",
+        "FieldLabelPlacement",
         "TextFieldColors",
         "numberKeyboardOptions",
         "rememberFormState",
@@ -147,7 +161,7 @@ internal fun TextFieldSearch() {
             PantrixIcon(
                 imageVector = PantrixIcons.Search,
                 contentDescription = null,
-                size = PantrixTheme.style(TextFieldStyle).iconSize
+                size = PantrixTheme.style(TextFieldStyle).iconSize.toDp()
             )
         },
         showClearButton = true,
@@ -173,7 +187,7 @@ internal fun TextFieldIcons() {
         state = rememberTextFieldState(),
         modifier = Modifier.fillMaxWidth(),
         label = "Kullanıcı adı",
-        leadingIcon = { PantrixIcon(imageVector = PantrixIcons.Person, contentDescription = null, size = iconSize) },
+        leadingIcon = { PantrixIcon(imageVector = PantrixIcons.Person, contentDescription = null, size = iconSize.toDp()) },
         tagKey = "username"
     )
     PantrixTextField(
@@ -188,35 +202,92 @@ internal fun TextFieldIcons() {
 }
 
 /**
+ * `prefix` metnin önünde, `suffix` arkasında kutunun içinde duran sözlerdir: ilk alanda bir adresin baştaki parçası,
+ * ikincisinde bir sayının birimi. Yer tutucunun yazısında ve renginde çizilirler ve metnin parçası değildirler:
+ * kullanıcı onları yazmaz, silemez de; alanın metni yalnızca yazılandır, alttaki satır onu adresin önüne koyar.
+ * TalkBack sözleri metinle birlikte okur. Birkaç satırlık bir alan onları göstermez.
+ */
+@DemoExample(DemoComponent.TextField, "Önek ve sonek")
+@Composable
+internal fun TextFieldPrefixAndSuffix() {
+    val handle = rememberTextFieldState("acme")
+    PantrixTextField(
+        state = handle,
+        modifier = Modifier.fillMaxWidth(),
+        label = "Workspace adresi",
+        prefix = "pantrix.app/w/",
+        tagKey = "address"
+    )
+    PantrixTextField(
+        state = rememberTextFieldState("5000"),
+        modifier = Modifier.fillMaxWidth(),
+        label = "Cihazda en çok",
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        suffix = "olay",
+        tagKey = "events"
+    )
+    PantrixText(text = "Adres: pantrix.app/w/${handle.text}", color = PantrixTheme.colors.textSecondary)
+}
+
+/**
  * `supportingText` kutunun altında, küçük yazıyla durur. `error = true` olunca kenarlık, etiket, yardım metni ve imleç
  * `danger` rolüne döner; yardım metni o zaman neyin düzeltileceğini söyleyen mesajdır ve TalkBack'e hata olarak
- * bildirilir. Birkaç harf yaz: şifre sekiz karakterden kısa kaldıkça alan hatadadır ve kaç karakterin eksik olduğunu
- * söyler.
+ * bildirilir. Birkaç harf yaz: kullanıcı adı dört karakterden kısa kaldıkça alan hatadadır ve kaç karakterin eksik
+ * olduğunu söyler.
  *
  * Bu alan metnini `TextFieldState` yerine bir `String` olarak tutar: `value` gösterilir, her değişiklik
- * `onValueChange` ile sorulur. Şifre `visualTransformation` ile nokta nokta çizilir. `remember` ile tutulur,
- * `rememberSaveable` ile değil: kaydedilen durum diske yazılabilir. Metnini gösteren düğmesi olan şifre alanı
- * `PantrixSecureTextField`'dır.
+ * `onValueChange` ile sorulur. Metni olduğu gibi çizer: metnin nasıl gösterileceği `TextFieldState` alan biçimin
+ * `outputTransformation`'ıdır, şifre alanı da `PantrixSecureTextField`'dır.
  */
 @DemoExample(DemoComponent.TextField, "Yardım metni ve hata")
 @Composable
 internal fun TextFieldSupportingTextAndError() {
-    var password by remember { mutableStateOf("") }
-    val missing = 8 - password.length
-    val tooShort = password.isNotEmpty() && missing > 0
+    var username by remember { mutableStateOf("") }
+    val missing = 4 - username.length
+    val tooShort = username.isNotEmpty() && missing > 0
     PantrixTextField(
-        value = password,
-        onValueChange = { password = it },
+        value = username,
+        onValueChange = { username = it },
         modifier = Modifier.fillMaxWidth(),
-        label = "Şifre",
-        supportingText = if (tooShort) "$missing karakter daha" else "En az 8 karakter",
+        label = "Kullanıcı adı",
+        supportingText = if (tooShort) "$missing karakter daha" else "En az 4 karakter",
         error = tooShort,
         showClearButton = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        visualTransformation = PasswordVisualTransformation(),
-        contentType = ContentType.NewPassword,
-        tagKey = "password"
+        contentType = ContentType.Username,
+        tagKey = "login"
     )
+}
+
+/**
+ * Boş kalabilecek bir alan: `optional` etiketin sonuna temanın dilinde "İsteğe bağlı" yazar ve TalkBack onu
+ * etiketten sonra okur. İkinci alanın etiketi stilinden yazılır: `labelRole` onu dipnot boyunda, `labelWeight` kalın,
+ * `labelGap` kutudan 8dp yukarıda çizer. Aynı `optional`, `PantrixTextArea` ve `PantrixSecureTextField`'da da vardır.
+ */
+@DemoExample(DemoComponent.TextField, "İsteğe bağlı alan ve etiketin yazısı")
+@Composable
+internal fun TextFieldOptional() {
+    Column(verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.lg)) {
+        PantrixTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Web sitesi",
+            placeholder = "https://",
+            optional = true,
+            tagKey = "website"
+        )
+        PantrixTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.fillMaxWidth(),
+            label = "Açıklama",
+            optional = true,
+            style = TextFieldStyle(
+                labelRole = TypeRole.Footnote,
+                labelWeight = FontWeight.Bold,
+                labelGap = PantrixTheme.spacing.sm
+            ),
+            tagKey = "about"
+        )
+    }
 }
 
 /**
@@ -484,7 +555,7 @@ internal fun TextFieldOwnColors() {
             PantrixIcon(
                 imageVector = PantrixIcons.Check,
                 contentDescription = null,
-                size = PantrixTheme.style(TextFieldStyle).iconSize
+                size = PantrixTheme.style(TextFieldStyle).iconSize.toDp()
             )
         },
         showClearButton = true,
@@ -593,3 +664,33 @@ private const val INSTRUCTIONS = "Apartmanın sokak kapısı kilitli olur: zile 
 
 /** Bir ad, bir @ işareti ve noktalı bir alan adı: örnek için yeterli bir e-posta denetimi. */
 private val EMAIL = Regex("""\S+@\S+\.\S+""")
+
+/**
+ * Sayaç etiketin sonunda (`TextFieldStyle.countPlacement = FieldCountPlacement.Label`), "İsteğe bağlı"nın durduğu
+ * yerde; etiket alanın başında bir sütunda (`labelPlacement = FieldLabelPlacement.Start`, `labelWidth`), alan onun
+ * yanında: geniş bir formun adları böyle hizalanır. Etiketi olmayan alan sayacını altında tutar. Doldurulması gereken
+ * alan (`required`) etiketinin sonuna temanın "Zorunlu" sözünü yazar.
+ */
+@DemoExample(DemoComponent.TextField, "Sayaç ve etiketin yeri")
+@Composable
+internal fun TextFieldPlacements() {
+    Column(verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.lg)) {
+        PantrixTextField(
+            state = rememberTextFieldState("Pantrix Shop"),
+            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+            label = "Projenin adı",
+            maxLength = 100,
+            required = true,
+            style = TextFieldStyle(countPlacement = FieldCountPlacement.Label),
+            tagKey = "count_at_label"
+        )
+        PantrixTextField(
+            state = rememberTextFieldState(),
+            modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(),
+            label = "Web sitesi",
+            optional = true,
+            style = TextFieldStyle(labelPlacement = FieldLabelPlacement.Start, labelWidth = 140.dp),
+            tagKey = "label_at_start"
+        )
+    }
+}

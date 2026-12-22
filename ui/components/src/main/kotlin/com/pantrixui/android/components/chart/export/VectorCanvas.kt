@@ -278,15 +278,17 @@ internal class VectorCanvas : Canvas {
 
 /**
  * This path as its steps: a curve that is pulled towards one point is kept as the same curve by two. A segment
- * holds its points in a row, x and then y, the point it starts from first.
+ * holds its points in a row, x and then y, the point it starts from first. Each step is read into that one row, and no
+ * object is made for it: a chart of many points is a path of many steps.
  */
-@Suppress("MagicNumber") // The places of a segment's points in that row.
+@Suppress("MagicNumber") // The places of a segment's points in that row, and its length.
 internal fun Path.kept(): VectorPath {
     val path = PathBuilder()
-    for (segment in this) {
-        val p = segment.points
+    val segments = iterator()
+    val p = FloatArray(8)
+    while (segments.hasNext()) {
         // A path is asked for its conics as curves by one point, and has no more to say when it is done.
-        when (segment.type) {
+        when (segments.next(p)) {
             PathSegment.Type.Move -> path.moveTo(p[0], p[1])
             PathSegment.Type.Line -> path.lineTo(p[2], p[3])
             PathSegment.Type.Quadratic -> path.quadTo(p[2], p[3], p[4], p[5])

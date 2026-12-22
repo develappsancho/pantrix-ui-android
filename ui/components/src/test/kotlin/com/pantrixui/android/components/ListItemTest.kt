@@ -33,9 +33,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.data.listitem.ListItemDivider
+import com.pantrixui.android.components.data.listitem.ListItemSize
 import com.pantrixui.android.components.data.listitem.ListItemStyle
 import com.pantrixui.android.components.data.listitem.PantrixListItem
 import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
+import com.pantrixui.android.foundation.a11y.PantrixPlatform
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.testing.RecordingAnalytics
 import org.junit.runner.RunWith
@@ -66,10 +68,52 @@ class ListItemTest {
                 }
             }
         }
-        val style = ListItemStyle.preset
+        val style = ListItemStyle.preset.medium
         assertEquals(style.oneLineHeight.value, height("ListItem_one").value, HALF_A_PIXEL, "one line")
         assertEquals(style.twoLineHeight.value, height("ListItem_two").value, HALF_A_PIXEL, "two")
         assertEquals(style.threeLineHeight.value, height("ListItem_three").value, HALF_A_PIXEL, "three")
+    }
+
+    /**
+     * Each size is its step's least height for a row of one line, which is read and not pressed; a row of two lines is
+     * at least its step's, and taller where its two lines need more.
+     */
+    @Test
+    fun a_row_is_as_tall_as_the_step_of_its_size() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Column(Modifier.width(WIDTH)) {
+                    ListItemSize.entries.forEach { size ->
+                        PantrixListItem("One", size = size, tagKey = "one_${size.ordinal}")
+                        PantrixListItem("Two", supportingText = "Under it", size = size, tagKey = "two_${size.ordinal}")
+                    }
+                }
+            }
+        }
+        val style = ListItemStyle.preset
+        listOf(
+            ListItemSize.ExtraSmall to style.extraSmall,
+            ListItemSize.Small to style.small,
+            ListItemSize.Medium to style.medium,
+            ListItemSize.Large to style.large
+        ).forEach { (size, step) ->
+            val one = height("ListItem_one_${size.ordinal}").value
+            assertEquals(step.oneLineHeight.value, one, HALF_A_PIXEL, "one line, $size")
+            val two = height("ListItem_two_${size.ordinal}").value
+            assertTrue(two >= step.twoLineHeight.value - HALF_A_PIXEL, "two lines, $size")
+        }
+    }
+
+    /** A pressed row of a step lower than Android's touch target is as tall as the target. */
+    @Test
+    fun a_pressed_row_of_a_low_step_is_as_tall_as_the_touch_target() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                PantrixListItem("One", onClick = {}, size = ListItemSize.ExtraSmall, tagKey = "low")
+            }
+        }
+        val target = PantrixPlatform.of().minTouchTarget
+        assertEquals(target.value, height("ListItem_low").value, HALF_A_PIXEL)
     }
 
     @Test
@@ -186,6 +230,30 @@ class ListItemTest {
         }
         assertEquals(2, onNodeWithText(LONG, useUnmergedTree = true).textLayout().lineCount)
         assertEquals(1, onNodeWithText("$LONG ", useUnmergedTree = true).textLayout().lineCount)
+    }
+
+    /**
+     * A long title runs to every line it needs unless it is told otherwise; cut at one, it ends in an ellipsis and its
+     * row stands as tall as a row of a short title, with a trailing text beside it as without.
+     */
+    @Test
+    fun a_title_is_cut_at_the_lines_it_is_given() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Column(Modifier.width(NARROW)) {
+                    PantrixListItem(LONG, tagKey = "all")
+                    PantrixListItem("$LONG ", headlineMaxLines = 1, tagKey = "cut")
+                    PantrixListItem("$LONG  ", trailingText = "2h", headlineMaxLines = 1, tagKey = "beside")
+                    PantrixListItem("Short", tagKey = "short")
+                }
+            }
+        }
+        assertTrue(onNodeWithText(LONG, useUnmergedTree = true).textLayout().lineCount > 1, "every line it needs")
+        val cut = onNodeWithText("$LONG ", useUnmergedTree = true).textLayout()
+        assertEquals(1, cut.lineCount)
+        assertTrue(cut.isLineEllipsized(0), "the cut line ends in an ellipsis")
+        assertEquals(1, onNodeWithText("$LONG  ", useUnmergedTree = true).textLayout().lineCount)
+        assertEquals(height("ListItem_short"), height("ListItem_cut"))
     }
 
     /** The title and the supporting text are set in the types given; a colour in them is not theirs. */

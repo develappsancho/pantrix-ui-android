@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -178,6 +179,20 @@ import com.pantrixui.android.foundation.token.style.toShape
  *   colour, and a screen reader is told that it is the chosen one, and reads it on its own where its row is one
  *   button; in the list, the record's line of that column has the frame. It is drawn alone, and the arrows do not walk
  *   the cells.
+ * @param rowQuiet whether a row is drawn fainter, as one closed by [rowEnabled] is, and still chosen and pressed as
+ *   the others are: a record that stands aside, an inactive project, a paused campaign, that opens all the same.
+ * @param rowFill the fill a row lies on, or `Color.Unspecified` for the table's own: a record set apart by a fill of
+ *   the app's own, a device that is no phone, a draft. It takes the stripe's place, the tint of a chosen row is laid
+ *   over it, and a row with a [rowTone] lies on the tone's fill. What the row shows is written as the table is: a fill
+ *   it reads on is the caller's to choose.
+ * @param sortedHeaderTextStyle what the name of a column the rows are in the order of is written in, laid over
+ *   [headerTextStyle]: only what it sets changes, as a design that sets the sorting column's name heavier gives it.
+ * @param rowAccent what the mark at a row's start edge means, or null for a row without one: a thin bar in the tone's
+ *   role colour down the row's start, before its boxes, as wide and as far from the row's top and foot as the style's
+ *   `accentWidth` and `accentInset` say. A record of the list has it at its start too, and what an open row shows
+ *   under it has none. It marks a row narrower than [rowTone] does: a crashed session among the others, the health of
+ *   each screen. The mark says nothing to someone who cannot see it, and a screen reader is told nothing of it: what
+ *   it means stands in the row as words too.
  * @param tagKey the table's automation key: the table is `DataTable_<tagKey>`, and in it a header is
  *   `Header_<column>`, a row `Row_<row>`, a cell `Cell_<row>/<column>`, a row's box `Select_<row>`, its chevron
  *   `Toggle_<row>` and what it opens `Detail_<row>`. A press is reported as a `DataTable` event: `sort`, `select`,
@@ -276,6 +291,10 @@ public fun <T> PantrixDataTable(
     style: DataTableStyle? = null,
     colors: DataTableColors? = null,
     selectedCell: DataTableCell? = null,
+    rowQuiet: ((row: T) -> Boolean)? = null,
+    rowFill: ((row: T) -> Color)? = null,
+    sortedHeaderTextStyle: TextStyle? = null,
+    rowAccent: ((row: T) -> DataTableTone?)? = null,
     tagKey: String? = null
 ) {
     requireOneKeyEach(columns)
@@ -290,7 +309,7 @@ public fun <T> PantrixDataTable(
         selects = selection.takeIf { onSelectionChange != null },
         opens = rowDetail != null && onExpandedChange != null
     )
-    val look = rememberLook(resolved, paint, kind, headerTextStyle, TableTags(tag, tagKey))
+    val look = rememberLook(resolved, paint, kind, headerTextStyle, sortedHeaderTextStyle, TableTags(tag, tagKey))
     // The rows a box in the header chooses and lets go: all of them but the ones that are closed. What closes a row
     // may be a state the caller holds: the list is made again when that changes, and not at every composition.
     val open by remember(rows, keys, rowEnabled) { derivedStateOf { keys.ofRowsThat(rows, rowEnabled) } }
@@ -303,7 +322,7 @@ public fun <T> PantrixDataTable(
     )
     val actions = rememberActions(asked, tag)
     val slots = Slots(detail = rowDetail, record = listContent, empty = empty)
-    val traits = RowTraits(label = rowLabel, enabled = rowEnabled, tone = rowTone, chosenCell = selectedCell)
+    val traits = RowTraits(rowLabel, rowEnabled, rowTone, selectedCell, rowQuiet, rowFill, rowAccent)
     val content = TableContent(rows, keys, traits, asked, slots, loading, loadingRows, state)
     val edge = resolved.shape.toShape()
     val edged = variant != DataTableVariant.Plain
@@ -313,7 +332,7 @@ public fun <T> PantrixDataTable(
             .pantrixTestTag(tag).checkContrast("DataTable") { paint.readablePairs() }
             .then(
                 AsksForItsColumns(
-                    width = columns.leastWidth(resolved) + look.boxWidth * look.boxes,
+                    width = columns.leastWidth(resolved) + look.boxWidth * look.boxes + look.edge * 2,
                     height = look.headerMinHeight + look.rowMinHeight * if (loading) loadingRows else rows.size
                 )
             )
@@ -334,7 +353,7 @@ public fun <T> PantrixDataTable(
         )
         Column(modifier = Modifier.fillMaxWidth().arrowsMoveTheFocus(focus)) {
             if (toolbar != null) Slot(look, part = "toolbar", lineOnTop = false, content = toolbar)
-            if (asList) Records(look, columns, content, actions, room) else Table(look, columns, content, actions, room)
+            Body(look, columns, content, actions, room, asList)
             if (footer != null) Slot(look, part = "footer", lineOnTop = true, content = footer)
         }
     }
@@ -347,11 +366,14 @@ private fun rememberLook(
     paint: DataTablePaint,
     kind: TableKind,
     headerType: TextStyle,
+    sortedHeaderType: TextStyle?,
     tags: TableTags
 ): TableLook {
     val target = PantrixTheme.platform.minTouchTarget
-    return remember(style, paint, kind, headerType, tags, target) {
-        TableLook(style, paint, kind, headerType, tags, target)
+    return remember(style, paint, kind, headerType, sortedHeaderType, tags, target) {
+        // The sorting header's type is laid over the others': only what it sets changes.
+        val sorted = sortedHeaderType?.let { headerType.merge(it) } ?: headerType
+        TableLook(style, paint, kind, headerType, sorted, tags, target)
     }
 }
 
@@ -375,13 +397,19 @@ private data class Room(
  * @property label What a screen reader calls the row by.
  * @property enabled Whether the row can be chosen and pressed: every row can where this is null.
  * @property tone What the row means, or null for a row like the others.
+ * @property quiet Whether the row is drawn fainter and opens all the same: no row is where this is null.
+ * @property fill The fill of the caller's own a row lies on: none is where this is null.
+ * @property accent What the mark at a row's start edge means: no row has one where this is null.
  */
 @Immutable
 private class RowTraits<T>(
     val label: ((row: T) -> String)?,
     val enabled: ((row: T) -> Boolean)?,
     val tone: ((row: T) -> DataTableTone?)?,
-    val chosenCell: DataTableCell?
+    val chosenCell: DataTableCell?,
+    val quiet: ((row: T) -> Boolean)?,
+    val fill: ((row: T) -> Color)?,
+    val accent: ((row: T) -> DataTableTone?)?
 )
 
 /**
@@ -418,7 +446,10 @@ private class TableContent<T>(
             open = slots.detail != null && keys[index] in asked.opening.expanded,
             enabled = traits.enabled?.invoke(row) ?: true,
             tone = traits.tone?.invoke(row),
-            chosenColumn = traits.chosenCell?.takeIf { it.row == keys[index] }?.column
+            chosenColumn = traits.chosenCell?.takeIf { it.row == keys[index] }?.column,
+            quiet = traits.quiet?.invoke(row) ?: false,
+            fill = traits.fill?.invoke(row) ?: Color.Unspecified,
+            accent = traits.accent?.invoke(row)
         )
     }
 
@@ -450,24 +481,54 @@ private class Slots<T>(
     val empty: (@Composable () -> Unit)?
 )
 
-/** The table proper: its header, and under it the rows, the blocks of rows on their way, or what stands for none. */
+/** The rows: as a list of records where the table is [asList], and as the table proper with its columns fitted. */
+@Composable
+private fun <T> ColumnScope.Body(
+    look: TableLook,
+    columns: List<DataTableColumn<T>>,
+    content: TableContent<T>,
+    actions: TableActions<T>,
+    room: Room,
+    asList: Boolean
+) {
+    if (asList) {
+        Records(look, columns, content, actions, room)
+    } else {
+        FittingColumns(look, columns, content.rows, scrolls = room.scrolls, fills = room.fills) { fitted ->
+            Table(look, columns, content, actions, room, fitted)
+        }
+    }
+}
+
+/**
+ * The table proper: its header, and under it the rows, the blocks of rows on their way, or what stands for none. A
+ * column that fits its content is as wide as [fitted] says, in pixels.
+ */
 @Composable
 private fun <T> ColumnScope.Table(
     look: TableLook,
     columns: List<DataTableColumn<T>>,
     content: TableContent<T>,
     actions: TableActions<T>,
-    room: Room
+    room: Room,
+    fitted: Map<String, Int>
 ) {
     val density = LocalDensity.current
     val state = content.state
     val widths = state.columnWidths
-    val asks = remember(columns, look.style, widths, density) {
-        columns.map { it.ask(look.style, dragged = widths[it.key], density) }
+    val asks = remember(columns, look.style, widths, fitted, density) {
+        columns.map { it.ask(look.style, dragged = widths[it.key], fitted = fitted[it.key], density) }
     }
     val box = with(density) { look.boxWidth.roundToPx() }
-    val geometry = remember(asks, room.width, box, look.startBoxes, look.endBoxes) {
-        tableGeometry(asks, room.width, controls = box * look.startBoxes, endControls = box * look.endBoxes)
+    val edge = with(density) { look.edge.roundToPx() }
+    val geometry = remember(asks, room.width, box, look.startBoxes, look.endBoxes, edge) {
+        tableGeometry(
+            asks,
+            room.width,
+            controls = box * look.startBoxes,
+            endControls = box * look.endBoxes,
+            edge = edge
+        )
     }
     val scroll = state.scroll
     // Before anything below reads it: the header and the rows are placed by it.
@@ -732,15 +793,19 @@ private fun <T> List<String>.ofRowsThat(
     enabled: ((row: T) -> Boolean)?
 ): List<String> = if (enabled == null) this else filterIndexed { index, _ -> enabled(rows[index]) }
 
-/** What the table needs to know of this column to give it a width: [dragged] is the width it was dragged to. */
+/**
+ * What the table needs to know of this column to give it a width: [dragged] is the width it was dragged to, and
+ * [fitted] the width of what it holds in pixels, where it fits its content.
+ */
 private fun DataTableColumn<*>.ask(
     style: DataTableStyle,
     dragged: Dp?,
+    fitted: Int?,
     density: Density
 ): ColumnAsk = with(density) {
     ColumnAsk(
         key = key,
-        fixed = dragged?.roundToPx() ?: width.takeIf { it.isSpecified }?.roundToPx(),
+        fixed = dragged?.roundToPx() ?: fitted ?: width.takeIf { it.isSpecified }?.roundToPx(),
         min = minWidth.takeOrElse { style.columnMinWidth }.roundToPx(),
         weight = weight,
         pin = pin
@@ -837,6 +902,7 @@ private fun DataTablePaint.readablePairs(): List<ContrastPair> = listOf(
     ContrastPair("quiet text on container", quiet, container, ContrastNeed.Text),
     ContrastPair("slots on container", slots, container, ContrastNeed.Mark),
     ContrastPair("headerContent on headerContainer", headerInk, header, ContrastNeed.Text),
+    ContrastPair("sortedHeaderContent on headerContainer", sortedHeaderInk, header, ContrastNeed.Text),
     ContrastPair("content on stripe", ink, stripe, ContrastNeed.Text),
     ContrastPair("content on selected", ink, selected, ContrastNeed.Text)
 )

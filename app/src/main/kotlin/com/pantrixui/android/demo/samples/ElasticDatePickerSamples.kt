@@ -260,7 +260,8 @@ internal fun ElasticDatePickerOwnRanges() {
 /**
  * Seçici verilen genişliği style'ın `maxWidth`'ine kadar doldurur (varsayılan 560dp, Elastic UI'ın "restricted"ı).
  * `maxWidth = Dp.Infinity` tam genişlik verir; dar bir yerde yandaki sözlü düğme yalnız simgesine iner; `height`
- * ile alan sıkışık olur.
+ * ile alan sıkışık olur. `fillsWidth = false` alanı gösterdiği kadar geniş yapar: hızlı menünün düğmesi ve aralığın
+ * adı kadar; bir süzgeç çubuğunun öteki haplarının arasında durur ve adıyla büyüyüp küçülür.
  */
 @DemoExample(DemoComponent.ElasticDatePicker, "Genişlik ve boy")
 @Composable
@@ -282,6 +283,14 @@ internal fun ElasticDatePickerSizes() {
             onRangeChange = { range = it },
             modifier = Modifier.width(NARROW_WIDTH),
             tagKey = "narrow"
+        )
+        PantrixText(text = "Gösterdiği kadar", style = PantrixTheme.typography.footnote)
+        PantrixElasticDatePicker(
+            range = range,
+            onRangeChange = { range = it },
+            updateButton = ElasticDatePickerUpdateButton.None,
+            style = ElasticDatePickerStyle(fillsWidth = false),
+            tagKey = "hugging"
         )
         PantrixText(text = "Sıkışık (32dp)", style = PantrixTheme.typography.footnote)
         PantrixElasticDatePicker(

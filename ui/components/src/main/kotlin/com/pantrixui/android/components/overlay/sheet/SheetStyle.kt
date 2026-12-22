@@ -11,6 +11,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentColorFor
+import com.pantrixui.android.foundation.token.shadow.ShadowSpec
+import com.pantrixui.android.foundation.token.shadow.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -80,7 +82,9 @@ public class SheetStyle(
     /** How thick the drag handle is: [handleWidth] is how long it is. */
     public val handleHeight: Dp = Dp.Unspecified,
     /** Above and below the handle. */
-    public val handlePadding: Dp = Dp.Unspecified
+    public val handlePadding: Dp = Dp.Unspecified,
+    /** The sheet's shadow, drawn as a page draws one, in place of [elevation]. Unspecified keeps the elevation. */
+    public val shadow: ShadowSpec = ShadowSpec.Unspecified
 ) : PantrixStyle<SheetStyle> {
     override fun merge(other: SheetStyle?): SheetStyle = if (other == null) {
         this
@@ -93,7 +97,8 @@ public class SheetStyle(
             elevation = other.elevation.takeOrElse { elevation },
             handleWidth = other.handleWidth.takeOrElse { handleWidth },
             handleHeight = other.handleHeight.takeOrElse { handleHeight },
-            handlePadding = other.handlePadding.takeOrElse { handlePadding }
+            handlePadding = other.handlePadding.takeOrElse { handlePadding },
+            shadow = other.shadow.takeOrElse { shadow }
         )
     }
 
@@ -108,7 +113,8 @@ public class SheetStyle(
             elevation = elevation,
             handleWidth = handleWidth,
             handleHeight = handleHeight,
-            handlePadding = handlePadding.scaledForDensity(scale)
+            handlePadding = handlePadding.scaledForDensity(scale),
+            shadow = shadow
         )
     }
 
@@ -117,7 +123,8 @@ public class SheetStyle(
         return other is SheetStyle &&
             shape == other.shape && maxWidth == other.maxWidth && sideWidth == other.sideWidth &&
             margin == other.margin && elevation == other.elevation && handleWidth == other.handleWidth &&
-            handleHeight == other.handleHeight && handlePadding == other.handlePadding
+            handleHeight == other.handleHeight && handlePadding == other.handlePadding &&
+            shadow == other.shadow
     }
 
     override fun hashCode(): Int = arrayOf(
@@ -128,12 +135,13 @@ public class SheetStyle(
         elevation,
         handleWidth,
         handleHeight,
-        handlePadding
+        handlePadding,
+        shadow
     ).contentHashCode()
 
     override fun toString(): String = "SheetStyle(shape=$shape, maxWidth=$maxWidth, sideWidth=$sideWidth, " +
         "margin=$margin, elevation=$elevation, handleWidth=$handleWidth, handleHeight=$handleHeight, " +
-        "handlePadding=$handlePadding)"
+        "handlePadding=$handlePadding, shadow=$shadow)"
 
     /** The sheet's style key: `PantrixTheme.style(SheetStyle)`. */
     public companion object : PantrixStyleKey<SheetStyle>("sheet") {

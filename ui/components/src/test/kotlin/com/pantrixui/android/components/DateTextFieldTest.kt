@@ -421,7 +421,7 @@ class DateTextFieldTest {
         show { Field() }
         val button = onNodeWithTag("DateTextFieldCalendar_$KEY")
         val style = TextFieldStyle.preset
-        val room = style.iconSize + style.iconPadding
+        val room = style.iconSize.onOwnScale + style.iconPadding
         assertEquals(room, button.getUnclippedBoundsInRoot().width)
         val touch = button.fetchSemanticsNode().touchBoundsInRoot
         assertTrue(touch.width >= 48 * density.density - 0.5f, "a touch target of 48dp: ${touch.width}")

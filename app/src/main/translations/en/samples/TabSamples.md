@@ -135,6 +135,15 @@ The tabs do not draw the view: the text below them is chosen here, with `when`. 
 > "Yıldızlı"
 "Starred"
 
+> "142 yıldızlı ileti"
+"142 starred messages"
+
+> "Günlük"
+"Log"
+
+> "884.400 kayıt"
+"884,400 entries"
+
 > "Klasörler"
 "Folders"
 
@@ -149,6 +158,12 @@ The tabs do not draw the view: the text below them is chosen here, with `when`. 
 
 > "Arşiv"
 "Archive"
+
+> "Genel bakış"
+"Overview"
+
+> "Geçmiş"
+"History"
 
 > Rozetli sekmeler
 Tabs with badges
@@ -174,8 +189,8 @@ Categories with icons in a row that scrolls
 > Satıra sığmayacak kadar çok kategori, her biri ikonuyla. `scrollable = true` ile her sekme etiketi kadar geniştir ve satır yana kayar. Seçilen sekme satırın ortasına gelir, böylece iki yanındaki sekmeler de görünür ve basılır.
 More categories than the row has room for, each with its icon. With `scrollable = true` each tab is as wide as its label and the row scrolls sideways. The selected tab comes to the middle of the row, so that the tabs on both sides of it can be seen and pressed.
 
-> "Gelen kutusu"ndaki sayı yazılan en büyük sayıyı aşar: "99+". Son kategori devre dışıdır: basılamaz ve ok tuşları onu atlar.
-The count on "Inbox" is over the largest number that is written: "99+". The last category is disabled: it cannot be pressed, and the arrow keys skip it.
+> "Gelen kutusu"ndaki sayı yazılan en büyük sayıyı aşar: "99+". "Yıldızlı"nın rozeti `maxCount = 999` ile yüzlerce iletiyi tam yazar: "142". "Günlük"ün rozeti `compact = true` ile sayıyı bir kartın rakamı gibi binlerle kısaltır, temanın dilinde: İngilizcede "884.4K", Türkçede "884,4 B". Sayı bir Long da olabilir. Son kategori devre dışıdır: basılamaz ve ok tuşları onu atlar.
+The count on "Inbox" is over the largest number that is written: "99+". The badge on "Starred" writes hundreds of messages in full with `maxCount = 999`: "142". The badge on "Log" writes its count short with `compact = true`, by the thousand as a card writes its figure, in the theme's language: "884.4K" in English, "884,4 B" in Turkish. The count may be a Long too. The last category is disabled: it cannot be pressed, and the arrow keys skip it.
 
 > Kaydırılan sayfalarla birlikte
 With pages that are swiped
@@ -204,6 +219,12 @@ Tabs that close, and a button after them
 > Belgelerin sekmeleri: her biri `onClose` ile kapatılır, son sekmenin ardındaki "+" (`trailing`) yeni bir belge açar ve onu seçer. Çarpı odak almaz ve ayrıca okunmaz: odaktaki sekme Delete ile, TalkBack'te "Kapat" eylemiyle kapanır. Tek kalan sekmenin çarpısı yoktur. Satırın altında ince çizgi yok: `TabsStyle(dividerWidth = 0.dp)`. Kaydedilmemiş bir belgenin (`unsaved`) çarpısının yerinde bir nokta durur: noktaya basmak da sekmeyi kapatır; bir fare üstüne gelince ya da sekme klavyenin odağındayken nokta çarpıya döner. "Belge 2" ve yeni açılanlar kaydedilmemiştir.
 Documents' tabs: each closes by its `onClose`, and the "+" after the last tab (`trailing`) opens a new document and chooses it. The cross takes no focus and is not read apart: the tab that has the focus closes with Delete, and with the "Close" action in TalkBack. The one tab left has no cross. No hairline under the row: `TabsStyle(dividerWidth = 0.dp)`. An unsaved document (`unsaved`) has a dot in its cross's place: a press on the dot closes the tab too; the dot turns into the cross while a mouse is over it or while the tab has the keyboard's focus. "Belge 2" and the ones newly opened are unsaved.
 
+> Etiket kadar alt çizgi
+An underline as wide as the label
+
+> Alt çizgi yalnızca etiket kadar (`TabsStyle.indicatorWidth = TabIndicatorWidth.Content`): sekmenin iç boşluğu çizginin dışında kalır. Etiketler stilin yazısıyla yazılır (`labelRole`), seçili olan kalın (`selectedLabelWeight`), ötekiler yarı kalın (`labelWeight`). Sekmelerin iç boşluğu yok, aralarında `gap` kadar boşluk var: ilk etiket satırın kenarından başlar, etiketler 18dp aralıklı durur.
+The underline only as wide as the label (`TabsStyle.indicatorWidth = TabIndicatorWidth.Content`): the tab's padding stays outside the line. The labels are set in the style's type (`labelRole`), the selected one in bold (`selectedLabelWeight`), the others in semibold (`labelWeight`). The tabs have no padding and stand `gap` apart: the first label starts at the row's edge, and the labels stand 18dp apart.
+
 > Aynı içeriğin görünümleri arasında geçen bir sekme satırı: biri seçilidir ve bir işaret, bir sonraki seçilene kayar.
 A row of tabs that switches between views of the same content: one is selected, and an indicator slides to the one selected next.
 
@@ -216,8 +237,8 @@ The tabs are only the row; the app draws the selected view itself, below the row
 > **Paylaşılan ya da kayan satır.** Sekmeler satırın genişliğini paylaşır. `scrollable` ile her biri etiketi kadar geniştir ve satır yana kayar: seçili sekmede açılır, sonra seçileni ortasına getirir.
 **A shared row, or one that scrolls.** The tabs share the row's width. With `scrollable` each is as wide as its label and the row scrolls sideways: it opens on the selected tab, and brings each tab selected after that to its middle.
 
-> **İkon ve rozet.** `TabItem.icon` etiketin önünde, `TabItem.badge` arkasında durur: bir sayı ya da bir nokta. Sekme dar kaldığında kısaltılan etikettir, rozet bütün kalır.
-**Icon and badge.** `TabItem.icon` stands before the label and `TabItem.badge` after it: a count or a dot. Where the tab is narrow it is the label that is cut, and the badge stays whole.
+> **İkon ve rozet.** `TabItem.icon` etiketin önünde, `TabItem.badge` arkasında durur: bir sayı ya da bir nokta. Sekme dar kaldığında kısaltılan etikettir, rozet bütün kalır. Rozet 99'u aşan sayıyı "99+" diye yazar; `TabBadge.maxCount` bu sınırı yükseltir, `TabBadge.compact` sayıyı temanın dilinde binlerle kısaltır.
+**Icon and badge.** `TabItem.icon` stands before the label and `TabItem.badge` after it: a count or a dot. Where the tab is narrow it is the label that is cut, and the badge stays whole. The badge writes a count over 99 as "99+"; `TabBadge.maxCount` raises that cap, and `TabBadge.compact` writes the count short, by the thousand, in the theme's language.
 
 > **Devre dışı sekme.** `enabled`'ı false olan sekmeye basmak bir şey yapmaz, ok tuşları onu atlar ve hangi renk verilirse verilsin temanın devre dışı yazı rengiyle çizilir.
 **Disabled tab.** A press does nothing on a tab whose `enabled` is false, the arrow keys skip it, and it is drawn in the theme's disabled text colour whatever colour is given.

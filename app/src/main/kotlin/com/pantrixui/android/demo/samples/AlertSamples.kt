@@ -13,6 +13,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.container.alert.AlertActionPlacement
 import com.pantrixui.android.components.container.alert.AlertColors
 import com.pantrixui.android.components.container.alert.AlertStyle
 import com.pantrixui.android.components.container.alert.AlertTone
@@ -33,6 +34,7 @@ import com.pantrixui.android.demo.page.LocalExampleEvents
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import kotlinx.coroutines.launch
 
@@ -53,6 +55,8 @@ import kotlinx.coroutines.launch
  * - **Başlık ve ikon.** `title` mesajın üstünde, daha kalın bir satırdır. `icon` tonun kendi ikonunun yerine başka bir
  *   ikon koyar ya da null ile ikonu kaldırır.
  * - **Eylem.** `action` mesajın altına, bitiş kenarına bir ya da iki küçük düğme koyar.
+ *   `actionPlacement = AlertActionPlacement.End` onları metnin yanına, alert'in sonuna alır: geniş bir pencerede alert
+ *   metni kadar yüksek kalır.
  * - **Kapatma.** `onDismiss` verilince bir kapatma düğmesi çıkar. Alert kendiliğinden kaybolmaz: çağıran onu
  *   göstermeyi bırakana kadar durur.
  * - **Ekran okuyucu.** Başlık ve mesaj tek parça okunur, eylem ve kapatma düğmesi onlardan sonra. Alert belirdiğinde
@@ -69,7 +73,7 @@ import kotlinx.coroutines.launch
  */
 @DemoPage(
     DemoComponent.Alert,
-    api = ["PantrixAlert", "AlertTone", "AlertVariant", "AlertStyle", "AlertColors"]
+    api = ["PantrixAlert", "AlertTone", "AlertVariant", "AlertActionPlacement", "AlertStyle", "AlertColors"]
 )
 internal object AlertDemo
 
@@ -224,6 +228,36 @@ internal fun AlertActionAndDismiss() {
 }
 
 /**
+ * `actionPlacement = AlertActionPlacement.End` eylemi mesajın altına değil, alert'in sonuna, metnin yanına koyar; düğme
+ * alert'in yüksekliğinin ortasında, kapatma düğmesinden önce durur. Metin, düğmenin bıraktığı yerde satır atlar. Bir
+ * iki satırlık bir alert geniş bir pencerede böylece metni kadar yüksek kalır; dar bir pencerede eylem altta daha iyi
+ * durur, bu yüzden yerini ekran pencereye göre seçer.
+ */
+@DemoExample(DemoComponent.Alert, "Eylem sonda")
+@Composable
+internal fun AlertActionAtTheEnd() {
+    val snackbars = LocalPantrixSnackbars.current
+    val scope = rememberCoroutineScope()
+    PantrixAlert(
+        message = "Cevap uzun olduğu için yarıda kesildi. Kalanını ayrı bir soruyla isteyebilirsiniz.",
+        tone = AlertTone.Warning,
+        title = "Cevap kesildi",
+        action = {
+            PantrixButton(
+                text = "Kalanını iste",
+                onClick = { scope.launch { snackbars?.show(message = "Kalanı istendi", tagKey = "cut") } },
+                variant = ButtonVariant.Outline,
+                size = ButtonSize.Small,
+                colors = PantrixTheme.colors.warning.buttonColors(ButtonVariant.Outline),
+                tagKey = "cut_rest"
+            )
+        },
+        actionPlacement = AlertActionPlacement.End,
+        tagKey = "cut"
+    )
+}
+
+/**
  * Gönderilince hata veren bir form. "Gönder"e bas: hata alert'i o anda düğmenin üstünde belirir. Tonu `Danger` olduğu
  * için ekran okuyucuya hemen, o an söylediğinin arasına girerek duyurulur. Çarpı onu kaldırır.
  */
@@ -295,6 +329,9 @@ internal fun AlertOwnColors() {
  * Üçüncüsü bir not: dolgusu ve ikonu tonun, kenarı onlardan ayrı bir renkte (`AlertColors(border = …)`), iç boşluğu
  * yatayda ve dikeyde ayrı (`horizontalPadding`, `verticalPadding`), yazısı temanın `label`'ı (`textStyle`): ikon ve
  * kapatma düğmesi o yazının ilk satırında durur, rengi yine alert'indir.
+ *
+ * Dördüncüsü küçük bir yazının alert'i: `iconSize` ikonu ve metnin ilk satırını ikon ölçeğinin bir adımına indirir,
+ * böylece ikon küçük yazının yanında büyük durmaz.
  */
 @DemoExample(DemoComponent.Alert, "Kendi stiliyle")
 @Composable
@@ -320,5 +357,12 @@ internal fun AlertOwnStyle() {
         colors = AlertColors(border = PantrixTheme.colors.warning.color.copy(alpha = 0.45f)),
         tagKey = "own_style_note",
         textStyle = PantrixTheme.typography.label
+    )
+    PantrixAlert(
+        message = "Küçük bir yazıda ikon da küçük: ölçeğin orta adımı",
+        tone = AlertTone.Info,
+        style = AlertStyle(iconSize = IconSizeRole.Medium),
+        textStyle = PantrixTheme.typography.footnote,
+        tagKey = "own_style_small"
     )
 }

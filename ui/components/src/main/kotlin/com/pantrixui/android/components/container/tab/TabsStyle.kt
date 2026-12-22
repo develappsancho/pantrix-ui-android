@@ -5,6 +5,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
@@ -12,10 +14,15 @@ import com.pantrixui.android.components.common.writtenOnAFill
 import com.pantrixui.android.components.elements.divider.lineWhereItStands
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
 import com.pantrixui.android.foundation.token.style.scaledForDensity
+import com.pantrixui.android.foundation.token.typography.TypeRole
+import com.pantrixui.android.foundation.token.typography.get
 
 /** How [PantrixTabs] marks the selected tab. */
 public enum class TabIndicator {
@@ -33,6 +40,15 @@ public enum class TabIndicator {
 
     /** No indicator: the selected tab is marked by its colour alone. */
     None
+}
+
+/** How wide a [TabIndicator.Underline] or a [TabIndicator.Top] line is. */
+public enum class TabIndicatorWidth {
+    /** As wide as the tab, its padding with it. The default. */
+    Tab,
+
+    /** As wide as what the tab holds, its icon, label and badge, without the padding around them. */
+    Content
 }
 
 /**
@@ -58,6 +74,16 @@ public enum class TabIndicator {
  * @property indicatorPadding Between a [TabIndicator.Pill] and the edges of the tab it marks.
  * @property dividerWidth How thick the hairline under the row is: 1dp, and nought for none, as for tabs that stand in
  *   a bar whose own edge is under them.
+ * @property indicatorWidth How wide a line under or over the selected tab is: the tab's width unless given, or what
+ *   the tab holds alone, as a design whose tabs stand apart underlines the chosen label.
+ * @property labelRole The role of the type scale a tab's label is set in: the theme's `label` unless given.
+ * @property labelWeight The weight of a label of a tab that is not selected: its role's own unless given.
+ * @property selectedLabelWeight The weight of the selected tab's label: [labelWeight] unless given, as a design that
+ *   writes the chosen tab in bold and the others in semibold. A label a tab changes the weight of keeps its tab's
+ *   width only in a row that shares the width: a row that scrolls lays the tabs out anew.
+ * @property gap Between two tabs, outside both: none unless given. A design whose labels stand apart and whose first
+ *   label starts at the row's edge gives the tabs no [horizontalPadding], no [edgePadding] and this gap, with
+ *   [TabIndicatorWidth.Content]. It follows the density.
  */
 @Immutable
 public class TabsStyle(
@@ -66,11 +92,16 @@ public class TabsStyle(
     public val indicatorHeight: Dp = Dp.Unspecified,
     public val minTabWidth: Dp = Dp.Unspecified,
     public val edgePadding: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val iconGap: Dp = Dp.Unspecified,
     public val indicator: TabIndicator? = null,
     public val indicatorPadding: Dp = Dp.Unspecified,
-    public val dividerWidth: Dp = Dp.Unspecified
+    public val dividerWidth: Dp = Dp.Unspecified,
+    public val indicatorWidth: TabIndicatorWidth? = null,
+    public val labelRole: TypeRole? = null,
+    public val labelWeight: FontWeight? = null,
+    public val selectedLabelWeight: FontWeight? = null,
+    public val gap: Dp = Dp.Unspecified
 ) : PantrixStyle<TabsStyle> {
     override fun merge(other: TabsStyle?): TabsStyle = if (other == null) {
         this
@@ -85,7 +116,12 @@ public class TabsStyle(
             iconGap = other.iconGap.takeOrElse { iconGap },
             indicator = other.indicator ?: indicator,
             indicatorPadding = other.indicatorPadding.takeOrElse { indicatorPadding },
-            dividerWidth = other.dividerWidth.takeOrElse { dividerWidth }
+            dividerWidth = other.dividerWidth.takeOrElse { dividerWidth },
+            indicatorWidth = other.indicatorWidth ?: indicatorWidth,
+            labelRole = other.labelRole ?: labelRole,
+            labelWeight = other.labelWeight ?: labelWeight,
+            selectedLabelWeight = other.selectedLabelWeight ?: selectedLabelWeight,
+            gap = other.gap.takeOrElse { gap }
         )
     }
 
@@ -102,21 +138,22 @@ public class TabsStyle(
             iconGap = iconGap.scaledForDensity(scale),
             indicator = indicator,
             indicatorPadding = indicatorPadding.scaledForDensity(scale),
-            dividerWidth = dividerWidth
+            dividerWidth = dividerWidth,
+            indicatorWidth = indicatorWidth,
+            labelRole = labelRole,
+            labelWeight = labelWeight,
+            selectedLabelWeight = selectedLabelWeight,
+            gap = gap.scaledForDensity(scale)
         )
     }
 
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        return other is TabsStyle &&
-            height == other.height && horizontalPadding == other.horizontalPadding &&
-            indicatorHeight == other.indicatorHeight && minTabWidth == other.minTabWidth &&
-            edgePadding == other.edgePadding && iconSize == other.iconSize && iconGap == other.iconGap &&
-            indicator == other.indicator && indicatorPadding == other.indicatorPadding &&
-            dividerWidth == other.dividerWidth
-    }
+    override fun equals(other: Any?): Boolean =
+        this === other || (other is TabsStyle && fields().contentEquals(other.fields()))
 
-    override fun hashCode(): Int = arrayOf(
+    override fun hashCode(): Int = fields().contentHashCode()
+
+    /** Every field of the style, in their order: what two styles are compared and hashed by. */
+    private fun fields(): Array<Any?> = arrayOf(
         height,
         horizontalPadding,
         indicatorHeight,
@@ -126,13 +163,19 @@ public class TabsStyle(
         iconGap,
         indicator,
         indicatorPadding,
-        dividerWidth
-    ).contentHashCode()
+        dividerWidth,
+        indicatorWidth,
+        labelRole,
+        labelWeight,
+        selectedLabelWeight,
+        gap
+    )
 
     override fun toString(): String = "TabsStyle(height=$height, horizontalPadding=$horizontalPadding, " +
         "indicatorHeight=$indicatorHeight, minTabWidth=$minTabWidth, edgePadding=$edgePadding, " +
         "iconSize=$iconSize, iconGap=$iconGap, indicator=$indicator, indicatorPadding=$indicatorPadding, " +
-        "dividerWidth=$dividerWidth)"
+        "dividerWidth=$dividerWidth, indicatorWidth=$indicatorWidth, labelRole=$labelRole, " +
+        "labelWeight=$labelWeight, selectedLabelWeight=$selectedLabelWeight, gap=$gap)"
 
     /** The tabs' style key: `PantrixTheme.style(TabsStyle)`. */
     public companion object : PantrixStyleKey<TabsStyle>("tabs") {
@@ -142,7 +185,7 @@ public class TabsStyle(
             indicatorHeight = 3.dp,
             minTabWidth = 90.dp,
             edgePadding = 52.dp,
-            iconSize = 24.dp,
+            iconSize = IconSizeRole.ExtraLarge,
             iconGap = 8.dp,
             indicator = TabIndicator.Underline,
             indicatorPadding = 4.dp,
@@ -157,10 +200,11 @@ public class TabsStyle(
                     indicatorHeight = overrides.dimension("tabs.indicatorHeight"),
                     minTabWidth = overrides.dimension("tabs.minTabWidth"),
                     edgePadding = overrides.dimension("tabs.edgePadding"),
-                    iconSize = overrides.dimension("tabs.iconSize"),
+                    iconSize = overrides.iconSize("tabs.iconSize"),
                     iconGap = overrides.dimension("tabs.iconGap"),
                     indicatorPadding = overrides.dimension("tabs.indicatorPadding"),
-                    dividerWidth = overrides.dimension("tabs.dividerWidth")
+                    dividerWidth = overrides.dimension("tabs.dividerWidth"),
+                    gap = overrides.dimension("tabs.gap")
                 )
             } else {
                 null
@@ -237,3 +281,15 @@ internal fun TabsColors?.orTheme(pill: Boolean): TabsColors {
 
 /** How much of what is written on a fill the tabs that are not selected keep, as a navigation bar's destinations do. */
 private const val QUIET_ON_A_FILL = 0.6f
+
+/**
+ * What a tab's label is set in: the style's [TabsStyle.labelRole], the label's where unset, in [TabsStyle.labelWeight],
+ * or [TabsStyle.selectedLabelWeight] where the tab is [selected].
+ */
+@Composable
+@ReadOnlyComposable
+internal fun TabsStyle.label(selected: Boolean): TextStyle {
+    val type = PantrixTheme.typography[labelRole ?: TypeRole.Label]
+    val weight = if (selected) selectedLabelWeight ?: labelWeight else labelWeight
+    return if (weight == null) type else type.copy(fontWeight = weight)
+}

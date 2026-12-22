@@ -11,6 +11,9 @@ import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -46,7 +49,7 @@ public class FileDropStyle(
     public val borderWidth: Dp = Dp.Unspecified,
     public val dashLength: Dp = Dp.Unspecified,
     public val dashGap: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val gap: Dp = Dp.Unspecified
 ) : PantrixStyle<FileDropStyle> {
     override fun merge(other: FileDropStyle?): FileDropStyle = if (other == null) {
@@ -102,7 +105,7 @@ public class FileDropStyle(
             borderWidth = 1.dp,
             dashLength = 6.dp,
             dashGap = 4.dp,
-            iconSize = 32.dp,
+            iconSize = IconSizeSpec.Fixed(32.dp),
             gap = 8.dp
         )
 
@@ -115,7 +118,7 @@ public class FileDropStyle(
                     borderWidth = overrides.dimension("fileDrop.borderWidth"),
                     dashLength = overrides.dimension("fileDrop.dashLength"),
                     dashGap = overrides.dimension("fileDrop.dashGap"),
-                    iconSize = overrides.dimension("fileDrop.iconSize"),
+                    iconSize = overrides.iconSize("fileDrop.iconSize"),
                     gap = overrides.dimension("fileDrop.gap")
                 )
             } else {
@@ -242,7 +245,7 @@ public class FileItemStyle(
     public val horizontalPadding: Dp = Dp.Unspecified,
     public val verticalPadding: Dp = Dp.Unspecified,
     public val borderWidth: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val gap: Dp = Dp.Unspecified,
     public val progressHeight: Dp = Dp.Unspecified
 ) : PantrixStyle<FileItemStyle> {
@@ -307,7 +310,7 @@ public class FileItemStyle(
             horizontalPadding = 12.dp,
             verticalPadding = 8.dp,
             borderWidth = 1.dp,
-            iconSize = 24.dp,
+            iconSize = IconSizeRole.ExtraLarge,
             gap = 12.dp,
             progressHeight = 4.dp
         )
@@ -320,7 +323,7 @@ public class FileItemStyle(
                     horizontalPadding = overrides.dimension("fileItem.horizontalPadding"),
                     verticalPadding = overrides.dimension("fileItem.verticalPadding"),
                     borderWidth = overrides.dimension("fileItem.borderWidth"),
-                    iconSize = overrides.dimension("fileItem.iconSize"),
+                    iconSize = overrides.iconSize("fileItem.iconSize"),
                     gap = overrides.dimension("fileItem.gap"),
                     progressHeight = overrides.dimension("fileItem.progressHeight")
                 )

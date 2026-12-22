@@ -48,7 +48,6 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -312,6 +311,7 @@ class TopBarCollapseTest {
         fun inTheBand(text: String): Float =
             onNode(hasText(text) and hasAnyAncestor(hasTestTag(LARGE)), useUnmergedTree = true)
                 .textLayout().layoutInput.style.fontSize.value
+
         @Suppress("DestructuringDeclarationWithTooManyEntries") // The four types, by name.
             val (headline, caption, callout, footnote) = sizes
         assertEquals(headline to caption, inTheBand(TITLE) to inTheBand(SUBTITLE), "the band's two lines")

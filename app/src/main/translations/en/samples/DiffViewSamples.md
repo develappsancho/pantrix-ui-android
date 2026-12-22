@@ -30,6 +30,27 @@ Two versions of a settings file, with their names. The `age` line is written oth
 > "\"note\": \"gift\""
 "\"note\": \"gift\""
 
+> "name"
+"name"
+
+> "İnceleyen buraya yönlendirildi."
+"The reviewer was sent here."
+
+> "team"
+"team"
+
+> "Ekip, incelemeden geçmeden eklenmiş."
+"The team was put in without a review."
+
+> "policy"
+"policy"
+
+> "Sorunu aç"
+"Open the issue"
+
+> "Sorun açıldı: team"
+"Issue opened: team"
+
 > "Boşlukları yok say: $changed değişen satır"
 "Ignore spaces: $changed changed lines"
 
@@ -68,6 +89,12 @@ The app's own comparison
 
 > Uygulamanın kendi farkı: iki belgenin anlamını karşılaştıran bir uygulama, satırları `DiffLine` olarak verir. Burada anahtarların sırası fark sayılmamış; yalnızca `total`'ın değeri değişmiş ve `note` eklenmiş.
 The app's own comparison: an app that compares what two documents mean gives the lines as `DiffLine`s. Here the order of the keys is no difference; only the value of `total` changed and `note` was put in.
+
+> Satırlardaki bulgular
+Findings on the lines
+
+> Bir incelemenin bulguları, satırlarında. `diffLines`'ın verdiği satırlar `copy` ile işaretlenir: eklenen `team` satırının başında danger çubuğu, altında mesajı, kaynağı ve bir eylemi; değişmeyen `name` satırı info bandında, mesajıyla. Eyleme bas, olay aşağıya yazılır.
+A review's findings, on their lines. The lines `diffLines` gives are marked with `copy`: the `team` line put in carries a danger bar, with its message, what said so and an action under it; the unchanged `name` line stands on an info band, with its message. Press the action, and the event is written below.
 
 > Boşluklar ve bölünmeyen satırlar
 Spaces and lines that do not wrap
@@ -108,14 +135,17 @@ Two texts compared line by line: the lines the second took out of the first, put
 > **Hesap.** Fark `diffLines` ile, Myers'ın en kısa düzenlemesiyle bulunur: birkaç bin satırlık metinler hemen, daha uzunları ana iş parçacığının dışında. Uygulama kendi farkını, örneğin bir belgenin anlamının karşılaştırmasını, `DiffLine` listesi olarak verir. `ignoreWhitespace` yalnızca boşlukları değişen satırları aynı sayar.
 **Comparison.** The difference is found by `diffLines`, Myers' shortest edit: texts of a few thousand lines at once, longer ones away from the main thread. An app gives its own comparison, of what a document means for example, as a list of `DiffLine`s. `ignoreWhitespace` counts lines that differ only in their spaces as the same.
 
+> **İşaretler.** Bir satırın iki tarafı da kendi işaretini taşır, `DiffLine.beforeMark` ve `afterMark`: bir incelemenin bulduğu sorun, okuyanın yönlendirildiği satır. İşaret bir kod bloğundaki gibi çizilir: tarafın başında bir çubuk, satırın altında mesajı, kaynağı ve eylemleri; değişmeyen satır işaretin bandında durur, çıkan ve eklenen satır kendi dolgusunu korur. İşaretli satır katlanmaz, bir değişiklik gibi `context` kadar satırla durur. Uygulama `diffLines`'ın verdiği satırları `copy` ile işaretler.
+**Marks.** Each side of a line carries a mark of its own, `DiffLine.beforeMark` and `afterMark`: a finding a review reports, the line a reader was sent to. A mark is drawn as in a code block: a bar at the side's start, and its message, what said so and its actions under the line; an unchanged line stands on the mark's band, and a line taken out or put in keeps its own fill. A marked line does not fold: like a change, it stands with `context` lines. An app marks the lines `diffLines` gives it with `copy`.
+
 > **Seçme.** Satırların yazısı seçilir ve sistemin yoluyla kopyalanır; numaralar ve işaretler seçilmez.
 **Selecting.** What the lines say can be selected and copied by the system's own means; the numbers and the signs are not selected.
 
 > **Ekran okuyucu.** Değişen satırın yazısından sonra hangi tarafı olduğu ve numarası söylenir: "Çıkan, satır 4". Değişmeyen satır bir kez okunur. Başlıkların özeti temanın sözleriyle okunur.
 **Screen reader.** After a changed line's words it is told which side it is and its number: "Removed, line 4". An unchanged line is read once. The titles' summary is read in the theme's words.
 
-> **Otomasyon.** `tagKey` ile görünüm `DiffView_<tagKey>`, bir satır `Row_<sıra>`, tek sütunda bir değişen satırın iki tarafı `Row_<sıra>_before` ve `Row_<sıra>_after`, katlanan satır `Fold_<sıra>`, başlıklar `Header_titles` olur. Açılan katlanmış satır `expand`, tuşlarla gidilen değişiklik `change` olarak bildirilir.
-**Automation.** With `tagKey` the view is `DiffView_<tagKey>`, a row `Row_<line>`, in one column a changed line's two sides `Row_<line>_before` and `Row_<line>_after`, a row of folded lines `Fold_<line>`, and the titles `Header_titles`. A folded row opened is reported as `expand`, a change gone to by its keys as `change`.
+> **Otomasyon.** `tagKey` ile görünüm `DiffView_<tagKey>`, bir satır `Row_<sıra>`, tek sütunda bir değişen satırın iki tarafı `Row_<sıra>_before` ve `Row_<sıra>_after`, katlanan satır `Fold_<sıra>`, başlıklar `Header_titles`, bir işaretin mesajı `Note_<sıra>_before` ya da `Note_<sıra>_after`, eylemleri `NoteAction_<sıra>_<taraf>_<n>` olur. Açılan katlanmış satır `expand`, tuşlarla gidilen değişiklik `change` olarak bildirilir.
+**Automation.** With `tagKey` the view is `DiffView_<tagKey>`, a row `Row_<line>`, in one column a changed line's two sides `Row_<line>_before` and `Row_<line>_after`, a row of folded lines `Fold_<line>`, the titles `Header_titles`, a mark's message `Note_<line>_before` or `Note_<line>_after`, and its actions `NoteAction_<line>_<side>_<n>`. A folded row opened is reported as `expand`, a change gone to by its keys as `change`.
 
 > **Stil ve renk.** `DiffViewStyle` boşlukları, kenarı ve çubuğu, `DiffViewColors` dolguları, yazıları ve kod renklerini verir; verilmeyen temanınki kalır.
 **Style and colour.** `DiffViewStyle` gives the room, the edge and the bar, `DiffViewColors` the fills, the writing and the code's colours; what is not given stays the theme's.

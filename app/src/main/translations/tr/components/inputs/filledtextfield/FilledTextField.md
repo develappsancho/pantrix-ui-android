@@ -42,8 +42,8 @@ Kutunun altındaki yardım metni, daha küçük bir yazıyla. `error` ile birlik
 > whether the text is wrong: the box is outlined in the danger role's colour, the supporting text and the caret turn to it, and a screen reader is told.
 Metnin yanlış olup olmadığı: kutu danger rolünün rengiyle çerçevelenir, yardım metni ve imleç de o renge döner ve ekran okuyucuya bildirilir.
 
-> what stands before the label and the text, in the secondary text colour. A slot does not size what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize)` is the style's size.
-Etiketin ve metnin önünde durur, ikincil yazı rengindedir. Yuva içine konanı boyutlandırmaz: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize)` stilin boyutundadır.
+> what stands before the label and the text, in the secondary text colour. A slot does not size what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp())` is the style's size.
+Etiketin ve metnin önünde durur, ikincil yazı rengindedir. Yuva içine konanı boyutlandırmaz: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp())` stilin boyutundadır.
 
 > what stands after the text, and after the clear button.
 Metnin ve temizleme düğmesinin arkasında durur.
@@ -96,8 +96,8 @@ Metni, çağıranın tuttuğu bir `String` olan dolgulu metin alanı: alan `valu
 > It looks and measures as the field on a `TextFieldState` does, and underneath it is Foundation's text field of a value and a callback, with what that brings. The text the callback is given has to come back as `value` by the next frame, or the field shows the old text again and the caret jumps: keep the text in state that the callback writes at once, and take the `TextFieldState` overload when the text lives in a flow or is changed away from the screen. What comes back may differ from what was asked for, which is how this overload filters: a change the callback does not take is not shown.
 `TextFieldState` üstüne kurulu alan gibi görünür ve ölçülür. Altında ise Foundation'ın bir değer ve bir geri çağrı alan metin alanı vardır, getirdikleriyle birlikte. Geri çağrıya verilen metin bir sonraki kareye kadar `value` olarak geri dönmelidir, yoksa alan eski metni yeniden gösterir ve imleç sıçrar: metin, geri çağrının hemen yazdığı bir durumda tutulur. Metin bir akışta yaşıyorsa ya da ekranın dışında değiştiriliyorsa `TextFieldState` alan overload seçilir. Geri dönen metin sorulandan farklı olabilir. Bu overload böyle süzer: geri çağrının almadığı değişiklik gösterilmez.
 
-> It speaks the vocabulary of the text field underneath: `singleLine`, `minLines` and `maxLines` for its lines, `keyboardActions` for the keyboard's action key, and `visualTransformation` for how the text is shown, a password's dots among them. That text field does not tell how far its text is scrolled, so a box of several lines has no bar here.
-Altındaki metin alanının sözcüklerini kullanır: satırları için `singleLine`, `minLines` ve `maxLines`, klavyenin eylem tuşu için `keyboardActions`, metnin nasıl gösterildiği için de `visualTransformation`. Bir şifrenin noktaları da bu gösterimlerden biridir. O metin alanı metninin ne kadar kaydığını söylemez, bu yüzden birkaç satırlı bir kutunun burada çubuğu yoktur.
+> It speaks the vocabulary of the text field underneath: `singleLine`, `minLines` and `maxLines` for its lines, and `keyboardActions` for the keyboard's action key. It draws the text as it is: how the text is shown is the `TextFieldState` overload's `outputTransformation`, and a password is `PantrixSecureTextField`'s. That text field does not tell how far its text is scrolled, so a box of several lines has no bar here.
+Altındaki metin alanının sözcüklerini kullanır: satırları için `singleLine`, `minLines` ve `maxLines`, klavyenin eylem tuşu için de `keyboardActions`. Metni olduğu gibi çizer: metnin nasıl gösterileceği `TextFieldState` alan aşırı yüklemenin `outputTransformation`'ıdır, şifre de `PantrixSecureTextField`'ındır. O metin alanı metninin ne kadar kaydığını söylemez, bu yüzden birkaç satırlı bir kutunun burada çubuğu yoktur.
 
 > the text the field shows.
 Alanın gösterdiği metin.
@@ -143,9 +143,6 @@ Birkaç satırlı bir alanda kutunun, metni kaymadan önce en çok kaç satıra 
 
 > what the keyboard's action key does, for the action `keyboardOptions` names.
 Klavyenin eylem tuşunun, `keyboardOptions`'ın adlandırdığı eylem için ne yaptığı.
-
-> how the text is shown, without changing it: `PasswordVisualTransformation()` draws a dot for each character.
-Metnin, değiştirilmeden nasıl gösterileceği: `PasswordVisualTransformation()` her karakter için bir nokta çizer.
 
 > what the field holds, for Android's autofill to fill it in.
 Alanın ne tuttuğunu söyler, Android'in otomatik doldurması alanı doldurabilsin diye.

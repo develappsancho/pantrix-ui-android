@@ -3,7 +3,9 @@ package com.pantrixui.android.components.navigation.common
 import androidx.compose.foundation.background
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -24,6 +26,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import com.pantrixui.android.components.common.underAPointer
@@ -53,6 +56,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * @property indicatorHeight How tall that pill is.
  * @property labelGap Between the pill's room and the label under it.
  * @property minHeight The least the destination is tall, where Android's touch target is not taller still.
+ * @property underline The line under the current destination's label, its width and its thickness, or null for none.
+ *   Every destination keeps its room, so that the labels stand in one line.
  */
 @Immutable
 internal data class DestinationGeometry(
@@ -60,7 +65,8 @@ internal data class DestinationGeometry(
     val indicatorHeight: Dp,
     val iconSize: Dp,
     val labelGap: Dp,
-    val minHeight: Dp
+    val minHeight: Dp,
+    val underline: DpSize? = null
 )
 
 /** What a destination is drawn with: its sizes, the colours of what it stands in and the type of its label. */
@@ -152,14 +158,23 @@ private fun DestinationArea(
             .thenIf(said != null) { clearAndSetSemantics { contentDescription = said.orEmpty() } },
         label = if (showLabel) {
             {
-                PantrixText(
-                    text = item.label,
-                    modifier = Modifier.padding(horizontal = PantrixTheme.spacing.xs),
-                    style = look.labelStyle,
-                    color = paint.label,
-                    maxLines = 1,
-                    role = TextRole.Label
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.xs)
+                ) {
+                    PantrixText(
+                        text = item.label,
+                        modifier = Modifier.padding(horizontal = PantrixTheme.spacing.xs),
+                        style = look.labelStyle,
+                        color = paint.label,
+                        maxLines = 1,
+                        role = TextRole.Label
+                    )
+                    geometry.underline?.let { line ->
+                        val color = if (current) paint.label else Color.Transparent
+                        Box(Modifier.size(line).background(color, PantrixTheme.shapes.full))
+                    }
+                }
             }
         } else {
             null
@@ -199,9 +214,11 @@ private fun DestinationIcon(
                     PantrixBadge(
                         modifier = Modifier.levelWithTheTop(),
                         count = badge.count,
+                        maxCount = badge.maxCount,
                         tone = badge.tone,
                         colors = badge.colors,
-                        contentDescription = badge.contentDescription
+                        contentDescription = badge.contentDescription,
+                        compact = badge.compact
                     )
                 }
             }

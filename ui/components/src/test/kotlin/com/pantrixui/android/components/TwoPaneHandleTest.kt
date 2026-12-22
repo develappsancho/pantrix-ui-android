@@ -138,7 +138,7 @@ class TwoPaneHandleTest {
         assertEquals(listOf("Pane size"), node.config[SemanticsProperties.ContentDescription])
         assertEquals(120f..264f, node.config[SemanticsProperties.ProgressBarRangeInfo].range)
         assertEquals("40%", node.config[SemanticsProperties.StateDescription], "160 of the room's 400")
-        onNodeWithTag(HANDLE).performSemanticsAction(SemanticsActions.SetProgress) { it(200f) }
+        onNodeWithTag(HANDLE).performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(200f)) }
         waitForIdle()
         assertEquals(PaneSize.Fixed(200.dp), reported.last())
         assertClose(200.dp, width(FIRST), "set by TalkBack")

@@ -24,7 +24,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
@@ -291,7 +290,7 @@ internal fun rememberTextFit(
  * what is done to it on its way out, or the room changes.
  *
  * @param style the style the field types in at its largest, as the field is given it.
- * @param shown how the text is shown, without changing it: the text is fitted as it is shown.
+ * @param shown how the text is shown, without changing it, where it is not as it is: the text is fitted as it is shown.
  */
 @Composable
 internal fun rememberFittedText(
@@ -304,21 +303,18 @@ internal fun rememberFittedText(
 }
 
 /**
- * The text of a field of a value as [fit] sets it: in the size that fits its room, worked out again when the value,
- * how it is shown, or the room changes.
+ * The text of a field of a value as [fit] sets it: in the size that fits its room, worked out again when the value or
+ * the room changes.
  *
  * @param style the style the field types in at its largest, as the field is given it.
- * @param shown how the text is shown, without changing it: the text is fitted as it is shown.
  */
 @Composable
 internal fun rememberFittedText(
     fit: TextFit,
     style: TextStyle,
-    value: String,
-    shown: VisualTransformation
-): State<FittedText> = remember(fit, style, value, shown) {
-    val text = shown.filter(AnnotatedString(value)).text.text
-    derivedStateOf { fit.fitted(text, style) }
+    value: String
+): State<FittedText> = remember(fit, style, value) {
+    derivedStateOf { fit.fitted(value, style) }
 }
 
 /**

@@ -187,7 +187,7 @@ class TabsColorsTest {
         }
         val beside = {
             val tab = drawnAs("Tabs_row.Tab_draft")
-            val fromEnd = (style.horizontalPadding + style.iconSize / 2 + 2.dp).value * PIXELS_PER_DP
+            val fromEnd = (style.horizontalPadding + style.iconSize.onOwnScale / 2 + 2.dp).value * PIXELS_PER_DP
             tab[tab.width - fromEnd.toInt(), tab.height / 2]
         }
         assertEquals(OWN.selectedContent, beside(), "the dot")

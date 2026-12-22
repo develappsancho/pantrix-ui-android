@@ -44,6 +44,7 @@ import com.pantrixui.android.foundation.token.color.rememberPantrixColors
 import com.pantrixui.android.foundation.token.density.LocalPantrixDensity
 import com.pantrixui.android.foundation.token.density.PantrixDensity
 import com.pantrixui.android.foundation.token.elevation.PantrixElevation
+import com.pantrixui.android.foundation.token.iconsize.PantrixIconSizes
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.foundation.token.shape.PantrixShapes
 import com.pantrixui.android.foundation.token.shape.ShapeRole
@@ -98,6 +99,18 @@ class NestedThemeTest {
         assertEquals(BRAND, inner?.colors)
         assertEquals(OWN_STRINGS, inner?.strings)
         assertEquals(TestTagPolicy.Off, inner?.testTagPolicy)
+        assertEquals(ICON_SIZES, inner?.iconSizes)
+    }
+
+    /** An icon is part of what a control says, as type is: a denser theme draws it at the size it was given. */
+    @Test
+    fun a_theme_s_density_leaves_its_icon_sizes_alone() = runComposeUiTest {
+        var sizes: PantrixIconSizes? = null
+        setContent {
+            PantrixTheme(density = PantrixDensity.Compact, iconSizes = ICON_SIZES) { sizes = PantrixTheme.iconSizes }
+        }
+        waitForIdle()
+        assertEquals(ICON_SIZES, sizes)
     }
 
     /**
@@ -428,6 +441,7 @@ class NestedThemeTest {
         assertEquals(PantrixColors.Light, seen?.colors)
         assertEquals(PantrixDensity.Comfortable, seen?.density)
         assertEquals(PantrixSpacing(), seen?.spacing)
+        assertEquals(PantrixIconSizes(), seen?.iconSizes)
         assertEquals(PantrixLayouts(), seen?.layouts)
         assertEquals(TestTagPolicy.Stable, seen?.testTagPolicy)
         assertEquals(PantrixAnalytics.NoOp, seen?.analytics)
@@ -454,6 +468,7 @@ class NestedThemeTest {
             testTagPolicy = TestTagPolicy.Off,
             analytics = ANALYTICS,
             haptics = HAPTICS,
+            iconSizes = ICON_SIZES,
             content = content
         )
     }
@@ -477,7 +492,8 @@ class NestedThemeTest {
         strings = PantrixTheme.strings,
         testTagPolicy = LocalTestTagPolicy.current,
         analytics = PantrixTheme.analytics,
-        haptics = PantrixTheme.haptics
+        haptics = PantrixTheme.haptics,
+        iconSizes = PantrixTheme.iconSizes
     )
 
     private data class Seen(
@@ -496,7 +512,8 @@ class NestedThemeTest {
         val strings: PantrixStrings,
         val testTagPolicy: TestTagPolicy,
         val analytics: PantrixAnalytics,
-        val haptics: PantrixHaptics
+        val haptics: PantrixHaptics,
+        val iconSizes: PantrixIconSizes
     )
 
     /** A preset whose own four values are none of the outer theme's. */
@@ -538,6 +555,7 @@ class NestedThemeTest {
         val PRESET_SHAPES = PantrixShapes(md = RoundedCornerShape(5.dp))
         val MOTION = PantrixMotion(fast = 7)
         val SPACING = PantrixSpacing(md = 13.dp)
+        val ICON_SIZES = PantrixIconSizes(xs = 11.dp, sm = 13.dp, md = 17.dp, lg = 21.dp, xl = 27.dp)
         val ELEVATION = PantrixElevation(md = 3.dp)
         val PLATFORM = PantrixPlatform(minTouchTarget = 52.dp, focusRingWidth = 4.dp)
         val WINDOW = PantrixWindow(DpSize(360.dp, 640.dp))

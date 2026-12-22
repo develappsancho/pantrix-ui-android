@@ -1,5 +1,5 @@
 # Multi Select: every example's card and its code, and a multi select's list opens, two options are marked and one is
-# let go of, and the list stays open meanwhile.
+# let go of, and the list stays open meanwhile; a press outside it closes it, before the page is scrolled on.
 appId: ${APP_ID}
 tags:
   - page
@@ -42,6 +42,11 @@ tags:
     env:
       ID: "MultiSelect_projects.MultiSelectOption_android"
 - assertVisible:
+    id: "MultiSelectList_projects"
+# A press in the page's margin, outside the list, closes it: a drag over the list does not scroll the page.
+- tapOn:
+    point: "3%,50%"
+- assertNotVisible:
     id: "MultiSelectList_projects"
 - runFlow:
     file: ../../subflows/example.yaml

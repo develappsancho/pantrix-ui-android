@@ -14,8 +14,8 @@ import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
 import com.pantrixui.android.components.overlay.common.OverlayPresentation
 
 /**
- * One option of a [PantrixSelect], and of a `PantrixMultiSelect`: the value it stands for, its label, and a key for
- * automation.
+ * One option of a [PantrixSelect], and of a `PantrixMultiSelect`: the value it stands for, its label, the group it is
+ * listed in, and a key for automation.
  *
  * @property value What the select gives to its caller when the option is chosen, and compares with what is chosen by
  *   `==`.
@@ -23,6 +23,17 @@ import com.pantrixui.android.components.overlay.common.OverlayPresentation
  * @property icon Drawn before the label, in the label's colour, or null for none. A screen reader passes over it.
  * @property enabled Whether the option can be chosen. One that cannot is drawn in the disabled colour, takes no press,
  *   and is passed over by the keyboard. It stays in the list: what cannot be chosen is still there to be read.
+ * @property group The name of the group the option is listed in, as custom events apart from screens, or null for
+ *   none. The options of one group stand one after another under its name, with how many of them the list shows at
+ *   the name's end: a run of options of one group has one header, so options are given in their groups' order. The
+ *   header is read as a heading, is no stop for the keyboard, and counts what a search has left. A search does not
+ *   look in it.
+ * @property supportingText A line under the label, smaller and in the list's quieter colour, or null for none: what
+ *   the option gives, as what a role may do under its name. A screen reader hears it after the label. It is cut at two
+ *   lines, and a search does not look in it.
+ * @property leading What stands before the label in place of [icon]: a mark of the app's own, as a role's dot in its
+ *   colour or a workspace's initials. It is given the label's colour as its content colour, and stands in the box too
+ *   while the option is chosen. A screen reader passes over it unless it says something of its own.
  * @property tagKey The option's automation key, the same in every language: the option is `SelectOption_<tagKey>`, or
  *   `SelectOption_<index>` without one, inside the tag of a select that has a key: `Select_country.SelectOption_tr`.
  *   In a multi select it is `MultiSelectOption_<tagKey>`, inside `MultiSelect_<the control's key>`.
@@ -33,19 +44,25 @@ public class SelectOption<out T>(
     public val label: String,
     public val icon: ImageVector? = null,
     public val enabled: Boolean = true,
+    public val group: String? = null,
+    public val supportingText: String? = null,
+    public val leading: (@Composable () -> Unit)? = null,
     public val tagKey: String? = null
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         return other is SelectOption<*> &&
             value == other.value && label == other.label && icon == other.icon &&
-            enabled == other.enabled && tagKey == other.tagKey
+            enabled == other.enabled && group == other.group && supportingText == other.supportingText &&
+            leading == other.leading && tagKey == other.tagKey
     }
 
-    override fun hashCode(): Int = arrayOf(value, label, icon, enabled, tagKey).contentHashCode()
+    override fun hashCode(): Int =
+        arrayOf(value, label, icon, enabled, group, supportingText, leading, tagKey).contentHashCode()
 
     override fun toString(): String =
-        "SelectOption(value=$value, label=$label, icon=$icon, enabled=$enabled, tagKey=$tagKey)"
+        "SelectOption(value=$value, label=$label, icon=$icon, enabled=$enabled, group=$group, " +
+            "supportingText=$supportingText, own=${leading != null}, tagKey=$tagKey)"
 }
 
 /**
@@ -115,8 +132,20 @@ public class SelectOption<out T>(
  * @param interactionSource the field's interactions, hoisted: its focus, its hover and its presses. It keeps a source
  *   of its own when this is null.
  * @param presentation how the list is shown: under the field, by default; as a sheet from the bottom of the window,
- *   its title the field's label; or the one in a narrow window and the other in a wider one. Chosen as the list
- *   opens, it stays until the list has closed.
+ *   its title the field's label or [sheetTitle]; or the one in a narrow window and the other in a wider one. Chosen as
+ *   the list opens, it stays until the list has closed.
+ * @param footer what stands under the list's options, whatever is searched: a note on what the list holds. It is
+ *   given the list's quieter colour and the footnote type, and takes nothing of the keyboard's walk unless it holds a
+ *   control. Null for nothing there.
+ * @param trailing a note at the box's end, after the choice, in the help's quieter colour and the footnote type: what
+ *   kind of thing the choice is, as an event's kind after its name. Shown while something is chosen.
+ * @param empty what the list says where it has no rows to show, given what is searched (empty where nothing is): a
+ *   line of the app's own, or a control, as a Try again for options that could not be read. In the list's quieter
+ *   colour and the label's type. The theme's `noOptions` and `noMatches` where it is null.
+ * @param loading whether the options are still being read: rows of placeholders stand after those there are, and a
+ *   screen reader hears that the list is loading. The list says nothing of being empty meanwhile.
+ * @param sheetTitle the title of the list shown as a sheet, where it is to be other than [label]: what the choice is
+ *   for, where the field has no label over it.
  * @param tagKey the field's automation key: the field is `Select_<tagKey>`, its list `SelectList_<tagKey>`, the
  *   list's search field `SelectSearch_<tagKey>`, and its options are named inside it,
  *   `Select_<tagKey>.SelectOption_<option's key>`. It reports that its list opened and that an option was chosen, by
@@ -221,6 +250,11 @@ public fun <T> PantrixSelect(
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
     presentation: OverlayPresentation = OverlayPresentation.Popover,
+    footer: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    empty: (@Composable (query: String) -> Unit)? = null,
+    loading: Boolean = false,
+    sheetTitle: String? = null,
     tagKey: String? = null
 ) {
     // The first option of the chosen value: two options of one value are one choice, shown on the first.
@@ -234,11 +268,12 @@ public fun <T> PantrixSelect(
         modifier = modifier,
         enabled = enabled,
         error = error,
-        words = SelectWords(label, placeholder, supportingText, contentDescription),
+        words = SelectWords(label, placeholder, supportingText, contentDescription, sheetTitle),
         looks = SelectLooks(style, fieldStyle, colors, fieldColors),
         tagKey = tagKey,
         interactionSource = interactionSource,
-        presentation = presentation
+        presentation = presentation,
+        slots = SelectSlots(trailing, empty, loading, footer)
     )
 }
 
@@ -272,6 +307,11 @@ public fun <T> PantrixSelect(
  * @param contentDescription what a screen reader says for the field where it has no [label].
  * @param interactionSource the field's interactions, hoisted. It keeps a source of its own when this is null.
  * @param presentation how the list is shown: under the field, as a sheet, or by the window's width.
+ * @param footer what stands under the list's options: a note on what the list holds.
+ * @param trailing a note at the box's end, after the choice, while something is chosen.
+ * @param empty what the list says where it has no rows to show, given what is searched.
+ * @param loading whether the options are still being read: rows of placeholders stand after those there are.
+ * @param sheetTitle the title of the list shown as a sheet, where it is to be other than [label].
  */
 @Composable
 public fun <T> PantrixSelect(
@@ -290,7 +330,12 @@ public fun <T> PantrixSelect(
     fieldColors: TextFieldColors? = null,
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
-    presentation: OverlayPresentation = OverlayPresentation.Popover
+    presentation: OverlayPresentation = OverlayPresentation.Popover,
+    footer: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    empty: (@Composable (query: String) -> Unit)? = null,
+    loading: Boolean = false,
+    sheetTitle: String? = null
 ) {
     PantrixSelect(
         options = options,
@@ -315,7 +360,12 @@ public fun <T> PantrixSelect(
         contentDescription = contentDescription,
         tagKey = field.id,
         interactionSource = interactionSource,
-        presentation = presentation
+        presentation = presentation,
+        footer = footer,
+        trailing = trailing,
+        empty = empty,
+        loading = loading,
+        sheetTitle = sheetTitle
     )
 }
 

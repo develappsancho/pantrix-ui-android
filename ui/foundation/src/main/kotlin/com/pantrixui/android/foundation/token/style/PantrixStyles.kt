@@ -23,7 +23,7 @@ import com.pantrixui.android.foundation.token.shape.ShapeSpec
  * PantrixTheme(
  *     styles = pantrixStyles(
  *         ButtonStyle.override(ButtonStyle(shape = ShapeRole.Medium)),
- *         IconStyle.override(IconStyle(size = 20.dp))
+ *         IconStyle.override(IconStyle(size = IconSizeRole.Large))
  *     )
  * ) { App() }
  * ```

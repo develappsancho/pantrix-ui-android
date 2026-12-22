@@ -57,6 +57,9 @@ import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.color.Light
+import com.pantrixui.android.foundation.token.color.PantrixColors
+import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
 import com.pantrixui.android.foundation.token.style.ProvidePantrixStyles
 import com.pantrixui.android.foundation.token.style.pantrixStyles
 import com.pantrixui.android.testing.RecordingAnalytics
@@ -75,6 +78,7 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Suppress("LargeClass") // Every behaviour of the bar, as the component that draws it.
 class TopBarTest {
     @Test
     fun a_bar_is_as_wide_as_what_holds_it_and_as_tall_as_its_style_says() = runComposeUiTest {
@@ -109,6 +113,34 @@ class TopBarTest {
         val middle = placeOf(BAR).center.y
         assertEquals(middle, placeOf(NAVIGATION).center.y, "the middle of the navigation icon")
         assertEquals(middle, placeOfText(TITLE).center.y, "the middle of the title")
+    }
+
+    /**
+     * Something of the app's own stands in the title's place: where a title starts, in the bar's middle, between the
+     * navigation icon and the actions, in a bar as tall as one with a title, written in the title's colour.
+     */
+    @Test
+    fun a_bar_s_title_can_be_something_of_the_app_s_own() = runComposeUiTest {
+        var written = Color.Unspecified
+        setContent {
+            Screen {
+                PantrixTopBar(
+                    title = {
+                        written = LocalPantrixContentColor.current
+                        Slot(tag = OWN, width = 120.dp, height = 24.dp)
+                    },
+                    navigationIcon = NAVIGATION_ICON,
+                    actions = WIDE_ACTIONS,
+                    tagKey = KEY
+                )
+            }
+        }
+        val bar = placeOf(BAR)
+        assertEquals(BAR_HEIGHT, bar.height, "the bar's height")
+        assertEquals(BAR_PADDING + 40f + TITLE_GAP, placeOf(OWN).left, "where a title starts")
+        assertEquals(bar.center.y, placeOf(OWN).center.y, "the middle of the bar")
+        assertTrue(placeOf(OWN).right <= placeOf(ACTIONS).left - TITLE_GAP, "before the actions")
+        assertEquals(PantrixColors.Light.textPrimary, written, "the title's colour")
     }
 
     @Test
@@ -234,6 +266,7 @@ class TopBarTest {
         }
 
         fun TextStyle.set(): List<Any?> = listOf(fontSize, lineHeight, fontWeight)
+
         @Suppress("DestructuringDeclarationWithTooManyEntries") // The four types, by name.
             val (title, footnote, callout, caption) = theme
         assertEquals(title.set() to footnote.set(), styleOf(TITLE).set() to styleOf(SUBTITLE).set(), "no types given")
@@ -890,6 +923,7 @@ private const val TITLE = "Inbox"
 private const val SUBTITLE = "3 unread"
 private const val MIDDLING = "Conversation"
 private const val WIDE = "wide"
+private const val OWN = "own"
 private const val LONG = "The reports of the third quarter, as they were sent to the board in the spring"
 
 /** The screen's width, which no test window is narrower than. */

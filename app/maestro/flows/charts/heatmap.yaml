@@ -54,3 +54,8 @@ tags:
     env:
       VIEW: "SegmentButton_view_heatmapexported"
       CODE: "CodeBlock_copy_heatmapexported"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_heatmapbands"
+      CODE: "CodeBlock_copy_heatmapbands"

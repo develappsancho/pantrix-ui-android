@@ -1,5 +1,6 @@
 package com.pantrixui.android.components.chart.radial
 
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,7 @@ import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.LegendSide
 import com.pantrixui.android.components.chart.common.UNBOUNDED_CHART_WIDTH
 import com.pantrixui.android.components.chart.common.chartHeightIn
+import com.pantrixui.android.components.chart.common.chartIntrinsicHeight
 import com.pantrixui.android.components.chart.common.chartWidthIn
 import com.pantrixui.android.components.chart.common.pointAbout
 import com.pantrixui.android.components.chart.common.roundTooltipAt
@@ -45,7 +47,9 @@ internal class RadialHolder {
  * a screen reader, and the tooltip of the place that is pointed at. Its parts go by the slots of a chart with
  * axes, whose boxes and tooltip serve it as they are.
  *
- * The chart is as wide as it is let be, and as tall as it is told or as its style says, as a chart with axes is.
+ * The chart is as wide as it is let be, and as tall as it is told or as its style says with a legend above or under
+ * it, as a chart with axes is. Asked how tall it is before it is laid out, by a row as tall as its tallest child, it
+ * answers that height, the legend's at the width it is asked for.
  *
  * @property legend The legend, where the chart has one.
  * @property style The chart's style.
@@ -135,12 +139,12 @@ internal class RadialMeasurePolicy(
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = style.height.roundToPx()
+    ): Int = chartIntrinsicHeight(measurables, width, legend, ChartSlot.Legend, style, IntrinsicSize.Min)
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = style.height.roundToPx()
+    ): Int = chartIntrinsicHeight(measurables, width, legend, ChartSlot.Legend, style, IntrinsicSize.Max)
 }
 
 /**

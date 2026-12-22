@@ -907,7 +907,7 @@ class TabsTest {
         assertEquals(listOf("b", "a"), closed)
         val actions = onNodeWithTag("Tabs_$ROW.Tab_b").fetchSemanticsNode().config[SemanticsActions.CustomActions]
         assertEquals(listOf("Close"), actions.map { it.label })
-        actions.single().action()
+        assertTrue(actions.single().action())
         assertEquals(listOf("b", "a", "b"), closed)
         val last = onNodeWithTag("Tabs_$ROW.Tab_b").getUnclippedBoundsInRoot()
         val trailing = onNodeWithTag("new").getUnclippedBoundsInRoot()

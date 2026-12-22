@@ -30,6 +30,18 @@ One variant to a row, six tones in each: `Soft`, `Solid` and `Outline`. Each tag
 > "Aktif"
 "Active"
 
+> "PASİF"
+"INACTIVE"
+
+> "Sahip"
+"Owner"
+
+> "Ödendi"
+"Paid"
+
+> "Yayında"
+"Published"
+
 > "Jetpack Compose'da tema"
 "Theming in Jetpack Compose"
 
@@ -57,9 +69,6 @@ One variant to a row, six tones in each: `Soft`, `Solid` and `Outline`. Each tag
 > "Ödeme durumu: gecikmiş"
 "Payment status: overdue"
 
-> "Yayında"
-"Published"
-
 > "Taslak"
 "Draft"
 
@@ -72,8 +81,8 @@ One variant to a row, six tones in each: `Soft`, `Solid` and `Outline`. Each tag
 > "Bakımda"
 "Under maintenance"
 
-> "Ödendi"
-"Paid"
+> "Emülatör"
+"Emulator"
 
 > "Vadesi yakın"
 "Due soon"
@@ -105,11 +114,23 @@ One variant to a row, six tones in each: `Soft`, `Solid` and `Outline`. Each tag
 > "Erişilebilirlik"
 "Accessibility"
 
+> "Pantrix Shop"
+"Pantrix Shop"
+
+> "PS"
+"PS"
+
 > İkon ve nokta
 Icon and dot
 
 > İkon yazının önünde, yazının renginde durur ve ekran okuyucuya bir şey söylemez. Nokta rolün dolu rengindedir ve bir durumu söyler: çevrimiçi, kesinti, çevrimdışı. İkisi birden verildiğinde ikon çizilir.
 The icon stands before the words, in their colour, and says nothing to a screen reader. The dot is in the role's full colour and tells a state: online, outage, offline. Where both are given, the icon is drawn.
+
+> Boyutlar
+Sizes
+
+> Dört boyut: bir adın yanındaki büyük harfli durum `ExtraSmall`, bir rol ya da sayı `Small`, bir satırın etiketi `Medium`, bir panelin üstünde tek başına duran `Large`. Her boyut kendi yüksekliğini, ikonunu, noktasını ve yazısını getirir: küçüklerde temanın `caption`'ı, `Medium`'da `footnote`'u, `Large`'da `label`'ı.
+Four sizes: a state in capitals beside a name is `ExtraSmall`, a role or a count `Small`, a row's tag `Medium`, and one that stands alone over a pane `Large`. Each size brings its own height, icon, dot and type: the theme's `caption` in the small ones, its `footnote` in `Medium` and its `label` in `Large`.
 
 > Bir satırın durumu
 The state of a row
@@ -144,8 +165,17 @@ A status that is pressed: `onClick` makes the tag a button, and `trailingIcon` p
 > Kendi stiliyle
 In its own style
 
-> Kendi stiliyle: `TagStyle` etiketin yüksekliğini, iç boşluğunu, köşesini ve noktasını verir. Burada etiketler hap biçiminde, 32dp yüksekliğinde ve 10dp'lik noktalıdır; verilmeyen her alan temanın ön ayarıdır. Sözlerin yazısını `textStyle` verir: burada temanın `label`'ı, kalın.
-In its own style: `TagStyle` gives a tag's height, its padding, its corners and its dot. Here the tags are pill-shaped, 32dp high, with a 10dp dot; every field not given is the theme's preset. `textStyle` gives the type of the words: here the theme's `label`, in bold.
+> Kendi stiliyle: `TagStyle` etiketin köşesini, her boyutunun da yüksekliğini, iç boşluğunu, noktasını ve yazısını verir. Burada `Medium` etiketler hap biçiminde, 32dp yüksekliğinde, 10dp'lik noktalı ve temanın `label`'ıyla, kalın yazılır; verilmeyen her alan temanın ön ayarıdır. Bir tema aynı stili `TagStyle.override` ile bütün etiketlerine verir.
+In its own style: `TagStyle` gives a tag's corners, and each of its sizes' height, padding, dot and type. Here the `Medium` tags are pill-shaped, 32dp high, with a 10dp dot, and set in the theme's `label`, in bold; every field not given is the theme's preset. A theme gives the same style to all its tags with `TagStyle.override`.
+
+> `borderDash` etiketin kenarını kesiklere böler: gerçeğinin yerine duran bir şeyi, bir emülatörü ya da bir taslağı işaretleyen etiket böyle ayrılır.
+`borderDash` breaks the tag's edge into dashes: a tag that marks what stands in for the real thing, an emulator or a draft, is set apart so.
+
+> Kendi işareti ve canlı nokta
+A mark of its own and a live dot
+
+> Etiketin kendi işareti (`leading`): bir çalışma alanının baş harfleri küçük bir karonun üstünde. Canlı bir durumun noktası atar (`pulse`): noktadan büyüyüp solan bir halka. Sistem daha az hareket isterse nokta durur.
+The tag's own mark (`leading`): a workspace's initials on a small tile. The dot of a live state pulses (`pulse`): a ring that grows out of the dot and fades. Where the system asks for less motion the dot stands still.
 
 > Bir verinin üstündeki kısa bir etiket: bir durum, bir kategori, bir sürüm. Etiket okunur, basılmaz: basılan, kaldırılan ya da seçilen şey bir chip'tir, başka bir öğenin üstündeki sayı ya da nokta bir rozettir.
 A short label on a piece of data: a status, a category, a version. A tag is read, not pressed: something that is pressed, removed or chosen is a chip, and a count or a dot on another element is a badge.
@@ -165,8 +195,11 @@ A short label on a piece of data: a status, a category, a version. A tag is read
 > **Basılmaz.** Etiket odak almaz, dokunma hedefi yoktur ve bir chip'ten alçaktır: bir satırın içinde satırı ele geçirmeden durur.
 **Not pressed.** A tag takes no focus, has no touch target and is lower than a chip: it stands inside a row without taking it over.
 
-> **Yazı.** Sözler tek satırdır, `textStyle` verilmedikçe temanın `footnote` stiliyle yazılır ve yer bittiği yerde "…" ile kesilir. Yazı büyüyünce etiket de uzar; rengi her zaman etiketinkidir.
-**Type.** The words are one line, set in the theme's `footnote` unless `textStyle` is given, and are cut with "…" where the room ends. A larger type makes the tag taller; their colour is always the tag's.
+> **Dört boyut.** `size` etiketin yüksekliğini, iç boşluğunu, ikonunu, noktasını ve yazısını seçer: `Medium` bir satırın ya da hücrenin etiketidir ve varsayılandır; `ExtraSmall` ve `Small` bir adın, sayının ya da rolün yanında, `Large` bir panelin üstünde tek başına durur. Her boyutun ölçüleri ve yazısı `TagStyle`'dadır.
+**Four sizes.** `size` picks the tag's height, padding, icon, dot and type: `Medium` is a row's or a cell's tag and the default; `ExtraSmall` and `Small` stand beside a name, a count or a role, and `Large` stands alone over a pane. Each size's measures and type are in `TagStyle`.
+
+> **Yazı.** Sözler tek satırdır, boyutunun yazısıyla, `Medium`'da temanın `footnote`'uyla yazılır ve yer bittiği yerde "…" ile kesilir. `textStyle` verilirse onun üstüne gelir: verdiği alanlar boyutun yazısının yerine geçer. Yazı büyüyünce etiket de uzar; rengi her zaman etiketinkidir.
+**Type.** The words are one line, set in their size's type, the theme's `footnote` in `Medium`, and are cut with "…" where the room ends. A `textStyle` given goes over it: the fields it sets take the place of the size's. A larger type makes the tag taller; their colour is always the tag's.
 
 > **Dolgunun üstünde.** `Soft` ve `Solid` kendi zeminlerini getirir, her yerde rolün renkleriyle çizilir. Temanın zemini olmayan bir dolgunun üstünde `Outline`'ın kenarı ve yazısı orada yazılan renktedir.
 **On a fill.** `Soft` and `Solid` bring their own grounds and are drawn in their role's colours everywhere. On a fill that is not the theme's ground, an `Outline`'s edge and words are in what is written there.
@@ -174,5 +207,5 @@ A short label on a piece of data: a status, a category, a version. A tag is read
 > **Kendi renkleri.** `colors` tonun renklerinin yerine geçer: verilen kullanılır, verilmeyen tonun kalır. Bir rolün dolgusu verilince temanın onunla eşlediği renk de gelir.
 **Colours of its own.** `colors` takes the place of the tone's colours: those given are used, the rest stay the tone's. A role's fill given brings the colour the theme pairs with it.
 
-> **Ölçüler.** 24dp yüksekliğindedir ve köşeleri az yuvarlaktır: onu tam yuvarlak uçlu chip'ten ayıran budur.
-**Sizes.** It is 24dp tall with slightly rounded corners: that is what sets it apart from a chip with fully rounded ends.
+> **Ölçüler.** `Medium` bir etiket 24dp yüksekliğindedir ve köşeleri az yuvarlaktır: onu tam yuvarlak uçlu chip'ten ayıran budur.
+**Sizes.** A `Medium` tag is 24dp tall with slightly rounded corners: that is what sets it apart from a chip with fully rounded ends.

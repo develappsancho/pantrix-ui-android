@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.fastFirstOrNull
+import com.pantrixui.android.components.common.LocalMeasuredCopy
 import com.pantrixui.android.components.overlay.common.foldHalvesOf
 import com.pantrixui.android.components.overlay.common.inward
 import com.pantrixui.android.foundation.a11y.PantrixModalLayer
@@ -151,10 +152,12 @@ internal fun ModalHost(
     pointer: ModalPointer = remember { ModalPointer() },
     content: @Composable () -> Unit
 ) {
+    // A copy that is only measured never opens: the real one beside it does.
+    val open = visible && !LocalMeasuredCopy.current
     val transition = remember { MutableTransitionState(false) }
     // Hiding starts the exit at once; showing waits for the window's first frame, below.
-    if (!visible) transition.targetState = false
-    if (!visible && !transition.currentState && transition.isIdle) return
+    if (!open) transition.targetState = false
+    if (!open && !transition.currentState && transition.isIdle) return
 
     val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
     val dismissByScrim = remember { { currentOnDismissRequest(ModalDismissal.Scrim) } }
@@ -168,8 +171,8 @@ internal fun ModalHost(
     PantrixModalLayer {
         ModalWindow(onBack = dismissByBack.takeIf { dismissOnBack }, scrimColor = barScrim) {
             val firstDraw = remember { CompletableDeferred<Unit>() }
-            LaunchedEffect(visible) {
-                if (visible) {
+            LaunchedEffect(open) {
+                if (open) {
                     // A window that never draws still shows the modal, once the timeout has passed.
                     withTimeoutOrNull(FIRST_DRAW_TIMEOUT_MILLIS.milliseconds) { firstDraw.await() }
                     withFrameNanos {}

@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -45,13 +46,19 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.common.underAPointer
+import com.pantrixui.android.components.data.codeblock.CodeBlockPaint
 import com.pantrixui.android.components.data.codeblock.CodeLine
+import com.pantrixui.android.components.data.codeblock.CodeMark
 import com.pantrixui.android.components.data.codeblock.CodeToken
+import com.pantrixui.android.components.data.codeblock.of
 import com.pantrixui.android.components.data.codeblock.written
+import com.pantrixui.android.components.data.common.CodeNote
 import com.pantrixui.android.components.data.common.CodeWidth
+import com.pantrixui.android.components.data.common.NotePlace
 import com.pantrixui.android.components.data.common.SidewaysScroll
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.text.PantrixText
@@ -61,6 +68,8 @@ import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithColor
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.color.PantrixColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import kotlin.math.roundToInt
 
 /**
@@ -70,6 +79,8 @@ import kotlin.math.roundToInt
  *   null where a text has no such line.
  * @property paint The side of a change it is painted as, or null for an unchanged line, drawn as code is.
  * @property said What a screen reader is told of it beside its words: which side of a change it is, and its line.
+ * @property mark What is said about the side the part shows, or nothing.
+ * @property noteKey What names the part's [mark] among the view's parts: the line's place and its side.
  */
 @Immutable
 internal data class DiffCell(
@@ -79,7 +90,9 @@ internal data class DiffCell(
     val numbers: List<Int?>,
     val sign: String?,
     val paint: DiffSidePaint?,
-    val said: String?
+    val said: String?,
+    val mark: CodeMark? = null,
+    val noteKey: String = ""
 )
 
 /**
@@ -153,13 +166,16 @@ private fun beforeCell(
         numbers = if (look.unified) listOf(line.beforeNumber, null) else listOf(line.beforeNumber),
         sign = REMOVED_SIGN.takeIf { changed },
         paint = look.paint.removed.takeIf { changed },
-        said = said.takeIf { changed }
+        said = said.takeIf { changed },
+        mark = line.beforeMark,
+        noteKey = "${row.at}_before"
     )
 }
 
 /**
  * The part of [row] the text after has. In one column an unchanged line carries both numbers, and the side a change
- * put in its own alone.
+ * put in its own alone; an unchanged line shown once carries its mark of the text after, or of the text before where
+ * it has no other.
  */
 private fun afterCell(
     text: String,
@@ -170,6 +186,7 @@ private fun afterCell(
 ): DiffCell {
     val line = row.line
     val changed = line.kind != DiffKind.Unchanged
+    val once = look.unified && !changed && line.afterMark == null && line.beforeMark != null
     return DiffCell(
         text = text,
         tokens = content.after[row.at],
@@ -181,7 +198,9 @@ private fun afterCell(
         },
         sign = ADDED_SIGN.takeIf { changed },
         paint = look.paint.added.takeIf { changed },
-        said = said.takeIf { changed }
+        said = said.takeIf { changed },
+        mark = if (once) line.beforeMark else line.afterMark,
+        noteKey = if (once) "${row.at}_before" else "${row.at}_after"
     )
 }
 
@@ -257,8 +276,13 @@ private class TwoColumns(private val look: DiffLook) : MeasurePolicy {
 
 /**
  * One column's part of a row: its numbers, its sign and its words, which pass under the numbers when the code is
- * scrolled sideways. A screen reader reads it as one thing, its words with which side of a change it is; the numbers
- * and the sign it does not read, and a selection leaves them out.
+ * scrolled sideways. A screen reader reads it as one thing, its words with which side of a change it is and what its
+ * mark tells it; the numbers and the sign it does not read, and a selection leaves them out.
+ *
+ * A part with a mark carries the mark's bar down its start, and its message and actions under it. An unchanged line
+ * is drawn on the mark's band, in the code's colours made to read on it; a change keeps its side's fill. In one column
+ * the message starts where the code does, as in a code block; side by side, where a column is half the view, it
+ * starts at the column's side and what said so stands under it.
  */
 @Composable
 private fun Cell(
@@ -268,30 +292,76 @@ private fun Cell(
     width: CodeWidth,
     hidden: Boolean
 ) {
-    val words = remember(cell, look) { cell.written(look) }
-    val ink = cell.paint?.content ?: look.paint.code.text
-    val quiet = cell.paint?.content ?: look.paint.code.lineNumber
-    Layout(
-        content = {
-            PantrixText(
-                text = words,
-                modifier = Modifier.layoutId(WORDS).clipToBounds().sliding(scroll, width, look),
-                style = look.type,
-                color = ink
-            )
-            if (look.numbers > 0) {
-                cell.numbers.forEachIndexed { at, number ->
-                    Gutter(number?.toString().orEmpty(), NUMBERS[at], quiet, look)
+    val mark = cell.mark
+    val theme = PantrixTheme.colors
+    val role = mark?.tone?.of(theme)
+    val bar = if (mark?.showBar == false) null else mark?.bar?.of(theme) ?: role
+    val band = role.takeIf { cell.paint == null }
+    val code = remember(look.paint.code, band) { if (band == null) look.paint.code else look.paint.code.on(band) }
+    val words = remember(cell, code) { cell.written(code) }
+    val ink = cell.paint?.content ?: code.text
+    val quiet = cell.paint?.content ?: code.lineNumber
+    val said = listOfNotNull(cell.said, mark?.description).joinToString(", ").ifEmpty { null }
+    Column(modifier = Modifier.fillMaxWidth().marked(band, bar, look.style.barWidth)) {
+        Layout(
+            content = {
+                PantrixText(
+                    text = words,
+                    modifier = Modifier.layoutId(WORDS).clipToBounds().sliding(scroll, width, look),
+                    style = look.type,
+                    color = ink
+                )
+                if (look.numbers > 0) {
+                    cell.numbers.forEachIndexed { at, number ->
+                        Gutter(number?.toString().orEmpty(), NUMBERS[at], quiet, look)
+                    }
                 }
-            }
-            cell.sign?.let { Gutter(it, SIGN, quiet, look) }
-        },
-        modifier = Modifier.semantics(mergeDescendants = true) {
-            if (hidden) hideFromAccessibility()
-            cell.said?.let { stateDescription = it }
-        },
-        measurePolicy = remember(look, width) { CellMeasurePolicy(look, width) }
-    )
+                cell.sign?.let { Gutter(it, SIGN, quiet, look) }
+            },
+            modifier = Modifier.semantics(mergeDescendants = true) {
+                if (hidden) hideFromAccessibility()
+                said?.let { stateDescription = it }
+            },
+            measurePolicy = remember(look, width) { CellMeasurePolicy(look, width) }
+        )
+        val message = mark?.message
+        if (role != null && message != null) {
+            val style = look.style
+            CodeNote(
+                mark = mark,
+                message = message,
+                role = role,
+                place = NotePlace(
+                    start = if (look.unified) look.codeStart else style.horizontalPadding,
+                    end = style.horizontalPadding,
+                    room = style.verticalPadding,
+                    iconSize = style.iconSize.toDp(),
+                    stacked = !look.unified
+                ),
+                reading = look.reading,
+                tag = look.tagOf("Note", cell.noteKey),
+                actions = mark.actions,
+                actionTag = { at -> look.tagOf("NoteAction", "${cell.noteKey}_${at + 1}") }
+            )
+        }
+    }
+}
+
+/**
+ * The band of a mark behind a part and what is under it, in the soft fill of [band], and the bar down its start in
+ * the colour of [bar], where the mark shows one: at the left, where a line of code starts.
+ */
+private fun Modifier.marked(
+    band: PantrixColor?,
+    bar: PantrixColor?,
+    width: Dp
+): Modifier = if (band == null && bar == null) {
+    this
+} else {
+    drawBehind {
+        band?.let { drawRect(it.container) }
+        bar?.let { drawRect(it.color, size = Size(width.toPx(), size.height)) }
+    }
 }
 
 /** A number or a sign before a line's words: not read by a screen reader, and left out of a selection. */
@@ -314,11 +384,11 @@ private fun Gutter(
 }
 
 /**
- * This part's words as they are drawn: an unchanged line's tokens in their colours, as a code block colours them, and
- * a change's words in the colour of its side, its changed words on the side's stronger fill.
+ * This part's words as they are drawn: an unchanged line's tokens in the colours of [code], as a code block colours
+ * them, and a change's words in the colour of its side, its changed words on the side's stronger fill.
  */
-private fun DiffCell.written(look: DiffLook): AnnotatedString {
-    val side = paint ?: return CodeLine(text, tokens).written(look.paint.code)
+private fun DiffCell.written(code: CodeBlockPaint): AnnotatedString {
+    val side = paint ?: return CodeLine(text, tokens).written(code)
     return buildAnnotatedString {
         append(text)
         marks.forEach { mark ->
@@ -419,7 +489,7 @@ internal fun FoldRow(
             PantrixIcon(
                 imageVector = PantrixIcons.MoreHorizontal,
                 contentDescription = null,
-                size = style.iconSize,
+                size = style.iconSize.toDp(),
                 tint = paint.foldContent
             )
             DisableSelection {

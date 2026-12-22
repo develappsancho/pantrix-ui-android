@@ -44,7 +44,8 @@ class SegmentButtonColorsTest {
             track = TOLD_APART.neutral.container,
             pill = TOLD_APART.surface,
             selectedContent = TOLD_APART.primary.color,
-            unselectedContent = TOLD_APART.textSecondary
+            unselectedContent = TOLD_APART.textSecondary,
+            border = TOLD_APART.border
         )
         assertEquals(themes, none)
         assertEquals(CHANGES.map { change -> change(themes) }, changed)
@@ -122,7 +123,8 @@ private val CHANGES: List<(SegmentButtonColors) -> SegmentButtonColors> = listOf
     { it.copy(track = OWN_BROWN) },
     { it.copy(pill = OWN_AMBER) },
     { it.copy(selectedContent = OWN_PURPLE) },
-    { it.copy(unselectedContent = OWN_TEAL) }
+    { it.copy(unselectedContent = OWN_TEAL) },
+    { it.copy(border = OWN_PURPLE.copy(alpha = 0.5f)) }
 )
 
 private val SORTS = listOf(

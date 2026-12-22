@@ -3,9 +3,7 @@ package com.pantrixui.android.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -55,7 +53,6 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
@@ -76,6 +73,7 @@ import com.pantrixui.android.foundation.a11y.PantrixPlatform
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeBy
@@ -714,7 +712,7 @@ class AccordionTest {
             horizontalPadding = OWN_PADDING,
             contentPadding = OWN_ROOM,
             iconGap = OWN_GAP,
-            iconSize = OWN_ICON,
+            iconSize = IconSizeSpec.Fixed(OWN_ICON),
             borderWidth = OWN_EDGE,
             sectionGap = OWN_SECTION_GAP
         )

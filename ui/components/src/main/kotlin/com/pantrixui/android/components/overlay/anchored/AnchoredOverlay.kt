@@ -77,11 +77,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toOffset
 import androidx.compose.ui.unit.toRect
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import com.pantrixui.android.components.common.LocalMeasuredCopy
 import com.pantrixui.android.components.overlay.common.LocalOverlayScale
 import com.pantrixui.android.components.overlay.common.drawnAt
 import com.pantrixui.android.components.overlay.common.foldHalvesOf
@@ -132,6 +134,8 @@ import kotlin.math.ceil
  * @param paneTitle what a screen reader announces when the overlay appears.
  * @param matchAnchorWidth whether the overlay is exactly as wide as what it is placed against, as a field's list of
  *   choices is as wide as the field's box. It is still no wider than the window leaves it.
+ * @param leastWidth the least the overlay is wide where it [matchAnchorWidth]: a list of choices wider than a narrow
+ *   field's box. Unspecified for the anchor's width alone.
  * @param anchorPlace where what the overlay is placed against stands, told by the caller, where that is a part of
  *   the anchor and not all of it: a field's box, with the field's label over it and its help under it. Null where
  *   it is the anchor itself, whose place the shell reads.
@@ -171,6 +175,7 @@ internal fun PantrixAnchoredOverlay(
     dismissible: Boolean,
     paneTitle: String?,
     matchAnchorWidth: Boolean = false,
+    leastWidth: Dp = Dp.Unspecified,
     anchorPlace: AnchorPlace? = null,
     leastHeight: Dp? = null,
     leastHeightToStay: Dp? = null,
@@ -179,16 +184,18 @@ internal fun PantrixAnchoredOverlay(
     anchor: @Composable () -> Unit,
     content: @Composable (scroll: ScrollState) -> Unit
 ) {
-    val visibility = rememberVisibility(visible)
+    // A copy that is only measured draws its anchor and never opens: the real one beside it does.
+    val open = visible && !LocalMeasuredCopy.current
+    val visibility = rememberVisibility(open)
     val anchorsOwnPlace = remember { AnchorPlace() }
     val place = anchorPlace ?: anchorsOwnPlace
     val anchorFocus = remember { FocusRequester() }
     val anchorScroll = remember { NestedScrollDispatcher() }
     var anchorHasTheFocus by remember { mutableStateOf(false) }
     val inputModeManager = LocalInputModeManager.current
-    val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
-    val dismiss = remember { { currentOnDismissRequest() } }
+    val dismiss = rememberDismissal(onDismissRequest)
     val placement = AnchoredPlacement(side, alignment, gap, margin, matchAnchorWidth, leastHeight, leastHeightToStay)
+        .copy(leastWidth = leastWidth)
 
     // The box holds the anchor and nothing else, and tells where it stands: that is what the overlay is placed
     // against. It hands the anchor the constraints it was given, the least width among them: without that an anchor
@@ -206,7 +213,7 @@ internal fun PantrixAnchoredOverlay(
         anchor()
         // Shown, or on its way out: the state it was last in is the shown one until its exit has run, and also for
         // one closed while it was still on its way in.
-        if (visible || visibility.currentState) {
+        if (open || visibility.currentState) {
             // Told to close, it is in no one's way while it fades: the keyboard and the next press are the app's.
             val shown = visibility.targetState
             // What the app shows under the overlay is under it from here on: it draws no focus until the overlay is
@@ -240,9 +247,9 @@ internal fun PantrixAnchoredOverlay(
     }
 
     // The way back: a keyboard user left the anchor to reach the overlay, so the anchor is where they go on from.
-    LaunchedEffect(visible) {
+    LaunchedEffect(open) {
         // Asked to go and still on the screen: the moment it was closed.
-        val closing = !visible && visibility.currentState
+        val closing = !open && visibility.currentState
         // Where the focus never left the anchor it stays on the control that has it: the one that opened the overlay,
         // which in an anchor of several is not always the first.
         if (closing && inputModeManager.inputMode == InputMode.Keyboard && !anchorHasTheFocus) {
@@ -295,13 +302,15 @@ internal fun PantrixAnchoredLabel(
             currentOnWindowResized()
         }
     }
-    val visibility = rememberVisibility(visible)
+    // A copy that is only measured never shows its label: the real one beside it does.
+    val open = visible && !LocalMeasuredCopy.current
+    val visibility = rememberVisibility(open)
     val place = remember { AnchorPlace() }
     val currentOnPressOutside by rememberUpdatedState(onPressOutside)
     val pressOutside = remember { { currentOnPressOutside() } }
     Box(modifier = anchorModifier.tellingItsPlaceTo(place), propagateMinConstraints = true) {
         anchor()
-        if (visible || visibility.currentState) {
+        if (open || visibility.currentState) {
             AnchoredLayer(
                 visibility = visibility,
                 placement = AnchoredPlacement(side, alignment, gap, margin),
@@ -427,7 +436,8 @@ private data class AnchoredPlacement(
     val margin: Dp,
     val asWideAsTheAnchor: Boolean = false,
     val leastToTakeASide: Dp? = null,
-    val leastToStay: Dp? = null
+    val leastToStay: Dp? = null,
+    val leastWidth: Dp = Dp.Unspecified
 ) {
     /** The least heights in pixels, or null for an overlay that is placed by its size. */
     fun least(density: Density): LeastBeside? = leastToTakeASide?.let { toTakeASide ->
@@ -480,7 +490,7 @@ private fun AnchoredLayer(
         )
     }
     val most = with(density) { mostIn(room, margin) }
-    val inItsRoom = Modifier.inItsRoom(most, placement.asWideAsTheAnchor, anchor, beside, density)
+    val inItsRoom = Modifier.inItsRoom(most, placement, anchor, beside, density)
     val tagsShown = LocalTestTagPolicy.current == TestTagPolicy.Stable
     // What the popup is composed in tells where the layer is: the popup's place is counted from it.
     Box(Modifier.tellingItsPlaceTo(layer)) {
@@ -587,23 +597,31 @@ private fun keptBeside(
     return beside
 }
 
+/** A dismissal that stays one lambda and calls the latest [onDismissRequest]: the layer keeps what it was given. */
+@Composable
+private fun rememberDismissal(onDismissRequest: () -> Unit): () -> Unit {
+    val current by rememberUpdatedState(onDismissRequest)
+    return remember { { current() } }
+}
+
 /**
  * Makes an overlay no larger than [most], which is what its window has room for; exactly as wide as its anchor where
- * it is [asWideAsTheAnchor]; and no taller than the room it is kept in [beside] its anchor, where it is kept in one:
- * what it holds scrolls there.
+ * its [placement] is as wide as the anchor, or its least width where that is more; and no taller than the room it is
+ * kept in [beside] its anchor, where it is kept in one: what it holds scrolls there.
  */
 @Composable
 private fun Modifier.inItsRoom(
     most: DpSize,
-    asWideAsTheAnchor: Boolean,
+    placement: AnchoredPlacement,
     anchor: AnchorPlace,
     beside: Beside?,
     density: Density
 ): Modifier {
     // Read as a width alone: where the anchor stands changes at every frame of a scroll, and its width almost never.
     val anchorWidth by remember(anchor) { derivedStateOf { anchor.onScreen?.width } }
-    val theAnchorsWidth = anchorWidth.takeIf { asWideAsTheAnchor }?.let { width ->
-        Modifier.width(with(density) { width.toDp() })
+    val theAnchorsWidth = anchorWidth.takeIf { placement.asWideAsTheAnchor }?.let { width ->
+        val asWide = with(density) { width.toDp() }
+        Modifier.width(if (placement.leastWidth.isSpecified) maxOf(asWide, placement.leastWidth) else asWide)
     }
     val theHeightBeside = beside?.let { Modifier.heightIn(max = with(density) { it.height.toDp() }) }
     return sizeIn(maxWidth = most.width, maxHeight = most.height)

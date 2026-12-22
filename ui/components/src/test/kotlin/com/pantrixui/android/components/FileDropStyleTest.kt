@@ -5,6 +5,8 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.filedrop.FileDropStyle
 import com.pantrixui.android.components.elements.filedrop.FileItemStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -83,7 +85,7 @@ class FileDropStyleTest {
         assertNotEquals<Any>(PHONE_ZONE, ShapeRole.Medium)
         assertEquals(
             "FileDropStyle(shape=Medium, minHeight=${140.dp}, padding=${16.dp}, borderWidth=${1.dp}, " +
-                "dashLength=${6.dp}, dashGap=${4.dp}, iconSize=${32.dp}, gap=${8.dp})",
+                "dashLength=${6.dp}, dashGap=${4.dp}, iconSize=${IconSizeSpec.Fixed(32.dp)}, gap=${8.dp})",
             PHONE_ZONE.toString()
         )
         assertEquals(PHONE_ROW, PHONE_ROW.with())
@@ -94,7 +96,7 @@ class FileDropStyleTest {
         assertNotEquals<Any>(PHONE_ROW, ShapeRole.Small)
         assertEquals(
             "FileItemStyle(shape=Small, minHeight=${56.dp}, horizontalPadding=${12.dp}, verticalPadding=${8.dp}, " +
-                "borderWidth=${1.dp}, iconSize=${24.dp}, gap=${12.dp}, progressHeight=${4.dp})",
+                "borderWidth=${1.dp}, iconSize=${IconSizeRole.ExtraLarge}, gap=${12.dp}, progressHeight=${4.dp})",
             PHONE_ROW.toString()
         )
     }
@@ -114,7 +116,7 @@ class FileDropStyleTest {
             )
         )
         assertEquals(
-            FileDropStyle(ShapeRole.Full, 100.dp, 10.dp, 2.dp, 8.dp, 5.dp, 30.dp, 7.dp),
+            FileDropStyle(ShapeRole.Full, 100.dp, 10.dp, 2.dp, 8.dp, 5.dp, IconSizeSpec.Fixed(30.dp), 7.dp),
             FileDropStyle.brandOverride(zone)
         )
         val row = ComponentTokenOverrides(
@@ -130,7 +132,7 @@ class FileDropStyleTest {
             )
         )
         assertEquals(
-            FileItemStyle(ShapeRole.Full, 50.dp, 11.dp, 7.dp, 2.dp, 22.dp, 9.dp, 5.dp),
+            FileItemStyle(ShapeRole.Full, 50.dp, 11.dp, 7.dp, 2.dp, IconSizeSpec.Fixed(22.dp), 9.dp, 5.dp),
             FileItemStyle.brandOverride(row)
         )
         val none = ComponentTokenOverrides(dimensions = mapOf("menu.gap" to 4.dp))
@@ -148,8 +150,17 @@ class FileDropStyleTest {
     }
 }
 
-private val PHONE_ZONE = FileDropStyle(ShapeRole.Medium, 140.dp, 16.dp, 1.dp, 6.dp, 4.dp, 32.dp, 8.dp)
-private val PHONE_ROW = FileItemStyle(ShapeRole.Small, 56.dp, 12.dp, 8.dp, 1.dp, 24.dp, 12.dp, 4.dp)
+private val PHONE_ZONE = FileDropStyle(
+    ShapeRole.Medium,
+    140.dp,
+    16.dp,
+    1.dp,
+    6.dp,
+    4.dp,
+    IconSizeSpec.Fixed(32.dp),
+    8.dp
+)
+private val PHONE_ROW = FileItemStyle(ShapeRole.Small, 56.dp, 12.dp, 8.dp, 1.dp, IconSizeRole.ExtraLarge, 12.dp, 4.dp)
 
 private const val ZONE_DIMENSIONS = 7
 private const val ROW_DIMENSIONS = 7
@@ -161,7 +172,7 @@ private val ZONE_CHANGES: List<Pair<String, (FileDropStyle) -> FileDropStyle>> =
     "borderWidth" to { it.with(borderWidth = 2.dp) },
     "dashLength" to { it.with(dashLength = 8.dp) },
     "dashGap" to { it.with(dashGap = 5.dp) },
-    "iconSize" to { it.with(iconSize = 30.dp) },
+    "iconSize" to { it.with(iconSize = IconSizeSpec.Fixed(30.dp)) },
     "gap" to { it.with(gap = 7.dp) }
 )
 
@@ -171,16 +182,16 @@ private val ROW_CHANGES: List<Pair<String, (FileItemStyle) -> FileItemStyle>> = 
     "horizontalPadding" to { it.with(horizontalPadding = 11.dp) },
     "verticalPadding" to { it.with(verticalPadding = 7.dp) },
     "borderWidth" to { it.with(borderWidth = 2.dp) },
-    "iconSize" to { it.with(iconSize = 22.dp) },
+    "iconSize" to { it.with(iconSize = IconSizeSpec.Fixed(22.dp)) },
     "gap" to { it.with(gap = 9.dp) },
     "progressHeight" to { it.with(progressHeight = 5.dp) }
 )
 
 private fun FileDropStyle.dimensions(): List<Dp> =
-    listOf(minHeight, padding, borderWidth, dashLength, dashGap, iconSize, gap)
+    listOf(minHeight, padding, borderWidth, dashLength, dashGap, iconSize.onOwnScale, gap)
 
 private fun FileItemStyle.dimensions(): List<Dp> =
-    listOf(minHeight, horizontalPadding, verticalPadding, borderWidth, iconSize, gap, progressHeight)
+    listOf(minHeight, horizontalPadding, verticalPadding, borderWidth, iconSize.onOwnScale, gap, progressHeight)
 
 @Suppress("LongParameterList") // One for each field of the style.
 private fun FileDropStyle.with(
@@ -190,7 +201,7 @@ private fun FileDropStyle.with(
     borderWidth: Dp = this.borderWidth,
     dashLength: Dp = this.dashLength,
     dashGap: Dp = this.dashGap,
-    iconSize: Dp = this.iconSize,
+    iconSize: IconSizeSpec = this.iconSize,
     gap: Dp = this.gap
 ): FileDropStyle = FileDropStyle(shape, minHeight, padding, borderWidth, dashLength, dashGap, iconSize, gap)
 
@@ -201,7 +212,7 @@ private fun FileItemStyle.with(
     horizontalPadding: Dp = this.horizontalPadding,
     verticalPadding: Dp = this.verticalPadding,
     borderWidth: Dp = this.borderWidth,
-    iconSize: Dp = this.iconSize,
+    iconSize: IconSizeSpec = this.iconSize,
     gap: Dp = this.gap,
     progressHeight: Dp = this.progressHeight
 ): FileItemStyle =

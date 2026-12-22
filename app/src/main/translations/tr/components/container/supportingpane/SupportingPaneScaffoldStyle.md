@@ -26,3 +26,18 @@ Tutamacın dik çubuğunun ne kadar uzun olduğu: ne kadar kalın olduğu `handl
 
 > How wide the strip is that a finger, a stylus or a mouse catches the handle by, centred on the gap and over the panes' edges where the gap is narrower: Android's touch target, 48dp.
 Bir parmağın, bir kalemin ya da bir farenin tutamacı yakaladığı şeridin genişliği; boşluğun ortasında durur, boşluk daha darsa panellerin kenarlarının üstüne taşar: Android'in dokunma hedefi, 48dp.
+
+> Which side of the main content the supporting pane stands at: the end, the right in a language read from the left, unless told. A list of what the main content shows, as a chat's conversations, stands at the start. The pane's side sheet comes from that side too, and in the main content's place it slides in from there.
+Destek panelinin ana içeriğin hangi yanında durduğu: söylenmedikçe sonda, soldan okunan bir dilde sağda. Ana içeriğin gösterdiklerinin bir listesi, bir sohbetin konuşmaları gibi, başta durur. Panelin yan sheet'i de o yandan gelir, ana içeriğin yerinde de oradan kayarak girer.
+
+> The narrowest width class of the scaffold's room the supporting pane stands beside the main content in, where the room keeps both at their least: Expanded unless told. A pane a tablet's Medium window keeps beside its main content gives Medium.
+İskelenin yerinin, destek panelinin ana içeriğin yanında durduğu en dar genişlik sınıfı, yer ikisini de en darlarında tuttuğu sürece: söylenmedikçe Expanded. Bir tabletin Medium penceresinin ana içeriğinin yanında tuttuğu bir panel Medium verir.
+
+> Which side of the main content a `PantrixSupportingPaneScaffold`'s supporting pane stands at.
+Bir `PantrixSupportingPaneScaffold`'un destek panelinin ana içeriğin hangi yanında durduğu.
+
+> Before the main content: the left, and the right in a language read from the right.
+Ana içeriğin önünde: solda, sağdan okunan bir dilde sağda.
+
+> After the main content: the right, and the left in a language read from the right.
+Ana içeriğin arkasında: sağda, sağdan okunan bir dilde solda.

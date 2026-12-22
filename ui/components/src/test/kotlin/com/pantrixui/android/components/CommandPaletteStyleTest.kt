@@ -4,6 +4,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.overlay.commandpalette.CommandPaletteStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -71,7 +73,7 @@ class CommandPaletteStyleTest {
         assertEquals(
             "CommandPaletteStyle(shape=Large, maxWidth=${560.dp}, maxHeight=${420.dp}, elevation=${6.dp}, " +
                 "margin=${24.dp}, topSpace=${0.dp}, itemHeight=${48.dp}, itemHorizontalPadding=${16.dp}, " +
-                "iconSize=${24.dp}, iconGap=${12.dp})",
+                "iconSize=${IconSizeRole.ExtraLarge}, iconGap=${12.dp})",
             ANDROID.toString()
         )
     }
@@ -101,7 +103,7 @@ class CommandPaletteStyleTest {
             topSpace = 40.dp,
             itemHeight = 40.dp,
             itemHorizontalPadding = 14.dp,
-            iconSize = 18.dp,
+            iconSize = IconSizeSpec.Fixed(18.dp),
             iconGap = 8.dp
         )
         assertEquals(branded, CommandPaletteStyle.brandOverride(brand))
@@ -129,7 +131,7 @@ private val ANDROID = CommandPaletteStyle(
     topSpace = 0.dp,
     itemHeight = 48.dp,
     itemHorizontalPadding = 16.dp,
-    iconSize = 24.dp,
+    iconSize = IconSizeRole.ExtraLarge,
     iconGap = 12.dp
 )
 
@@ -144,12 +146,22 @@ private val CHANGES: List<Pair<String, (CommandPaletteStyle) -> CommandPaletteSt
     "topSpace" to { it.with(topSpace = 40.dp) },
     "itemHeight" to { it.with(itemHeight = 40.dp) },
     "itemHorizontalPadding" to { it.with(itemHorizontalPadding = 14.dp) },
-    "iconSize" to { it.with(iconSize = 18.dp) },
+    "iconSize" to { it.with(iconSize = IconSizeSpec.Fixed(18.dp)) },
     "iconGap" to { it.with(iconGap = 8.dp) }
 )
 
 private fun CommandPaletteStyle.dimensions(): List<Dp> =
-    listOf(maxWidth, maxHeight, elevation, margin, topSpace, itemHeight, itemHorizontalPadding, iconSize, iconGap)
+    listOf(
+        maxWidth,
+        maxHeight,
+        elevation,
+        margin,
+        topSpace,
+        itemHeight,
+        itemHorizontalPadding,
+        iconSize.onOwnScale,
+        iconGap
+    )
 
 @Suppress("LongParameterList") // One for each field of the style.
 private fun CommandPaletteStyle.with(
@@ -161,7 +173,7 @@ private fun CommandPaletteStyle.with(
     topSpace: Dp = this.topSpace,
     itemHeight: Dp = this.itemHeight,
     itemHorizontalPadding: Dp = this.itemHorizontalPadding,
-    iconSize: Dp = this.iconSize,
+    iconSize: IconSizeSpec = this.iconSize,
     iconGap: Dp = this.iconGap
 ): CommandPaletteStyle = CommandPaletteStyle(
     shape = shape,

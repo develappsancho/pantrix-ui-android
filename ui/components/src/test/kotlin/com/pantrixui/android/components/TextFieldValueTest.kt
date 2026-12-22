@@ -9,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
@@ -39,10 +38,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.inputs.textfield.PantrixTextField
@@ -346,36 +343,6 @@ class TextFieldValueTest {
         assertEquals(1 to 0, searches to others)
     }
 
-    /** What is shown is a dot for each character. What is held, and what the count counts, is what was typed. */
-    @Test
-    fun a_password_is_shown_as_dots_and_held_as_typed() = runComposeUiTest {
-        var password by mutableStateOf("")
-        setContent {
-            TestTheme {
-                PantrixTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = "Password",
-                    maxLength = 12,
-                    visualTransformation = PasswordVisualTransformation(),
-                    contentType = ContentType.Password,
-                    tagKey = "password"
-                )
-            }
-        }
-        field("password").performTextInput("secret")
-        assertEquals("secret", password)
-        // The text on the screen is the dots. The field is marked as a password, which is what keeps a screen reader
-        // from reading out the text it was given.
-        val dots = AnnotatedString(DOT.toString().repeat(password.length))
-        field("password")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, dots))
-            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.MaxTextLength, 12))
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentType, ContentType.Password))
-        onNode(hasContentDescription("Characters entered: 6 of 12")).assertExists()
-    }
-
     /**
      * One line unless told otherwise, as the field on a state is, where Foundation's own field of a value starts with
      * several. A field of several lines is at least its least lines tall.
@@ -480,9 +447,6 @@ class TextFieldValueTest {
     /** The colour of the box's border, in the middle of the top edge of a field with nothing above its box. */
     private fun ComposeUiTest.borderOf(key: String) = pixelsOf(key).let { it[it.width / 2, 0] }
 }
-
-/** The character a password's letters are drawn as. */
-private const val DOT = '•'
 
 /** The body's line, and the least a font makes of the last line of several. */
 private val BODY_LINE = 24.dp

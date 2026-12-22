@@ -1,10 +1,8 @@
 package com.pantrixui.android.components.container.common
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -12,13 +10,9 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.SubcomposeMeasureScope
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import com.pantrixui.android.foundation.diagnostics.LocalPantrixDiagnostics
-import com.pantrixui.android.foundation.diagnostics.PantrixDiagnostics
-import com.pantrixui.android.foundation.testing.LocalTestTagPolicy
-import com.pantrixui.android.foundation.testing.TestTagPolicy
+import com.pantrixui.android.components.common.MeasuredCopy
 import kotlin.math.roundToInt
 
 /**
@@ -110,7 +104,9 @@ private class Fold(
         room: Int
     ) {
         if (fits(room)) return
-        order.firstOrNull { entry -> narrowed(entry, room) || folded(entry, room) }
+        for (entry in order) {
+            if (narrowed(entry, room) || folded(entry, room)) return
+        }
     }
 
     /** Whether [entry], folded into the menu, makes the row fit. */
@@ -246,12 +242,12 @@ private fun SubcomposeMeasureScope.probedWidths(
     }
 }
 
-/** The width of [content] drawn as a [Probe] in the composition [slot]. */
+/** The width of [content] drawn as a [MeasuredCopy] in the composition [slot]. */
 private fun SubcomposeMeasureScope.probedWidth(
     slot: FoldSlot,
     loose: Constraints,
     content: @Composable () -> Unit
-): Int = subcompose(slot) { Probe(content) }.single().measure(loose).width
+): Int = subcompose(slot) { MeasuredCopy(content) }.single().measure(loose).width
 
 /** The entries of [group] the [plan] shows, each composed in its form and measured. */
 private fun SubcomposeMeasureScope.shownPlaceables(
@@ -292,20 +288,6 @@ private fun SubcomposeMeasureScope.placed(
             placeable.placeRelative(x, (height - placeable.height) / 2)
             x += placeable.width + between
         }
-    }
-}
-
-/**
- * A copy of what a row shows, which is measured and never placed: a screen reader, a test and the diagnostics never
- * meet it. Its tags are off, so that the app's own item, whose tags the row does not know, is not counted twice.
- */
-@Composable
-private fun Probe(content: @Composable () -> Unit) {
-    CompositionLocalProvider(
-        LocalTestTagPolicy provides TestTagPolicy.Off,
-        LocalPantrixDiagnostics provides PantrixDiagnostics.Off
-    ) {
-        Box(Modifier.clearAndSetSemantics {}) { content() }
     }
 }
 

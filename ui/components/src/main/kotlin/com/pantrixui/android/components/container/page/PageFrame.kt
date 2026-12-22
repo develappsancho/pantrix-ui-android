@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
@@ -26,14 +27,18 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.components.container.common.Scoped
 import com.pantrixui.android.components.container.common.ScreenShown
@@ -48,7 +53,6 @@ import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.components.overlay.menu.Hairline
 import com.pantrixui.android.foundation.adaptive.WindowWidthClass
-import com.pantrixui.android.foundation.adaptive.maxContentWidth
 import com.pantrixui.android.foundation.diagnostics.checkName
 import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.TestScope
@@ -81,6 +85,9 @@ internal class PageParts(
     val style: PageScaffoldStyle?,
     val titleStyle: TextStyle?,
     val subtitleStyle: TextStyle?,
+    val overline: (@Composable () -> Unit)?,
+    val heading: (@Composable () -> Unit)?,
+    val colors: PageScaffoldColors?,
     val tagKey: String?
 )
 
@@ -95,9 +102,13 @@ internal class PageParts(
  * @property bottom the room below the body: the page's room below, and the scaffold's padding along the bottom.
  * @property foot the scaffold's padding along the bottom alone: what a bar there covers.
  * @property gap the room between the heading, the header and the content.
+ * @property widest how wide the body's column runs at most where [width] bounds it: the style's, or the theme's.
  * @property barScroll what hands the body's scroll to a bar with a large title, or nothing.
- * @property heading the page's own heading, where its title is in the content, or null.
+ * @property heading the page's own heading with its overline, where its title is in the content; the overline alone,
+ *   which leads the content, where the title is in the bar; or null.
  * @property header the app's header that scrolls, or null.
+ * @property head the ground of the heading and the header where they stand still over the content, or unspecified for
+ *   the page's.
  */
 @Suppress("LongParameterList") // One field for each part of the room, which both pages read it by.
 internal class PageRoom(
@@ -109,9 +120,11 @@ internal class PageRoom(
     val foot: Dp,
     val gap: Dp,
     val width: PageWidth,
+    val widest: Dp,
     val barScroll: Modifier,
     val heading: (@Composable () -> Unit)?,
-    val header: (@Composable () -> Unit)?
+    val header: (@Composable () -> Unit)?,
+    val head: Color
 ) {
     /** The room at the start of what the body holds: the scaffold's and the page's. */
     val start: Dp get() = sideStart + margin
@@ -143,6 +156,7 @@ internal fun PageFrame(
     ScreenShown(PAGE_COMPONENT, tagKey = parts.tagKey, tag = tag, outer = outer)
     val resolved = PantrixTheme.style(PageScaffoldStyle, parts.style)
     val margin = resolved.horizontalPadding.takeOrElse { PantrixTheme.layout.margin }
+    val widest = resolved.maxContentWidth.takeOrElse { PantrixTheme.layout.maxContentWidth }
     val breakpoints = PantrixTheme.window.breakpoints
     // The page decides by its own width, not the window's, as a scaffold does: a page in a part of a window lays its
     // title and its actions out for the room it has.
@@ -169,13 +183,15 @@ internal fun PageFrame(
                     val compact = widthClass == WindowWidthClass.Compact
                     PageBar(parts, resolved, margin, barState, scrolled = scrolled && sticky == null, compact, tag)
                 }
-                if (sticky != null) StickyHeader(parts, sticky, margin, onTheBar = !inContent, scrolled)
+                if (sticky != null) StickyHeader(parts, sticky, margin, widest, onTheBar = !inContent, scrolled)
+                // Where the title is in the bar, the overline leads the content, in the page's scope as the body is.
                 val heading: (@Composable () -> Unit)? = if (inContent) {
                     { CompositionLocalProvider(LocalTestScope provides outer) { PageHeading(parts, resolved, tag) } }
                 } else {
-                    null
+                    parts.overline
                 }
-                val room = roomOf(parts, resolved, margin, pinned = !inContent || sticky != null, barState, heading)
+                val pinned = !inContent || sticky != null
+                val room = roomOf(parts, resolved, margin, widest, pinned, barState, heading)
                 Scoped(parts.tagKey) { body(room) }
             }
         }
@@ -191,6 +207,7 @@ private fun StickyHeader(
     parts: PageParts,
     sticky: @Composable () -> Unit,
     margin: Dp,
+    widest: Dp,
     onTheBar: Boolean,
     scrolled: Boolean
 ) {
@@ -200,7 +217,7 @@ private fun StickyHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (onTheBar) PantrixTheme.colors.surface else PantrixTheme.colors.background)
+            .background(if (onTheBar) PantrixTheme.colors.surface else parts.colors?.head.orPage())
             .lineAlongTheBottom(line)
             .padding(
                 start = parts.padding.calculateStartPadding(direction) + margin,
@@ -208,7 +225,7 @@ private fun StickyHeader(
                 end = parts.padding.calculateEndPadding(direction) + margin
             )
     ) {
-        Box(Modifier.pageWidth(parts.width)) { Scoped(parts.tagKey) { sticky() } }
+        Box(Modifier.pageWidth(parts.width, widest)) { Scoped(parts.tagKey) { sticky() } }
     }
 }
 
@@ -221,6 +238,7 @@ private fun roomOf(
     parts: PageParts,
     resolved: PageScaffoldStyle,
     margin: Dp,
+    widest: Dp,
     pinned: Boolean,
     barState: PantrixTopBarState?,
     heading: (@Composable () -> Unit)?
@@ -236,9 +254,11 @@ private fun roomOf(
         foot = foot,
         gap = resolved.sectionGap,
         width = parts.width,
+        widest = widest,
         barScroll = if (barState != null) Modifier.topBarScroll(barState) else Modifier,
         heading = heading,
-        header = parts.header
+        header = parts.header,
+        head = parts.colors?.head ?: Color.Unspecified
     )
 }
 
@@ -293,8 +313,9 @@ private fun PageBar(
 
 /**
  * The page's title in its content, where [PageTitlePlacement.Adaptive] puts it in a wide page and
- * [PageTitlePlacement.Content] at every width: in a large type, the subtitle under it, a back button before it and the
- * actions after it as buttons with their labels.
+ * [PageTitlePlacement.Content] at every width: in a large type, the overline over it and the subtitle under it, a back
+ * button before it and the actions after it as buttons with their labels. The overline is the app's, and stands in
+ * the page's scope.
  */
 @Composable
 private fun PageHeading(
@@ -314,6 +335,14 @@ private fun PageHeading(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(resolved.headingGap.takeOrElse { 0.dp })
         ) {
+            parts.overline?.let { overline -> Scoped(parts.tagKey) { overline() } }
+            // A heading of the page's own takes the place of the title and the subtitle, in the page's scope as the
+            // overline is.
+            val heading = parts.heading
+            if (heading != null) {
+                Scoped(parts.tagKey) { heading() }
+                return@Column
+            }
             PantrixText(
                 text = parts.title,
                 style = parts.titleStyle ?: PantrixTheme.typography.headline,
@@ -324,7 +353,9 @@ private fun PageHeading(
                     text = subtitle,
                     modifier = Modifier.widthIn(max = resolved.subtitleMaxWidth.takeOrElse { Dp.Infinity }),
                     style = parts.subtitleStyle ?: PantrixTheme.typography.body,
-                    color = PantrixTheme.colors.textSecondary
+                    // The theme's secondary text, unless the type the app gives the line has a colour of its own.
+                    color = parts.subtitleStyle?.color?.takeOrElse { PantrixTheme.colors.textSecondary }
+                        ?: PantrixTheme.colors.textSecondary
                 )
             }
         }
@@ -337,18 +368,37 @@ private fun PageHeading(
                 trailing = parts.trailing?.let { row -> { Scoped(parts.tagKey) { Row(content = row) } } },
                 gap = resolved.actionGap,
                 pageTag = pageTag,
-                pageKey = parts.tagKey
+                pageKey = parts.tagKey,
+                modifier = Modifier.align(resolved.headingActionsAlignment ?: Alignment.CenterVertically)
             )
         }
     }
 }
 
-/** As wide as [width] says: the theme's content width from the start or in the middle, or the whole room. */
-@Composable
-internal fun Modifier.pageWidth(width: PageWidth): Modifier = when (width) {
-    PageWidth.Content -> maxContentWidth().fillMaxWidth()
+/** As wide as [width] says: at most [widest] from the start or in the middle, or the whole room. */
+internal fun Modifier.pageWidth(width: PageWidth, widest: Dp): Modifier = when (width) {
+    PageWidth.Content -> atMost(widest, Alignment.Start).fillMaxWidth()
     PageWidth.Full -> fillMaxWidth()
-    PageWidth.Centered -> maxContentWidth(Alignment.CenterHorizontally).fillMaxWidth()
+    PageWidth.Centered -> atMost(widest, Alignment.CenterHorizontally).fillMaxWidth()
+}
+
+/**
+ * Measures the content no wider than [widest], and lays it by [alignment] in the room it takes, as the foundation's
+ * `maxContentWidth` does with the theme's width; an unbounded room, or [widest] unspecified or infinite, measures it
+ * as it is.
+ */
+private fun Modifier.atMost(widest: Dp, alignment: Alignment.Horizontal): Modifier = layout { measurable, constraints ->
+    val bound = if (widest.isSpecified && widest != Dp.Infinity) widest.roundToPx() else Constraints.Infinity
+    if (!constraints.hasBoundedWidth || bound >= constraints.maxWidth) {
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
+    } else {
+        val bounded = constraints.copy(minWidth = minOf(constraints.minWidth, bound), maxWidth = bound)
+        val placeable = measurable.measure(bounded)
+        layout(constraints.maxWidth, placeable.height) {
+            placeable.place(alignment.align(placeable.width, constraints.maxWidth, layoutDirection), 0)
+        }
+    }
 }
 
 /** What a page's content scrolled by itself tells it: how far from its top it has gone, as its scroll went. */
@@ -382,4 +432,12 @@ private fun Modifier.lineAlongTheBottom(color: Color): Modifier = drawWithConten
     drawContent()
     val stroke = Hairline.toPx()
     drawRect(color = color, topLeft = Offset(x = 0f, y = size.height - stroke), size = Size(size.width, stroke))
+}
+
+/** The ground of what stands still at the top of a page with no bar: [this] where it is set, the page's otherwise. */
+@Composable
+@ReadOnlyComposable
+private fun Color?.orPage(): Color {
+    val page = PantrixTheme.colors.background
+    return this?.takeOrElse { page } ?: page
 }

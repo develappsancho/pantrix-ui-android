@@ -64,6 +64,7 @@ import com.pantrixui.android.components.container.supportingpane.PantrixSupporti
 import com.pantrixui.android.components.container.supportingpane.SupportingPanePresentation
 import com.pantrixui.android.components.container.supportingpane.SupportingPaneScaffoldStyle
 import com.pantrixui.android.components.container.supportingpane.SupportingPaneScope
+import com.pantrixui.android.components.container.supportingpane.SupportingPaneSide
 import com.pantrixui.android.components.container.supportingpane.SupportingPaneState
 import com.pantrixui.android.components.container.supportingpane.rememberSupportingPaneState
 import com.pantrixui.android.components.elements.text.PantrixText
@@ -72,6 +73,7 @@ import com.pantrixui.android.foundation.adaptive.PantrixWindow
 import com.pantrixui.android.foundation.adaptive.PantrixWindowFrame
 import com.pantrixui.android.foundation.adaptive.WindowFold
 import com.pantrixui.android.foundation.adaptive.WindowPosture
+import com.pantrixui.android.foundation.adaptive.WindowWidthClass
 import com.pantrixui.android.foundation.platform.PantrixPointerIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import org.junit.runner.RunWith
@@ -158,6 +160,53 @@ class SupportingPaneScaffoldTest {
         assertTrue(SemanticsProperties.HideFromAccessibility in onNodeWithTag(SCRIM).fetchSemanticsNode().config)
         assertEquals("Sheet true", onNodeWithTag(SCOPE).fetchText())
         assertTrue(exists(CLOSE), "a close button in its header")
+    }
+
+    /**
+     * A supporting pane at the start stands before the main content, at the left, and at the right where the language
+     * is read from there; its side sheet comes from the start too.
+     */
+    @Test
+    fun a_supporting_pane_at_the_start_stands_before_the_main_content() = runComposeUiTest {
+        val state = SupportingPaneState()
+        var direction by mutableStateOf(LayoutDirection.Ltr)
+        var size by mutableStateOf(DpSize(900.dp, 600.dp))
+        val start = SupportingPaneScaffoldStyle(gap = 16.dp, side = SupportingPaneSide.Start)
+        setContent {
+            TestTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    Scaffold(state, size, style = start)
+                }
+            }
+        }
+        assertBounds(SUPPORTING, left = 0.dp, width = 360.dp)
+        assertBounds(MAIN, left = 376.dp, width = 524.dp)
+        direction = LayoutDirection.Rtl
+        waitForIdle()
+        assertBounds(MAIN, left = 0.dp, width = 524.dp)
+        assertBounds(SUPPORTING, left = 540.dp, width = 360.dp)
+        direction = LayoutDirection.Ltr
+        size = DpSize(700.dp, 600.dp)
+        waitForIdle()
+        state.show()
+        waitForIdle()
+        assertBounds(SUPPORTING, left = 0.dp, width = 360.dp)
+    }
+
+    /** A style that keeps the pane beside from Medium on stands it there in a Medium room that holds both. */
+    @Test
+    fun a_style_stands_the_pane_beside_from_a_narrower_class() = runComposeUiTest {
+        val state = SupportingPaneState()
+        val medium = SupportingPaneScaffoldStyle(
+            gap = 16.dp,
+            supportingWidth = 260.dp,
+            minMainWidth = 360.dp,
+            besideFrom = WindowWidthClass.Medium
+        )
+        setContent { TestTheme { Scaffold(state, DpSize(700.dp, 600.dp), style = medium) } }
+        assertBounds(MAIN, left = 0.dp, width = 424.dp)
+        assertBounds(SUPPORTING, left = 440.dp, width = 260.dp)
+        assertEquals("Beside true", onNodeWithTag(SCOPE).fetchText())
     }
 
     /** In a Medium room the sheet comes from the end, as wide as the style's supporting width. */
@@ -452,7 +501,7 @@ class SupportingPaneScaffoldTest {
         onNodeWithTag(HANDLE).performKeyInput { pressKey(Key.MoveHome) }
         waitForIdle()
         assertClose(240.dp, width(SUPPORTING), "as narrow as it may be")
-        onNodeWithTag(HANDLE).performSemanticsAction(SemanticsActions.SetProgress) { it(300f) }
+        onNodeWithTag(HANDLE).performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(300f)) }
         waitForIdle()
         assertClose(300.dp, width(SUPPORTING), "set by TalkBack")
         val info = onNodeWithTag(HANDLE).fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]

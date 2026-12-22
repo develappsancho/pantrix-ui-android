@@ -70,6 +70,8 @@ import com.pantrixui.android.foundation.platform.LocalClipboardTraits
 import com.pantrixui.android.foundation.testing.TestScope
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeBy
 import org.junit.runner.RunWith
@@ -422,13 +424,13 @@ class CodeBlockTest {
         val window = codeBlock().right - CODE_EDGE - words.left
         assertEquals(with(density) { (words.width + CODE_SIDE - window).toPx() }, range, 1f)
         val far = with(density) { FAR.toDp() }
-        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { it(FAR, 0f) }
+        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(FAR, 0f)) }
         waitForIdle()
         assertEquals(FAR to range, codeSideways())
         assertEquals(words.left - far, codeWords(LONG).left, "the long line went with the code")
         assertEquals(short.left - far, codeWords("short").left, "a short line went with the code")
         assertEquals(number, codeNumberOf(1), "the number stays")
-        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { it(range * 2, 0f) }
+        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(range * 2, 0f)) }
         waitForIdle()
         assertEquals(range to range, codeSideways())
         val end = codeWords(LONG).right
@@ -468,7 +470,7 @@ class CodeBlockTest {
         assertEquals(CODE_LINE, codeLineAt(1).height)
         assertTrue(assertNotNull(codeSideways()).second > 0f)
         // Code that was scrolled sideways is back at its start when its lines go on under themselves again.
-        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { it(FAR, 0f) }
+        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(FAR, 0f)) }
         waitForIdle()
         wraps = true
         waitForIdle()
@@ -521,7 +523,7 @@ class CodeBlockTest {
         var code by mutableStateOf("$LONG\nshort")
         setContent { TestTheme { Box(Modifier.width(240.dp)) { Code(code = code) } } }
         assertTrue(assertNotNull(codeSideways()).second > 0f)
-        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { it(FAR, 0f) }
+        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(FAR, 0f)) }
         waitForIdle()
         code = "brief\nshort"
         waitForIdle()
@@ -626,7 +628,7 @@ class CodeBlockTest {
         setContent { TestTheme { Box(Modifier.width(240.dp)) { Marked(lines) } } }
         val message = onNodeWithText("Too long.", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val words = codeWords(LONG).left
-        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { it(FAR, 0f) }
+        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(FAR, 0f)) }
         waitForIdle()
         assertEquals(words - with(density) { FAR.toDp() }, codeWords(LONG).left)
         assertEquals(message, onNodeWithText("Too long.", useUnmergedTree = true).getUnclippedBoundsInRoot())
@@ -892,7 +894,7 @@ class CodeBlockTest {
         style = CodeBlockStyle(gutterGap = 30.dp)
         waitForIdle()
         assertEquals(30.dp, words())
-        style = CodeBlockStyle(iconSize = 30.dp)
+        style = CodeBlockStyle(iconSize = IconSizeSpec.Fixed(30.dp))
         waitForIdle()
         val message = onNodeWithText("Look here.", useUnmergedTree = true).getUnclippedBoundsInRoot().left
         assertEquals(codeWords("val one = 1").left + 30.dp + CODE_BETWEEN, message)

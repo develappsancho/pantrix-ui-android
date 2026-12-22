@@ -1,4 +1,5 @@
-# Chip: every example's card and its code, and a filter chip is chosen and let go of, and the count of filters follows.
+# Chip: every example's card and its code, and a filter chip is chosen and let go of, and the count of filters follows;
+# a filter with a dot in its slot is let go of too.
 appId: ${APP_ID}
 tags:
   - page
@@ -44,8 +45,61 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_chipdotfilters"
+      CODE: "CodeBlock_copy_chipdotfilters"
+# Filters with a dot and a count in their slots: one that is on is let go of by a press, as it is chosen.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Chip_type_custom"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Chip_type_custom"
+- tapOn:
+    id: "Chip_type_custom"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "Chip_type_custom"
+- assertVisible:
+    id: "Text_types_on"
+    text: ".*1.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chipchoices"
+      CODE: "CodeBlock_copy_chipchoices"
+# Chips for one choice
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Chip_choice_paused"
+- tapOn:
+    id: "Chip_choice_paused"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "Chip_choice_paused"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_chiprecipients"
       CODE: "CodeBlock_copy_chiprecipients"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chipconditions"
+      CODE: "CodeBlock_copy_chipconditions"
+# A condition is taken out by its cross.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "ChipRemove_condition_2"
+- tapOn:
+    id: "ChipRemove_condition_2"
+- assertNotVisible:
+    id: "Chip_condition_2"
 - runFlow:
     file: ../../subflows/example.yaml
     env:

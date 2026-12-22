@@ -11,6 +11,8 @@ import com.pantrixui.android.components.navigation.sidebar.requireNoSections
 import com.pantrixui.android.components.navigation.sidebar.sectionOf
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -101,8 +103,9 @@ class SidebarStyleTest {
         assertNotEquals<Any>(PHONE, ShapeRole.Medium)
         assertEquals(
             "SidebarStyle(width=${248.dp}, collapsedWidth=${76.dp}, rowHeight=${44.dp}, childRowHeight=${40.dp}, " +
-                "shape=Medium, horizontalPadding=${12.dp}, iconSize=${20.dp}, collapsedIconSize=${24.dp}, " +
-                "iconGap=${12.dp}, childIndent=${32.dp}, guideWidth=${1.dp}, markerSize=${4.dp})",
+                "shape=Medium, horizontalPadding=${12.dp}, iconSize=${IconSizeRole.Large}, " +
+                "collapsedIconSize=${IconSizeRole.ExtraLarge}, iconGap=${12.dp}, childIndent=${32.dp}, " +
+                "guideWidth=${1.dp}, markerSize=${4.dp}, columnMarker=null)",
             PHONE.toString()
         )
     }
@@ -132,8 +135,8 @@ class SidebarStyleTest {
             childRowHeight = 42.dp,
             shape = ShapeRole.Large,
             horizontalPadding = 16.dp,
-            iconSize = 22.dp,
-            collapsedIconSize = 26.dp,
+            iconSize = IconSizeSpec.Fixed(22.dp),
+            collapsedIconSize = IconSizeSpec.Fixed(26.dp),
             iconGap = 14.dp,
             childIndent = 36.dp,
             guideWidth = 2.dp,
@@ -181,7 +184,8 @@ class SidebarStyleTest {
         others.forEach { other -> assertNotEquals(quality, other) }
         assertEquals(others.size + 1, (others + quality).map { it.hashCode() }.toSet().size, "two hash alike")
         assertNotEquals<Any>(quality, "quality")
-        val said = "SidebarItem(key=quality, label=Quality, children=1, detail=null, enabled=true, tagKey=q)"
+        val said = "SidebarItem(key=quality, label=Quality, children=1, detail=null, enabled=true, badge=false, " +
+            "tagKey=q)"
         assertEquals(said, quality.toString())
         val untold = listOf(crashes.detail, crashes.enabled, crashes.tagKey)
         assertEquals(listOf(null, true, null), untold, "what an item has untold")
@@ -254,8 +258,8 @@ private val PHONE = SidebarStyle(
     childRowHeight = 40.dp,
     shape = ShapeRole.Medium,
     horizontalPadding = 12.dp,
-    iconSize = 20.dp,
-    collapsedIconSize = 24.dp,
+    iconSize = IconSizeRole.Large,
+    collapsedIconSize = IconSizeRole.ExtraLarge,
     iconGap = 12.dp,
     childIndent = 32.dp,
     guideWidth = 1.dp,
@@ -275,12 +279,13 @@ private val CHANGES: List<Pair<String, (SidebarStyle) -> SidebarStyle>> = listOf
     "childRowHeight" to { it.with(childRowHeight = 46.dp) },
     "shape" to { it.with(shape = ShapeRole.Large) },
     "horizontalPadding" to { it.with(horizontalPadding = 20.dp) },
-    "iconSize" to { it.with(iconSize = 26.dp) },
-    "collapsedIconSize" to { it.with(collapsedIconSize = 30.dp) },
+    "iconSize" to { it.with(iconSize = IconSizeSpec.Fixed(26.dp)) },
+    "collapsedIconSize" to { it.with(collapsedIconSize = IconSizeSpec.Fixed(30.dp)) },
     "iconGap" to { it.with(iconGap = 6.dp) },
     "childIndent" to { it.with(childIndent = 48.dp) },
     "guideWidth" to { it.with(guideWidth = 3.dp) },
-    "markerSize" to { it.with(markerSize = 7.dp) }
+    "markerSize" to { it.with(markerSize = 7.dp) },
+    "columnMarker" to { it.with(columnMarker = true) }
 )
 
 private fun SidebarStyle.dimensions(): List<Dp> = listOf(
@@ -289,8 +294,8 @@ private fun SidebarStyle.dimensions(): List<Dp> = listOf(
     rowHeight,
     childRowHeight,
     horizontalPadding,
-    iconSize,
-    collapsedIconSize,
+    iconSize.onOwnScale,
+    collapsedIconSize.onOwnScale,
     iconGap,
     childIndent,
     guideWidth,
@@ -304,14 +309,15 @@ private fun SidebarStyle.with(
     childRowHeight: Dp = this.childRowHeight,
     shape: ShapeSpec = this.shape,
     horizontalPadding: Dp = this.horizontalPadding,
-    iconSize: Dp = this.iconSize,
+    iconSize: IconSizeSpec = this.iconSize,
     iconGap: Dp = this.iconGap,
     childIndent: Dp = this.childIndent,
     guideWidth: Dp = this.guideWidth,
     width: Dp = this.width,
     collapsedWidth: Dp = this.collapsedWidth,
-    collapsedIconSize: Dp = this.collapsedIconSize,
-    markerSize: Dp = this.markerSize
+    collapsedIconSize: IconSizeSpec = this.collapsedIconSize,
+    markerSize: Dp = this.markerSize,
+    columnMarker: Boolean? = this.columnMarker
 ): SidebarStyle = SidebarStyle(
     width = width,
     collapsedWidth = collapsedWidth,
@@ -324,5 +330,6 @@ private fun SidebarStyle.with(
     iconGap = iconGap,
     childIndent = childIndent,
     guideWidth = guideWidth,
-    markerSize = markerSize
+    markerSize = markerSize,
+    columnMarker = columnMarker
 )

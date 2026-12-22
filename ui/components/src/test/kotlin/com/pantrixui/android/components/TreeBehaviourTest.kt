@@ -718,7 +718,7 @@ abstract class TreeBehaviourTest {
         setContent { TestTheme { Tree(rowAction = linksOf(opened)) } }
         val actions = configOf(row("a1"))[SemanticsActions.CustomActions]
         assertEquals(listOf(OPEN_LINK), actions.map { it.label })
-        actions.single().action()
+        assertTrue(actions.single().action())
         assertEquals(listOf("a1"), opened)
         onNodeWithTag(action("a1"), useUnmergedTree = true)
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.HideFromAccessibility))

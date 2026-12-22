@@ -14,6 +14,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -85,7 +86,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -95,6 +96,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.coerceAtLeast
+import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.common.edge
@@ -117,6 +119,7 @@ import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -155,13 +158,18 @@ import kotlin.time.Duration.Companion.seconds
  *   colours and says so.
  * @param readOnly whether the text can only be read: it can still be focused, selected and copied.
  * @param label what the field is for, written above the box: the field's name for a screen reader.
+ * @param optional whether the field may stay empty: the theme's word for it, `Optional`, stands at the end of the
+ *   [label], and a screen reader hears it after the label's words.
+ * @param required whether the field has to be filled: the theme's word for it, `Required`, stands at the end of the
+ *   [label] in the place of the word for one that may stay empty, and a screen reader hears it after the label's words.
+ *   It says so and checks nothing: a form's rule holds the field to it.
  * @param placeholder shown in the box while it is empty. It is no label: it goes as soon as the user types.
  * @param supportingText help under the box, in a smaller type. With [error] it is the message that says what to put
  *   right, which a screen reader announces as the error.
  * @param error whether the text is wrong: the border, the label, the supporting text and the caret turn to the danger
  *   role, and a screen reader is told.
  * @param leadingIcon what stands before the text, in the secondary text colour. A slot does not size what is put in
- *   it: `PantrixIcon(size = PantrixTheme.style(TextFieldStyle).iconSize)` is the style's size.
+ *   it: `PantrixIcon(size = PantrixTheme.style(TextFieldStyle).iconSize.toDp())` is the style's size.
  * @param trailingIcon what stands after the text, and after the clear button.
  * @param showClearButton shows a button that empties the field, while the field can be typed into and is not empty.
  *   It leaves the caret in the field. It is no stop for Tab, since a stop after every field doubles the presses
@@ -197,6 +205,11 @@ import kotlin.time.Duration.Companion.seconds
  *   twice while it is empty.
  * @param interactionSource the field's interactions, hoisted: its focus, its hover and its presses. It keeps a source
  *   of its own when this is null.
+ * @param prefix words that stand before the text in the box, in the placeholder's colour, as a site's address before
+ *   a name: `pantrix.app/w/`. They are not part of the text, the user does not type them, and a screen reader hears
+ *   them with it. A field of one line takes them; the text and its placeholder stand between them.
+ * @param suffix words that stand after the text in the box, in the placeholder's colour, as a unit after a number:
+ *   `events`. They are not part of the text, as [prefix] is not.
  * @param tagKey the field's automation key: the field is `TextField_<tagKey>`, and its clear button
  *   `TextFieldClear_<tagKey>`. The field reports that it took the focus and that it was cleared, and never its text.
  */
@@ -250,16 +263,15 @@ PantrixTextField(
 """
 )
 @PantrixExample(
-    title = "Held as a String, with a password's dots",
+    title = "Held as a String",
     code = """
-var password by remember { mutableStateOf("") }
+var city by remember { mutableStateOf("") }
 PantrixTextField(
-    value = password,
-    onValueChange = { password = it },
-    label = stringResource(R.string.password),
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-    visualTransformation = PasswordVisualTransformation(),
-    tagKey = "password"
+    value = city,
+    onValueChange = { city = it },
+    label = stringResource(R.string.city),
+    showClearButton = true,
+    tagKey = "city"
 )
 """
 )
@@ -323,6 +335,10 @@ public fun PantrixTextField(
     colors: TextFieldColors? = null,
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
+    optional: Boolean = false,
+    prefix: String? = null,
+    suffix: String? = null,
+    required: Boolean = false,
     tagKey: String? = null
 ) {
     val limited = rememberLimited(inputTransformation, maxLength)
@@ -334,13 +350,17 @@ public fun PantrixTextField(
         error = error,
         parts = FieldParts(
             label = label,
+            optional = optional,
+            required = required,
             placeholder = placeholder,
             supportingText = supportingText,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             showClearButton = showClearButton,
             counterLimit = maxLength?.takeIf { showCharacterCount },
-            contentDescription = contentDescription
+            contentDescription = contentDescription,
+            prefix = prefix,
+            suffix = suffix
         ),
         input = FieldInput(
             lineLimits = lineLimits,
@@ -368,9 +388,10 @@ public fun PantrixTextField(
  * What comes back may differ from what was asked for, which is how this overload filters: a change the callback does
  * not take is not shown.
  *
- * It speaks the vocabulary of the text field underneath: [singleLine], [minLines] and [maxLines] for its lines,
- * [keyboardActions] for the keyboard's action key, and [visualTransformation] for how the text is shown, a password's
- * dots among them. It takes no input transformation: [onValueChange] is where a change is turned down or put right.
+ * It speaks the vocabulary of the text field underneath: [singleLine], [minLines] and [maxLines] for its lines, and
+ * [keyboardActions] for the keyboard's action key. It draws the text as it is: how the text is shown is the
+ * `TextFieldState` overload's `outputTransformation`, and a password is `PantrixSecureTextField`'s. It takes no input
+ * transformation: [onValueChange] is where a change is turned down or put right.
  *
  * @param value the text the field shows.
  * @param onValueChange asked for each change the user makes, with the whole new text, and by the clear button with
@@ -380,6 +401,11 @@ public fun PantrixTextField(
  *   colours and says so.
  * @param readOnly whether the text can only be read: it can still be focused, selected and copied.
  * @param label what the field is for, written above the box: the field's name for a screen reader.
+ * @param optional whether the field may stay empty: the theme's word for it, `Optional`, stands at the end of the
+ *   [label], and a screen reader hears it after the label's words.
+ * @param required whether the field has to be filled: the theme's word for it, `Required`, stands at the end of the
+ *   [label] in the place of the word for one that may stay empty, and a screen reader hears it after the label's words.
+ *   It says so and checks nothing: a form's rule holds the field to it.
  * @param placeholder shown in the box while it is empty.
  * @param supportingText help under the box. With [error] it is the message that says what to put right, which a
  *   screen reader announces as the error.
@@ -401,8 +427,6 @@ public fun PantrixTextField(
  * @param keyboardOptions the keyboard's type, its capitals, its corrections and its action key.
  * @param keyboardActions what the keyboard's action key does, for the action [keyboardOptions] names. Without one
  *   for that action Android does what it does: `Next` moves the focus on, and `Done` closes the keyboard.
- * @param visualTransformation how the text is shown, without changing it: `PasswordVisualTransformation()` draws a
- *   dot for each character.
  * @param contentType what the field holds, for Android's autofill to fill it in: `ContentType.Password` and the like.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
  * @param colors this call's own colours, in place of the theme's roles: the ones it sets are used, and the rest stay
@@ -411,6 +435,11 @@ public fun PantrixTextField(
  *   [placeholder] that says the same is then left to the eye.
  * @param interactionSource the field's interactions, hoisted: its focus, its hover and its presses. It keeps a source
  *   of its own when this is null.
+ * @param prefix words that stand before the text in the box, in the placeholder's colour, as a site's address before
+ *   a name: `pantrix.app/w/`. They are not part of the text, the user does not type them, and a screen reader hears
+ *   them with it. A field of one line takes them; the text and its placeholder stand between them.
+ * @param suffix words that stand after the text in the box, in the placeholder's colour, as a unit after a number:
+ *   `events`. They are not part of the text, as [prefix] is not.
  * @param tagKey the field's automation key: the field is `TextField_<tagKey>`, and its clear button
  *   `TextFieldClear_<tagKey>`. The field reports that it took the focus and that it was cleared, and never its text.
  */
@@ -435,12 +464,15 @@ public fun PantrixTextField(
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
     contentType: ContentType? = null,
     style: TextFieldStyle? = null,
     colors: TextFieldColors? = null,
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
+    optional: Boolean = false,
+    prefix: String? = null,
+    suffix: String? = null,
+    required: Boolean = false,
     tagKey: String? = null
 ) {
     require(maxLength == null || maxLength > 0) { "maxLength must be positive, was $maxLength" }
@@ -453,13 +485,17 @@ public fun PantrixTextField(
         error = error,
         parts = FieldParts(
             label = label,
+            optional = optional,
+            required = required,
             placeholder = placeholder,
             supportingText = supportingText,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             showClearButton = showClearButton,
             counterLimit = maxLength?.takeIf { showCharacterCount },
-            contentDescription = contentDescription
+            contentDescription = contentDescription,
+            prefix = prefix,
+            suffix = suffix
         ),
         input = ValueInput(
             singleLine = singleLine,
@@ -467,7 +503,6 @@ public fun PantrixTextField(
             maxLines = maxLines,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
-            visualTransformation = visualTransformation,
             contentType = contentType,
             maxLength = maxLength
         ),
@@ -500,6 +535,11 @@ public fun PantrixTextField(
  * @param enabled whether the field can be typed into.
  * @param readOnly whether the text can only be read.
  * @param label what the field is for, written above the box: the field's name for a screen reader.
+ * @param optional whether the field may stay empty: the theme's word for it, `Optional`, stands at the end of the
+ *   [label], and a screen reader hears it after the label's words.
+ * @param required whether the field has to be filled: the theme's word for it, `Required`, stands at the end of the
+ *   [label] in the place of the word for one that may stay empty, and a screen reader hears it after the label's words.
+ *   It says so and checks nothing: a form's rule holds the field to it.
  * @param placeholder shown in the box while it is empty.
  * @param supportingText help under the box, while the field has no error to show there.
  * @param leadingIcon what stands before the text.
@@ -518,6 +558,8 @@ public fun PantrixTextField(
  *   the theme's. A disabled field is drawn in the theme's disabled colours whatever is given.
  * @param contentDescription what a screen reader says for the field where it has no [label].
  * @param interactionSource the field's interactions, hoisted. It keeps a source of its own when this is null.
+ * @param prefix words that stand before the text in the box: `pantrix.app/w/`. They are not part of the text.
+ * @param suffix words that stand after the text in the box: `events`. They are not part of the text.
  */
 @Composable
 public fun PantrixTextField(
@@ -543,7 +585,11 @@ public fun PantrixTextField(
     style: TextFieldStyle? = null,
     colors: TextFieldColors? = null,
     contentDescription: String? = null,
-    interactionSource: MutableInteractionSource? = null
+    interactionSource: MutableInteractionSource? = null,
+    optional: Boolean = false,
+    prefix: String? = null,
+    suffix: String? = null,
+    required: Boolean = false
 ) {
     val limited = rememberLimited(inputTransformation, maxLength)
     val sync = rememberFieldText(field)
@@ -558,13 +604,17 @@ public fun PantrixTextField(
         error = field.error != null,
         parts = FieldParts(
             label = label,
+            optional = optional,
+            required = required,
             placeholder = placeholder,
             supportingText = field.error ?: supportingText,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             showClearButton = showClearButton,
             counterLimit = maxLength?.takeIf { showCharacterCount },
-            contentDescription = contentDescription
+            contentDescription = contentDescription,
+            prefix = prefix,
+            suffix = suffix
         ),
         input = FieldInput(lineLimits, options, action, limited, outputTransformation, contentType),
         style = style,
@@ -749,6 +799,7 @@ private fun ValueFieldCore(
  * @param errorColor the caret's colour while the field is in error.
  * @param decoration draws what stands around the text: `innerTextField` is the text, to be called once.
  */
+@Suppress("DEPRECATION") // Compose deprecates the text field of a value that the String overloads stand on.
 @Composable
 internal fun ValueFieldEngine(
     component: String,
@@ -776,7 +827,6 @@ internal fun ValueFieldEngine(
     val announced = (parts.errorSaid ?: parts.supportingText ?: PantrixTheme.strings.invalidInput).takeIf { error }
     val onClear = rememberClear(component, focusRequester, tag) { onValueChange("") }
     val limit = input.maxLength
-    val shown = remember(input.visualTransformation, singleLine) { input.visualTransformation.inAField(singleLine) }
     FocusIsReported(component, focused, tag)
 
     SelectionInTheCaretsColor(cursorColor) {
@@ -801,7 +851,7 @@ internal fun ValueFieldEngine(
             singleLine = singleLine,
             maxLines = input.maxLines,
             minLines = input.minLines,
-            visualTransformation = shown,
+            visualTransformation = if (singleLine) OnOneLine else VisualTransformation.None,
             interactionSource = source,
             cursorBrush = caretBrush(cursorColor, errorColor, error),
             decorationBox = { innerTextField ->
@@ -813,39 +863,14 @@ internal fun ValueFieldEngine(
 }
 
 /**
- * This transformation as a field of a value and a callback shows its text: with what the field on a state does to
- * the text it shows, which Foundation's text field of a value leaves undone.
- *
- * A password's transformation is handed on as it is. Foundation tells a password by that very class, to keep it from
- * being copied and to say that it is one, and a password's dots have no line break among them.
+ * Shows the text of a field of a value on one line as the field on a state shows the same text: a line break is a
+ * space. Foundation's text field of a value lays what follows a break out as a second line, which a box of one line
+ * cuts off. Each character is replaced by one, so every offset of the text still holds.
  */
-private fun VisualTransformation.inAField(singleLine: Boolean): VisualTransformation =
-    if (this is PasswordVisualTransformation || !singleLine) this else ShownOnOneLine(this)
-
-/**
- * Shows a text as [transformation] does, and then as the field on a state shows the same text on one line: a line
- * break is a space. Foundation's text field of a value lays what follows a break out as a second line, which a box of
- * one line cuts off. Each character is replaced by one, so every offset of [transformation] still holds, and so does
- * everything it laid over the text.
- */
-private class ShownOnOneLine(private val transformation: VisualTransformation) : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText {
-        val transformed = transformation.filter(text)
-        return TransformedText(transformed.text.onOneLine(), transformed.offsetMapping)
-    }
-}
-
-/**
- * This text on one line, with all that was laid over it where it was: its spans, its paragraph styles, and what a
- * screen reader and a link are told by.
- */
-private fun AnnotatedString.onOneLine(): AnnotatedString {
-    val line = text.onOneLine()
-    if (line == text) return this
-    // The annotations are handed out one by one where they are mapped, and nowhere as a list.
-    val annotations = mutableListOf<AnnotatedString.Range<out AnnotatedString.Annotation>>()
-    mapAnnotations { annotation -> annotation.also(annotations::add) }
-    return AnnotatedString(line, annotations)
+@Suppress("DEPRECATION") // Compose deprecates the text field of a value that the String overloads stand on.
+private object OnOneLine : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText =
+        TransformedText(AnnotatedString(text.text.onOneLine()), OffsetMapping.Identity)
 }
 
 /**
@@ -905,67 +930,118 @@ internal fun TextFieldDecoration(
     boxModifier: Modifier = Modifier,
     innerTextField: @Composable () -> Unit
 ) {
+    val style = look.style
     val gap = PantrixTheme.spacing.xs
+    val atStart = style.labelPlacement == FieldLabelPlacement.Start && parts.label != null
+    val labelGap = style.labelGap.takeOrElse { if (atStart) PantrixTheme.spacing.lg else gap }
+    val labelWidth = style.labelWidth.takeOrElse { LABEL_COLUMN_WIDTH }
+    val countAtLabel = style.countPlacement == FieldCountPlacement.Label && parts.label != null
+    val count: (@Composable () -> Unit)? = parts.counterLimit?.takeIf { countAtLabel }?.let { limit ->
+        { FieldCount(frame.length, limit, look.enabled, parts.overLimitInWords, look.colors) }
+    }
+    val below = parts.counterLimit.takeUnless { countAtLabel }
     Layout(
         content = {
-            parts.label?.let { text -> FieldLabel(text, look) }
+            parts.label?.let { text ->
+                val word = when {
+                    parts.required -> PantrixTheme.strings.required
+                    parts.optional -> PantrixTheme.strings.optional
+                    else -> null
+                }
+                FieldLabel(text, look, word, count, column = atStart)
+            }
             FieldBox(component, look, parts, frame, tagKey, boxModifier, innerTextField)
-            if (parts.supportingText != null || parts.counterLimit != null) {
+            if (parts.supportingText != null || below != null) {
                 SupportingRow(
                     text = parts.supportingText,
                     enabled = look.enabled,
                     error = look.error,
                     length = frame.length,
-                    limit = parts.counterLimit,
+                    limit = below,
                     color = look.colors.supportingText,
                     errorColor = look.colors.error,
                     modifier = Modifier.layoutId(SUPPORTING_SLOT),
-                    inWords = parts.overLimitInWords
+                    inWords = parts.overLimitInWords,
+                    type = style.supporting(),
+                    errorType = style.erring()
                 )
             }
         },
         modifier = Modifier.checkContrast(component) { outlinedFieldPairs(look, parts) }
     ) { measurables, constraints ->
-        val gapPx = gap.roundToPx()
         val label = measurables.firstOrNull { it.layoutId == LABEL_SLOT }
-        val supporting = measurables.firstOrNull { it.layoutId == SUPPORTING_SLOT }
-        val leastWidth = leastBoxWidth(look.style.minWidth, constraints)
-        val boxConstraints = constraints.forTheBoxBetween(label, supporting, leastWidth, gapPx)
-        val boxPlaceable = measurables.first { it.layoutId == BOX_SLOT }.measure(boxConstraints)
-        val width = boxPlaceable.width
-        val labelPlaceable = label?.measure(Constraints(maxWidth = width))
-        val supportingPlaceable = supporting?.measure(Constraints.fixedWidth(width))
-        val boxTop = labelPlaceable?.let { it.height + gapPx } ?: 0
-        val supportingTop = boxTop + boxPlaceable.height + gapPx
-        val bottom = supportingPlaceable?.let { supportingTop + it.height } ?: (boxTop + boxPlaceable.height)
-        layout(width, bottom.coerceIn(constraints.minHeight, constraints.maxHeight)) {
-            labelPlaceable?.placeRelative(0, 0)
-            boxPlaceable.placeRelative(0, boxTop)
-            supportingPlaceable?.placeRelative(0, supportingTop)
+        val laid = DecorationParts(
+            label = label,
+            box = measurables.first { it.layoutId == BOX_SLOT },
+            supporting = measurables.firstOrNull { it.layoutId == SUPPORTING_SLOT }
+        )
+        if (atStart && label != null) {
+            layBeside(laid, constraints, style, gap.roundToPx(), labelGap.roundToPx(), labelWidth.roundToPx())
+        } else {
+            layOver(laid, constraints, style, gap.roundToPx(), labelGap.roundToPx())
         }
     }
 }
 
-/** The label: in the error's colour while the field is in error, so that the eye finds which field it is. */
+/**
+ * The label: in the error's colour while the field is in error, so that the eye finds which field it is, in the type
+ * of the field's style. A field that has to be filled, or may stay empty, writes the theme's [word] for it at the
+ * label's end, in the supporting text's colour, which a screen reader hears after the label, and a [count] stands after
+ * it. In a [column] at the box's start, the word and the count stand under the label.
+ */
 @Composable
 private fun FieldLabel(
     text: String,
-    look: FieldLook
+    look: FieldLook,
+    word: String?,
+    count: (@Composable () -> Unit)?,
+    column: Boolean
 ) {
     // Unset, the label's own colour leaves it to what a text is drawn in where the field stands. The label is outside
     // the box, so a disabled one is a disabled text on that ground, and not content on the box's disabled fill.
     val color = when {
         !look.enabled -> PantrixTheme.colors.textDisabled
-        look.error -> look.colors.error
+        look.error -> look.colors.errorLabel
         else -> look.colors.label
     }
-    PantrixText(
-        text = text,
-        modifier = Modifier.layoutId(LABEL_SLOT),
-        style = PantrixTheme.typography.label,
-        color = color,
-        role = TextRole.Label
-    )
+    val name: @Composable (Modifier) -> Unit = { modifier ->
+        PantrixText(
+            text = text,
+            modifier = modifier,
+            style = look.style.labelled(),
+            color = color,
+            role = TextRole.Label
+        )
+    }
+    val said: @Composable () -> Unit = {
+        PantrixText(
+            text = word.orEmpty(),
+            style = PantrixTheme.typography.caption,
+            color = if (look.enabled) look.colors.supportingText else PantrixTheme.colors.textDisabled
+        )
+    }
+    when {
+        column -> Column(
+            modifier = Modifier.layoutId(LABEL_SLOT),
+            verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.xs)
+        ) {
+            name(Modifier)
+            if (word != null) said()
+            count?.invoke()
+        }
+
+        word == null && count == null -> name(Modifier.layoutId(LABEL_SLOT))
+
+        else -> Row(
+            modifier = Modifier.layoutId(LABEL_SLOT),
+            horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            name(Modifier.weight(1f))
+            if (word != null) said()
+            count?.invoke()
+        }
+    }
 }
 
 /**
@@ -991,7 +1067,7 @@ private fun FieldBox(
     val interactionSource = frame.interactionSource
     val shape = style.shape.forLines(look.singleLine).toShape()
     val tint = if (look.enabled) look.colors.icon else colors.disabledContent
-    val slot = style.iconSize + style.iconPadding * 2
+    val slot = style.iconSize.toDp() + style.iconPadding * 2
     val clears = parts.showClearButton && look.editable && length > 0
     val button = frame.button
     val trailing: (@Composable () -> Unit)? = if (clears || button != null || parts.trailingIcon != null) {
@@ -999,10 +1075,10 @@ private fun FieldBox(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (clears) {
                     IconSlot(slot, tint) {
-                        ClearButton(component, style.iconSize, style.iconPadding, tint, tagKey, frame.onClear)
+                        ClearButton(component, style.iconSize.toDp(), style.iconPadding, tint, tagKey, frame.onClear)
                     }
                 }
-                if (button != null) IconSlot(slot, tint) { button(style.iconSize, style.iconPadding, tint) }
+                if (button != null) IconSlot(slot, tint) { button(style.iconSize.toDp(), style.iconPadding, tint) }
                 parts.trailingIcon?.let { icon -> IconSlot(slot, tint, icon) }
             }
         }
@@ -1030,7 +1106,9 @@ private fun FieldBox(
             val said = parts.placeholderSaid
             val scrolled = frame.scrollState.takeIf { !look.singleLine }
             val afterSlot = parts.leadingIcon != null
-            FieldText(look, placeholder, named, said, afterSlot, trailing != null, scrolled, innerTextField)
+            val affixes = Affixes(parts.prefix, parts.suffix)
+                .takeIf { look.singleLine && (it.prefix != null || it.suffix != null) }
+            FieldText(look, placeholder, named, said, afterSlot, trailing != null, scrolled, affixes, innerTextField)
         },
         trailing = trailing
     )
@@ -1056,6 +1134,7 @@ private fun FieldText(
     afterSlot: Boolean,
     beforeSlot: Boolean,
     scrollState: ScrollState?,
+    affixes: Affixes?,
     innerTextField: @Composable () -> Unit
 ) {
     val style = look.style
@@ -1070,21 +1149,66 @@ private fun FieldText(
         ),
         propagateMinConstraints = true
     ) {
-        if (placeholder != null) {
-            SizedText(
-                text = placeholder,
-                autoSize = look.fit?.placeholderSize,
-                modifier = Modifier.placeholderSemantics(placeholderIsTheName, placeholderSaid).inThePlaceOf(look.fit),
-                style = look.fit?.placeholderStyle ?: look.style.typed(),
-                color = if (look.enabled) look.colors.placeholder else PantrixTheme.colors.disabledContent,
-                maxLines = if (look.singleLine) 1 else Int.MAX_VALUE,
-                onTextLayout = look.fit?.onPlaceholderLayout
-            )
+        val text: @Composable () -> Unit = {
+            if (placeholder != null) {
+                SizedText(
+                    text = placeholder,
+                    autoSize = look.fit?.placeholderSize,
+                    modifier = Modifier
+                        .placeholderSemantics(placeholderIsTheName, placeholderSaid)
+                        .inThePlaceOf(look.fit),
+                    style = look.fit?.placeholderStyle ?: look.style.placeholderType(),
+                    color = if (look.enabled) look.colors.placeholder else PantrixTheme.colors.disabledContent,
+                    maxLines = if (look.singleLine) 1 else Int.MAX_VALUE,
+                    onTextLayout = look.fit?.onPlaceholderLayout
+                )
+            }
+            innerTextField()
         }
-        innerTextField()
+        if (affixes == null) text() else AffixedText(look, affixes, text)
         if (scrollState != null) {
             val color = if (look.enabled) look.colors.scrollBar else PantrixTheme.colors.disabledContent
             Box(Modifier.matchParentSize().scrollBar(scrollState, color, end))
+        }
+    }
+}
+
+/** The words a field of one line shows before its text and after it. */
+@Immutable
+private class Affixes(val prefix: String?, val suffix: String?)
+
+/**
+ * The text between the words before it and after it, which take the room they need and leave the rest to the text:
+ * in the placeholder's type and colour, a step of the spacing scale apart from it, on its line.
+ */
+@Composable
+private fun AffixedText(
+    look: FieldLook,
+    affixes: Affixes,
+    text: @Composable () -> Unit
+) {
+    val gap = PantrixTheme.spacing.xs
+    val type = look.style.placeholderType()
+    val color = if (look.enabled) look.colors.placeholder else PantrixTheme.colors.disabledContent
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        affixes.prefix?.let { words ->
+            PantrixText(
+                text = words,
+                modifier = Modifier.padding(end = gap),
+                style = type,
+                color = color,
+                maxLines = 1
+            )
+        }
+        Box(modifier = Modifier.weight(1f), propagateMinConstraints = true) { text() }
+        affixes.suffix?.let { words ->
+            PantrixText(
+                text = words,
+                modifier = Modifier.padding(start = gap),
+                style = type,
+                color = color,
+                maxLines = 1
+            )
         }
     }
 }
@@ -1124,7 +1248,7 @@ internal fun ClearButton(
     Box(
         modifier = Modifier
             .pantrixTestTag(tag)
-            .minTouchTarget(PantrixTheme.platform.minTouchTarget)
+            .wideAsATouchTarget(PantrixTheme.platform.minTouchTarget)
             .size(iconSize + iconPadding)
             .clip(CircleShape)
             .focusProperties { canFocus = false }
@@ -1147,6 +1271,8 @@ internal fun ClearButton(
  * @param errorColor the colour of an error's message, and of a count that is past its limit.
  * @param inWords whether a count past its limit says in words how far past it is, and is told once typing pauses:
  *   the count of a field whose text may pass its limit.
+ * @param type the type help and the count are set in.
+ * @param errorType the type an error's message is set in.
  */
 @Composable
 internal fun SupportingRow(
@@ -1158,7 +1284,9 @@ internal fun SupportingRow(
     color: Color,
     errorColor: Color,
     modifier: Modifier,
-    inWords: Boolean = false
+    inWords: Boolean = false,
+    type: TextStyle = PantrixTheme.typography.footnote,
+    errorType: TextStyle = type
 ) {
     // Under the box, on whatever the field is put on: the text of a field that cannot be used.
     val disabled = PantrixTheme.colors.textDisabled
@@ -1174,22 +1302,46 @@ internal fun SupportingRow(
                     error -> errorColor
                     else -> color
                 }
-                PantrixText(text = text, style = PantrixTheme.typography.footnote, color = textColor)
+                PantrixText(text = text, style = if (error) errorType else type, color = textColor)
             }
         }
-        if (limit != null) {
-            // Typing passes the limit only where the limit is soft: elsewhere only text set in code does.
-            val countColor = when {
-                !enabled -> disabled
-                length > limit -> errorColor
-                else -> color
-            }
-            if (inWords) {
-                CountInWords(count = length, limit = limit, color = countColor)
-            } else {
-                CharacterCount(count = length, limit = limit, color = countColor)
-            }
-        }
+        if (limit != null) CountOf(length, limit, enabled, inWords, color, errorColor)
+    }
+}
+
+/** A field's count in its [colors], wherever the field's style puts it. */
+@Composable
+private fun FieldCount(
+    length: Int,
+    limit: Int,
+    enabled: Boolean,
+    inWords: Boolean,
+    colors: TextFieldColors
+) {
+    CountOf(length, limit, enabled, inWords, colors.supportingText, colors.error)
+}
+
+/** The count: in [color], or in [errorColor] past the limit, and in the disabled text's colour where not [enabled]. */
+@Suppress("LongParameterList") // The count's own parts and colours.
+@Composable
+private fun CountOf(
+    length: Int,
+    limit: Int,
+    enabled: Boolean,
+    inWords: Boolean,
+    color: Color,
+    errorColor: Color
+) {
+    // Typing passes the limit only where the limit is soft: elsewhere only text set in code does.
+    val countColor = when {
+        !enabled -> PantrixTheme.colors.textDisabled
+        length > limit -> errorColor
+        else -> color
+    }
+    if (inWords) {
+        CountInWords(count = length, limit = limit, color = countColor)
+    } else {
+        CharacterCount(count = length, limit = limit, color = countColor)
     }
 }
 
@@ -1347,8 +1499,8 @@ internal fun Density.leastBoxWidth(
 
 /**
  * These constraints for a field's box: what the texts [above] and [below] the box leave of the least height and of
- * the most, each of them with the [gap] between it and the box. So a field that is given a height has a box that
- * fills what is left of it, and a field that may be any height leaves its box any height.
+ * the most, each of them with its gap to the box, [gapAbove] over it and [gap] under it. So a field that is given a
+ * height has a box that fills what is left of it, and a field that may be any height leaves its box any height.
  *
  * The texts are as wide as the box, which says how wide it is only once it is measured. So their heights are asked
  * for at the box's [leastWidth], where they are at their tallest: the height they have wherever the field is given
@@ -1359,10 +1511,11 @@ internal fun Constraints.forTheBoxBetween(
     above: IntrinsicMeasurable?,
     below: IntrinsicMeasurable?,
     leastWidth: Int,
-    gap: Int
+    gap: Int,
+    gapAbove: Int = gap
 ): Constraints {
     if (minHeight == 0 && !hasBoundedHeight) return this
-    val aboveTheBox = above?.let { it.maxIntrinsicHeight(leastWidth) + gap } ?: 0
+    val aboveTheBox = above?.let { it.maxIntrinsicHeight(leastWidth) + gapAbove } ?: 0
     val belowTheBox = below?.let { it.maxIntrinsicHeight(leastWidth) + gap } ?: 0
     val around = aboveTheBox + belowTheBox
     val most = if (hasBoundedHeight) (maxHeight - around).coerceAtLeast(0) else Constraints.Infinity
@@ -1648,7 +1801,11 @@ internal class FieldParts(
     val contentDescription: String?,
     val placeholderSaid: String? = null,
     val overLimitInWords: Boolean = false,
-    val errorSaid: String? = null
+    val errorSaid: String? = null,
+    val optional: Boolean = false,
+    val prefix: String? = null,
+    val suffix: String? = null,
+    val required: Boolean = false
 )
 
 /**
@@ -1676,8 +1833,8 @@ internal class FieldInput(
 )
 
 /**
- * How a field of a value and a callback takes its text: its lines, its keyboard, how the text is shown, and how
- * long it may be.
+ * How a field of a value and a callback takes its text: its lines, its keyboard, what it holds, and how long it may
+ * be.
  */
 @Immutable
 internal class ValueInput(
@@ -1686,7 +1843,6 @@ internal class ValueInput(
     val maxLines: Int,
     val keyboardOptions: KeyboardOptions,
     val keyboardActions: KeyboardActions,
-    val visualTransformation: VisualTransformation,
     val contentType: ContentType?,
     val maxLength: Int?
 )

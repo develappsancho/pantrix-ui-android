@@ -39,5 +39,10 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_emptystatepagestate"
+      CODE: "CodeBlock_copy_emptystatepagestate"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_emptystateinacard"
       CODE: "CodeBlock_copy_emptystateinacard"

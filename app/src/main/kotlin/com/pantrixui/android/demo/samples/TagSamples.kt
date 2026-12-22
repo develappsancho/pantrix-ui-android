@@ -19,9 +19,13 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.data.tag.PantrixTag
 import com.pantrixui.android.components.data.tag.TagColors
+import com.pantrixui.android.components.data.tag.TagSize
+import com.pantrixui.android.components.data.tag.TagSizeStyle
 import com.pantrixui.android.components.data.tag.TagStyle
 import com.pantrixui.android.components.data.tag.TagTone
 import com.pantrixui.android.components.data.tag.TagVariant
+import com.pantrixui.android.components.elements.avatar.PantrixAvatar
+import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.overlay.menu.PantrixMenu
 import com.pantrixui.android.components.overlay.menu.PantrixMenuItem
@@ -32,6 +36,7 @@ import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.shape.ShapeRole
+import com.pantrixui.android.foundation.token.typography.TypeRole
 
 /**
  * Bir verinin üstündeki kısa bir etiket: bir durum, bir kategori, bir sürüm. Etiket okunur, basılmaz: basılan,
@@ -48,15 +53,23 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
  *   Ekran okuyucu etiketi tek bir şey olarak, sözleriyle duyar; `contentDescription` onların yerine geçer.
  * - **Basılmaz.** Etiket odak almaz, dokunma hedefi yoktur ve bir chip'ten alçaktır: bir satırın içinde satırı ele
  *   geçirmeden durur.
- * - **Yazı.** Sözler tek satırdır, `textStyle` verilmedikçe temanın `footnote` stiliyle yazılır ve yer bittiği yerde
- *   "…" ile kesilir. Yazı büyüyünce etiket de uzar; rengi her zaman etiketinkidir.
+ * - **Dört boyut.** `size` etiketin yüksekliğini, iç boşluğunu, ikonunu, noktasını ve yazısını seçer: `Medium` bir
+ *   satırın ya da hücrenin etiketidir ve varsayılandır; `ExtraSmall` ve `Small` bir adın, sayının ya da rolün yanında,
+ *   `Large` bir panelin üstünde tek başına durur. Her boyutun ölçüleri ve yazısı `TagStyle`'dadır.
+ * - **Yazı.** Sözler tek satırdır, boyutunun yazısıyla, `Medium`'da temanın `footnote`'uyla yazılır ve yer bittiği
+ *   yerde "…" ile kesilir. `textStyle` verilirse onun üstüne gelir: verdiği alanlar boyutun yazısının yerine geçer.
+ *   Yazı büyüyünce etiket de uzar; rengi her zaman etiketinkidir.
  * - **Dolgunun üstünde.** `Soft` ve `Solid` kendi zeminlerini getirir, her yerde rolün renkleriyle çizilir. Temanın
  *   zemini olmayan bir dolgunun üstünde `Outline`'ın kenarı ve yazısı orada yazılan renktedir.
  * - **Kendi renkleri.** `colors` tonun renklerinin yerine geçer: verilen kullanılır, verilmeyen tonun kalır. Bir
  *   rolün dolgusu verilince temanın onunla eşlediği renk de gelir.
- * - **Ölçüler.** 24dp yüksekliğindedir ve köşeleri az yuvarlaktır: onu tam yuvarlak uçlu chip'ten ayıran budur.
+ * - **Ölçüler.** `Medium` bir etiket 24dp yüksekliğindedir ve köşeleri az yuvarlaktır: onu tam yuvarlak uçlu chip'ten
+ *   ayıran budur.
  */
-@DemoPage(DemoComponent.Tag, api = ["PantrixTag", "TagTone", "TagVariant", "TagStyle", "TagColors"])
+@DemoPage(
+    DemoComponent.Tag,
+    api = ["PantrixTag", "TagTone", "TagVariant", "TagSize", "TagStyle", "TagSizeStyle", "TagColors"]
+)
 internal object TagDemo
 
 /**
@@ -106,6 +119,26 @@ internal fun TagIconsAndDots() {
             PantrixTag(text = "Çevrimdışı", dot = true)
             PantrixTag(text = "Aktif", tone = TagTone.Success, variant = TagVariant.Outline, dot = true)
         }
+    }
+}
+
+/**
+ * Dört boyut: bir adın yanındaki büyük harfli durum `ExtraSmall`, bir rol ya da sayı `Small`, bir satırın etiketi
+ * `Medium`, bir panelin üstünde tek başına duran `Large`. Her boyut kendi yüksekliğini, ikonunu, noktasını ve
+ * yazısını getirir: küçüklerde temanın `caption`'ı, `Medium`'da `footnote`'u, `Large`'da `label`'ı.
+ */
+@DemoExample(DemoComponent.Tag, "Boyutlar")
+@Composable
+internal fun TagSizes() {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
+        PantrixTag(text = "PASİF", size = TagSize.ExtraSmall)
+        PantrixTag(text = "Sahip", tone = TagTone.Primary, size = TagSize.Small)
+        PantrixTag(text = "Ödendi", tone = TagTone.Success, dot = true)
+        PantrixTag(text = "Yayında", tone = TagTone.Success, icon = PantrixIcons.Check, size = TagSize.Large)
     }
 }
 
@@ -249,15 +282,27 @@ internal fun TagWithAMenu() {
 }
 
 /**
- * Kendi stiliyle: `TagStyle` etiketin yüksekliğini, iç boşluğunu, köşesini ve noktasını verir. Burada etiketler hap
- * biçiminde, 32dp yüksekliğinde ve 10dp'lik noktalıdır; verilmeyen her alan temanın ön ayarıdır. Sözlerin yazısını
- * `textStyle` verir: burada temanın `label`'ı, kalın.
+ * Kendi stiliyle: `TagStyle` etiketin köşesini, her boyutunun da yüksekliğini, iç boşluğunu, noktasını ve yazısını
+ * verir. Burada `Medium` etiketler hap biçiminde, 32dp yüksekliğinde, 10dp'lik noktalı ve temanın `label`'ıyla, kalın
+ * yazılır; verilmeyen her alan temanın ön ayarıdır. Bir tema aynı stili `TagStyle.override` ile bütün etiketlerine
+ * verir.
+ *
+ * `borderDash` etiketin kenarını kesiklere böler: gerçeğinin yerine duran bir şeyi, bir emülatörü ya da bir taslağı
+ * işaretleyen etiket böyle ayrılır.
  */
 @DemoExample(DemoComponent.Tag, "Kendi stiliyle")
 @Composable
 internal fun TagOwnStyle() {
-    val style = TagStyle(shape = ShapeRole.Full, height = 32.dp, horizontalPadding = 14.dp, dotSize = 10.dp)
-    val words = PantrixTheme.typography.label.copy(fontWeight = FontWeight.Bold)
+    val style = TagStyle(
+        shape = ShapeRole.Full,
+        medium = TagSizeStyle(
+            height = 32.dp,
+            horizontalPadding = 14.dp,
+            dotSize = 10.dp,
+            textRole = TypeRole.Label,
+            textWeight = FontWeight.Bold
+        )
+    )
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)
@@ -267,7 +312,6 @@ internal fun TagOwnStyle() {
             tone = TagTone.Success,
             dot = true,
             style = style,
-            textStyle = words,
             tagKey = "online_pill"
         )
         PantrixTag(
@@ -275,8 +319,13 @@ internal fun TagOwnStyle() {
             tone = TagTone.Warning,
             dot = true,
             style = style,
-            textStyle = words,
             tagKey = "maintenance_pill"
+        )
+        PantrixTag(
+            text = "Emülatör",
+            variant = TagVariant.Outline,
+            style = TagStyle(borderDash = DividerDash(dash = 3.dp)),
+            tagKey = "emulator_dashed"
         )
     }
 }
@@ -312,3 +361,20 @@ private val TOPICS = listOf("Kotlin", "Tasarım", "Erişilebilirlik")
 
 /** Sözü sığmayan etiketin yeri, dp olarak. */
 private const val NARROW_WIDTH = 160
+
+/**
+ * Etiketin kendi işareti (`leading`): bir çalışma alanının baş harfleri küçük bir karonun üstünde. Canlı bir durumun
+ * noktası atar (`pulse`): noktadan büyüyüp solan bir halka. Sistem daha az hareket isterse nokta durur.
+ */
+@DemoExample(DemoComponent.Tag, "Kendi işareti ve canlı nokta")
+@Composable
+internal fun TagMarkAndLive() {
+    Row(horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)) {
+        PantrixTag(
+            text = "Pantrix Shop",
+            leading = { PantrixAvatar(initials = "PS", size = 16.dp, contentDescription = null) },
+            tagKey = "workspace"
+        )
+        PantrixTag(text = "Canlı", tone = TagTone.Success, dot = true, pulse = true, tagKey = "live")
+    }
+}

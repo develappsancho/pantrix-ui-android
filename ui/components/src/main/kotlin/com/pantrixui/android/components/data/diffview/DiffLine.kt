@@ -2,6 +2,7 @@ package com.pantrixui.android.components.data.diffview
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextRange
+import com.pantrixui.android.components.data.codeblock.CodeMark
 
 /** What a [DiffLine] is in the comparison of two texts. */
 public enum class DiffKind {
@@ -22,9 +23,14 @@ public enum class DiffKind {
  * One line of a comparison of two texts, as a [PantrixDiffView] shows it: on one row, the line of the text before and
  * the line of the text after that stands for it, or only one of them.
  *
+ * Each side can carry what is said about it, as a line of a code block does: a finding a review reports on a line a
+ * change put in, the line a reader was sent to. An app marks the lines [diffLines] gives it with [copy].
+ *
  * ```
  * // What an app's own comparison found, as a view's lines.
  * DiffLine(DiffKind.Changed, before = "\"total\": 1", after = "\"total\": 2", beforeNumber = 4, afterNumber = 4)
+ * // A finding on the line the text after has at 22.
+ * line.copy(afterMark = CodeMark(CodeTone.Danger, message = "This trusts every certificate.", source = "lint"))
  * ```
  *
  * @property kind What the line is: in both texts, taken out, put in, or written otherwise.
@@ -35,8 +41,14 @@ public enum class DiffKind {
  * @property beforeMarks The stretches of [before] that the text after does not have, the changed words of a
  *   [DiffKind.Changed] line: each by the characters it starts at and ends before. None by default.
  * @property afterMarks The stretches of [after] that the text before does not have.
+ * @property beforeMark What is said about [before]: drawn as a code block draws a line's mark, a bar down the side's
+ *   start and the mark's message and its actions under the line, and on an unchanged line its band behind it too. A
+ *   line that was taken out or put in keeps its side's fill. A marked line is never folded away. Nothing by default.
+ * @property afterMark What is said about [after]. In one column an unchanged line is shown once, with its [afterMark],
+ *   or its [beforeMark] where it has no other.
  */
 @Immutable
+@Suppress("LongParameterList") // A line of each text, with its number, its changed words and its mark.
 public class DiffLine(
     public val kind: DiffKind,
     public val before: String?,
@@ -44,22 +56,50 @@ public class DiffLine(
     public val beforeNumber: Int? = null,
     public val afterNumber: Int? = null,
     public val beforeMarks: List<TextRange> = emptyList(),
-    public val afterMarks: List<TextRange> = emptyList()
+    public val afterMarks: List<TextRange> = emptyList(),
+    public val beforeMark: CodeMark? = null,
+    public val afterMark: CodeMark? = null
 ) {
+    /**
+     * This line with what is given in place of its own: each of [kind], [before], [after], [beforeNumber],
+     * [afterNumber], [beforeMarks], [afterMarks], [beforeMark] and [afterMark] is this line's unless it is given. An
+     * app marks the lines of a comparison with it.
+     *
+     * @return the line.
+     */
+    @Suppress("LongParameterList") // Each of the line's properties, as a data class's copy takes them.
+    public fun copy(
+        kind: DiffKind = this.kind,
+        before: String? = this.before,
+        after: String? = this.after,
+        beforeNumber: Int? = this.beforeNumber,
+        afterNumber: Int? = this.afterNumber,
+        beforeMarks: List<TextRange> = this.beforeMarks,
+        afterMarks: List<TextRange> = this.afterMarks,
+        beforeMark: CodeMark? = this.beforeMark,
+        afterMark: CodeMark? = this.afterMark
+    ): DiffLine =
+        DiffLine(kind, before, after, beforeNumber, afterNumber, beforeMarks, afterMarks, beforeMark, afterMark)
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         return other is DiffLine && kind == other.kind && before == other.before && after == other.after &&
             beforeNumber == other.beforeNumber && afterNumber == other.afterNumber &&
-            beforeMarks == other.beforeMarks && afterMarks == other.afterMarks
+            beforeMarks == other.beforeMarks && afterMarks == other.afterMarks &&
+            beforeMark == other.beforeMark && afterMark == other.afterMark
     }
 
     override fun hashCode(): Int =
-        listOf(kind, before, after, beforeNumber, afterNumber, beforeMarks, afterMarks).hashCode()
+        listOf(kind, before, after, beforeNumber, afterNumber, beforeMarks, afterMarks, beforeMark, afterMark)
+            .hashCode()
 
     override fun toString(): String =
         "DiffLine(kind=$kind, before=$before, after=$after, beforeNumber=$beforeNumber, afterNumber=$afterNumber, " +
-            "beforeMarks=$beforeMarks, afterMarks=$afterMarks)"
+            "beforeMarks=$beforeMarks, afterMarks=$afterMarks, beforeMark=$beforeMark, afterMark=$afterMark)"
 }
+
+/** Whether something is said about either side of this line: it is never folded away. */
+internal val DiffLine.marked: Boolean get() = beforeMark != null || afterMark != null
 
 /**
  * One change of a comparison: the lines that stand together between two runs of unchanged ones, which a

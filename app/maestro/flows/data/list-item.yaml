@@ -46,5 +46,10 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_listitemsizes"
+      CODE: "CodeBlock_copy_listitemsizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_listitemown"
       CODE: "CodeBlock_copy_listitemown"

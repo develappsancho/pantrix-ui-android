@@ -12,6 +12,9 @@ import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -38,12 +41,14 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  * @property shape The corners of a row's fill: medium.
  * @property horizontalPadding The room between the sidebar's edge and a row's fill, and again between the fill's edge
  *   and what the row holds: 12dp.
- * @property iconSize A row's icon, and a section's chevron: 20dp.
- * @property collapsedIconSize A row's icon on the rail, where the icon is the row: 24dp.
+ * @property iconSize A row's icon, and a section's chevron: the icon size scale's `lg`.
+ * @property collapsedIconSize A row's icon on the rail, where the icon is the row: the icon size scale's `xl`.
  * @property iconGap The room between a row's icon and its label: 12dp.
  * @property childIndent How far a destination inside a section starts in from where its section does: 32dp.
  * @property guideWidth How thick the line down an open section's destinations is: 1dp.
  * @property markerSize How thick the bar on the rail's edge is, beside the row the app is at: 4dp.
+ * @property columnMarker Whether the column marks the row the app is at with that bar on its edge too, besides the
+ *   row's fill, as a design that draws the bar at both widths does: unspecified in the preset, which is no.
  */
 @Immutable
 public class SidebarStyle(
@@ -53,12 +58,13 @@ public class SidebarStyle(
     public val childRowHeight: Dp = Dp.Unspecified,
     public val shape: ShapeSpec = ShapeSpec.Unspecified,
     public val horizontalPadding: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
-    public val collapsedIconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
+    public val collapsedIconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val iconGap: Dp = Dp.Unspecified,
     public val childIndent: Dp = Dp.Unspecified,
     public val guideWidth: Dp = Dp.Unspecified,
-    public val markerSize: Dp = Dp.Unspecified
+    public val markerSize: Dp = Dp.Unspecified,
+    public val columnMarker: Boolean? = null
 ) : PantrixStyle<SidebarStyle> {
     override fun merge(other: SidebarStyle?): SidebarStyle {
         return if (other == null) {
@@ -76,7 +82,8 @@ public class SidebarStyle(
                 iconGap = other.iconGap.takeOrElse { iconGap },
                 childIndent = other.childIndent.takeOrElse { childIndent },
                 guideWidth = other.guideWidth.takeOrElse { guideWidth },
-                markerSize = other.markerSize.takeOrElse { markerSize }
+                markerSize = other.markerSize.takeOrElse { markerSize },
+                columnMarker = other.columnMarker ?: columnMarker
             )
         }
     }
@@ -97,21 +104,20 @@ public class SidebarStyle(
             iconGap = iconGap.scaledForDensity(scale),
             childIndent = childIndent,
             guideWidth = guideWidth,
-            markerSize = markerSize
+            markerSize = markerSize,
+            columnMarker = columnMarker
         )
     }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        return other is SidebarStyle &&
-            width == other.width && collapsedWidth == other.collapsedWidth && rowHeight == other.rowHeight &&
-            childRowHeight == other.childRowHeight && shape == other.shape &&
-            horizontalPadding == other.horizontalPadding && iconSize == other.iconSize &&
-            collapsedIconSize == other.collapsedIconSize && iconGap == other.iconGap &&
-            childIndent == other.childIndent && guideWidth == other.guideWidth && markerSize == other.markerSize
+        return other is SidebarStyle && fields().contentEquals(other.fields())
     }
 
-    override fun hashCode(): Int = arrayOf(
+    override fun hashCode(): Int = fields().contentHashCode()
+
+    /** Every field of the style, in their order: what two styles are compared and hashed by. */
+    private fun fields(): Array<Any?> = arrayOf(
         width,
         collapsedWidth,
         rowHeight,
@@ -123,13 +129,15 @@ public class SidebarStyle(
         iconGap,
         childIndent,
         guideWidth,
-        markerSize
-    ).contentHashCode()
+        markerSize,
+        columnMarker
+    )
 
     override fun toString(): String = "SidebarStyle(width=$width, collapsedWidth=$collapsedWidth, " +
         "rowHeight=$rowHeight, childRowHeight=$childRowHeight, shape=$shape, " +
         "horizontalPadding=$horizontalPadding, iconSize=$iconSize, collapsedIconSize=$collapsedIconSize, " +
-        "iconGap=$iconGap, childIndent=$childIndent, guideWidth=$guideWidth, markerSize=$markerSize)"
+        "iconGap=$iconGap, childIndent=$childIndent, guideWidth=$guideWidth, markerSize=$markerSize, " +
+        "columnMarker=$columnMarker)"
 
     /** The sidebar's style key: `PantrixTheme.style(SidebarStyle)`. */
     public companion object : PantrixStyleKey<SidebarStyle>("sidebar") {
@@ -140,8 +148,8 @@ public class SidebarStyle(
             childRowHeight = 40.dp,
             shape = ShapeRole.Medium,
             horizontalPadding = 12.dp,
-            iconSize = 20.dp,
-            collapsedIconSize = 24.dp,
+            iconSize = IconSizeRole.Large,
+            collapsedIconSize = IconSizeRole.ExtraLarge,
             iconGap = 12.dp,
             childIndent = 32.dp,
             guideWidth = 1.dp,
@@ -157,8 +165,8 @@ public class SidebarStyle(
                     childRowHeight = overrides.dimension("sidebar.childRowHeight"),
                     shape = overrides.shape("sidebar.shape"),
                     horizontalPadding = overrides.dimension("sidebar.horizontalPadding"),
-                    iconSize = overrides.dimension("sidebar.iconSize"),
-                    collapsedIconSize = overrides.dimension("sidebar.collapsedIconSize"),
+                    iconSize = overrides.iconSize("sidebar.iconSize"),
+                    collapsedIconSize = overrides.iconSize("sidebar.collapsedIconSize"),
                     iconGap = overrides.dimension("sidebar.iconGap"),
                     childIndent = overrides.dimension("sidebar.childIndent"),
                     guideWidth = overrides.dimension("sidebar.guideWidth"),

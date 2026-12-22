@@ -46,6 +46,34 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_selectgroups"
+      CODE: "CodeBlock_copy_selectgroups"
+# The list opens with its groups under their heads and the note under them.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Select_step_event"
+- tapOn:
+    id: "Select_step_event"
+- assertVisible:
+    text: "(ÖZEL OLAYLAR|CUSTOM EVENTS).*"
+- tapOn:
+    id: "Select_step_event.SelectOption_home"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_selectmarksandstates"
+      CODE: "CodeBlock_copy_selectmarksandstates"
+# The box shows the chosen role's note after it.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Select_invite_role"
+- assertVisible:
+    text: "(Sınırlı|Limited)"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_selectpartlydisabled"
       CODE: "CodeBlock_copy_selectpartlydisabled"
 - runFlow:

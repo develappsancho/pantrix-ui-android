@@ -47,6 +47,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.width
 import com.pantrixui.android.components.data.jsonview.JsonViewStyle
 import com.pantrixui.android.components.data.jsonview.PantrixJsonView
@@ -251,7 +252,7 @@ class JsonViewToolsTest {
         search = ""
         // Scrolled by a line and by the room over the lines: the second line begins where the view does.
         val up = with(density) { (JSON_LINE + JSON_OVER).toPx() }
-        list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, up) }
+        list.performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(0f, up)) }
         waitForIdle()
         assertEquals(view.top + JSON_EDGE, onNodeWithTag(jsonRow("/0")).getUnclippedBoundsInRoot().top)
         search = "0"
@@ -778,7 +779,13 @@ class JsonViewToolsTest {
             swipe(start = Offset(right - 4f, bottom - 10f), end = Offset(right - 4f, bottom - 60f))
         }
         waitForIdle()
-        onNodeWithTag(jsonRow("/0")).assertDoesNotExist()
+        // How far it moves is the platform's: iOS keeps its touch slop of each swipe, and a line just past the top
+        // may stay built, unplaced, so the line that moved is looked at rather than the one that went.
+        val byStrip = topOf("/3")?.takeIf { it.isSpecified }
+        assertTrue(
+            byFinger == null || byStrip == null || byStrip < byFinger,
+            "a finger on the strip moved the fourth line from $byFinger to $byStrip"
+        )
         val at = topOf("/8")
         // The clock is moved by hand from here: in a browser a test that waits to be idle after a wheel never is.
         mainClock.autoAdvance = false

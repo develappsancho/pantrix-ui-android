@@ -1,6 +1,5 @@
 package com.pantrixui.android.components.elements.divider
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -69,6 +68,8 @@ public enum class DividerAlign {
  * @param align where a horizontal line's [label] sits along it: in its middle unless told.
  * @param thickness how thick the line is: 1dp unless told.
  * @param startIndent the gap before a horizontal line without a label, or above a vertical one: none unless told.
+ * @param dash how the line is broken into dashes, as a dashed rule sets a form's actions apart, or null for a solid
+ *   line.
  */
 @PantrixComponent(
     name = "Divider",
@@ -95,6 +96,10 @@ Column {
     title = "Vertical, between toolbar groups",
     code = """PantrixVerticalDivider(modifier = Modifier.height(PantrixTheme.spacing.xl))"""
 )
+@PantrixExample(
+    title = "A dashed rule over a form's actions",
+    code = """PantrixHorizontalDivider(dash = DividerDash(dash = 3.dp))"""
+)
 @Composable
 public fun PantrixDivider(
     modifier: Modifier = Modifier,
@@ -103,7 +108,8 @@ public fun PantrixDivider(
     label: String? = null,
     align: DividerAlign = DividerAlign.Center,
     thickness: Dp = DefaultThickness,
-    startIndent: Dp = DefaultStartIndent
+    startIndent: Dp = DefaultStartIndent,
+    dash: DividerDash? = null
 ) {
     if (orientation == DividerOrientation.Horizontal) {
         PantrixHorizontalDivider(
@@ -112,14 +118,16 @@ public fun PantrixDivider(
             label = label,
             align = align,
             thickness = thickness,
-            startIndent = startIndent
+            startIndent = startIndent,
+            dash = dash
         )
     } else {
         PantrixVerticalDivider(
             modifier = modifier,
             color = color,
             thickness = thickness,
-            startIndent = startIndent
+            startIndent = startIndent,
+            dash = dash
         )
     }
 }
@@ -131,7 +139,7 @@ public fun PantrixDivider(
  * With one, the label sits on the line where [align] puts it and a screen reader reads it; [startIndent] is not used.
  *
  * Given no [color], it is drawn as a [PantrixDivider] is: in the theme's `divider`, or on a fill in a share of what
- * is written there.
+ * is written there. Given a [dash], it is broken into dashes from its start, on both sides of a label.
  *
  * @param modifier the line's modifier.
  * @param color the line's colour, or else the one it takes where it stands.
@@ -148,7 +156,8 @@ public fun PantrixHorizontalDivider(
     label: String? = null,
     align: DividerAlign = DividerAlign.Center,
     thickness: Dp = DefaultThickness,
-    startIndent: Dp = DefaultStartIndent
+    startIndent: Dp = DefaultStartIndent,
+    dash: DividerDash? = null
 ) {
     val line = color.takeOrElse { lineWhereItStands() }
     if (label != null) {
@@ -157,7 +166,7 @@ public fun PantrixHorizontalDivider(
             modifier = modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            LabelLine(weight = startWeight, color = line, thickness = thickness)
+            LabelLine(weight = startWeight, color = line, thickness = thickness, dash = dash)
             PantrixText(
                 text = label,
                 style = PantrixTheme.typography.label,
@@ -166,7 +175,7 @@ public fun PantrixHorizontalDivider(
                 color = LocalPantrixContentColor.current.takeOrElse { PantrixTheme.colors.textSecondary },
                 modifier = Modifier.padding(horizontal = PantrixTheme.spacing.lg)
             )
-            LabelLine(weight = endWeight, color = line, thickness = thickness)
+            LabelLine(weight = endWeight, color = line, thickness = thickness, dash = dash)
         }
     } else {
         Box(
@@ -174,7 +183,7 @@ public fun PantrixHorizontalDivider(
                 .thenIf(condition = startIndent > DefaultStartIndent) { padding(start = startIndent) }
                 .fillMaxWidth()
                 .height(thickness)
-                .background(line)
+                .lineOf(line, dash)
                 .semantics { hideFromAccessibility() }
         )
     }
@@ -185,7 +194,7 @@ public fun PantrixHorizontalDivider(
  * above it.
  *
  * Given no [color], it is drawn as a [PantrixDivider] is: in the theme's `divider`, or on a fill in a share of what
- * is written there.
+ * is written there. Given a [dash], it is broken into dashes from its top.
  *
  * @param modifier the line's modifier.
  * @param color the line's colour, or else the one it takes where it stands.
@@ -198,14 +207,15 @@ public fun PantrixVerticalDivider(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     thickness: Dp = DefaultThickness,
-    startIndent: Dp = DefaultStartIndent
+    startIndent: Dp = DefaultStartIndent,
+    dash: DividerDash? = null
 ) {
     Box(
         modifier = modifier
             .thenIf(condition = startIndent > DefaultStartIndent) { padding(top = startIndent) }
             .fillMaxHeight()
             .width(thickness)
-            .background(color.takeOrElse { lineWhereItStands() })
+            .lineOf(color.takeOrElse { lineWhereItStands() }, dash, down = true)
             .semantics { hideFromAccessibility() }
     )
 }
@@ -215,13 +225,14 @@ public fun PantrixVerticalDivider(
 private fun RowScope.LabelLine(
     weight: Float,
     color: Color,
-    thickness: Dp
+    thickness: Dp,
+    dash: DividerDash?
 ) {
     Box(
         modifier = Modifier
             .weight(weight)
             .height(thickness)
-            .background(color)
+            .lineOf(color, dash)
     )
 }
 

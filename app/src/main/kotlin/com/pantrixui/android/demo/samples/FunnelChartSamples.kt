@@ -1,17 +1,23 @@
 package com.pantrixui.android.demo.samples
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.ChartExportFile
+import com.pantrixui.android.components.chart.funnel.FunnelLoss
 import com.pantrixui.android.components.chart.funnel.FunnelRate
 import com.pantrixui.android.components.chart.funnel.FunnelShape
 import com.pantrixui.android.components.chart.funnel.FunnelStage
 import com.pantrixui.android.components.chart.funnel.PantrixFunnelChart
+import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.components.elements.segmentbutton.PantrixSegmentButton
 import com.pantrixui.android.components.elements.segmentbutton.SegmentOption
 import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
@@ -31,6 +37,16 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   aşamalar tek bir huni oluşturur. Sonuncu genişliğini korur. Kendinden öncekinden büyük olan aşama daralmaz,
  *   genişler: grafik kendisine verileni çizer. `shape = FunnelShape.Bars` her aşamayı değeri kadar geniş bir çubuk
  *   olarak çizer; `horizontal` aşamaları satırların başladığı yandan yan yana dizer, her biri değeri kadar yüksektir.
+ *   `FunnelShape.Steps` çubukları grafiğin bir kenarına oturtur: yan yanayken altına, alt alta dururken satırların
+ *   başladığı kenara.
+ * - **Kayıp.** Çubuklarla çizilen bir huni `loss` (`FunnelLoss`) ile her aşamanın bir öncekine göre kaybettiğini
+ *   gösterir: aşamanın çubuğunun arkasında bir önceki aşama kadar bir kutu, verilmezse tehlike rolünün soluk
+ *   dolgusunda, kaç kişinin kaybedildiği sığıyorsa içinde: oturan bir çubuğun üstünde kutunun tepesine. Sayıyı
+ *   `format` kendi biçimiyle, `countColor` ve `countWeight` kendi rengi ve kalınlığıyla yazar. Oturan çubukların
+ *   yalnızca boşta kalan ucu yuvarlanır ve çubuklar eksenin renginde bir çizginin üstünde durur.
+ * - **Aşamanın başı ve ayağı.** `stageHead` ve `stageFoot` uygulamanın kendi parçasını bir aşamanın iki ucuna,
+ *   grafiğin dışına koyar: yan yanayken sütunun üstüne ve altına, alt alta dururken satırın önüne ve arkasına. Dışa
+ *   aktarılan dosyada yer almazlar.
  * - **Yazılar.** Aşamanın adı ve değeri içine yazılır; değerin yanında payı durur: ilk aşamaya göre, bir öncekine
  *   göre ya da ikisi (`rate`). Yazısına dar gelen aşamanın adı ve değeri yanına, yatay hunide altına yazılır; ikisine
  *   de yer yoksa yalnızca adı kalır. `labels = null` hiçbir şey yazmaz.
@@ -48,7 +64,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  */
 @DemoPage(
     DemoComponent.FunnelChart,
-    api = ["PantrixFunnelChart", "FunnelStage", "FunnelShape", "FunnelRate", "ChartDataLabels"]
+    api = ["PantrixFunnelChart", "FunnelStage", "FunnelShape", "FunnelRate", "FunnelLoss", "ChartDataLabels"]
 )
 internal object FunnelChartDemo
 
@@ -70,8 +86,9 @@ internal fun FunnelChartPlain() {
 
 /**
  * Aşamaların biçimi ve yönü. "Çubuk" her aşamayı değeri kadar geniş bir çubuk olarak çizer
- * (`shape = FunnelShape.Bars`); anahtarı çevir: aşamalar yan yana durur (`horizontal = true`), her biri değeri kadar
- * yüksek. Klavyede oklar o zaman sağa ve sola gider.
+ * (`shape = FunnelShape.Bars`), "Adım" bu çubukları grafiğin bir kenarına oturtur (`FunnelShape.Steps`); anahtarı
+ * çevir: aşamalar yan yana durur (`horizontal = true`), her biri değeri kadar yüksek. Klavyede oklar o zaman sağa ve
+ * sola gider.
  */
 @DemoExample(DemoComponent.FunnelChart, "Biçim ve yön", uses = ["FUNNEL_STEPS", "FUNNEL_SHAPES"])
 @Composable
@@ -97,6 +114,46 @@ internal fun FunnelChartShape() {
         horizontal = horizontal,
         description = "Bir ziyaretin ödemeye varana kadar geçtiği aşamalar",
         tagKey = "shape"
+    )
+}
+
+/**
+ * Bir ürünün hunisi böyle okunur: adımlar yan yana, grafiğin altına oturmuş çubuklar (`FunnelShape.Steps`), her biri
+ * girenlerin ne kadarının oraya ulaştığı kadar yüksek. `loss` her adımın bir öncekine göre kaybettiğini çubuğun
+ * üstüne, kesikli kenarlı soluk bir kutu olarak koyar ve sığıyorsa kaç kişinin düştüğünü kutunun tepesine yazar:
+ * burada kısa ve işaretli (`format`), tehlike renginde (`countColor`) ve kalın (`countWeight`). Çubukların yalnızca
+ * üst ucu yuvarlak, ve hepsi eksen renginde bir çizginin üstünde durur.
+ *
+ * `stageHead` her adımın sütununun üstüne o adıma ulaşanların sayısını ve payını, `stageFoot` altına adımın numarasını
+ * ve adını yazar: ikisi de grafiğin etiket rengini ve yazısını alır, isteyen kendi rengini seçer. Grafik onlara yer
+ * açar.
+ */
+@DemoExample(DemoComponent.FunnelChart, "Adımlar ve kayıplar", uses = ["FUNNEL_STEPS"])
+@Composable
+internal fun FunnelChartSteps() {
+    val strings = PantrixTheme.strings
+    val first = FUNNEL_STEPS.first().value.toDouble()
+    PantrixFunnelChart(
+        stages = FUNNEL_STEPS,
+        modifier = Modifier.height(280.dp),
+        labels = null,
+        description = "Bir ziyaretin ödemeye varana kadar geçtiği adımlar ve her adımda düşenler",
+        shape = FunnelShape.Steps,
+        horizontal = true,
+        loss = FunnelLoss(
+            dash = DividerDash(dash = 4.dp, gap = 3.dp),
+            format = { lost -> "−" + strings.compact(lost) },
+            countColor = PantrixTheme.colors.danger.color,
+            countWeight = FontWeight.Bold
+        ),
+        stageHead = { stage ->
+            PantrixText(
+                text = "${strings.decimal(stage.value)} · ${strings.percent(stage.value.toDouble() / first)}",
+                color = PantrixTheme.colors.textPrimary
+            )
+        },
+        stageFoot = { stage -> PantrixText(text = "${FUNNEL_STEPS.indexOf(stage) + 1}. ${stage.name}") },
+        tagKey = "steps"
     )
 }
 
@@ -230,10 +287,11 @@ private val FUNNEL_STEPS = listOf(
     FunnelStage("paid", "Ödeme", 310)
 )
 
-/** Aşamaların iki biçimi. */
+/** Aşamaların üç biçimi. */
 private val FUNNEL_SHAPES = listOf(
     SegmentOption(value = FunnelShape.Funnel, label = "Huni", tagKey = "funnel"),
-    SegmentOption(value = FunnelShape.Bars, label = "Çubuk", tagKey = "bars")
+    SegmentOption(value = FunnelShape.Bars, label = "Çubuk", tagKey = "bars"),
+    SegmentOption(value = FunnelShape.Steps, label = "Adım", tagKey = "steps")
 )
 
 /** Payların üç yazılışı. */

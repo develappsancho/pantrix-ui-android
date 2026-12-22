@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.VisualTransformation
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.elements.form.FormField
@@ -82,8 +81,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * @param error whether the text is wrong: the outline, the supporting text and the caret turn to the danger role, and
  *   a screen reader is told. A text past a soft [maxLength] is drawn in error as well.
  * @param leadingIcon what stands before the text, at its first line, in the secondary text colour. A slot does not
- *   size what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize)` is the style's
- *   size.
+ *   size what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp())` is the
+ *   style's size.
  * @param trailingIcon what stands after the text at its first line, and after the clear button.
  * @param showClearButton shows a button at the first line that empties the field, while the field can be typed into
  *   and is not empty. It leaves the caret in the field. It is no stop for Tab, and a screen reader still reaches it as
@@ -357,7 +356,6 @@ public fun PantrixFilledTextArea(
             maxLines = maxLines,
             keyboardOptions = keyboardOptions.forAnArea(),
             keyboardActions = KeyboardActions.Default,
-            visualTransformation = VisualTransformation.None,
             contentType = null,
             maxLength = maxLength.takeIf { overLimit == TextLimit.Block }
         ),

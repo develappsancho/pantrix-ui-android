@@ -24,6 +24,18 @@ Dialog'un scrim'in üstünde ne kadar yüksekte durduğu, yani gölgesinin ne ka
 > The size of the icon above the title.
 Başlığın üstündeki ikonun boyutu.
 
+> The dialog's shadow, drawn as a page draws one, in place of `elevation`. Unspecified keeps the elevation.
+Diyaloğun `elevation`'ın yerine bir sayfanın çizdiği gibi çizilen gölgesi. Belirsiz olursa yükseltiyi korur.
+
+> The tile the icon stands in the middle of, its width and its height, in `DialogColors.iconContainer`: unspecified in the preset, which is none, the icon standing bare.
+İkonun ortasında durduğu karo, eni ve boyu, `DialogColors.iconContainer` renginde: hazır stilde belirsiz, bu da karo yok, ikon çıplak durur demektir.
+
+> The corners of that tile: unspecified, the medium step of the shape scale.
+O karonun köşeleri: belirsizse biçim ölçeğinin orta adımı.
+
+> Where the icon, the title and the message stand across the dialog: unspecified, the title in the middle under an icon and at the start without one; `Alignment.Start` sets the three at the start, as a design that reads a question from its edge does.
+İkonun, başlığın ve mesajın diyalog boyunca nerede durduğu: belirsizse bir ikonun altında başlık ortada, ikon yoksa başta; `Alignment.Start` üçünü de başa koyar, bir soruyu kenarından okuyan bir tasarımın yaptığı gibi.
+
 > What a `PantrixDialog` is painted with, for a call that does not take the theme's colours: a colour that is set is used, and one that is left out stays the theme's.
 Temanın renklerini almayan bir çağrı için `PantrixDialog`'un boyandığı renkler: verilen renk kullanılır, verilmeyen temanın kalır.
 
@@ -44,3 +56,6 @@ Başlığın üstündeki ikon. `primary` rolünün `color`'ı.
 
 > The dimming laid over the app behind the dialog, with its own alpha. The theme's `scrim`.
 Dialog'un arkasında, uygulamanın üstüne serilen scrim, kendi alfasıyla. Temanın `scrim`'i.
+
+> The tile under the icon, where the style gives one. The primary role's `container`: a question of another tone gives that tone's, with its colour as `icon`.
+Stil bir tane veriyorsa ikonun altındaki karo. Birincil rolün `container`'ı: başka bir tondaki bir soru o tonunkini verir, rengini de `icon` olarak.

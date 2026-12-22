@@ -719,7 +719,8 @@ private fun ScatterTooltip(
         swatches = rows.indices.map { if (it == 0) at.run.swatchIn(parts.look.patterns) else Swatch.None },
         content = tooltip.content,
         look = parts.look,
-        modifier = Modifier.layoutId(ScatterSlot.Tooltip)
+        modifier = Modifier.layoutId(ScatterSlot.Tooltip),
+        onClose = { state.selection = null }.takeIf { state.holds(tooltip.pin) }
     )
 }
 

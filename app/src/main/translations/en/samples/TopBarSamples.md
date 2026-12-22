@@ -66,6 +66,9 @@ The least there is to write: `title` alone. With no navigation icon, a title at 
 > "Yalnızca dolgu verildi"
 "Only the fill is given"
 
+> "Pantrix"
+"Pantrix"
+
 > // Liste bar kadar geniştir: dar kalsaydı yanındaki boşluğa basan parmak listeyi değil sayfayı
 // The list is as wide as the bar: left narrower, a finger on the space beside it would scroll
 
@@ -153,6 +156,12 @@ In its own colours
 > İkinci bar temada olmayan bir renkte, uygulamanın kendi morunda: üstünde okunan renk `content` ile verilir. Başlık, alt başlık ve geri düğmesi `content` rengini alır. İkon düğmesinin kendi renkleri vardır: dolgunun üstünde okunan renk ona ayrıca verilir.
 The second bar is in a colour the theme does not have, the app's own purple: the colour that reads on it is given with `content`. The title, the subtitle and the back button take the `content` colour. The icon button has colours of its own: the colour that reads on the fill is given to it separately.
 
+> Başlığın yerinde kendi içeriği
+Its own content in the title's place
+
+> Başlığın yerinde uygulamanın kendi içeriği: bir logo, bir komut paletini açan arama ya da bir çalışma alanı seçicisi. `title` bir metin yerine bir slot alır; içerik başlığın durduğu yerde, gezinme ikonuyla eylemlerin arasında durur ve bar yüksekliğini, payını ve çizgisini korur. Kendi rengini vermeyen içerik başlığın rengini alır. TalkBack'e kendini içerik söyler: burada ikon bir süs, adı yanındaki yazı.
+The app's own content in the title's place: a logo, a search that opens a command palette, or a workspace picker. `title` takes a slot in place of words; the content stands where the title stands, between the navigation icon and the actions, and the bar keeps its height, its insets and its line. Content that gives no colour of its own takes the title's. The content says itself to TalkBack: here the icon is decoration, and the name is the words beside it.
+
 > Ekranın üstündeki bar: ekranın adı, başında bir gezinme ikonu, sonunda eylemler.
 The bar at the top of a screen: the screen's name, with a navigation icon at its start and actions at its end.
 
@@ -176,6 +185,9 @@ The bar is as wide as what holds it and as tall as its style says; it is taller 
 
 > **Çöken başlık.** `state` verilen bar açıkken başlığı, satırın altındaki bir bantta büyük yazar; içerik yukarı kaydıkça bant kapanır ve başlık satıra geçer. İçerik kaydırmasını bar'a `Modifier.topBarScroll(state)` ile verir.
 **Collapsing title.** A bar given a `state` writes its title large while it is open, in a band under the row; as the content scrolls up the band closes and the title comes into the row. The content hands the bar its scroll with `Modifier.topBarScroll(state)`.
+
+> **Başlığın yerinde.** `title` bir metin yerine bir slot da alır: bir logo, bir arama, bir seçici başlığın yerinde durur; bar yüksekliğini, payını ve çizgisini korur.
+**In the title's place.** `title` takes a slot in place of words too: a logo, a search, a picker stands where the title does; the bar keeps its height, its insets and its line.
 
 > **Paylar.** `insets` bar'ın kenarlarında açık bıraktığı yerdir: durum çubuğunun ve kamera kesiğinin payı. Bar'ın dolgusu onların arkasına uzanır.
 **Insets.** `insets` is the room the bar keeps clear at its edges: for the status bar and the camera cutout. The bar's fill runs behind them.

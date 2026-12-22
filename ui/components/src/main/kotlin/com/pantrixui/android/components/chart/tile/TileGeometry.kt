@@ -37,8 +37,13 @@ import kotlin.math.roundToInt
  *   Gantt chart is pointed at by its whole row, and drawn as a bar in it. Null for one drawn as its rectangle.
  * @property share How much of it, from where lines start, is drawn in its full colour, nought to one, the rest
  *   fainter: the part of a task that is done.
+ * @property foot The side it stands on, whose corners are square while the others are rounded: a funnel's standing
+ *   bar. Null for one rounded at every corner.
+ * @property round Whether its corners are rounded at all: a standing bar with a mark standing on it, a funnel's loss
+ *   over its stage, is square, and the mark is rounded in its place.
  */
 @Immutable
+@Suppress("LongParameterList") // A rectangle's parts, each but three with a default: a chart gives those it has.
 internal class Tile(
     val index: Int,
     val rect: Rect,
@@ -46,7 +51,9 @@ internal class Tile(
     val lines: List<String> = emptyList(),
     val outline: List<Offset> = emptyList(),
     val shape: Rect? = null,
-    val share: Float = 1f
+    val share: Float = 1f,
+    val foot: TileFoot? = null,
+    val round: Boolean = true
 ) {
     /** What is drawn of it, and what its ring lies in and its tooltip stands by: its shape, or its rectangle. */
     val drawn: Rect get() = shape ?: rect
@@ -57,7 +64,7 @@ internal class Tile(
      */
     fun shapeOf(radius: Float): Path = Path().apply {
         if (outline.isEmpty()) {
-            addRoundRect(RoundRect(drawn, CornerRadius(radius)))
+            addRoundRect(roundedAwayFrom(drawn, foot, CornerRadius(if (round) radius else 0f)))
         } else {
             outline.forEachIndexed { place, corner ->
                 if (place == 0) moveTo(corner.x, corner.y) else lineTo(corner.x, corner.y)
@@ -67,17 +74,40 @@ internal class Tile(
     }
 }
 
+/** The side a rectangle stands on: the chart's bottom, or its left or its right. */
+internal enum class TileFoot {
+    Bottom,
+    Left,
+    Right
+}
+
+/** [rect] with [round] corners, square where it stands on its [foot]. */
+internal fun roundedAwayFrom(
+    rect: Rect,
+    foot: TileFoot?,
+    round: CornerRadius
+): RoundRect = RoundRect(
+    rect = rect,
+    topLeft = if (foot == TileFoot.Left) CornerRadius.Zero else round,
+    topRight = if (foot == TileFoot.Right) CornerRadius.Zero else round,
+    bottomRight = if (foot == TileFoot.Bottom || foot == TileFoot.Right) CornerRadius.Zero else round,
+    bottomLeft = if (foot == TileFoot.Bottom || foot == TileFoot.Left) CornerRadius.Zero else round
+)
+
 /**
  * A line of a chart of rectangles, from a point to another: a mark of a Gantt chart's time, drawn up the chart.
  *
  * @property over Whether it is drawn over the rectangles, stronger than the lines under them: the moment a Gantt
  *   chart is read at.
+ * @property axis Whether it is the line the rectangles stand on, drawn over them in the axis' colour: a funnel's
+ *   standing bars'.
  */
 @Immutable
 internal class TileRule(
     val from: Offset,
     val to: Offset,
-    val over: Boolean
+    val over: Boolean,
+    val axis: Boolean = false
 )
 
 /**

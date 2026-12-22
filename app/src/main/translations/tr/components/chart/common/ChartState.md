@@ -21,8 +21,8 @@ baştan gözden çıkarılmış serilerin anahtarları.
 > The keys of the series that are not drawn: what the legend's entries turn on and off.
 Çizilmeyen serilerin anahtarları: lejantın kayıtlarının açıp kapadığı şey.
 
-> The place that is pointed at, and the tooltip is shown for: null while none is. A pointer over the chart, a finger on it and the arrow keys set it; a pointer that leaves, and Escape, clear it.
-Gösterilen ve tooltip'in onun için açıldığı yer: hiçbiri gösterilmezken null. Grafiğin üstündeki imleç, üstündeki parmak ve ok tuşları onu verir; ayrılan bir imleç ve Escape onu boşaltır.
+> The place that is pointed at, and the tooltip is shown for: null while none is. A pointer over the chart, a finger on it and the arrow keys set it; a pointer that leaves, and Escape, clear it. Where the chart's tooltip pins (`ChartTooltip.pin`), a place pressed, gone to by the keys or set here by the screen stays, its tooltip open, until the reader closes it or presses another.
+Gösterilen ve tooltip'i açılan yer: hiçbiri gösterilmiyorken null. Grafiğin üstündeki imleç, ona dokunan parmak ve ok tuşları onu kurar; ayrılan imleç ve Escape onu temizler. Grafiğin tooltip'i sabitleniyorsa (`ChartTooltip.pin`), basılan, tuşlarla gidilen ya da ekranın burada kurduğu yer, okuyucu onu kapatana ya da başka bir yere basana kadar tooltip'i açık durur.
 
 > The part of the chart's places that is in view, from a share of the way along them to another: `0f..1f`, the whole of them, unless the chart is looked at closer. A chart with axes that is given a `zoom` lets its reader change it; a screen changes it with `zoomTo` and `resetZoom`.
 Grafiğin yerlerinin görünen kısmı, yerler boyunca bir paydan ötekine: grafiğe yakından bakılmadıkça `0f..1f`, yani hepsi. `zoom` verilen eksenli bir grafik onu okuyucusuna değiştirtir; ekran `zoomTo` ve `resetZoom` ile değiştirir.

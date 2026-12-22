@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -85,6 +86,11 @@ internal fun DrawScope.drawFrameWords(
     val paint = look.paint
     val along = geometry.valueLabels + geometry.secondLabels + geometry.placeLabels + listOfNotNull(geometry.placeTitle)
     along.forEach { words ->
+        val name = styledName(words.text)
+        if (name != null) {
+            drawName(words, name, paint.label, writing)
+            return@forEach
+        }
         val laid = writing.layout(words.text)
         if (words.turn == 0f) {
             drawWords(laid, paint.label, Offset(words.x.roundToInt().toFloat(), words.y))
@@ -116,7 +122,7 @@ internal fun DrawScope.drawFrameLines(
     width: Float
 ) {
     val plot = geometry.plot
-    val stroke = FrameStroke(look.paint.grid, width)
+    val stroke = FrameStroke(look.paint.grid, width, gridDash(look))
     if (lines.valueGrid) geometry.markLevels.forEach { lineAcross(plot, it, stroke) }
     if (lines.secondGrid) geometry.readBy(ChartYAxis.Second).markLevels.forEach { lineAcross(plot, it, stroke) }
     if (lines.placeGrid) geometry.placeMarks.forEach { lineUp(plot, it, stroke) }
@@ -131,10 +137,17 @@ internal fun DrawScope.drawFrameLines(
         .forEach { lineAcross(plot, it.base, axis) }
 }
 
-/** What a line of the frame is drawn with. */
+/** The dash the grid is drawn in, where the chart's style gives one. */
+private fun DrawScope.gridDash(look: ChartLook): PathEffect? {
+    val dash = look.style.gridDash ?: return null
+    return PathEffect.dashPathEffect(floatArrayOf(dash.dash.toPx(), dash.gap.toPx()))
+}
+
+/** What a line of the frame is drawn with: its colour, its width and its dash, if it has one. */
 private class FrameStroke(
     val color: Color,
-    val width: Float
+    val width: Float,
+    val dash: PathEffect? = null
 )
 
 /** A line across [plot] at [level], on whole pixels. */
@@ -144,7 +157,7 @@ private fun DrawScope.lineAcross(
     stroke: FrameStroke
 ) {
     val y = crisp(level, stroke.width)
-    drawLine(stroke.color, Offset(plot.left, y), Offset(plot.right, y), stroke.width)
+    drawLine(stroke.color, Offset(plot.left, y), Offset(plot.right, y), stroke.width, pathEffect = stroke.dash)
 }
 
 /** A line up [plot] at [place], on whole pixels. */
@@ -154,7 +167,7 @@ private fun DrawScope.lineUp(
     stroke: FrameStroke
 ) {
     val x = crisp(place, stroke.width)
-    drawLine(stroke.color, Offset(x, plot.top), Offset(x, plot.bottom), stroke.width)
+    drawLine(stroke.color, Offset(x, plot.top), Offset(x, plot.bottom), stroke.width, pathEffect = stroke.dash)
 }
 
 /**

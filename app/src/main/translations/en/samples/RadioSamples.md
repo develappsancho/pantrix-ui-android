@@ -117,6 +117,9 @@ Try it with a keyboard plugged in: Tab enters the group once and stops on the se
 > "Koltuk"
 "Seat"
 
+> "sonnet"
+"sonnet"
+
 > "Standart"
 "Standard"
 
@@ -149,6 +152,27 @@ Try it with a keyboard plugged in: Tab enters the group once and stops on the se
 
 > "XXL"
 "XXL"
+
+> "claude-sonnet-4-6"
+"claude-sonnet-4-6"
+
+> "haiku"
+"haiku"
+
+> "claude-haiku-4-5"
+"claude-haiku-4-5"
+
+> "Pantrix"
+"Pantrix"
+
+> "Sunucunun kendi modeli"
+"The server's own model"
+
+> "Dış sağlayıcı"
+"Outside provider"
+
+> "Bu sunucunun saklayamadığı bir anahtar ister"
+"Needs a key this server can't store"
 
 > Yan yana
 Side by side
@@ -218,6 +242,18 @@ The rings at the end
 
 > Halkalar seçeneklerin sonunda (`controlPosition = ControlPosition.End`): alt alta seçenekler grubun genişliğini alır ve halkalar grubun sonunda bir sütunda durur.
 The rings at the end of the options (`controlPosition = ControlPosition.End`): options one under another take the group's width, and their rings stand in a column at the group's end.
+
+> Etiketin yazısı
+The label's type
+
+> `labelStyle` etiketin yazısıdır; verilmezse temanın `label`'ı. Burada seçenekler birer model adıdır ve kodun yazısıyla yazılır, seçili olanın adı `primary` renginde. Halka, yazı ne olursa olsun etiketin ilk satırında durur. Yazının rengi, düğme etkinken etiketin rengidir; devre dışı bir düğme etiketini devre dışı renkte yazar.
+`labelStyle` is the label's type; without it, the theme's `label`. Here the options are models' names and are written in the code's type, the chosen one's name in `primary`. The ring stands on the label's first line whatever the type. The type's colour is the label's while the button is enabled; a disabled button writes its label in the disabled colour.
+
+> Yardımın rengi
+The help's colour
+
+> Yardım metninin kendi rengi (`supportingTextStyle`): saklanamayan bir anahtar isteyen sağlayıcının notu uyarı renginde. Renk, düğme etkinken ve hatada değilken geçerlidir; devre dışı düğme onu devre dışı renkte yazar.
+The supporting text's own colour (`supportingTextStyle`): the note of a provider that needs a key that cannot be stored, in the warning's colour. The colour holds while the button is enabled and not in error; a disabled button writes it in the disabled colour.
 
 > Birkaç seçenekten biri: bir halka ve yanındaki etiket. Neredeyse her zaman `PantrixRadioGroup` ile kullanılır: grup seçenekleri dizer, ok tuşlarıyla seçimi taşır ve bir formun alanına bağlanır. `PantrixRadioButton` tek başına, grubun kuramayacağı bir düzen içindir: her seçeneğin bir kart olduğu bir liste gibi.
 One of several options: a ring and the label beside it. It is almost always used through `PantrixRadioGroup`: the group lays the options out, moves the selection with the arrow keys and binds to a form's field. On its own, `PantrixRadioButton` is for a layout a group cannot make, such as a list where each option is a card.

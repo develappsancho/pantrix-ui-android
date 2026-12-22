@@ -60,6 +60,18 @@ An inbox: who wrote, when, and about what. A press on a row chooses it; the chos
 > "Bileşen · Form"
 "Component · Form"
 
+> "Çok küçük"
+"Extra small"
+
+> "Küçük"
+"Small"
+
+> "Orta"
+"Medium"
+
+> "Büyük"
+"Large"
+
 > "Haftalık"
 "Weekly"
 
@@ -120,11 +132,17 @@ What a search found
 > Bir arama sonucu: başlıkta aranan söz kalın yazılır (`AnnotatedString` alan aşırı yükleme), açıklama nerede bulunduğunu söyler.
 A search's results: the word searched for is set in bold in the title (the overload that takes an `AnnotatedString`), and the supporting text says where it was found.
 
+> Dört boyut
+Four sizes
+
+> `size` satırın en az yüksekliğini ailenin bir adımından alır: aynı satır dört boyutta. Bir menünün sık satırı, bir panelin eylemleri, Material 3'ün kendi satırı ve bir sayıyı okuyan uzun satır. Basılan bir satır, hangi adımda olursa olsun, dokunma hedefinden alçak olmaz.
+`size` takes the row's least height from a step of the family: the same row in four sizes. A menu's dense row, a pane's actions, Material 3's own row and a tall row that reads a figure. A row that is pressed, at whatever step, is never lower than the touch target.
+
 > Kendi stili ve renkleri
 A style and colours of its own
 
-> Kendi stili ve renkleri: daha sık satırlar (`ListItemStyle`), başlık temanın `callout` rolüyle, seçili satır bir başarı rengiyle (`ListItemColors`), açıklama `footnote` yazısıyla (`supportingTextStyle`), fiyat kod yazısıyla (`trailingTextStyle`). Satırlar 48dp'nin altına inmez: basılan bir satır dokunma hedefinden kısa olmaz.
-A style and colours of its own: denser rows (`ListItemStyle`), the title in the theme's `callout` role, the selected row in a success colour (`ListItemColors`), the supporting text in the `footnote` type (`supportingTextStyle`), the price in the code type (`trailingTextStyle`). The rows do not go under 48dp: a row that is pressed is never shorter than the touch target.
+> Kendi stili ve renkleri: daha sık satırlar (`ListItemStyle`'ın `medium` adımı), başlık temanın `callout` rolüyle, seçili satır bir başarı rengiyle (`ListItemColors`), açıklama `footnote` yazısıyla (`supportingTextStyle`), fiyat kod yazısıyla (`trailingTextStyle`). Satırlar 48dp'nin altına inmez: basılan bir satır dokunma hedefinden kısa olmaz.
+A style and colours of its own: denser rows (`ListItemStyle`'s `medium` step), the title in the theme's `callout` role, the selected row in a success colour (`ListItemColors`), the supporting text in the `footnote` type (`supportingTextStyle`), the price in the code type (`trailingTextStyle`). The rows do not go under 48dp: a row that is pressed is never shorter than the touch target.
 
 > Bir listenin satırı: bir başlık, onu başlatan ve bitiren şey, altında bir iki satır. Bir gelen kutusunun, ayarların ya da arama sonuçlarının satırı.
 A row of a list: a title, what leads it and what ends it, and a line or two under it. A row of an inbox, of settings or of a search's results.
@@ -146,3 +164,6 @@ A row of a list: a title, what leads it and what ends it, and a line or two unde
 
 > **Ölçüler.** Satırlar Material 3'ünkilerdir: bir, iki ve üç satırlık satır 56, 72 ve 88dp, yanlarda 16dp. Başlık gövde yazısıyla, açıklama ve sondaki yazı etiket yazısıyla yazılır; `headlineStyle`, `supportingTextStyle` ve `trailingTextStyle` onları değiştirir.
 **Sizes.** The rows are Material 3's: a row of one, two and three lines is 56, 72 and 88dp, with 16dp at the sides. The title is set in the body type, and the supporting and trailing texts in the label type; `headlineStyle`, `supportingTextStyle` and `trailingTextStyle` change them.
+
+> **Boyut.** `size` satırın en az yüksekliğini dört adımdan seçer: `ExtraSmall` bir menünün, `Small` bir panelin eylemlerinin, `Medium` Material 3'ün kendi satırı, `Large` büyük bir işaretle ya da bir sayıyla başlayan satır. Her adımın yüksekliklerini tema verir (`ListItemStyle`'ın `extraSmall`, `small`, `medium`, `large`'ı).
+**Size.** `size` chooses the row's least height from four steps: `ExtraSmall` a menu's, `Small` a pane's actions', `Medium` Material 3's own row, `Large` a row that leads with a large mark or a figure. The theme gives each step's heights (`ListItemStyle`'s `extraSmall`, `small`, `medium` and `large`).

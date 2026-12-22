@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.pantrixui.android.components.data.treeview.TreeNode
 import com.pantrixui.android.components.data.treeview.TreeRowAction
@@ -112,7 +113,8 @@ internal class TreeLook(
     val rtl: Boolean,
     val language: String,
     val trailing: (@Composable RowScope.(TreeNode) -> Unit)? = null,
-    val rowAction: ((TreeNode) -> TreeRowAction?)? = null
+    val rowAction: ((TreeNode) -> TreeRowAction?)? = null,
+    val iconSize: Dp = Dp.Unspecified
 )
 
 /**
@@ -141,7 +143,7 @@ private fun DrawScope.guideAt(
     val style = look.style
     val width = style.guideWidth.toPx()
     if (width > 0f) {
-        val x = (style.horizontalPadding + style.indent * depth + style.iconSize / 2).toPx()
+        val x = (style.horizontalPadding + style.indent * depth + look.iconSize / 2).toPx()
         val at = if (layoutDirection == LayoutDirection.Rtl) size.width - x else x
         drawLine(look.paint.guide, Offset(at, 0f), Offset(at, size.height), width)
     }

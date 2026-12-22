@@ -49,6 +49,7 @@ import com.pantrixui.android.components.overlay.select.SelectOption
 import com.pantrixui.android.components.overlay.select.SelectStyle
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.platform.HapticType
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.RecordingHaptics
 import org.junit.runner.RunWith
@@ -209,7 +210,7 @@ class MultiSelectTest {
     /** A row starts with its check box, then its icon, then its label, the style's gap between them. */
     @Test
     fun a_row_is_a_check_box_an_icon_and_a_label() = runComposeUiTest {
-        val own = SelectStyle(iconSize = 30.dp, iconGap = 6.dp)
+        val own = SelectStyle(iconSize = IconSizeSpec.Fixed(30.dp), iconGap = 6.dp)
         setContent { TestTheme { OnThePage { ProjectSelect(style = own) } } }
         onNodeWithTag(SELECT).performClick()
         val start = bounds(LIST).left + dp(ANDROID_PADDING)

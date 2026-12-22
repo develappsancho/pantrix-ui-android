@@ -46,7 +46,7 @@ tags:
     env:
       VIEW: "SegmentButton_view_menutitleandtrailingtext"
       CODE: "CodeBlock_copy_menutitleandtrailingtext"
-# The menu's title stands over its rows.
+# The menu's title stands over its rows, with how many formats there are at its end.
 - runFlow:
     file: ../../subflows/show_still.yaml
     env:
@@ -55,6 +55,8 @@ tags:
     id: "Button_open_format"
 - assertVisible:
     text: "(The document's format|Belgenin biçimi)"
+- assertVisible:
+    text: "(3 formats|3 biçim)"
 - tapOn:
     id: "Menu_format.MenuItem_csv"
 - assertVisible:
@@ -104,3 +106,21 @@ tags:
     env:
       VIEW: "SegmentButton_view_menuadaptive"
       CODE: "CodeBlock_copy_menuadaptive"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_menustaysopen"
+      CODE: "CodeBlock_copy_menustaysopen"
+# "Change role" opens the roles in the menu's place, and the menu stays open.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_open_member"
+- tapOn:
+    id: "Button_open_member"
+- tapOn:
+    text: "(Rolü değiştir|Change role).*"
+- assertVisible:
+    text: "(İzleyici|Viewer)"
+- tapOn:
+    text: "(İzleyici|Viewer)"

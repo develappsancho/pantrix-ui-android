@@ -68,7 +68,8 @@ internal fun DrawScope.drawLineSeries(
         val under = if (dense) ChartCurve.Linear else floor ?: series.curve
         val tops = stretch.map { it.top }
         if (series.fill != ChartFill.None && stretch.size > 1) {
-            val fill = fillOf(series, color, stretch)
+            val atTheLine = look.style.areaAlpha.takeUnless { it.isNaN() } ?: FILL_AT_THE_LINE
+            val fill = fillOf(series, color, stretch, atTheLine)
             val area = areaUnder(stretch, series.stack, curve to under, geometry.base)
             fillPath(area, fill.brush, fill.ink)
             drawPattern(pattern, area, color.copy(alpha = HATCH))
@@ -116,17 +117,18 @@ private fun areaUnder(
 
 /**
  * What the room under a line is filled with: a tint of [color], or [color] fading from the point of the line that
- * is furthest from what it stands on, where it is strongest, down to that. Mirrored past nought for a line that
- * crosses it; a series of a stack fades to the lowest of the line it stands on, and no further.
+ * is furthest from what it stands on, where it is strongest at [atTheLine] of it, down to that. Mirrored past nought
+ * for a line that crosses it; a series of a stack fades to the lowest of the line it stands on, and no further.
  */
 private fun fillOf(
     series: LineSeries<*>,
     color: Color,
-    stretch: List<Stood>
+    stretch: List<Stood>,
+    atTheLine: Float
 ): AreaFill = if (series.fill == ChartFill.Gradient) {
     val furthest = stretch.maxBy { abs(it.top.y - it.foot.y) }
     val down = furthest.top.y <= furthest.foot.y
-    val colors = listOf(color.copy(alpha = FILL_AT_THE_LINE), color.copy(alpha = 0f))
+    val colors = listOf(color.copy(alpha = atTheLine), color.copy(alpha = 0f))
     val startY = furthest.top.y
     val endY = if (down) stretch.maxOf { it.foot.y } else stretch.minOf { it.foot.y }
     val mirrored = series.stack == null

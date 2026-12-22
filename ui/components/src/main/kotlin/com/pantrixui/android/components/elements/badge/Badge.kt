@@ -37,12 +37,14 @@ import androidx.compose.ui.util.fastMaxOfOrNull
 import androidx.compose.ui.util.fastRoundToInt
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.pulsing
 import com.pantrixui.android.components.elements.text.HALF_A_CAPITAL
 import com.pantrixui.android.components.elements.text.drawnBaseline
 import com.pantrixui.android.foundation.diagnostics.ContrastNeed
 import com.pantrixui.android.foundation.diagnostics.ContrastPair
 import com.pantrixui.android.foundation.diagnostics.checkContrast
 import com.pantrixui.android.foundation.diagnostics.checkName
+import com.pantrixui.android.foundation.l10n.PantrixStrings
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
@@ -96,7 +98,8 @@ public enum class BadgeOverlap {
  * Without a [count] the badge is a dot. With one it is a pill that grows with its number, and a circle around one
  * digit. Above [maxCount] it reads that number and a plus, `99+` by default, and stops growing. Zero is drawn as `0`:
  * taking a badge away when there is nothing to count is the caller's to do. A count below zero is drawn as `0` too: a
- * number a server got wrong is no reason to bring an app down.
+ * number a server got wrong is no reason to bring an app down. A [compact] badge writes its count short instead, by the
+ * thousand, and a count past what an Int holds is given to the overload that takes a Long.
  *
  * The number is set in the theme's caption type and grows with the font scale, and the pill with it. It is always at
  * least as wide as it is tall.
@@ -112,6 +115,12 @@ public enum class BadgeOverlap {
  * @param colors this badge's own colours, in place of its tone's: the ones it sets, with the tone's for the rest.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
  * @param contentDescription what a screen reader says for the badge, or null to hide the badge from it.
+ * @param compact whether the count is written short, by the thousand, as a card writes its figure: `884.4K` and
+ *   `1.2M`, in the theme's language as `PantrixStrings.compact` writes it, `884,4 B` in Turkish. Below a thousand it is
+ *   written whole, and [maxCount] does not cut it. A screen reader still hears [contentDescription].
+ * @param pulse whether a ring grows out of a dot and fades, again and again: the mark of something live, as a stream
+ *   that is being received. The ring takes no room. It is not drawn where the system asks for less motion, nor around
+ *   a badge with a count.
  * @param tagKey the badge's automation key: it is `Badge_<tagKey>`, and is tagged only when given one.
  */
 @PantrixComponent(
@@ -154,12 +163,63 @@ public fun PantrixBadge(
     colors: BadgeColors? = null,
     style: BadgeStyle? = null,
     contentDescription: String? = null,
+    compact: Boolean = false,
+    pulse: Boolean = false,
     tagKey: String? = null
+) {
+    PantrixBadge(count?.toLong(), modifier, maxCount, tone, colors, style, contentDescription, compact, pulse, tagKey)
+}
+
+/**
+ * A badge of a count that is a Long, as a log's entries or a page's views can pass what an Int holds: the same badge
+ * as [PantrixBadge] of an Int, which says what each part of it does. Given as the first argument, the count chooses
+ * this overload: `PantrixBadge(count = requests, compact = true)`.
+ *
+ * @param count the number to show, or null for a dot.
+ * @param modifier the badge's modifier.
+ * @param maxCount the largest number that is written out, unless the badge is [compact]. It has to be positive.
+ * @param tone the colour role the badge is filled from.
+ * @param colors this badge's own colours, in place of its tone's: the ones it sets, with the tone's for the rest.
+ * @param style this call's own style: over every enclosing one and under the density.
+ * @param contentDescription what a screen reader says for the badge, or null to hide the badge from it.
+ * @param compact whether the count is written short, by the thousand, in the theme's language: `884.4K`.
+ * @param pulse whether a ring grows out of a dot and fades, again and again: the mark of something live, as a stream
+ *   that is being received. The ring takes no room. It is not drawn where the system asks for less motion, nor around
+ *   a badge with a count.
+ * @param tagKey the badge's automation key: it is `Badge_<tagKey>`, and is tagged only when given one.
+ */
+@Composable
+public fun PantrixBadge(
+    count: Long?,
+    modifier: Modifier = Modifier,
+    maxCount: Int = DEFAULT_MAX_COUNT,
+    tone: BadgeTone = BadgeTone.Danger,
+    colors: BadgeColors? = null,
+    style: BadgeStyle? = null,
+    contentDescription: String? = null,
+    compact: Boolean = false,
+    pulse: Boolean = false,
+    tagKey: String? = null
+) {
+    val strings = PantrixTheme.strings
+    val label = remember(count, maxCount, compact, strings) { badgeLabel(count, maxCount, compact, strings) }
+    BadgeMark(label, modifier, tone, colors, style, contentDescription, tagKey, pulse)
+}
+
+/** A badge that reads [label] as it is given, written already, or a dot without one: what [PantrixBadge] draws. */
+@Composable
+private fun BadgeMark(
+    label: String?,
+    modifier: Modifier = Modifier,
+    tone: BadgeTone = BadgeTone.Danger,
+    colors: BadgeColors? = null,
+    style: BadgeStyle? = null,
+    contentDescription: String? = null,
+    tagKey: String? = null,
+    pulse: Boolean = false
 ) {
     val resolved = PantrixTheme.style(BadgeStyle, style)
     val own = colors.orToneOf(tone)
-    val strings = PantrixTheme.strings
-    val label = remember(count, maxCount, strings) { badgeLabel(count, maxCount, strings::number) }
     // Made anew when the density, the font scale, the layout's direction or the fonts change: the number is laid out
     // by it here, where the badge's size is worked out from it, and is kept until one of them changes.
     val measurer = rememberTextMeasurer(cacheSize = 0)
@@ -184,6 +244,7 @@ public fun PantrixBadge(
                 listOf(pair)
             }
             .badgeSemantics(contentDescription, label)
+            .pulsing(own.container, pulse && number == null)
             .drawBehind { drawBadge(own, number) }
     ) { _, constraints ->
         val size = constraints.constrain(sizeOfABadge(resolved, number))
@@ -262,17 +323,23 @@ public fun PantrixBadgedBox(
 }
 
 /**
- * What a badge with [count] reads: nothing for a dot, the number, or [maxCount] and a plus above it. A count below zero
- * reads `0`. [written] writes a number in the digits of the theme's language.
+ * What a badge with [count] reads in the language of [strings]: nothing for a dot; where it is [compact], the count
+ * written short by the thousand; otherwise the number, or [maxCount] and a plus above it. A count below zero reads
+ * `0`. What every badge writes its count with: a tab's and a destination's too.
  */
 internal fun badgeLabel(
-    count: Int?,
+    count: Long?,
     maxCount: Int,
-    written: (Int) -> String = Int::toString
+    compact: Boolean = false,
+    strings: PantrixStrings = PantrixStrings.English
 ): String? {
     require(maxCount > 0) { "maxCount must be positive, was $maxCount" }
-    val counted = count?.coerceAtLeast(0)
-    return if (counted != null && counted > maxCount) "${written(maxCount)}+" else counted?.let(written)
+    val counted = count?.coerceAtLeast(0) ?: return null
+    return when {
+        compact -> strings.compact(counted)
+        counted > maxCount -> "${strings.number(maxCount)}+"
+        else -> strings.number(counted.toInt())
+    }
 }
 
 /**
@@ -422,5 +489,8 @@ private fun BadgeTone.role(colors: PantrixColors): PantrixColor = when (this) {
     BadgeTone.Neutral -> colors.neutral
 }
 
-/** The largest count that is written out unless the caller says otherwise: two digits. */
-private const val DEFAULT_MAX_COUNT = 99
+/**
+ * The largest count that is written out unless the caller says otherwise: two digits. A tab's badge and a
+ * destination's have it too.
+ */
+internal const val DEFAULT_MAX_COUNT = 99

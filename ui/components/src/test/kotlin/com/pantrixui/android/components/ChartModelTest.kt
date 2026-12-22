@@ -337,9 +337,9 @@ class ChartModelTest {
         assertNotEquals<Any>(one, "desktop")
         assertEquals(0, ChartAxis().ticks, "an axis that says nothing marks as many values as have room")
         val plain = ChartTooltip(crosshair = false)
-        assertEquals("ChartTooltip(shared=true, crosshair=false, own=false)", plain.toString())
+        assertEquals("ChartTooltip(shared=true, crosshair=false, pin=false, own=false)", plain.toString())
         val own = ChartTooltip(shared = false, content = { _ -> })
-        assertEquals("ChartTooltip(shared=false, crosshair=true, own=true)", own.toString())
+        assertEquals("ChartTooltip(shared=false, crosshair=true, pin=false, own=true)", own.toString())
     }
 
     /** An axis that cannot be is refused: marks under none, a least over its most, an end that is no number. */

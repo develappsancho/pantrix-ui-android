@@ -51,11 +51,12 @@ internal sealed interface DiffRow {
 }
 
 /**
- * The rows a view shows of these lines: the unchanged lines that stand further than [context] from every change
- * folded into one row each run, unless the run's first line is in [opened], or [context] is null; and in one column,
- * [unified], each change's lines of the text before first and then its lines of the text after.
+ * The rows a view shows of these lines: the unchanged lines that stand further than [context] from every change and
+ * every marked line folded into one row each run, unless the run's first line is in [opened], or [context] is null;
+ * and in one column, [unified], each change's lines of the text before first and then its lines of the text after.
  *
- * A run that would fold no more than one line is shown: a row that says one line is folded takes the line's room.
+ * A marked line is never folded: it stands with [context] lines before and after it, as a change does. A run that
+ * would fold no more than one line is shown: a row that says one line is folded takes the line's room.
  */
 internal fun List<DiffLine>.rows(
     context: Int?,
@@ -78,7 +79,10 @@ internal fun List<DiffLine>.rows(
     return rows
 }
 
-/** The rows of the unchanged lines from [start] to [end]: those near a change, and the rest folded where they fold. */
+/**
+ * The rows of the unchanged lines from [start] to [end]: each marked line, and between them, and between them and the
+ * changes, those near either and the rest folded where they fold.
+ */
 private fun List<DiffLine>.unchangedRun(
     start: Int,
     end: Int,
@@ -86,8 +90,30 @@ private fun List<DiffLine>.unchangedRun(
     opened: Set<Int>,
     rows: MutableList<DiffRow>
 ) {
+    var from = start
+    for (at in start until end) {
+        if (this[at].marked) {
+            foldedRun(from, at, context, opened, rows)
+            rows += DiffRow.Line(at, this[at], DiffSide.Both, null)
+            from = at + 1
+        }
+    }
+    foldedRun(from, end, context, opened, rows)
+}
+
+/**
+ * The rows of the unchanged lines from [start] to [end], none of them marked: those near what stands before and after
+ * them, a change or a marked line, and the rest folded where they fold.
+ */
+private fun List<DiffLine>.foldedRun(
+    start: Int,
+    end: Int,
+    context: Int?,
+    opened: Set<Int>,
+    rows: MutableList<DiffRow>
+) {
     val keep = context?.coerceAtLeast(0)
-    // Near the change before it, and near the change after it: a run at the comparison's start or end has none there.
+    // Near what stands before it and after it: a run at the comparison's start or end has nothing there.
     val head = if (keep == null || start == 0) 0 else keep
     val tail = if (keep == null || end == size) 0 else keep
     val folded = (end - start) - head - tail

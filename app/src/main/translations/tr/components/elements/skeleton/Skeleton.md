@@ -27,8 +27,8 @@ sütunun otomasyon anahtarı: sütun `SkeletonText_<tagKey>`'dır, satırların�
 > What `PantrixSkeleton` and `PantrixSkeletonText` are painted with, for a placeholder that does not take the theme's: a colour that is set is used, and one that is left out stays the theme's role.
 Temanın renklerini almayan bir yer tutucuda `PantrixSkeleton` ve `PantrixSkeletonText`'in boyandığı renkler: verilen renk kullanılır, verilmeyen temanın rolünde kalır.
 
-> The block's own colour, and all of it under reduced motion. The theme's `disabledContent`.
-Bloğun kendi rengi. Azaltılmış harekette bloğun tamamı bu renktedir. Verilmezse temanın `disabledContent` rengidir.
+> The block's own colour, and all of it under reduced motion. The nearest `ProvideSkeletonColors`'s, or the theme's `disabledContent`.
+Bloğun kendi rengi, azaltılmış hareketteyse tamamı. En yakın `ProvideSkeletonColors`'un ya da temanın `disabledContent`'i.
 
-> The lighter band that moves across the block. The theme's `divider`.
-Bloğun üstünden geçen daha açık bant. Verilmezse temanın `divider` rengidir.
+> The lighter band that moves across the block. The nearest `ProvideSkeletonColors`'s, or the theme's `divider`.
+Bloğun üstünden geçen daha açık şerit. En yakın `ProvideSkeletonColors`'un ya da temanın `divider`'ı.

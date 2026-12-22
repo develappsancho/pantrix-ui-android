@@ -19,12 +19,14 @@ import com.pantrixui.android.components.chart.common.StillMouse
  * @property state Where the value that is pointed at is kept.
  * @property onSelect What a press on a value calls.
  * @property report Where a press is reported.
+ * @property pin Whether a press holds the tooltip open.
  */
 @Stable
 internal class TilePointing(
     val state: ChartState,
     val onSelect: ((ChartPoint) -> Unit)?,
-    val report: ChartReport
+    val report: ChartReport,
+    val pin: Boolean = false
 )
 
 /**
@@ -69,9 +71,16 @@ internal class TileHand(
      * what it pointed at is let go of, unless the move is its last sent again.
      */
     fun hover(at: Offset) {
+        // A value held by a press stays where it is under a mouse that moves on.
+        if (state.holds(pointing.pin)) return
         val over = holder.geometry?.valueAt(at) ?: NONE
         if (!still.moved(at, over)) return
-        if (over >= 0) pointAt(over, keys = false) else left()
+        if (over >= 0) {
+            pointAt(over, keys = false)
+            state.hovered = state.selection
+        } else {
+            left()
+        }
     }
 
     /**
@@ -80,7 +89,9 @@ internal class TileHand(
      */
     fun left(focus: Boolean = false) {
         if (!focus) still.left()
-        if (byKeys == focus && mine != null && state.selection == mine) state.selection = null
+        val held = !focus && state.holds(pointing.pin)
+        val ours = mine != null && state.selection == mine
+        if (byKeys == focus && ours && !held) state.selection = null
     }
 
     /**
@@ -97,6 +108,7 @@ internal class TileHand(
 
             pressed >= 0 -> {
                 pointAt(pressed, keys = false)
+                state.hovered = null
                 hand(pressed)
             }
         }

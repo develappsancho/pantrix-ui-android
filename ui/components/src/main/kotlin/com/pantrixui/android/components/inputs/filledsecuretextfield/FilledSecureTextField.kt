@@ -73,7 +73,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * @param error whether the text is wrong: the box is outlined in the danger role's colour, the supporting text and
  *   the caret turn to it, and a screen reader is told.
  * @param leadingIcon what stands before the label and the text, in the secondary text colour. A slot does not size
- *   what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize)` is the style's size.
+ *   what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp())` is the style's
+ *   size.
  * @param trailingIcon what stands after the text, after the clear button and the button that shows the text.
  * @param showClearButton shows a button that empties the field, while the field can be typed into and is not empty.
  *   It leaves the caret in the field, and is no stop for Tab.

@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbColors
 import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbItem
+import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbSeparator
+import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbStyle
 import com.pantrixui.android.components.navigation.breadcrumb.PantrixBreadcrumb
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import org.junit.runner.RunWith
@@ -91,8 +93,8 @@ class BreadcrumbColorsTest {
 
     /**
      * What the trails on the page are drawn in. The links and the marks of all of them are looked at, and they are
-     * one colour each: the marks between the pages of the whole trail, those and the button of the folded one, and
-     * the icons of the third, before a link, alone as a link, and before the page on screen.
+     * one colour each: the marks between the pages of the whole trail, those and the button of the folded one, the
+     * slash of the fourth, and the icons of the third, before a link, alone as a link, and before the page on screen.
      */
     private fun ComposeUiTest.drawn(): Drawn {
         val links = listOf("$WHOLE.Item_home", "$WHOLE.Item_components", "$FOLDED.Item_home", "$FOLDED.Item_components")
@@ -102,7 +104,8 @@ class BreadcrumbColorsTest {
             onNodeWithTag("$trail.Item_rail").textLayout().layoutInput.style.color
         }
         val marks = inkBetween(WHOLE, "home", "components") + inkBetween(WHOLE, "components", "rail") +
-            inkBetween(FOLDED, "home", "components") + inkBetween(FOLDED, "components", "rail")
+            inkBetween(FOLDED, "home", "components") + inkBetween(FOLDED, "components", "rail") +
+            inkBetween(ALONE, "home", "rail")
         val alone = drawnAs("$ICONS.Item_files")
         val icons = inkBefore("home") + CANDIDATES.filter { alone.shows(it) }
         val onScreen = drawnAs("$ALONE.Item_rail")
@@ -179,7 +182,8 @@ private fun OnAFill(content: @Composable ColumnScope.() -> Unit) {
 
 /**
  * A whole trail of three pages; under it one of four that is folded to three, its second page behind the button; one
- * whose pages have icons, the second shown by its icon alone; and one whose page on screen is shown by its icon alone.
+ * whose pages have icons, the second shown by its icon alone; and one whose page on screen is shown by its icon alone,
+ * marked from the page before it by a slash.
  */
 @Composable
 private fun ColumnScope.Trails(colors: BreadcrumbColors?) {
@@ -216,6 +220,7 @@ private fun ColumnScope.Trails(colors: BreadcrumbColors?) {
         ),
         onSelect = {},
         modifier = Modifier.padding(horizontal = 8.dp),
+        style = BreadcrumbStyle(separator = BreadcrumbSeparator.Slash),
         colors = colors,
         tagKey = "alone"
     )

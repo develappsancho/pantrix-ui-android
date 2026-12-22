@@ -6,6 +6,9 @@ Dot and count
 > `count` verilmeyen rozet bir noktadır; verilen, sayısıyla birlikte genişleyen bir hap. Tek haneli sayı tam bir dairedir, hap hiçbir zaman boyundan dar olmaz.
 Without a `count` the badge is a dot; with one it is a pill that grows wider with its number. A number of one digit is a full circle, and the pill is never narrower than it is tall.
 
+> "3.200.000.000 istek"
+"3,200,000,000 requests"
+
 > "Gelen kutusu, $unread okunmamış"
 "Inbox, $unread unread"
 
@@ -48,11 +51,26 @@ Without a `count` the badge is a dot; with one it is a pill that grows wider wit
 > "yeni"
 "new"
 
+> "Canlı"
+"Live"
+
+> "Kayıtlar akıyor"
+"The logs are streaming"
+
 > Taşan sayı
 A count that overflows
 
 > `maxCount`'u aşan sayı yazılmaz, yerine sınır ve bir artı yazılır: varsayılan sınır 99'dur. Hap orada büyümeyi bırakır ve üstünde durduğu ikonu örtmez. Son rozetin sınırı 9'dur.
 A number above `maxCount` is not written; the limit and a plus are written in its place: the default limit is 99. The pill stops growing there, and does not cover the icon it sits on. The last badge's limit is 9.
+
+> Kısa yazılan sayı
+A count written short
+
+> `compact = true` sayıyı binlerle kısaltır, bir kartın rakamı gibi ve temanın dilinde: İngilizcede "884.4K", Türkçede "884,4 B". Binin altındaki sayı tam yazılır, `maxCount` onu kesmez. Bir günlüğün kayıtları ya da bir sayfanın görüntülenmeleri bir Int'in tuttuğunu aşabilir: sayı bir Long olarak da verilir, son rozetteki gibi.
+`compact = true` writes the count short, by the thousand, as a card writes its figure and in the theme's language: "884.4K" in English, "884,4 B" in Turkish. A count below a thousand is written whole, and `maxCount` does not cut it. A log's entries or a page's views can pass what an Int holds: the count can be given as a Long too, as on the last badge.
+
+> Ekran okuyucu yine `contentDescription`'ı duyar; sayının tamamını orada söylemek doğrudur.
+A screen reader still hears `contentDescription`; that is the right place to say the whole count.
 
 > Tonlar
 Tones
@@ -93,6 +111,12 @@ Beside a text
 > Rozet bir yazının üstünde de durabilir. `PantrixBadgedBox` içeriğinin satır çizgisini korur: `alignByBaseline` ile "yeni" etiketi yanındaki başlıkla aynı satırda durur, nokta da etiketin köşesinde.
 A badge can stand on a text too. `PantrixBadgedBox` keeps the baseline of its content: with `alignByBaseline` the "new" label stands on the same line as the title beside it, and the dot on the label's corner.
 
+> Canlı nokta
+A live dot
+
+> Atan bir nokta (`pulse`): canlı bir şeyin işareti, akan bir kayıt gibi. Halka yer kaplamaz; sistem daha az hareket isterse çizilmez. Sayılı bir rozet atmaz.
+A dot that pulses (`pulse`): the mark of something live, as a log that streams. The ring takes no room; it is not drawn where the system asks for less motion. A badge with a count does not pulse.
+
 > Bir şeyin üstünde duran küçük bir işaret: bir sayı ya da yalnızca bir nokta. Okunmamış mesajları, bekleyen bildirimleri, bir kişinin çevrimiçi olup olmadığını söyler. Kendi başına bir şey anlatmaz; üstünde durduğu ikonla ya da avatarla birlikte okunur.
 A small mark that stands on something else: a count, or just a dot. It tells of unread messages, of notifications that are waiting, of whether a person is online. By itself it says nothing; it is read together with the icon or the avatar it sits on.
 
@@ -101,6 +125,9 @@ A small mark that stands on something else: a count, or just a dot. It tells of 
 
 > **Taşan sayı.** `maxCount`'u aşan sayı "99+" diye yazılır ve hap orada büyümeyi bırakır.
 **A count that overflows.** A number above `maxCount` is written "99+", and the pill stops growing there.
+
+> **Kısa yazılan sayı.** `compact = true` sayıyı bir kartın rakamı gibi, temanın dilinde binlerle kısaltır: "884.4K". Bir Int'in tutamayacağı sayı Long olarak verilir.
+**A count written short.** `compact = true` writes the count short, by the thousand, as a card writes its figure, in the theme's language: "884.4K". A count an Int cannot hold is given as a Long.
 
 > **Sıfır da bir sayıdır.** Sıfır "0" olarak çizilir: sayacak bir şey kalmadığında rozeti kaldırmak çağıranın işidir. Sıfırın altındaki bir sayı da "0" olur.
 **Zero is a count too.** Zero is drawn as "0": taking the badge away when there is nothing left to count is the caller's to do. A number below zero is drawn as "0" as well.

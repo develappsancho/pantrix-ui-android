@@ -36,6 +36,9 @@ At its plainest: a `PantrixDivider` with no parameters. It is horizontal, as wid
 > "Etiketli"
 "Labelled"
 
+> "Ya da"
+"Or"
+
 > "Gelen kutusu"
 "Inbox"
 
@@ -114,6 +117,12 @@ Thickness
 > `thickness` çizginin kalınlığıdır: sırayla 1dp (varsayılan, `DefaultThickness`), iki katı ve dört katı. Etiketli çizgide yazının iki yanındaki çizgiler de o kalınlıktadır.
 `thickness` is how thick the line is: 1dp (the default, `DefaultThickness`), twice that and four times that, in that order. On a labelled line the lines on both sides of the text are that thick too.
 
+> Kesikli
+Dashed
+
+> `dash` çizgiyi kesiklere böler: `DividerDash` bir kesiğin ve arkasındaki boşluğun uzunluğudur, boşluk verilmezse kesik kadar. Bir formun eylemlerini ya da bir listenin satırlarını ayıran kesikli çizgi böyle çizilir. Kesikler çizginin başından başlar; etiketli çizgide yazının iki yanı, dikey çizgide üstten aşağısı kesiklidir.
+`dash` breaks the line into dashes: `DividerDash` is how long a dash and the gap after it are, the gap as long as the dash unless told. The dashed rule that sets a form's actions or a list's rows apart is drawn so. The dashes start at the line's start; on a labelled line both sides of the words are dashed, and a vertical line from its top down.
+
 > Girinti
 Indent
 
@@ -182,6 +191,9 @@ It is three composables: `PantrixHorizontalDivider`, `PantrixVerticalDivider`, a
 
 > **Kalınlık.** `thickness` çizginin kalınlığıdır; varsayılanı 1dp.
 **Thickness.** `thickness` is how thick the line is; its default is 1dp.
+
+> **Kesikli.** `dash` çizgiyi `DividerDash`'in kesiklerine ve boşluklarına böler, çizginin başından başlayarak.
+**Dashed.** `dash` breaks the line into `DividerDash`'s dashes and gaps, from the line's start.
 
 > **Girinti.** `startIndent` yatay çizginin başında, dikey çizginin üstünde boşluk bırakır. Etiketli bir çizgide kullanılmaz.
 **Indent.** `startIndent` leaves a gap before a horizontal line and above a vertical one. It is not used on a labelled line.

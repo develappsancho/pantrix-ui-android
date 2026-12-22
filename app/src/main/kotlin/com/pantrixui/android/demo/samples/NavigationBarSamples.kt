@@ -30,6 +30,7 @@ import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
 
 /**
  * Uygulamanın üst düzey hedefleri, ekranın alt kenarında: üç ile beş hedef, biri uygulamanın o an bulunduğu yer.
@@ -229,7 +230,7 @@ internal fun NavigationBarStyles() {
                 height = 80.dp,
                 indicatorWidth = 64.dp,
                 indicatorHeight = 32.dp,
-                iconSize = 24.dp
+                iconSize = IconSizeRole.ExtraLarge
             ),
             tagKey = "tall"
         )

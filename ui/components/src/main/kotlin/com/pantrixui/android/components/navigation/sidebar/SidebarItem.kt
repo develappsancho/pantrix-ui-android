@@ -2,6 +2,7 @@ package com.pantrixui.android.components.navigation.sidebar
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.pantrixui.android.components.navigation.common.NavigationBadge
 
 /**
  * One row of a [PantrixSidebar]: a destination, or a section with the destinations inside it.
@@ -18,6 +19,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
  * @property enabled Whether the row can be pressed. One that cannot is written in the disabled text's colour. A
  *   section that cannot be pressed stays open or closed as the sidebar's `expanded` has it, and each destination
  *   inside it follows its own.
+ * @property badge A count or a dot on the row, "Crashes 87", or null for none: at the row's end in the column, and on
+ *   the icon's corner on a rail. It is drawn as a navigation bar's badge is, and a screen reader hears its
+ *   `contentDescription` with the row. Unlike [detail] it is a mark to be seen at a glance: what waits for the reader.
  * @property tagKey The row's automation key, the same in every language, where it is to be another than [key]: a
  *   destination is `Item_<tagKey>` and a section `Section_<tagKey>`, inside the tag of a sidebar that has a key, as
  *   `Sidebar_main.Item_crashes`.
@@ -30,19 +34,21 @@ public class SidebarItem(
     public val children: List<SidebarItem> = emptyList(),
     public val detail: String? = null,
     public val enabled: Boolean = true,
+    public val badge: NavigationBadge? = null,
     public val tagKey: String? = null
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         return other is SidebarItem &&
             key == other.key && label == other.label && icon == other.icon && children == other.children &&
-            detail == other.detail && enabled == other.enabled && tagKey == other.tagKey
+            detail == other.detail && enabled == other.enabled && badge == other.badge && tagKey == other.tagKey
     }
 
-    override fun hashCode(): Int = arrayOf(key, label, icon, children, detail, enabled, tagKey).contentHashCode()
+    override fun hashCode(): Int =
+        arrayOf(key, label, icon, children, detail, enabled, badge, tagKey).contentHashCode()
 
     override fun toString(): String = "SidebarItem(key=$key, label=$label, children=${children.size}, " +
-        "detail=$detail, enabled=$enabled, tagKey=$tagKey)"
+        "detail=$detail, enabled=$enabled, badge=${badge != null}, tagKey=$tagKey)"
 }
 
 /**

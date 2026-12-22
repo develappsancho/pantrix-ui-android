@@ -168,7 +168,9 @@ class ChartTest {
         var locale by mutableStateOf(PantrixLocale.English)
         setContent { TestTheme(locale = locale) { Visits() } }
         val leftToRight = (1..4).map { boundsOf(chartPlace(it)) }
-        leftToRight.zipWithNext { one, next -> assertTrue(one.right <= next.left + 1.dp, "$one then $next") }
+        leftToRight.zipWithNext().forEach { (one, next) ->
+            assertTrue(one.right <= next.left + 1.dp, "$one then $next")
+        }
         assertTrue(leftToRight.first().left < leftToRight.last().left)
         locale = PantrixLocale.Arabic
         waitForIdle()

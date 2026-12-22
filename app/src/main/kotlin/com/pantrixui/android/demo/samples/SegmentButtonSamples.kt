@@ -1,9 +1,14 @@
 package com.pantrixui.android.demo.samples
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -34,6 +39,8 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
  * - **Genişlik.** `fullWidth` (varsayılan) kontrolü verilen genişliğe yayar ve segmentlere eşit pay verir: etiketler
  *   başka bir dilde ne derse desin segmentler yerinde kalır. `fullWidth = false` her segmenti etiketi kadar yapar.
  * - **İkonlar.** `SegmentOption(icon = …)` etiketin önüne, etiketin renginde bir ikon koyar; ekran okuyucu onu atlar.
+ * - **Yuvalar.** `leading` ikonun yerine, `trailing` etiketin arkasına uygulamanın kendi parçasını koyar: bir sayı,
+ *   renkli bir nokta. İkisi de etiketin rengini ve yazısını alır; segmentin adı yine etiketidir.
  * - **Seçilemeyen segment.** `SegmentOption(enabled = false)` tek bir segmenti kapatır: basılmaz ve ok tuşları onu
  *   atlar. Kontrolün `enabled = false`'u hepsini kapatır; hap yerinde kalır ve seçim okunmaya devam eder.
  * - **Hiçbiri seçili değilken.** `selected` hiçbir seçeneğin değeri değilse, null da öyledir, hiçbir segment seçili
@@ -137,6 +144,52 @@ internal fun SegmentButtonIcons() {
         contentDescription = "Görünüm",
         tagKey = "view"
     )
+}
+
+/**
+ * `SegmentOption`'ın iki yuvası etiketin iki yanına uygulamanın kendi parçasını koyar: `leading` önüne, ikonun yerine
+ * ve bir ikondan büyük olmadan; `trailing` arkasına. İkisine de segmentin durumundaki etiket rengi ve yazısı verilir:
+ * buradaki sayılar seçili segmentte ana renkte, ötekilerde sessiz renktedir. Bir yuva kendi rengini seçebilir: her
+ * durum grubunun noktası kendi rengindedir.
+ *
+ * Segmentin adı yine etiketidir; ekran okuyucu sayıyı ondan sonra okur: "4xx, 30". Seçenekler `remember` içinde
+ * kurulur: iki seçenek yuvaları aynı lambdaysa eşittir.
+ */
+@DemoExample(DemoComponent.SegmentButton, "Sayılar ve renkli noktalar")
+@Composable
+internal fun SegmentButtonSlots() {
+    var status by rememberSaveable { mutableStateOf("all") }
+    val options = remember {
+        listOf("all" to 214, "2xx" to 180, "4xx" to 30, "5xx" to 4).map { (group, count) ->
+            SegmentOption(
+                value = group,
+                label = if (group == "all") "Tümü" else group,
+                leading = if (group == "all") null else ({ StatusDot(group) }),
+                trailing = { PantrixText(text = count.toString()) },
+                tagKey = group
+            )
+        }
+    }
+    PantrixSegmentButton(
+        options = options,
+        selected = status,
+        onSelect = { status = it },
+        fullWidth = false,
+        contentDescription = "Durum kodları",
+        tagKey = "status"
+    )
+}
+
+/** Bir durum grubunun kendi renginde bir nokta: başarılı yeşil, istemcinin hatası sarı, sunucunun hatası kırmızı. */
+@Composable
+private fun StatusDot(group: String) {
+    val colors = PantrixTheme.colors
+    val color = when (group) {
+        "2xx" -> colors.success.color
+        "4xx" -> colors.warning.color
+        else -> colors.danger.color
+    }
+    Box(Modifier.size(8.dp).background(color, CircleShape))
 }
 
 /**

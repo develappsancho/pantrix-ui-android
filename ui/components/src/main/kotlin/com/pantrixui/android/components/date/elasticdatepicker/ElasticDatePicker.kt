@@ -73,7 +73,8 @@ import kotlin.time.Instant
  * @param range the range on show. Its ends can be relative to now.
  * @param onRangeChange handed the range the reader chose from the quick menu or updated after an edit, or the same
  *   range on a refresh without [onRefresh].
- * @param modifier the picker's modifier. The picker fills the width it is given, up to the style's `maxWidth`.
+ * @param modifier the picker's modifier. The picker fills the width it is given, up to the style's `maxWidth`, unless
+ *   the style's `fillsWidth` makes it as wide as what it shows.
  * @param commonlyUsed the ranges the quick menu offers by name: by default Elastic UI's eight, in the theme's language.
  *   A range on show that is one of these is called by its name.
  * @param recentlyUsed the ranges the reader chose lately, which the quick menu lists and each range the reader applies

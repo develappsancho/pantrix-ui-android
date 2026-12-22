@@ -6,8 +6,8 @@ Kontrolün kendi altında açtığı bir listeden tek bir seçim, bir yazı alan
 > dropdown, picker, combobox, options, single select, searchable dropdown
 açılır liste, açılır menü, seçici, seçim kutusu, seçenekler, aranabilir liste
 
-> One option of a `PantrixSelect`, and of a `PantrixMultiSelect`: the value it stands for, its label, and a key for automation.
-Bir `PantrixSelect`'in, aynı zamanda bir `PantrixMultiSelect`'in tek bir seçeneği: temsil ettiği değer, etiketi ve otomasyon için bir anahtar.
+> One option of a `PantrixSelect`, and of a `PantrixMultiSelect`: the value it stands for, its label, the group it is listed in, and a key for automation.
+Bir `PantrixSelect`'in ve bir `PantrixMultiSelect`'in bir seçeneği: karşılık geldiği değer, etiketi, listelendiği grup ve otomasyon için bir anahtar.
 
 > What the select gives to its caller when the option is chosen, and compares with what is chosen by `==`.
 Seçenek seçilince select'in çağırana verdiği ve seçili olanla `==` ile karşılaştırdığı değer.
@@ -20,6 +20,15 @@ Etiketin önüne, etiketin renginde çizilir. İkon olmayacaksa null verilir. Ek
 
 > Whether the option can be chosen. One that cannot is drawn in the disabled colour, takes no press, and is passed over by the keyboard. It stays in the list: what cannot be chosen is still there to be read.
 Seçeneğin seçilip seçilemeyeceği. Seçilemeyen seçenek devre dışı renkle çizilir, basış almaz ve klavye onu atlar. Listede kalır: seçilemeyen şey yine de okunmak için oradadır.
+
+> The name of the group the option is listed in, as custom events apart from screens, or null for none. The options of one group stand one after another under its name, with how many of them the list shows at the name's end: a run of options of one group has one header, so options are given in their groups' order. The header is read as a heading, is no stop for the keyboard, and counts what a search has left. A search does not look in it.
+Seçeneğin listelendiği grubun adı, ekranlardan ayrı özel olaylar gibi; grup yoksa null. Bir grubun seçenekleri adının altında art arda durur, adın sonunda listenin onlardan kaçını gösterdiği yazar: bir grubun art arda gelen seçeneklerinin tek bir başlığı vardır, bu yüzden seçenekler gruplarının sırasıyla verilir. Başlık bir başlık olarak okunur, klavye için bir durak değildir ve aramanın bıraktığını sayar. Arama ona bakmaz.
+
+> A line under the label, smaller and in the list's quieter colour, or null for none: what the option gives, as what a role may do under its name. A screen reader hears it after the label. It is cut at two lines, and a search does not look in it.
+Etiketin altında, daha küçük ve listenin sessiz renginde bir satır; yoksa null: seçeneğin ne verdiği, bir rolün adının altında ne yapabileceği gibi. Ekran okuyucu onu etiketten sonra duyar. İki satırda kesilir ve arama ona bakmaz.
+
+> What stands before the label in place of `icon`: a mark of the app's own, as a role's dot in its colour or a workspace's initials. It is given the label's colour as its content colour, and stands in the box too while the option is chosen. A screen reader passes over it unless it says something of its own.
+`icon`'un yerine etiketin önünde duran: uygulamanın kendi işareti, bir rolün kendi rengindeki noktası ya da bir çalışma alanının baş harfleri gibi. İçerik rengi olarak etiketin rengini alır ve seçenek seçiliyken kutuda da durur. Kendisi bir şey söylemedikçe ekran okuyucu onu atlar.
 
 > The option's automation key, the same in every language: the option is `SelectOption_<tagKey>`, or `SelectOption_<index>` without one, inside the tag of a select that has a key: `Select_country.SelectOption_tr`. In a multi select it is `MultiSelectOption_<tagKey>`, inside `MultiSelect_<the control's key>`.
 Seçeneğin her dilde aynı olan otomasyon anahtarı: seçenek `SelectOption_<tagKey>` olur, anahtar verilmezse `SelectOption_<index>`. Anahtarı olan bir select'in etiketinin içindedir: `Select_country.SelectOption_tr`. MultiSelect'te `MultiSelectOption_<tagKey>` olur, `MultiSelect_<the control's key>` içinde.
@@ -96,8 +105,23 @@ Ekran okuyucunun alan için söylediği: `label`'ı yokken alanın adıdır, bir
 > the field's interactions, hoisted: its focus, its hover and its presses. It keeps a source of its own when this is null.
 Alanın dışarı taşınan etkileşimleri: odağı, üstündeki fare ve basışları. Null verilirse alan kendi kaynağını tutar.
 
-> how the list is shown: under the field, by default; as a sheet from the bottom of the window, its title the field's label; or the one in a narrow window and the other in a wider one. Chosen as the list opens, it stays until the list has closed.
-listenin nasıl gösterildiği: varsayılan alanın altında; pencerenin altından bir sheet olarak, başlığı alanın etiketi; ya da dar bir pencerede biri, daha geniş pencerede öteki. Liste açılırken seçilir, kapanana kadar kalır.
+> how the list is shown: under the field, by default; as a sheet from the bottom of the window, its title the field's label or `sheetTitle`; or the one in a narrow window and the other in a wider one. Chosen as the list opens, it stays until the list has closed.
+listenin nasıl gösterildiği: varsayılan olarak alanın altında; pencerenin altından bir sheet olarak, başlığı alanın etiketi ya da `sheetTitle`; ya da dar pencerede biri, daha geniş pencerede öteki. Liste açılırken seçilir, liste kapanana kadar kalır.
+
+> what stands under the list's options, whatever is searched: a note on what the list holds. It is given the list's quieter colour and the footnote type, and takes nothing of the keyboard's walk unless it holds a control. Null for nothing there.
+Ne aranırsa aransın listenin seçeneklerinin altında duran: listenin neyi tuttuğuna dair bir not. Listenin daha sessiz rengini ve footnote yazısını alır, bir kontrol tutmadıkça klavyenin gezintisine katılmaz. Orada bir şey olmaması için null.
+
+> a note at the box's end, after the choice, in the help's quieter colour and the footnote type: what kind of thing the choice is, as an event's kind after its name. Shown while something is chosen.
+kutunun sonunda, seçimin ardından, yardımın sessiz renginde ve dipnot yazısında bir not: seçimin ne tür bir şey olduğu, bir olayın adının ardından türü gibi. Bir şey seçiliyken gösterilir.
+
+> what the list says where it has no rows to show, given what is searched (empty where nothing is): a line of the app's own, or a control, as a Try again for options that could not be read. In the list's quieter colour and the label's type. The theme's `noOptions` and `noMatches` where it is null.
+listenin gösterecek satırı olmadığında ne dediği, aranan verilerek (hiçbir şey aranmıyorsa boş): uygulamanın kendi bir satırı ya da bir kontrol, okunamayan seçenekler için bir Yeniden dene gibi. Listenin sessiz renginde ve etiketin yazısında. Null ise temanın `noOptions` ve `noMatches`'i.
+
+> whether the options are still being read: rows of placeholders stand after those there are, and a screen reader hears that the list is loading. The list says nothing of being empty meanwhile.
+seçeneklerin hâlâ okunup okunmadığı: olanların ardından yer tutucu satırlar durur ve ekran okuyucu listenin yüklendiğini duyar. Liste bu arada boş olduğu hakkında bir şey söylemez.
+
+> the title of the list shown as a sheet, where it is to be other than `label`: what the choice is for, where the field has no label over it.
+sheet olarak gösterilen listenin başlığı, `label`'dan başka olacaksa: alanın üstünde bir etiket yoksa seçimin ne için olduğu.
 
 > the field's automation key: the field is `Select_<tagKey>`, its list `SelectList_<tagKey>`, the list's search field `SelectSearch_<tagKey>`, and its options are named inside it, `Select_<tagKey>.SelectOption_<option's key>`. It reports that its list opened and that an option was chosen, by the option's key and never by its label.
 Alanın otomasyon anahtarı: alan `Select_<tagKey>`, listesi `SelectList_<tagKey>`, listenin arama alanı `SelectSearch_<tagKey>` diye etiketlenir, seçenekleri de onun içinde adlandırılır: `Select_<tagKey>.SelectOption_<option's key>`. Listesinin açıldığını ve bir seçeneğin seçildiğini bildirir: seçeneğin anahtarıyla, hiçbir zaman etiketiyle değil.
@@ -155,3 +179,18 @@ Alanın dışarı taşınan etkileşimleri. Null verilirse alan kendi kaynağın
 
 > how the list is shown: under the field, as a sheet, or by the window's width.
 listenin nasıl gösterildiği: alanın altında, bir sheet olarak ya da pencerenin genişliğine göre.
+
+> what stands under the list's options: a note on what the list holds.
+Listenin seçeneklerinin altında duran: listenin neyi tuttuğuna dair bir not.
+
+> a note at the box's end, after the choice, while something is chosen.
+bir şey seçiliyken kutunun sonunda, seçimin ardından bir not.
+
+> what the list says where it has no rows to show, given what is searched.
+listenin gösterecek satırı olmadığında, aranan verilerek, ne dediği.
+
+> whether the options are still being read: rows of placeholders stand after those there are.
+seçeneklerin hâlâ okunup okunmadığı: olanların ardından yer tutucu satırlar durur.
+
+> the title of the list shown as a sheet, where it is to be other than `label`.
+sheet olarak gösterilen listenin başlığı, `label`'dan başka olacaksa.

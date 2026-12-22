@@ -66,6 +66,9 @@ düğmenin gönderdiği form: bir basış önce onu doğrular, form gönderilirk
 > the button's interactions, hoisted: its focus, its hover and its presses. It keeps a source of its own when this is null.
 düğmenin etkileşimleri, dışarı taşınmış: odağı, üstündeki işaretçi ve basışları. Bu null olduğunda kendi kaynağını tutar.
 
+> whether the button is words in a line, as a "Resend" under a code field or a "← Back" over a card is: as low as its label and its icons and with no room at its sides, so that its words stand where the text beside it does. It reserves no touch target in the layout: a finger reaches it from the room around, as the platform matches a touch to a target smaller than it needs. Its `variant` is a text button's, and its `size` gives its label's type.
+Düğmenin bir satırdaki kelimeler olup olmadığı; bir kod alanının altındaki "Yeniden gönder" ya da bir kartın üstündeki "← Geri" gibi: etiketi ve ikonları kadar alçak, yanlarında boşluk olmadan; böylece kelimeleri yanındaki metnin durduğu yerde durur. Düzende dokunma hedefi ayırmaz: platform bir dokunuşu istediğinden küçük bir hedefle eşlediği için parmak ona çevresindeki boşluktan ulaşır. `variant`'ı bir metin düğmesininkidir, `size`'ı etiketinin yazısını verir.
+
 > the button's automation key: the button is `Button_<tagKey>`, and without one a key of where it is called. Visible text is never the key.
 düğmenin otomasyon anahtarı: düğme `Button_<tagKey>`'dır, anahtar yoksa çağrıldığı yerden bir anahtar alır. Görünen metin hiçbir zaman anahtar olmaz.
 

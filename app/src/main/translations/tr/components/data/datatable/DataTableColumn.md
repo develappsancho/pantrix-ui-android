@@ -6,8 +6,8 @@ Bir `PantrixDataTable`'ın bir kolonu: başlığı, ne kadar geniş olduğu ve b
 > A column of plain text is written shorter with `DataTableColumn.text`, which cuts a long text with an ellipsis and orders the rows by it.
 Düz yazı gösteren bir kolon `DataTableColumn.text` ile daha kısa yazılır: uzun yazıyı üç noktayla keser ve satırları ona göre sıralar.
 
-> **Width.** A column given a `width` is that wide. One given none shares what the fixed columns leave, by its `weight`, and is no narrower than `minWidth`. Where the columns do not fit the table at their least widths, they keep those and the table scrolls sideways.
-**Genişlik.** `width` verilen kolon o genişliktedir. Verilmeyen, sabit kolonların bıraktığını `weight` payına göre paylaşır ve `minWidth`'ten dar olmaz. Kolonlar en dar hâlleriyle tabloya sığmıyorsa o genişlikleri korurlar ve tablo yana kayar.
+> **Width.** A column given a `width` is that wide. One given none shares what the fixed columns leave, by its `weight`, and is no narrower than `minWidth`. One that `fitsContent` is as wide as what it holds: its header, with the place of its order's arrow, and the widest of its rows' cells. Where the columns do not fit the table at their least widths, they keep those and the table scrolls sideways.
+**Genişlik.** `width` verilen kolon o genişliktedir. Verilmeyen, sabit kolonların bıraktığını `weight` payına göre paylaşır ve `minWidth`'ten dar olmaz. `fitsContent` olan kolon tuttuğu kadar geniştir: sırasının okunun yeriyle başlığı ve satırlarının hücrelerinin en genişi kadar. Kolonlar en dar hâlleriyle tabloya sığmıyorsa o genişlikleri korurlar ve tablo yana kayar.
 
 > What tells this column from the others, the same in every language: what a `DataTableSort` names, and the column's automation key. No two columns of a table have one key.
 Bu kolonu ötekilerden ayıran ve her dilde aynı olan şey: bir `DataTableSort` bunu adlandırır, kolonun otomasyon anahtarı da budur. Bir tablonun iki kolonunun anahtarı aynı olamaz.
@@ -47,6 +47,12 @@ Kolonun başlığının neyle boyandığı, ya da ötekiler gibi bir başlık i�
 
 > A second, smaller line under the header in the table, or null for none: what kind of values the column holds, as `"date"` or `"number"`. A screen reader reads it after the header. The list a narrow table becomes writes the header alone before each value.
 Tabloda başlığın altında ikinci, daha küçük bir satır, ya da yoksa null: kolonun ne tür değerler tuttuğu, `"date"` ya da `"number"` gibi. Ekran okuyucu onu başlıktan sonra okur. Dar bir tablonun dönüştüğü liste her değerin önüne yalnızca başlığı yazar.
+
+> How many columns a row's cell here stands across: itself and the ones drawn after it, or null for one. A row that says why it has no figures writes that across their columns, as a table's `colspan` does; the cells it covers are not drawn in that row, and in the list a narrow table becomes they have no line in its record. A span stays within the columns pinned to the same edge, or within the ones that scroll.
+Bir satırın buradaki hücresinin kaç kolona yayıldığı: kendisi ve arkasından çizilenler; bir için null. Neden sayısı olmadığını söyleyen bir satır bunu onların kolonlarına yayarak yazar, bir tablonun `colspan`'i gibi; kapladığı hücreler o satırda çizilmez, dar bir tablonun döndüğü listede de kaydında satırları yoktur. Bir yayılma aynı kenara sabitlenmiş kolonların ya da kayanların içinde kalır.
+
+> Whether the column is as wide as what it holds, in place of a `width` or a share: its header, in the sorting header's type and with the place of its order's arrow where it sorts, and the widest of its rows' cells, with the cell's room at their sides, and no narrower than `minWidth` where that is given. A column of counts and dates is no wider than its words in every language, and leaves the rest to the columns that share. The table composes each row's cell once more to measure it, never placed and hidden from a screen reader, though a test that reads the unmerged tree finds its texts there: a column for a page of rows, not for thousands, whose cells start nothing as they are composed.
+Kolonun, bir `width` ya da bir pay yerine tuttuğu kadar geniş olup olmadığı: sıraladığı yerde sıralayan başlığın yazısıyla ve sırasının okunun yeriyle başlığı ve yanlarında hücrenin payıyla satırlarının hücrelerinin en genişi kadar; verildiği yerde `minWidth`'ten dar değil. Sayıların ve tarihlerin kolonu her dilde sözcüklerinden geniş olmaz ve kalanı paylaşan kolonlara bırakır. Tablo her satırın hücresini ölçmek için bir kez daha kurar; hiç yerleştirilmez ve ekran okuyucudan gizlidir, ama birleştirilmemiş ağacı okuyan bir test yazılarını orada bulur: binlerce değil bir sayfa satır için, hücreleri kurulurken hiçbir şey başlatmayan bir kolon.
 
 > What a row shows in this column. A screen reader reads it as one thing, apart from what it holds to press.
 Bir satırın bu kolonda gösterdiği. Ekran okuyucu onu, basılacak tuttukları dışında, tek bir şey olarak okur.
@@ -92,6 +98,9 @@ satırları yazısına göre sıralayan bir kolon için iki yazının nasıl kar
 
 > a second, smaller line under the header in the table, or null for none: what kind of values the column holds, as `"date"`. A screen reader reads it after the header.
 tabloda başlığın altında ikinci, daha küçük bir satır, ya da yoksa null: kolonun ne tür değerler tuttuğu, `"date"` gibi. Ekran okuyucu onu başlıktan sonra okur.
+
+> whether the column is as wide as its header and its widest text, in place of a `width` or a share, as `DataTableColumn.fitsContent` says.
+kolonun, bir `width` ya da bir pay yerine başlığı ve en geniş yazısı kadar geniş olup olmadığı; `DataTableColumn.fitsContent`'in söylediği gibi.
 
 > what a row shows in this column.
 bir satırın bu kolonda gösterdiği şey.

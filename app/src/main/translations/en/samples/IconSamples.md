@@ -99,8 +99,8 @@ An icon is not a picture: its source's own colours are not used, and all of it i
 > **Üç kaynak.** Bir vektör (`imageVector`), bir bitmap (`bitmap`) ya da herhangi bir `painter`: üçü de aynı boyutta ve tek renkle çizilir.
 **Three sources.** A vector (`imageVector`), a bitmap (`bitmap`) or any `painter`: all three are drawn at the same size and in one colour.
 
-> **Boyut.** `size` ikonun genişliği ve yüksekliğidir; verilmezse temanın `IconStyle`'ındaki boyut, 24dp. Kaynağın kendi boyutu ne olursa olsun ikon bu boyutta çizilir.
-**Size.** `size` is the icon's width and height; left out, it is the size in the theme's `IconStyle`, 24dp. The icon is drawn at this size whatever the source's own size.
+> **Boyut.** `size` ikonun genişliği ve yüksekliğidir; verilmezse temanın `IconStyle`'ındaki boyut, ikon boyutu ölçeğinin `xl`'i, Pantrix'in kendi ölçeğinde 24dp. Kaynağın kendi boyutu ne olursa olsun ikon bu boyutta çizilir.
+**Size.** `size` is the icon's width and height; left out, it is the size in the theme's `IconStyle`, the icon size scale's `xl`, 24dp on Pantrix's own. The icon is drawn at this size whatever the source's own size.
 
 > **Renk.** `tint` verilmeyen ikon durduğu yerin içerik rengini alır: bir düğmenin etiketinin rengini, devre dışı bir kontrolün soluk rengini. Hiçbir şeyin renk vermediği yerde temanın `onSurface` rengiyle çizilir.
 **Colour.** An icon given no `tint` takes the content colour of where it sits: a button's label colour, a disabled control's faded colour. Where nothing gives a colour it is drawn in the theme's `onSurface` colour.

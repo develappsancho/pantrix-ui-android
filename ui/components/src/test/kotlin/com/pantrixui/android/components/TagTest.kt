@@ -51,11 +51,18 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.data.tag.PantrixTag
+import com.pantrixui.android.components.data.tag.TagSize
+import com.pantrixui.android.components.data.tag.TagSizeStyle
 import com.pantrixui.android.components.data.tag.TagStyle
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.foundation.icons.PantrixIcons
+import com.pantrixui.android.foundation.testing.pantrixTestTagOf
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.style.ProvidePantrixStyles
+import com.pantrixui.android.foundation.token.style.pantrixStyles
 import com.pantrixui.android.foundation.token.typography.PantrixTypography
+import com.pantrixui.android.foundation.token.typography.TypeRole
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.assertTouchTargetOf
 import org.junit.runner.RunWith
@@ -208,8 +215,9 @@ class TagTest {
     }
 
     /**
-     * The words are set in the theme's footnote type unless the tag is given another, and are drawn as it is told now.
-     * A colour in the type given is not the tag's: the words keep the colour of its tone.
+     * The words of a medium tag are set in the theme's footnote type unless the tag is given another, and are drawn as
+     * it is told now. A type given goes over the size's: what it sets, with the footnote's for the rest. A colour in it
+     * is not the tag's: the words keep the colour of its tone.
      */
     @Test
     fun the_words_are_set_in_the_footnote_type_unless_another_is_given() = runComposeUiTest {
@@ -218,7 +226,7 @@ class TagTest {
         setContent {
             TestTheme {
                 type = PantrixTheme.typography
-                PantrixTag(text = "Paid", tagKey = KEY, textStyle = given ?: PantrixTheme.typography.footnote)
+                PantrixTag(text = "Paid", tagKey = KEY, textStyle = given ?: TextStyle.Default)
             }
         }
 
@@ -233,6 +241,60 @@ class TagTest {
         assertEquals(type.body.fontSize, drawn().fontSize, "the size of the type given")
         assertEquals(FontWeight.Bold, drawn().fontWeight, "its weight")
         assertEquals(footnote.color, drawn().color, "the tone's colour, not the type's")
+        given = TextStyle(fontWeight = FontWeight.Black)
+        waitForIdle()
+        assertEquals(type.footnote.fontSize, drawn().fontSize, "the footnote's size under a weight alone")
+        assertEquals(FontWeight.Black, drawn().fontWeight, "the weight given over it")
+    }
+
+    /** Each size is its own height, and sets its words in its own step of the type scale. */
+    @Test
+    fun each_size_is_its_own_height_and_sets_its_words_in_its_own_type() = runComposeUiTest {
+        lateinit var type: PantrixTypography
+        setContent {
+            TestTheme {
+                type = PantrixTheme.typography
+                Column {
+                    TagSize.entries.forEach { size -> PantrixTag(text = size.name, size = size, tagKey = size.name) }
+                }
+            }
+        }
+        val steps = mapOf(
+            TagSize.ExtraSmall to (20.dp to type.caption),
+            TagSize.Small to (22.dp to type.caption),
+            TagSize.Medium to (24.dp to type.footnote),
+            TagSize.Large to (32.dp to type.label)
+        )
+        steps.forEach { (size, step) ->
+            val (height, words) = step
+            onNodeWithTag(pantrixTestTagOf("Tag", size.name)).assertHeightIsEqualTo(height)
+            val drawn = onNodeWithText(size.name, useUnmergedTree = true).textLayout().layoutInput.style
+            assertEquals(words.fontSize, drawn.fontSize, "$size's type size")
+            assertEquals(words.fontWeight, drawn.fontWeight, "$size's weight")
+        }
+    }
+
+    /** A theme that gives a size another role or a weight sets that size's words in them, and no other size's. */
+    @Test
+    fun a_size_s_role_and_weight_from_its_style_set_its_words() = runComposeUiTest {
+        lateinit var type: PantrixTypography
+        val heavy = TagStyle(small = TagSizeStyle(textRole = TypeRole.Footnote, textWeight = FontWeight.ExtraBold))
+        setContent {
+            TestTheme {
+                type = PantrixTheme.typography
+                ProvidePantrixStyles(pantrixStyles(TagStyle.override(heavy))) {
+                    Column {
+                        PantrixTag(text = "Owner", size = TagSize.Small)
+                        PantrixTag(text = "Paid")
+                    }
+                }
+            }
+        }
+        val small = onNodeWithText("Owner", useUnmergedTree = true).textLayout().layoutInput.style
+        assertEquals(type.footnote.fontSize, small.fontSize, "the role the theme gives the small size")
+        assertEquals(FontWeight.ExtraBold, small.fontWeight, "the weight it gives it")
+        val medium = onNodeWithText("Paid", useUnmergedTree = true).textLayout().layoutInput.style
+        assertEquals(type.footnote.fontWeight, medium.fontWeight, "the medium size keeps its role's weight")
     }
 
     /** A screen reader hears a tag as one thing, its words: the icon and the dot say nothing. */
@@ -319,7 +381,14 @@ class TagTest {
                 PantrixTag(
                     text = "Paid",
                     icon = PantrixIcons.Check,
-                    style = TagStyle(height = 40.dp, horizontalPadding = 2.dp, iconSize = 20.dp, iconPadding = 1.dp),
+                    style = TagStyle(
+                        medium = TagSizeStyle(
+                            height = 40.dp,
+                            horizontalPadding = 2.dp,
+                            iconSize = IconSizeSpec.Fixed(20.dp),
+                            iconPadding = 1.dp
+                        )
+                    ),
                     tagKey = KEY
                 )
             }

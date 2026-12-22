@@ -9,8 +9,11 @@ huni grafik, dönüşüm, satış hunisi, boru hattı, kayıp, aşamalar
 > A funnel: the stages of something that fewer and fewer get through, one under another, each as wide as the number that reached it. It shows where the others were lost: the visitors who signed up, the sign-ups who tried, the trials who paid.
 Bir huni: gittikçe daha azının geçtiği bir şeyin aşamaları, alt alta, her biri ona ulaşanların sayısı kadar geniş. Ötekilerin nerede kaybedildiğini gösterir: üye olan ziyaretçiler, deneyen üyeler, ödeyen deneyenler.
 
-> The chart is given its `stages`, in the order they follow one another. The largest is as wide as the chart, and each narrows down to the width of the one after it, so that the stages make one funnel; the last keeps its width. A stage that is larger than the one before it widens instead: the funnel draws what it is given. Drawn as `FunnelShape.Bars`, each stage is a bar as wide as it counts for. A `horizontal` funnel lays its stages side by side from where lines start, each as tall as it counts for.
-Grafik `stages`'ini, birbirini izledikleri sırayla alır. En büyüğü grafik kadar geniştir ve her biri, kendinden sonrakinin genişliğine doğru daralır; böylece aşamalar tek bir huni oluşturur. Sonuncusu genişliğini korur. Kendinden öncekinden büyük olan aşama daralmak yerine genişler: huni kendisine verileni çizer. `FunnelShape.Bars` olarak çizilince her aşama değeri kadar geniş bir çubuktur. `horizontal` bir huni aşamalarını satırların başladığı yandan yan yana dizer, her biri değeri kadar yüksektir.
+> The chart is given its `stages`, in the order they follow one another. The largest is as wide as the chart, and each narrows down to the width of the one after it, so that the stages make one funnel; the last keeps its width. A stage that is larger than the one before it widens instead: the funnel draws what it is given. Drawn as `FunnelShape.Bars`, each stage is a bar as wide as it counts for, and drawn as `FunnelShape.Steps` each bar stands on the chart's edge. A `horizontal` funnel lays its stages side by side from where lines start, each as tall as it counts for. Drawn as bars, a funnel given a `loss` shows what each stage lost against the one before it.
+Grafiğe `stages` birbirini izledikleri sırayla verilir. En büyüğü grafik kadar geniştir ve her biri kendinden sonrakinin genişliğine doğru daralır, böylece aşamalar tek bir huni olur; sonuncusu genişliğini korur. Kendinden öncekinden büyük bir aşama daralmaz, genişler: huni kendisine verileni çizer. `FunnelShape.Bars` olarak çizilince her aşama değeri kadar geniş bir çubuktur, `FunnelShape.Steps` olarak çizilince her çubuk grafiğin kenarına oturur. `horizontal` bir huni aşamalarını satırların başladığı yandan yan yana dizer, her biri değeri kadar yüksektir. Çubuklarla çizilen ve bir `loss` verilen huni her aşamanın bir öncekine göre kaybettiğini gösterir.
+
+> **Around a stage.** `stageHead` and `stageFoot` put what the caller has of a stage at its two ends, outside the chart's plot: over and under its column where the stages stand side by side, as a step's reach over it and its number and name under it, and before and after its row where they go down. The plot gives them the room they ask for. They are the caller's: they are not in the chart's file where it is taken out of the app, and a screen reader reads them where they stand, before and after the stages.
+**Bir aşamanın çevresi.** `stageHead` ve `stageFoot` çağıranın bir aşamaya ait parçasını aşamanın iki ucuna, grafiğin çizim alanının dışına koyar: aşamalar yan yanayken sütununun üstüne ve altına, bir adımın erişimini üstüne, numarasını ve adını altına yazar gibi; alt alta dururken satırının önüne ve arkasına. Çizim alanı onlara istedikleri yeri verir. Bunlar çağıranındır: grafik uygulamanın dışına alındığında dosyasında yer almazlar, ekran okuyucu onları durdukları yerde, aşamalardan önce ve sonra okur.
 
 > A stage has its name and its value written in it, the value with its shares after it as `rate` says, in the one of black and white that reads better on its colour. A stage too small for them has them beside it, or under it in a horizontal funnel, the name over the value where its column is too narrow for one line; where they have room in none of these places its name is written by itself, and a stage with no room for that has nothing. The `tooltip` and a screen reader always have both.
 Bir aşamanın adı ve değeri içine yazılır, değerin ardında `rate`'in söylediği paylarıyla, renginin üstünde daha iyi okunan siyahla ya da beyazla. Yazısına küçük gelen aşamanın yazısı yanında, yatay bir hunide altında durur; kolonu tek satıra dar geliyorsa ad üstte, değer altta. Bu yerlerin hiçbirinde yeri yoksa adı tek başına yazılır, ona da yeri olmayan aşamaya hiçbir şey yazılmaz. `tooltip` ve ekran okuyucu ikisini de her zaman taşır.
@@ -66,6 +69,15 @@ bir aşamanın değerinin hangi paylarla yazıldığı: ilk aşamaya göre, kend
 > what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button.
 grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur.
 
+> how a funnel drawn as bars shows what each stage lost against the one before it, or null for nothing.
+Çubuklarla çizilen bir huninin her aşamanın bir öncekine göre kaybettiğini nasıl gösterdiği; hiç göstermemesi için null.
+
+> what stands at a stage's start, outside the plot: over its column where the stages stand side by side, its foot on the plot's edge, and before its row, in its middle, where they go down. Given the chart's label colour and the caption type, which it may set otherwise. Null for nothing there.
+Bir aşamanın başında, çizim alanının dışında duran: aşamalar yan yanayken sütununun üstünde, ayağı çizim alanının kenarında; alt alta dururken satırının önünde, ortasında. Grafiğin etiket rengini ve caption yazısını alır, isterse başkasını seçer. Orada bir şey olmaması için null.
+
+> what stands at a stage's end, outside the plot: under its column, or after its row. As `stageHead` otherwise.
+Bir aşamanın sonunda, çizim alanının dışında duran: sütununun altında ya da satırının arkasında. Gerisi `stageHead` gibidir.
+
 > the chart's automation key: the chart is `Funnel_<tagKey>`, its stages together `Funnel_<tagKey>.Plot`, a stage `Funnel_<tagKey>.Stage_<number>`, counted from one, and the tooltip `Funnel_<tagKey>.Tooltip`. A press on a stage is reported as a `Funnel` `select` event with the stage's key. Nothing of the values is reported.
 grafiğin otomasyon anahtarı: grafik `Funnel_<tagKey>`, aşamaları birlikte `Funnel_<tagKey>.Plot`, bir aşama birden sayılarak `Funnel_<tagKey>.Stage_<number>`, tooltip `Funnel_<tagKey>.Tooltip`'tir. Bir aşamaya basış, aşamanın anahtarıyla bir `Funnel` `select` olayı olarak bildirilir. Değerlerden hiçbir şey bildirilmez.
 
@@ -93,8 +105,11 @@ Bir `PantrixFunnelChart`'ın aşamalarının nasıl çizildiği.
 > As one funnel: each stage narrows or widens to the size of the stage after it.
 Tek bir huni olarak: her aşama kendinden sonraki aşamanın büyüklüğüne doğru daralır ya da genişler.
 
-> As bars, each as large as it counts for all along its row.
-Çubuklar olarak: her biri satırı boyunca değeri kadar büyük.
+> As bars, each as large as it counts for all along its row, in the middle of the chart across it.
+Çubuklar olarak: her biri satırı boyunca değeri kadar büyük, grafiğin enine ortasında.
+
+> As bars standing on one edge of the chart, each as large as it counts for: on its bottom where the stages stand side by side, and at the edge where lines start where they go down. A product's funnel is read so, each step as tall as its share of those who entered, what it lost since the step before over it (`FunnelLoss`).
+Grafiğin bir kenarına oturan çubuklar olarak, her biri değeri kadar büyük: aşamalar yan yanayken altına, alt alta dururken satırların başladığı kenara. Bir ürünün hunisi böyle okunur: her adım girenlerden aldığı pay kadar yüksek, bir önceki adımdan beri kaybettiği üstünde (`FunnelLoss`).
 
 > Which shares a stage's value is written with in a `PantrixFunnelChart`.
 Bir `PantrixFunnelChart`'ta bir aşamanın değerinin hangi paylarla yazıldığı.
@@ -107,3 +122,27 @@ Kendinden önceki aşamaya göre: ona ulaşanların ne kadarının bu aşamaya g
 
 > Of the first stage and of the stage before it.
 İlk aşamaya göre ve kendinden öncekine göre.
+
+> How a `PantrixFunnelChart` drawn as bars shows what a stage lost against the stage before it: a box as large as that stage, behind the stage's own bar, so that what the bar does not cover is those who did not go on. In a `FunnelShape.Steps` chart it stands over the bar, and in a `FunnelShape.Bars` one on both of its sides. A funnel drawn as one funnel narrows by itself and draws no box. The first stage has none before it, and a stage larger than the one before it lost nothing.
+Çubuklarla çizilen bir `PantrixFunnelChart`'ın bir aşamanın kendinden önceki aşamaya göre kaybettiğini nasıl gösterdiği: aşamanın kendi çubuğunun arkasında o önceki aşama kadar bir kutu; çubuğun örtmediği kısım devam etmeyenlerdir. `FunnelShape.Steps` bir grafikte çubuğun üstünde, `FunnelShape.Bars` bir grafikte iki yanında durur. Tek bir huni olarak çizilen huni kendiliğinden daralır ve kutu çizmez. İlk aşamanın öncesi yoktur; kendinden öncekinden büyük bir aşama hiçbir şey kaybetmemiştir.
+
+> What the box is filled with: the danger role's soft fill, its container, unless given.
+Kutunun dolgusu: verilmezse tehlike rolünün soluk dolgusu, container'ı.
+
+> The colour of the box's edge: the danger role's colour unless given. `Color.Transparent` draws no edge.
+Kutunun kenarının rengi: verilmezse tehlike rolünün rengi. `Color.Transparent` kenar çizmez.
+
+> How the edge is broken into dashes, or null for a solid edge. Neither length follows the density.
+Kenarın kesiklere nasıl bölündüğü; düz bir kenar için null. İki uzunluk da yoğunluğu izlemez.
+
+> Whether how many were lost is written in the box, where the part the bar leaves of it has room for it: at the top of what is left over a standing bar, and in the middle of it beside a bar. The tooltip and a screen reader do not say it: it is the difference of two values they say.
+Çubuğun kutudan boş bıraktığı yerde yer varsa kaç tanesinin kaybedildiğinin kutuya yazılıp yazılmadığı: oturan bir çubuğun üstünde kalan yerin tepesine, bir çubuğun yanında ortasına. Tooltip ve ekran okuyucu bunu söylemez: söyledikleri iki değerin farkıdır.
+
+> How the count is written, given how many were lost: short and signed, `−17.4K`, as a product's funnel writes a drop. Left out, as the stages' values are written, or in the theme's whole numbers where the stages write none.
+Kaybedilenlerin sayısının nasıl yazıldığı: kısa ve işaretli, `−17,4B`, bir ürünün hunisinin bir düşüşü yazdığı gibi. Verilmezse aşamaların değerleri nasıl yazılıyorsa öyle, aşamalar hiçbir şey yazmıyorsa temanın tam sayılarıyla.
+
+> The colour the count is written in: the chart's label colour unless given, as the danger role's colour for a drop that is to be seen.
+Sayının yazıldığı renk: verilmezse grafiğin etiket rengi; görülmesi gereken bir düşüş için tehlike rolünün rengi gibi.
+
+> The weight the count is written in: the chart's type's own unless given.
+Sayının yazıldığı kalınlık: verilmezse grafiğin yazısının kendi kalınlığı.

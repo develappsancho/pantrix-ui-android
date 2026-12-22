@@ -30,6 +30,7 @@ import com.pantrixui.android.components.overlay.select.SelectPaint
 import com.pantrixui.android.components.overlay.select.SelectStyle
 import com.pantrixui.android.components.overlay.select.orTheme
 import com.pantrixui.android.foundation.icons.PantrixIcons
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -535,7 +536,7 @@ class SelectColorsTest {
      */
     @Test
     fun the_tick_is_as_large_as_the_style_s_icons() = runComposeUiTest {
-        val large = SelectStyle(elevation = 0.dp, iconSize = LARGE_ICON.dp)
+        val large = SelectStyle(elevation = 0.dp, iconSize = IconSizeSpec.Fixed(LARGE_ICON.dp))
         setContent {
             ColorPage {
                 PantrixSelect(
@@ -676,9 +677,12 @@ private val FOLDERS = listOf(
 
 /**
  * The chosen folder alone: a list short enough to hang under its box on the colour page, where three rows are over
- * it, so that the whole box is seen while the list is open.
+ * it, so that the whole box is seen while the list is open. It has no icon: the box shows the chosen option's icon in
+ * the icon's colour, which would be read as a part of the chevron.
  */
-private val ONE_FOLDER = FOLDERS.filter { it.value == "pictures" }
+private val ONE_FOLDER = FOLDERS.filter { it.value == "pictures" }.map {
+    SelectOption(it.value, it.label, tagKey = it.tagKey)
+}
 
 /**
  * Whether a chevron drawn in these pixels points down: its two lines are closer in its lowest quarter, where they

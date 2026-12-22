@@ -26,3 +26,9 @@ Sayfanın içeriğindeki bir başlığın başlığıyla altındaki satır aras�
 
 > How wide the line under that heading's title runs at most, so that a sentence there is read in one sweep in a wide window: unspecified, as wide as the heading.
 O başlığın altındaki satırın en çok ne kadar geniş olduğu, oradaki bir cümle geniş bir pencerede bir bakışta okunsun diye: belirtilmezse başlık kadar geniş.
+
+> Where the actions after that heading stand against its lines: unspecified, in their middle; `Alignment.Bottom` sets them down by the line under the title, as a design that lines a page's button up with its last line draws them.
+O başlıktan sonraki eylemlerin satırlarına göre nerede durduğu: belirsizse ortalarında; `Alignment.Bottom` onları başlığın altındaki satırın hizasına indirir, bir sayfanın düğmesini son satırıyla hizalayan bir tasarımın çizdiği gibi.
+
+> How wide what a page of `PageWidth.Content` or `PageWidth.Centered` shows runs at most: unspecified, the theme's content width, `PantrixTheme.layout.maxContentWidth`. A page whose design draws one column of its own width, as a form's narrower than the theme's pages, gives it here; the page's margins stay around it where the room is narrower.
+`PageWidth.Content` ya da `PageWidth.Centered` bir sayfanın gösterdiğinin en çok ne kadar geniş olduğu: belirtilmezse temanın içerik genişliği, `PantrixTheme.layout.maxContentWidth`. Tasarımı kendi genişliğinde tek bir sütun çizen bir sayfa, temanın sayfalarından dar bir formunki gibi, onu burada verir; oda daha darsa sayfanın kenar payları onun çevresinde kalır.

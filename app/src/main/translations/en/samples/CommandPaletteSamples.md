@@ -21,6 +21,15 @@ A file editor's commands, with their groups. A button opens it; typing narrows t
 > "Biçim komutları"
 "Formatting commands"
 
+> "Sorunlarda ara"
+"Search the issues"
+
+> "Son açılan: ${ran ?: "yok"}"
+"Last opened: ${ran ?: "none"}"
+
+> "Bir sorunun numarası ya da bir sözü"
+"An issue's number or a word of it"
+
 > "Bir yere git"
 "Go somewhere"
 
@@ -32,6 +41,72 @@ A file editor's commands, with their groups. A button opens it; typing narrows t
 
 > "Dar paleti aç"
 "Open the narrow palette"
+
+> "Konsolda ara"
+"Search the console"
+
+> "Çökmeler"
+"Crashes"
+
+> "aranıyor"
+"searching"
+
+> "Huniler"
+"Funnels"
+
+> "1 eşleşme"
+"1 match"
+
+> "Eylemler"
+"Actions"
+
+> "İzleyiciler projeleri değiştiremez."
+"Viewers cannot change projects."
+
+> "↑ ↓ ile gez · ↵ ile aç · esc ile kapat"
+"↑ ↓ to move · ↵ to open · esc to close"
+
+> "“$typed” için bir şey yok"
+"Nothing for “$typed”"
+
+> "Başka bir söz dene ya da aramayı temizle."
+"Try another word, or clear the search."
+
+> "Aramayı temizle"
+"Clear search"
+
+> "Ödeme hunisi"
+"Checkout funnel"
+
+> "HUNİ"
+"FUNNEL"
+
+> "/v1/orders"
+"/v1/orders"
+
+> "İstekler"
+"Requests"
+
+> "POST"
+"POST"
+
+> "usr_8f2a91"
+"usr_8f2a91"
+
+> "Kullanıcılar"
+"Users"
+
+> "Ortam"
+"Environment"
+
+> "Ayarlar"
+"Settings"
+
+> "Production"
+"Production"
+
+> "Üye davet et"
+"Invite a member"
 
 > "Yeni dosya"
 "New file"
@@ -99,6 +174,21 @@ A file editor's commands, with their groups. A button opens it; typing narrows t
 > "Biçimi temizle"
 "Clear the formatting"
 
+> "Sorunlar"
+"Issues"
+
+> "Kodda açık bir API anahtarı"
+"An API key left in the code"
+
+> "Günlüğe yazılan bir token"
+"A token written to the log"
+
+> "Ana iş parçacığında dosya okuma"
+"A file read on the main thread"
+
+> "Kapatılmayan bir akış"
+"A stream that is never closed"
+
 > "Ana sayfa"
 "Home"
 
@@ -117,6 +207,12 @@ The commands' own shortcuts
 > Komutların kendi kısayolları: aynı liste hem paletin gösterdiği hem klavyenin çalıştırdığıdır. Bir klavye bağlıyken alana yazarken Ctrl+B "Kalın"ı, Ctrl+I "İtalik"i çalıştırır; harf alana yazılmaz. Odak bu kartın içindeyken duyulurlar: bütün pencere için kökte durmaları gerekir.
 The commands' own shortcuts: one list is what the palette shows and what the keyboard runs. With a keyboard plugged in, while typing in the field, Ctrl+B runs "Bold" and Ctrl+I "Italic"; the letter is not typed in the field. They are heard while the focus is inside this card: for the whole window they belong on its root.
 
+> Sunucunun bulduğu komutlar
+Commands a server finds
+
+> Paletin bulamadığını uygulama arar: yazılan `query`'dedir, uygulama onu okur ve sunucusuna sorar. Buradaki sunucu yarım saniyede yanıtlayan bir taklittir. Yanıt beklenirken alanın sonunda bir spinner durur ve boş liste arandığını söyler (`searching`). Sunucunun bulduğu sorunlar `alwaysListed`'dir: palet onları yazılana göre süzmez, grubunun başında, geldikleri sırayla listeler. "4211" ya da "anahtar" yaz; sayfalar her zamanki gibi süzülür.
+What the palette cannot find, the app searches for: what is typed is in `query`, which the app reads and asks its server about. The server here is a stand-in that answers in half a second. While the answer is awaited, a spinner stands at the field's end and the empty list says that it is being searched (`searching`). The issues the server finds are `alwaysListed`: the palette does not narrow them by what is typed, and lists them first in their group, in the order they came. Type "4211" or "key"; the pages are narrowed as always.
+
 > Kendi sözleri ve kendi renkleri
 Words of its own and colours of its own
 
@@ -128,6 +224,18 @@ In its own style
 
 > Kendi stiliyle: `CommandPaletteStyle` paletin genişliğini, köşesini ve satırlarını değiştirir. Burada palet en çok 420dp genişlikte, köşeleri orta yuvarlak ve satırları 40dp yüksekliğindedir; verilmeyen her alan temanın stilinden gelir.
 In its own style: `CommandPaletteStyle` changes the palette's width, its corners and its rows. Here the palette is at most 420dp wide, its corners are medium round and its rows 40dp high; every field not given comes from the theme's style.
+
+> Bir konsolun paleti
+A console's palette
+
+> Bir konsolun paleti. Satırların ucunda kendi parçaları durur (`trailing`): bir hunin etiketi, bir ayarın değeri; bir isteğin yöntemi etiketin önündedir (`leading`) ve bir kimlik kodun yazısıyla yazılır (`monospace`).
+A console's palette. Rows have parts of their own at their end (`trailing`): a funnel's tag, a setting's value; a request's method stands before its label (`leading`), and an id is set in the code's type (`monospace`).
+
+> Gruplar `CommandGroup` ile kendi sözlerini alır: "Çökmeler" hâlâ aranıyorsa başlığının altında yer tutucular durur (`loading`), başlığının sonunda kaç eşleşme olduğu yazar (`count`), "Eylemler"in altında bir ikonla bir not durur (`note`, `noteLeading`); başka bir şey listelenirken komutu olmasa da. Listenin altında tuşların ne yaptığı yazar (`footer`). Hiçbir şey eşleşmezse uygulamanın kendi boş yeri, aramayı temizleyen bir düğmeyle görünür (`empty`): "zzz" yaz.
+Groups take words of their own with `CommandGroup`: while "Crashes" is still searched, placeholders stand under its heading (`loading`), its heading's end says how many match (`count`), and a note with an icon stands under "Actions" (`note`, `noteLeading`), even with no commands while something else is listed. Under the list, what the keys do is written (`footer`). Where nothing matches, the app's own empty place shows, with a button that clears the search (`empty`): type "zzz".
+
+> Dar pencerede palet bütün ekranı kaplar, alanın yanında temanın "Vazgeç" düğmesi durur (`CommandPalettePresentation.Adaptive`).
+In a narrow window the palette fills the screen, with the theme's "Cancel" button beside its field (`CommandPalettePresentation.Adaptive`).
 
 > Uygulamanın bütün komutları tek bir yerde, adlarıyla bulunur ve çalıştırılır: bir düğmenin ya da bir klavyenin Ctrl+K'sının açtığı panel. Bu demo'da da bir klavye bağlıyken her sayfada Ctrl+K bütün sayfaları listeleyen bir palet açar.
 Every command of the app in one place, found by its name and run: the panel a button, or a keyboard's Ctrl+K, opens. In this demo too, with a keyboard plugged in, Ctrl+K opens, on every page, a palette that lists all the pages.
@@ -146,6 +254,18 @@ Every command of the app in one place, found by its name and run: the panel a bu
 
 > **Klavye.** Alan odağı tutar; aşağı ve yukarı ok çalıştırılabilen komutlar arasında gider ve uçlarda durur, Page Down ve Page Up bir sayfa atlar, fare üstünden geçtiği satırı vurgular. Enter, klavyenin eylemi ve satıra basmak komutu çalıştırır. Her açılışta alan boştur ve vurgu ilk çalıştırılabilen komuttadır.
 **Keyboard.** The field keeps the focus; the down and up arrows go between the commands that can be run and stop at the ends, Page Down and Page Up skip a page, and the mouse highlights the row it passes over. Enter, the keyboard's action and a press on the row run the command. Each time it opens the field is empty and the highlight is on the first command that can be run.
+
+> **Satırın uçları.** `leading` ikonun yerine kendi işaretini, `trailing` etiketin ardına bir etiket ya da kısa bir değer koyar; `monospace` etiketi kodun yazısıyla yazar.
+**A row's ends.** `leading` puts a mark of its own in the icon's place, `trailing` a tag or a short value after the label; `monospace` sets the label in the code's type.
+
+> **Grupların sözleri.** `groups` (`CommandGroup`) bir grubun başlığının sonuna bir sayı (`count`), altına yer tutucular (`loading`) ve komutlarının altına bir not (`note`) koyar. Yüklenen ama komutu olmayan grup da görünür.
+**The groups' words.** `groups` (`CommandGroup`) puts a count at a group's heading's end (`count`), placeholders under it (`loading`) and a note under its commands (`note`). A group that is loading and has no commands yet shows too.
+
+> **Alt satır ve boş yer.** `footer` listenin altına, `empty` hiçbir şey eşleşmediğinde listenin yerine uygulamanın kendi parçalarını koyar.
+**Footer and empty place.** `footer` puts the app's own parts under the list, and `empty` in the list's place where nothing matches.
+
+> **Telefonda.** `presentation = CommandPalettePresentation.FullScreen` paleti bütün pencereye yayar ve alanın yanına temanın "Vazgeç" düğmesini koyar; `Adaptive` bunu dar pencerede yapar.
+**On a phone.** `presentation = CommandPalettePresentation.FullScreen` spreads the palette over the whole window and puts the theme's "Cancel" button beside its field; `Adaptive` does so in a narrow window.
 
 > **Devre dışı.** `enabled = false` olan komut listededir, soluk yazılır; oklar onu atlar ve çalışmaz.
 **Disabled.** A command with `enabled = false` is listed, written faintly; the arrows pass it by and it is not run.

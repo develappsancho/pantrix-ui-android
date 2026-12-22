@@ -13,6 +13,9 @@ import com.pantrixui.android.components.data.codeblock.CodeBlockColors
 import com.pantrixui.android.components.data.codeblock.CodeBlockPaint
 import com.pantrixui.android.components.data.codeblock.orTheme
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -56,7 +59,7 @@ public class CodeEditorStyle(
     public val borderWidth: Dp = Dp.Unspecified,
     public val focusedBorderWidth: Dp = Dp.Unspecified,
     public val barWidth: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified
 ) : PantrixStyle<CodeEditorStyle> {
     override fun merge(other: CodeEditorStyle?): CodeEditorStyle = if (other == null) {
         this
@@ -126,7 +129,7 @@ public class CodeEditorStyle(
             borderWidth = 1.dp,
             focusedBorderWidth = 2.dp,
             barWidth = 3.dp,
-            iconSize = 16.dp
+            iconSize = IconSizeRole.Medium
         )
 
         override fun brandOverride(overrides: ComponentTokenOverrides): CodeEditorStyle? {
@@ -140,7 +143,7 @@ public class CodeEditorStyle(
                     borderWidth = overrides.dimension("codeEditor.borderWidth"),
                     focusedBorderWidth = overrides.dimension("codeEditor.focusedBorderWidth"),
                     barWidth = overrides.dimension("codeEditor.barWidth"),
-                    iconSize = overrides.dimension("codeEditor.iconSize")
+                    iconSize = overrides.iconSize("codeEditor.iconSize")
                 )
             } else {
                 null

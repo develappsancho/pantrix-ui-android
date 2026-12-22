@@ -38,6 +38,7 @@ import com.pantrixui.android.components.container.supportingpane.SupportingPaneP
 import com.pantrixui.android.components.container.supportingpane.SupportingPanePresentation
 import com.pantrixui.android.components.container.supportingpane.SupportingPaneScaffoldStyle
 import com.pantrixui.android.components.container.supportingpane.SupportingPaneScope
+import com.pantrixui.android.components.container.supportingpane.SupportingPaneSide
 import com.pantrixui.android.components.container.supportingpane.rememberSupportingPaneState
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.container.topbar.PantrixBackButton
@@ -54,6 +55,7 @@ import com.pantrixui.android.components.inputs.textfield.PantrixTextField
 import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage
 import com.pantrixui.android.demo.navigation.DemoComponent
+import com.pantrixui.android.foundation.adaptive.WindowWidthClass
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import kotlin.math.roundToInt
@@ -62,9 +64,10 @@ import kotlin.math.roundToInt
  * Ekranın asıl içeriği ve onu destekleyen bir panel: belge ve yorumları, grafik ve filtreleri, harita ve sonuçları.
  * Yer varsa yan yana durur; yoksa destek paneli ana içeriğin üstünde bir sheet'te ya da onun yerinde açılır.
  *
- * `PantrixSupportingPaneScaffold` kendi yerine bakar, pencereye değil. `Expanded`'dan itibaren, ana içerik stilin
- * `minMainWidth`'inin altına inmeyecekse destek paneli sonda, 360dp genişliğinde durur; ana içerik kalanı alır. Daha
- * dar bir yerde destek paneli kapalıdır, `show()` onu açar.
+ * `PantrixSupportingPaneScaffold` kendi yerine bakar, pencereye değil. Stilin `besideFrom`'u, söylenmedikçe
+ * `Expanded`'dan itibaren, ana içerik stilin `minMainWidth`'inin altına inmeyecekse destek paneli stilin `side`'ında,
+ * söylenmedikçe sonda, 360dp genişliğinde durur; ana içerik kalanı alır. Daha dar bir yerde destek paneli kapalıdır,
+ * `show()` onu açar.
  *
  * Ne gösterildiğini `SupportingPaneState` tutar: `rememberSupportingPaneState()` ile hatırlanır, döndürmede ve işlem
  * yeniden başlatılınca da kaybolmaz. `show()` ve `hide()` paneli o anki yerine göre açar ve kapatır.
@@ -90,7 +93,9 @@ import kotlin.math.roundToInt
  * - **Her panel bir pencere.** Panelin içindeki her şey panelin genişliğini pencere olarak okur.
  * - **Durum korunur.** Destek paneli gizliyken ve bir yerden ötekine geçerken kompozisyonda kalır: yazılan yorum,
  *   seçilen filtre kaybolmaz.
- * - **Okuma yönü.** Sağdan sola bir dilde destek paneli soldadır.
+ * - **Başta.** `side = SupportingPaneSide.Start` destek panelini ana içeriğin başına koyar: bir sohbetin konuşmaları
+ *   gibi. Yan sheet'i ve yerine kayması da o yandan gelir.
+ * - **Okuma yönü.** Sağdan sola bir dilde sondaki destek paneli soldadır, baştaki sağdadır.
  */
 @DemoPage(
     DemoComponent.AdaptiveSupportingPane,
@@ -101,7 +106,8 @@ import kotlin.math.roundToInt
         "SupportingPaneScope",
         "SupportingPanePlace",
         "SupportingPanePresentation",
-        "SupportingPaneScaffoldStyle"
+        "SupportingPaneScaffoldStyle",
+        "SupportingPaneSide"
     ]
 )
 internal object AdaptiveSupportingPaneDemo
@@ -299,6 +305,53 @@ internal fun AdaptiveSupportingPaneFold() {
         mainTitle = "Video",
         supportingTitle = "Denetimler",
         tagKey = "player"
+    )
+}
+
+/**
+ * Başta duran bir destek paneli: bir sohbetin konuşmaları gibi, ana içeriğin gösterdiklerinin listesi onun başında,
+ * solda durur (`side = SupportingPaneSide.Start`). `besideFrom = WindowWidthClass.Medium` onu bir tabletin Medium
+ * penceresinde de yanda tutar; "Dar"da konuşmalar bir sheet'te açılır, geniş bir yerde baştan, yandan gelen sheet'te.
+ */
+@DemoExample(DemoComponent.AdaptiveSupportingPane, "Başta duran konuşmalar", windowed = true)
+@Composable
+internal fun AdaptiveSupportingPaneAtStart() {
+    val conversations = rememberSupportingPaneState()
+    PantrixSupportingPaneScaffold(
+        state = conversations,
+        main = {
+            PaneSurface {
+                Column(
+                    modifier = Modifier.padding(PantrixTheme.spacing.md),
+                    verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)
+                ) {
+                    StateLines(this@PantrixSupportingPaneScaffold)
+                    if (supportingPlace != SupportingPanePlace.Beside) {
+                        PantrixButton(text = "Konuşmalar", onClick = { conversations.show() }, tagKey = "chats_show")
+                    }
+                }
+            }
+        },
+        supporting = {
+            PaneSurface {
+                Column(
+                    modifier = Modifier.padding(PantrixTheme.spacing.md),
+                    verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)
+                ) {
+                    listOf("Bu haftanın çökmesi", "Ödeme istekleri", "2.3.0 sürümü").forEach { title ->
+                        PantrixText(text = title, style = PantrixTheme.typography.callout)
+                    }
+                }
+            }
+        },
+        modifier = Modifier.fillMaxWidth().height(SUPPORTING_EXAMPLE_HEIGHT),
+        supportingTitle = "Konuşmalar",
+        style = SupportingPaneScaffoldStyle(
+            supportingWidth = 240.dp,
+            side = SupportingPaneSide.Start,
+            besideFrom = WindowWidthClass.Medium
+        ),
+        tagKey = "chats"
     )
 }
 

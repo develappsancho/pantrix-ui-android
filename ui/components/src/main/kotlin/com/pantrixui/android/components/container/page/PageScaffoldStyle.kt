@@ -1,6 +1,7 @@
 package com.pantrixui.android.components.container.page
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
@@ -27,6 +28,13 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  *   unspecified, none.
  * @property subtitleMaxWidth How wide the line under that heading's title runs at most, so that a sentence there is
  *   read in one sweep in a wide window: unspecified, as wide as the heading.
+ * @property headingActionsAlignment Where the actions after that heading stand against its lines: unspecified, in
+ *   their middle; `Alignment.Bottom` sets them down by the line under the title, as a design that lines a page's
+ *   button up with its last line draws them.
+ * @property maxContentWidth How wide what a page of `PageWidth.Content` or `PageWidth.Centered` shows runs at most:
+ *   unspecified, the theme's content width, `PantrixTheme.layout.maxContentWidth`. A page whose design draws one
+ *   column of its own width, as a form's narrower than the theme's pages, gives it here; the page's margins stay
+ *   around it where the room is narrower.
  */
 @Immutable
 public class PageScaffoldStyle(
@@ -36,7 +44,9 @@ public class PageScaffoldStyle(
     public val actionGap: Dp = Dp.Unspecified,
     public val topBar: TopBarStyle? = null,
     public val headingGap: Dp = Dp.Unspecified,
-    public val subtitleMaxWidth: Dp = Dp.Unspecified
+    public val subtitleMaxWidth: Dp = Dp.Unspecified,
+    public val headingActionsAlignment: Alignment.Vertical? = null,
+    public val maxContentWidth: Dp = Dp.Unspecified
 ) : PantrixStyle<PageScaffoldStyle> {
     override fun merge(other: PageScaffoldStyle?): PageScaffoldStyle {
         return if (other == null) {
@@ -49,14 +59,16 @@ public class PageScaffoldStyle(
                 actionGap = other.actionGap.takeOrElse { actionGap },
                 topBar = topBar?.merge(other.topBar) ?: other.topBar,
                 headingGap = other.headingGap.takeOrElse { headingGap },
-                subtitleMaxWidth = other.subtitleMaxWidth.takeOrElse { subtitleMaxWidth }
+                subtitleMaxWidth = other.subtitleMaxWidth.takeOrElse { subtitleMaxWidth },
+                headingActionsAlignment = other.headingActionsAlignment ?: headingActionsAlignment,
+                maxContentWidth = other.maxContentWidth.takeOrElse { maxContentWidth }
             )
         }
     }
 
     /**
-     * The rooms are air, and follow the density. The bar's style is scaled where the bar takes it, and the line's width
-     * is a width that is read, which a density does not change.
+     * The rooms are air, and follow the density. The bar's style is scaled where the bar takes it, the line's width
+     * and the content's are widths that are read, which a density does not change, and an alignment has no size.
      */
     override fun scaled(scale: Float): PageScaffoldStyle = if (scale == 1f) {
         this
@@ -68,7 +80,9 @@ public class PageScaffoldStyle(
             actionGap = actionGap.scaledForDensity(scale),
             topBar = topBar,
             headingGap = headingGap.scaledForDensity(scale),
-            subtitleMaxWidth = subtitleMaxWidth
+            subtitleMaxWidth = subtitleMaxWidth,
+            headingActionsAlignment = headingActionsAlignment,
+            maxContentWidth = maxContentWidth
         )
     }
 
@@ -77,7 +91,8 @@ public class PageScaffoldStyle(
         return other is PageScaffoldStyle &&
             horizontalPadding == other.horizontalPadding && verticalPadding == other.verticalPadding &&
             sectionGap == other.sectionGap && actionGap == other.actionGap && topBar == other.topBar &&
-            headingGap == other.headingGap && subtitleMaxWidth == other.subtitleMaxWidth
+            headingGap == other.headingGap && subtitleMaxWidth == other.subtitleMaxWidth &&
+            headingActionsAlignment == other.headingActionsAlignment && maxContentWidth == other.maxContentWidth
     }
 
     override fun hashCode(): Int = arrayOf(
@@ -87,12 +102,15 @@ public class PageScaffoldStyle(
         actionGap,
         topBar,
         headingGap,
-        subtitleMaxWidth
+        subtitleMaxWidth,
+        headingActionsAlignment,
+        maxContentWidth
     ).contentHashCode()
 
     override fun toString(): String = "PageScaffoldStyle(horizontalPadding=$horizontalPadding, " +
         "verticalPadding=$verticalPadding, sectionGap=$sectionGap, actionGap=$actionGap, topBar=$topBar, " +
-        "headingGap=$headingGap, subtitleMaxWidth=$subtitleMaxWidth)"
+        "headingGap=$headingGap, subtitleMaxWidth=$subtitleMaxWidth, " +
+        "headingActionsAlignment=$headingActionsAlignment, maxContentWidth=$maxContentWidth)"
 
     /** The page scaffold's style key: `PantrixTheme.style(PageScaffoldStyle)`. */
     public companion object : PantrixStyleKey<PageScaffoldStyle>("pageScaffold") {

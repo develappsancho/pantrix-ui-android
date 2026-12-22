@@ -44,6 +44,18 @@ class ElasticDatePickerStyleTest {
         val none = ElasticDatePickerStyle()
         assertEquals(List(4) { Dp.Unspecified }, none.dimensions())
         assertEquals(ShapeSpec.Unspecified, none.shape)
+        assertNull(none.fillsWidth)
+    }
+
+    /** The preset's field is not as wide as what it shows: that is a design's own choice, left alone by the density. */
+    @Test
+    fun the_field_fills_its_width_unless_a_style_says_it_does_not() {
+        assertNull(ElasticDatePickerStyle.preset.fillsWidth)
+        val hugging = ElasticDatePickerStyle(fillsWidth = false)
+        val styles = pantrixStyles(ElasticDatePickerStyle.override(hugging))
+        val resolved = ElasticDatePickerStyle.resolve(styles = styles)
+        assertEquals(ANDROID.with(fillsWidth = false), resolved)
+        assertEquals(hugging, hugging.scaled(1.5f))
     }
 
     @Test
@@ -67,7 +79,7 @@ class ElasticDatePickerStyleTest {
         assertNotEquals<Any>(ANDROID, 48.dp)
         assertEquals(
             "ElasticDatePickerStyle(height=${48.dp}, shape=${ShapeRole.Medium}, padding=${8.dp}, gap=${8.dp}, " +
-                "maxWidth=${560.dp})",
+                "maxWidth=${560.dp}, fillsWidth=null)",
             ANDROID.toString()
         )
     }
@@ -109,7 +121,8 @@ private val CHANGES: List<Pair<String, (ElasticDatePickerStyle) -> ElasticDatePi
     "shape" to { it.with(shape = ShapeRole.Small) },
     "padding" to { it.with(padding = 20.dp) },
     "gap" to { it.with(gap = 9.dp) },
-    "maxWidth" to { it.with(maxWidth = Dp.Infinity) }
+    "maxWidth" to { it.with(maxWidth = Dp.Infinity) },
+    "fillsWidth" to { it.with(fillsWidth = false) }
 )
 
 private fun ElasticDatePickerStyle.dimensions(): List<Dp> = listOf(height, padding, gap, maxWidth)
@@ -119,5 +132,6 @@ private fun ElasticDatePickerStyle.with(
     shape: ShapeSpec = this.shape,
     padding: Dp = this.padding,
     gap: Dp = this.gap,
-    maxWidth: Dp = this.maxWidth
-): ElasticDatePickerStyle = ElasticDatePickerStyle(height, shape, padding, gap, maxWidth)
+    maxWidth: Dp = this.maxWidth,
+    fillsWidth: Boolean? = this.fillsWidth
+): ElasticDatePickerStyle = ElasticDatePickerStyle(height, shape, padding, gap, maxWidth, fillsWidth)

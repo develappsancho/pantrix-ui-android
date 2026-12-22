@@ -16,6 +16,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.Dark
 import com.pantrixui.android.foundation.token.color.Light
 import com.pantrixui.android.foundation.token.color.PantrixColors
+import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixGround
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -101,6 +103,33 @@ class LowContrastTest {
         assertTrue(finding.values["ground"] in setOf("background", "surface"), finding.toString())
     }
 
+    /**
+     * On a fill that tells its ground, a translucent tile is read over that ground, even where the fill gives a content
+     * colour of its own: white at a sixth on a deep blue holds white words, and on a pale one it does not.
+     */
+    @Test
+    fun a_translucent_fill_is_read_over_the_ground_its_fill_tells() = runComposeUiTest {
+        val findings = PantrixFindings()
+        val tile = ContrastPair("icon on its tile", Color.White, Color.White.copy(alpha = 1f / 6), ContrastNeed.Text)
+        setContent {
+            PantrixTheme(diagnostics = findings) {
+                Column {
+                    ProvidePantrixContentColor(Color.White) {
+                        ProvidePantrixGround(DEEP_BLUE) { Drawn(GO, tile) }
+                        ProvidePantrixGround(PALE_BLUE) { Drawn(BACK, tile) }
+                        // A fill that tells nothing measures nothing, as before.
+                        Drawn(PAY, tile)
+                    }
+                }
+            }
+        }
+        mainClock.advanceTimeBy(A_SECOND)
+        val finding = findings.all.single()
+        assertEquals(BACK, finding.testTag)
+        assertEquals("told ground", finding.values["ground"])
+        assertTrue("on the ground its fill tells" in finding.message, finding.message)
+    }
+
     @Test
     fun colours_that_read_are_no_finding_and_nothing_is_measured_while_the_diagnostics_are_off() = runComposeUiTest {
         val findings = PantrixFindings()
@@ -153,3 +182,7 @@ class LowContrastTest {
         )
     }
 }
+
+/** A ground white words read on through a tile of white at a sixth, and one they do not. */
+private val DEEP_BLUE = Color(0xFF1A3FB0)
+private val PALE_BLUE = Color(0xFF9EB8FF)

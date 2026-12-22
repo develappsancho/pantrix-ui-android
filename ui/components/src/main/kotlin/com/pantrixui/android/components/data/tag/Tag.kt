@@ -29,6 +29,7 @@ import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.common.edge
 import com.pantrixui.android.components.common.pressReach
+import com.pantrixui.android.components.common.pulsing
 import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.components.elements.icon.PantrixIcon
@@ -47,6 +48,8 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -103,10 +106,14 @@ public enum class TagVariant {
  * The words carry the meaning, not the colour: "Overdue" in the danger tone says the same to someone who cannot see
  * that it is red. A tag whose words are a colour's name has nothing to say.
  *
- * The words are one line, set in [textStyle], the theme's footnote type unless given, and are cut where the room
- * ends. A larger type makes the tag taller. An [icon] or a [dot] stands before them, at the start of the line, which
- * is the right in a right-to-left layout. A screen reader hears the tag as one thing, its words, or
- * [contentDescription] in their place.
+ * A tag comes in four [size]s: [TagSize.Medium] in a row or a cell, [TagSize.ExtraSmall] and [TagSize.Small] beside a
+ * name, a count or a role, and [TagSize.Large] alone over a pane. Each size has its height, its room, its icon and its
+ * dot, and the type its words are set in, in [TagStyle].
+ *
+ * The words are one line, set in their size's type, the theme's footnote at [TagSize.Medium], with [textStyle] over it,
+ * and are cut where the room ends. A larger type makes the tag taller. An [icon] or a [dot] stands before them, at the
+ * start of the line, which is the right in a right-to-left layout, and so does a [leading] mark of the app's own. A
+ * screen reader hears the tag as one thing, its words, or [contentDescription] in their place.
  *
  * ```
  * PantrixTag(text = stringResource(R.string.overdue), tone = TagTone.Danger, dot = true, tagKey = "state")
@@ -123,10 +130,19 @@ public enum class TagVariant {
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets
  *   change.
  * @param colors this tag's own colours, in place of its tone's: the ones it sets, with the tone's for the rest.
- * @param textStyle the type the words are set in: the theme's `footnote` unless given. Their colour is the tag's.
+ * @param textStyle the type the words are set in, over their size's: the fields it sets take the place of the size's
+ *   [TagSizeStyle.textRole] and [TagSizeStyle.textWeight], as a type of the app's own in capitals does. Their colour
+ *   is the tag's.
  * @param trailingIcon drawn after the words, in their colour: the chevron of a tag that opens a menu. It says nothing
  *   to a screen reader.
  * @param onClick called when the tag is pressed, which makes it a button; null for a tag that is only read.
+ * @param size how large the tag is: its height, its room, its icon and dot, and its words' type.
+ * @param leading what stands before the words in place of [icon] and [dot]: a mark of the app's own, as a workspace's
+ *   initials or logo on a small tile. It is given the words' colour as its content colour, and is laid out as it is,
+ *   at its own size: the tag grows to hold it. It says nothing to a screen reader unless it says something of its own.
+ * @param pulse whether a ring grows out of the [dot] and fades, again and again: the mark of something live, as a
+ *   stream that is being received. The ring takes no room. It is not drawn where the system asks for less motion, nor
+ *   without a dot.
  * @param tagKey the tag's automation key: it is `Tag_<tagKey>`, and is tagged only when given one.
  */
 @PantrixComponent(
@@ -162,14 +178,18 @@ public fun PantrixTag(
     contentDescription: String? = null,
     style: TagStyle? = null,
     colors: TagColors? = null,
-    textStyle: TextStyle = PantrixTheme.typography.footnote,
+    textStyle: TextStyle = TextStyle.Default,
     trailingIcon: ImageVector? = null,
     onClick: (() -> Unit)? = null,
+    size: TagSize = TagSize.Medium,
+    leading: (@Composable () -> Unit)? = null,
+    pulse: Boolean = false,
     tagKey: String? = null
 ) {
-    val resolved = PantrixTheme.style(TagStyle, style)
+    val look = PantrixTheme.style(TagStyle, style)
+    val resolved = look.forSize(size)
     val paint = colors.orToneOf(tone, variant)
-    val shape = resolved.shape.toShape()
+    val shape = look.shape.toShape()
     // Not tagged without a key, as a badge is not: a tag in a row is found through the row.
     val tag = if (tagKey != null) rememberPantrixTestTag(component = "Tag", tagKey = tagKey) else null
     Row(
@@ -187,31 +207,40 @@ public fun PantrixTag(
             }
             .defaultMinSize(minHeight = resolved.height)
             .background(paint.container, shape)
-            .thenIf(paint.border.isSpecified) { edge(resolved.borderWidth, paint.border, shape) }
+            .thenIf(paint.border.isSpecified) { edge(look.borderWidth, paint.border, shape, look.borderDash) }
             .padding(horizontal = resolved.horizontalPadding),
         horizontalArrangement = Arrangement.spacedBy(resolved.iconPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         when {
+            leading != null -> ProvidePantrixContentColor(paint.content, leading)
+
             icon != null -> PantrixIcon(
                 imageVector = icon,
                 contentDescription = null,
-                size = resolved.iconSize,
+                size = resolved.iconSize.toDp(),
                 tint = paint.content
             )
 
             // Drawn, not filled with a shape: a shape is told to a screen reader, and a dot would be a node of its own.
-            dot -> Box(Modifier.size(resolved.dotSize).drawBehind { drawCircle(paint.dot) })
+            dot -> Box(
+                Modifier.size(resolved.dotSize).pulsing(paint.dot, pulse).drawBehind { drawCircle(paint.dot) }
+            )
         }
         PantrixText(
             text = text,
-            style = textStyle,
+            style = resolved.type().merge(textStyle),
             color = paint.content,
             maxLines = 1,
             role = if (contentDescription != null) TextRole.Decorative else TextRole.Label
         )
         trailingIcon?.let { icon ->
-            PantrixIcon(imageVector = icon, contentDescription = null, size = resolved.iconSize, tint = paint.content)
+            PantrixIcon(
+                imageVector = icon,
+                contentDescription = null,
+                size = resolved.iconSize.toDp(),
+                tint = paint.content
+            )
         }
     }
 }

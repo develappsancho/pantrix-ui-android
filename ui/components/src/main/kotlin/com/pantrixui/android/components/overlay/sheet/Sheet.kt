@@ -49,10 +49,10 @@ import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
-import com.pantrixui.android.components.elements.button.ButtonStyle
 import com.pantrixui.android.components.elements.button.ButtonVariant
-import com.pantrixui.android.components.elements.button.forSize
+import com.pantrixui.android.components.elements.iconbutton.IconButtonStyle
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
+import com.pantrixui.android.components.elements.iconbutton.forSize
 import com.pantrixui.android.components.elements.iconbutton.laidOutAsItsIcon
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
@@ -74,7 +74,12 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
+import com.pantrixui.android.foundation.token.shadow.ShadowSpec
+import com.pantrixui.android.foundation.token.shadow.toShadow
 import com.pantrixui.android.foundation.token.style.toShape
+import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -273,6 +278,7 @@ internal fun PantrixSheet(
     tagKey: String? = null,
     paneTitle: String?,
     component: String = COMPONENT,
+    titleTrailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val resolved = PantrixTheme.style(SheetStyle, style)
@@ -318,14 +324,13 @@ internal fun PantrixSheet(
         dismissOnScrimClick = dismissible,
         dismissOnBack = dismissible,
         paneTitle = paneTitle?.takeIf { it.isNotBlank() },
-        modifier = modifier
-            .pantrixTestTag(tag)
-            .checkedAsASheet(paint, title, paneTitle),
+        modifier = modifier.pantrixTestTag(tag).checkedAsASheet(paint, title, paneTitle),
         frameModifier = Modifier.sheetPlacement(drag, shown, margin),
         pointer = pointer
     ) {
         SheetSurface(
             title = title,
+            titleTrailing = titleTrailing,
             style = resolved,
             colors = paint,
             traits = traits,
@@ -497,6 +502,7 @@ internal fun SheetSurface(
     onClose: (() -> Unit)?,
     onScreenReaderDismiss: (() -> Unit)?,
     closeTag: String?,
+    titleTrailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -530,7 +536,8 @@ internal fun SheetSurface(
             .onFocusChanged { if (it.hasFocus && drag.stop == SheetStop.Half) scope.launch { drag.expand() } },
         color = colors.container,
         shape = style.shape.toShape().forSheetAlong(traits.edge, cornerScale),
-        elevation = style.elevation
+        elevation = if (style.shadow == ShadowSpec.Unspecified) style.elevation else 0.dp,
+        shadow = style.shadow.toShadow()
     ) {
         Column(
             modifier = Modifier
@@ -539,6 +546,7 @@ internal fun SheetSurface(
         ) {
             SheetHeader(
                 title = title,
+                titleTrailing = titleTrailing,
                 style = style,
                 colors = colors,
                 handle = bottom && traits.draggable,
@@ -552,9 +560,7 @@ internal fun SheetSurface(
                         rightToLeft = rightToLeft,
                         enabled = bottom && traits.draggable && !traits.overscrollMovesSheet
                     )
-                    .thenIf(condition = traits.underStatusBar) {
-                        statusBarClearance { statusBarOverlap(drag.offset, topInset) }
-                    }
+                    .thenIf(traits.underStatusBar) { statusBarClearance { statusBarOverlap(drag.offset, topInset) } }
             )
             SheetBody(scroll = traits.scrollContent, fill = traits.fillsTheHeight, content = content)
         }
@@ -596,10 +602,11 @@ internal fun SheetHeader(
     handle: Boolean,
     onClose: (() -> Unit)?,
     closeTag: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    titleTrailing: (@Composable () -> Unit)? = null
 ) {
     val spacing = PantrixTheme.spacing
-    val closeIconSize = PantrixTheme.style(ButtonStyle).forSize(CloseButtonSize).iconSize
+    val closeIconSize = PantrixTheme.style(IconButtonStyle).forSize(CloseButtonSize).iconSize
     val named = title?.takeIf { it.isNotBlank() }
     Column(modifier.fillMaxWidth()) {
         if (handle) DragHandle(style = style, color = colors.handle)
@@ -618,6 +625,14 @@ internal fun SheetHeader(
                     color = colors.title,
                     role = TextRole.Heading(level = TITLE_HEADING_LEVEL)
                 )
+                // What the title's line holds at its end, in the title's type and colour, and read after it.
+                titleTrailing?.let { end ->
+                    Box(Modifier.padding(end = if (onClose != null) spacing.sm else spacing.lg)) {
+                        ProvidePantrixContentColor(colors.title) {
+                            ProvidePantrixTextStyle(PantrixTheme.typography.title, end)
+                        }
+                    }
+                }
             } else {
                 Spacer(Modifier.weight(1f))
             }
@@ -626,7 +641,7 @@ internal fun SheetHeader(
                     imageVector = PantrixIcons.Close,
                     contentDescription = PantrixTheme.strings.close,
                     onClick = onClose,
-                    modifier = Modifier.padding(end = spacing.lg).laidOutAsItsIcon(closeIconSize),
+                    modifier = Modifier.padding(end = spacing.lg).laidOutAsItsIcon(closeIconSize.toDp()),
                     variant = ButtonVariant.Text,
                     size = CloseButtonSize,
                     enabled = true,
@@ -637,7 +652,7 @@ internal fun SheetHeader(
                     touchTarget = PantrixTheme.platform.minTouchTarget,
                     interactionSource = null,
                     insetRing = false,
-                    style = PantrixTheme.style(ButtonStyle)
+                    style = PantrixTheme.style(IconButtonStyle)
                 )
             }
         }

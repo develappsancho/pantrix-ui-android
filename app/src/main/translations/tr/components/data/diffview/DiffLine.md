@@ -3,6 +3,9 @@
 > One line of a comparison of two texts, as a `PantrixDiffView` shows it: on one row, the line of the text before and the line of the text after that stands for it, or only one of them.
 İki metnin karşılaştırmasının bir satırı, bir `PantrixDiffView`'in gösterdiği gibi: bir sırada önceki metnin satırı ve sonraki metinde onun yerini tutan satır, ya da yalnızca biri.
 
+> Each side can carry what is said about it, as a line of a code block does: a finding a review reports on a line a change put in, the line a reader was sent to. An app marks the lines `diffLines` gives it with `copy`.
+Her taraf, bir kod bloğunun satırı gibi, kendisi hakkında söyleneni taşıyabilir: bir incelemenin, bir değişikliğin eklediği satırda bildirdiği bulgu, okuyanın yönlendirildiği satır. Uygulama `diffLines`'ın verdiği satırları `copy` ile işaretler.
+
 > What the line is: in both texts, taken out, put in, or written otherwise.
 Satırın ne olduğu: iki metinde de var, çıkarılmış, eklenmiş ya da başka yazılmış.
 
@@ -23,6 +26,18 @@ Satırın sonraki metindeki numarası: `after`'ın null olduğu yerde null.
 
 > The stretches of `after` that the text before does not have.
 `after`'ın önceki metinde olmayan parçaları.
+
+> What is said about `before`: drawn as a code block draws a line's mark, a bar down the side's start and the mark's message and its actions under the line, and on an unchanged line its band behind it too. A line that was taken out or put in keeps its side's fill. A marked line is never folded away. Nothing by default.
+`before` hakkında söylenen: bir kod bloğunun bir satırın işaretini çizdiği gibi çizilir, tarafın başında bir çubuk, satırın altında işaretin mesajı ve eylemleri, değişmeyen bir satırda arkasında bandı da. Çıkarılan ya da eklenen bir satır kendi tarafının dolgusunu korur. İşaretli bir satır hiç katlanmaz. Varsayılanı yoktur.
+
+> What is said about `after`. In one column an unchanged line is shown once, with its `afterMark`, or its `beforeMark` where it has no other.
+`after` hakkında söylenen. Tek sütunda değişmeyen bir satır bir kez gösterilir: `afterMark`'ıyla, başkası yoksa `beforeMark`'ıyla.
+
+> This line with what is given in place of its own: each of `kind`, `before`, `after`, `beforeNumber`, `afterNumber`, `beforeMarks`, `afterMarks`, `beforeMark` and `afterMark` is this line's unless it is given. An app marks the lines of a comparison with it.
+Bu satır, verilenler kendisininkilerin yerinde: `kind`, `before`, `after`, `beforeNumber`, `afterNumber`, `beforeMarks`, `afterMarks`, `beforeMark` ve `afterMark`'ın her biri verilmedikçe bu satırınkidir. Uygulama bir karşılaştırmanın satırlarını bununla işaretler.
+
+> the line.
+satır.
 
 > What a `DiffLine` is in the comparison of two texts.
 Bir `DiffLine`'ın iki metnin karşılaştırmasında ne olduğu.

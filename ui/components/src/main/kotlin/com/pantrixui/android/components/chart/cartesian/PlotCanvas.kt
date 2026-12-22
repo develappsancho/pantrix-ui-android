@@ -106,6 +106,7 @@ internal class Pointing(
 ) {
     val shared: Boolean get() = tooltip?.shared ?: true
     val crosshair: Boolean get() = tooltip?.crosshair ?: true
+    val pin: Boolean get() = tooltip?.pin ?: false
 }
 
 /** The measures a plot is laid out by, from a chart's style. */
@@ -393,7 +394,8 @@ internal fun PlotTooltip(
         },
         content = tooltip.content,
         look = chart.look,
-        modifier = Modifier.layoutId(ChartSlot.Tooltip)
+        modifier = Modifier.layoutId(ChartSlot.Tooltip),
+        onClose = { state.selection = null }.takeIf { state.holds(tooltip.pin) }
     )
 }
 

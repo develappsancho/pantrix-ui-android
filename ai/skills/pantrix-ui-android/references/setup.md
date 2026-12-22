@@ -49,8 +49,8 @@ android {
   need no line of their own.
 - `testing` goes into the test source set alone: it brings Google's Compose test API with it, and declares the
   activity a Compose test starts.
-- The library is built with Kotlin 2.4.21 and Google's Compose 1.13 (the bill of materials `2026.11.01`), against
-  Android's API 37, and runs on Android 7.0 (API 24) and newer: an app uses these versions or newer ones.
+- The library is built with Kotlin 2.5.0 and Google's Compose 1.13 (the bill of materials `2026.12.00`), against
+  Android 37.2, and runs on Android 7.0 (API 24) and newer: an app uses these versions or newer ones.
 - No Material dependency is needed. An app that keeps Material 3 adds `com.pantrixui.android:material3`
   ([material3.md](material3.md)).
 

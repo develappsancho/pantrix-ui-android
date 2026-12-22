@@ -12,6 +12,12 @@ Kartın köşeleri: orta.
 > The shadow under `CardVariant.Elevated`: 2dp. The other variants draw none.
 `CardVariant.Elevated`'ın altındaki gölge: 2dp. Öteki varyantlar gölge çizmez.
 
+> A shadow drawn as a page draws one, under an elevated card and under an outlined one, in place of `elevation`: unspecified in the preset, which keeps the elevation. A filled card draws none.
+`elevation`'ın yerine, yükseltilmiş bir kartın ve çerçeveli bir kartın altına bir sayfanın çizdiği gibi çizilen bir gölge: hazır stilde belirsiz, bu da yükseltiyi korur. Dolu bir kart hiç çizmez.
+
+> Whether an elevated card has the hairline an outlined one has, the theme's `divider`: unspecified in the preset, which draws none. A design whose cards are set apart by their edge and lifted by their shadow gives true.
+Yükseltilmiş bir kartın, çerçeveli bir kartın kıl çizgisine, temanın `divider`'ına sahip olup olmadığı: hazır stilde belirsiz, bu da hiç çizmez. Kartları kenarıyla ayrılan ve gölgesiyle kalkan bir tasarım true verir.
+
 > What `PantrixCard` is painted with, for a card that does not take its variant's colours: a colour that is set is used, and one that is left out stays the variant's.
 Varyantının renklerini almayan bir `PantrixCard`'ın boyandığı renkler: verilen renk kullanılır, verilmeyen varyantınki kalır.
 

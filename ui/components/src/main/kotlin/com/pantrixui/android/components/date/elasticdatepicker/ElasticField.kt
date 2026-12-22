@@ -54,8 +54,9 @@ import com.pantrixui.android.foundation.token.style.toShape
 
 /**
  * The picker as it stands in a screen: the field, the button beside it and the time window buttons where it has them,
- * as wide as it is given up to the style's `maxWidth`. Where that is narrower than [NARROW], a button in words is its
- * icon alone. A field of the quick menu's button alone, or of the refresh by itself alone, is as wide as it needs. A
+ * as wide as it is given up to the style's `maxWidth`, or as wide as it needs where the style says it does not fill
+ * its width. Where that is narrower than [NARROW], a button in words is its icon alone. A field of the quick menu's
+ * button alone, or of the refresh by itself alone, is as wide as it needs. A
  * screen reader is told politely when an edit begins to wait. A press on any of it while a panel is open does what it
  * presses, and the panel closes after it ([FieldPresses]).
  */
@@ -69,7 +70,7 @@ internal fun ElasticField(
     BoxWithConstraints(
         modifier
             .widthIn(max = model.style.maxWidth)
-            .thenIf(condition = layout == ElasticDatePickerLayout.Full) { fillMaxWidth() }
+            .thenIf(condition = layout == ElasticDatePickerLayout.Full && model.fills) { fillMaxWidth() }
             .pantrixTestTag(model.tag)
             .checkContrast("ElasticDatePicker") {
                 if (!model.options.enabled) return@checkContrast emptyList()
@@ -106,7 +107,7 @@ internal fun ElasticField(
             horizontalArrangement = Arrangement.spacedBy(model.style.gap)
         ) {
             when (layout) {
-                ElasticDatePickerLayout.Full -> FieldBox(model, acts, Modifier.weight(1f))
+                ElasticDatePickerLayout.Full -> FieldBox(model, acts, Modifier.thenIf(model.fills) { weight(1f) })
                 ElasticDatePickerLayout.QuickSelectOnly -> FieldBox(model, acts, Modifier, rangeShown = false)
                 ElasticDatePickerLayout.AutoRefreshOnly -> AutoRefreshField(model, acts)
             }
@@ -152,10 +153,11 @@ private fun FieldBox(
             Box(Modifier.width(BORDER).fillMaxHeight().background(line))
             val name = model.name
             val disabledText = model.options.disabledText.takeIf { !enabled }
+            val rest = Modifier.thenIf(model.fills) { weight(1f) }
             when {
-                disabledText != null -> DisabledWords(model, disabledText, Modifier.weight(1f))
-                name != null -> NameButton(model, name, Modifier.weight(1f)) { acts.open(ElasticOpen.Start) }
-                else -> Ends(model, acts, Modifier.weight(1f))
+                disabledText != null -> DisabledWords(model, disabledText, rest)
+                name != null -> NameButton(model, name, rest) { acts.open(ElasticOpen.Start) }
+                else -> Ends(model, acts, rest)
             }
         }
         AutoRefreshBadge(model, acts)
@@ -250,7 +252,10 @@ private fun AutoRefreshField(
     }
 }
 
-/** The two ends, each half of the room, the arrow between them, and the field's mark after them. */
+/**
+ * The two ends, each half of the room or as wide as its words where the field does not fill its width, the arrow
+ * between them, and the field's mark after them.
+ */
 @Composable
 private fun Ends(
     model: ElasticModel,
@@ -273,7 +278,7 @@ private fun Ends(
             }
             val panel = if (part == ElasticEnd.Start) ElasticOpen.Start else ElasticOpen.End
             // A popover's anchor takes no weight of its own: the box takes the half and the button fills it.
-            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            Box(Modifier.thenIf(model.fills) { weight(1f) }.fillMaxHeight(), contentAlignment = Alignment.Center) {
                 ElasticPanel(model, acts, panel, END_PANEL, width = endPanelWidth(), anchor = {
                     EndButton(model, part) { acts.open(panel) }
                 }) {
@@ -284,6 +289,9 @@ private fun Ends(
         FieldMark(model)
     }
 }
+
+/** Whether the field fills the width it is given: unless its style says it does not. */
+private val ElasticModel.fills: Boolean get() = style.fillsWidth != false
 
 /** The mark at the field's end: a tick while an edit can be taken, a warning while the ends are out of order. */
 @Composable
@@ -340,7 +348,10 @@ private fun QuickMenuButton(
     }
 }
 
-/** The range's name, the field's whole width after the quick menu's button: a press shows the two ends. */
+/**
+ * The range's name, the field's whole width after the quick menu's button, or as wide as its words where the field
+ * does not fill its width: a press shows the two ends.
+ */
 @Composable
 private fun NameButton(
     model: ElasticModel,
@@ -403,7 +414,7 @@ private fun EndButton(
     val colour = model.wordsColor(model.paint.content)
     Box(
         modifier = Modifier
-            .fillMaxWidth()
+            .thenIf(model.fills) { fillMaxWidth() }
             .fillMaxHeight()
             .padding(vertical = PantrixTheme.spacing.xs)
             .pantrixTestTag(rememberPartTestTag(model.tag, model.tagKey, part = "Button", key = part.key))

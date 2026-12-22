@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -37,12 +38,14 @@ import androidx.compose.ui.unit.takeOrElse
 import androidx.compose.ui.util.fastRoundToInt
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.edge
 import com.pantrixui.android.components.elements.text.HALF_A_CAPITAL
 import com.pantrixui.android.components.elements.text.drawnBaseline
 import com.pantrixui.android.foundation.diagnostics.ContrastNeed
 import com.pantrixui.android.foundation.diagnostics.ContrastPair
 import com.pantrixui.android.foundation.diagnostics.checkContrast
 import com.pantrixui.android.foundation.diagnostics.checkName
+import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
@@ -113,7 +116,8 @@ public enum class AvatarTone {
  * @param initials the letters to draw, usually one or two. More than two are cut, and none leaves the [icon].
  * @param icon what is drawn where there are no initials: a person, a group, a company.
  * @param tone the colour under the initials or the icon, and theirs. A picture covers it.
- * @param colors this avatar's own colours, in place of its tone's: the ones it sets, with the tone's for the rest.
+ * @param colors this avatar's own colours, in place of its tone's: the ones it sets, with the tone's for the rest, and
+ *   an edge around it where [AvatarColors.border] gives one.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
  * @param size the avatar's width and height: the style's unless given.
  * @param tagKey the avatar's automation key: it is `Avatar_<tagKey>`, and is tagged only when given one.
@@ -187,7 +191,10 @@ public fun PantrixAvatar(
     // Made anew when the density, the layout's direction or the fonts change, and the letters are laid out by it:
     // what is drawn is kept by the draw modifier itself, so the measurer keeps nothing.
     val measurer = rememberTextMeasurer(cacheSize = 0)
-    val type = PantrixTheme.typography.label
+    val type = PantrixTheme.typography.label.let { label ->
+        label.copy(fontWeight = resolved.initialsWeight ?: label.fontWeight)
+    }
+    val shape = resolved.shape.toShape()
     val mark = if (letters.isEmpty() && icon != null) rememberVectorPainter(icon) else null
     val face = remember(own, letters, type, measurer, mark, resolved) {
         AvatarFace(colors = own, letters = letters, type = type, measurer = measurer, icon = mark, style = resolved)
@@ -207,8 +214,10 @@ public fun PantrixAvatar(
                 listOfNotNull(need?.let { ContrastPair("content on container", own.content, own.container, it) })
             }
             .size(size.takeOrElse { resolved.size })
-            .clip(resolved.shape.toShape())
+            .clip(shape)
             .avatarFace(face)
+            // After the face and the picture, so that the edge is drawn over a picture that fills the avatar.
+            .thenIf(own.border.isSpecified) { edge(resolved.borderWidth, own.border, shape) }
             .avatarSemantics(contentDescription, letters),
         propagateMinConstraints = true
     ) {
@@ -326,7 +335,8 @@ internal fun AvatarColors?.orToneOf(tone: AvatarTone): AvatarColors {
         container = own.container.takeOrElse { role.color },
         content = own.content.takeOrElse {
             theme.contentOn(own.container, usual = role.color, otherwise = role.onColor)
-        }
+        },
+        border = own.border
     )
 }
 

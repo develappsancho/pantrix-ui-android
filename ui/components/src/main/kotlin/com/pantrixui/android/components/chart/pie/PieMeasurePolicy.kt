@@ -1,5 +1,6 @@
 package com.pantrixui.android.components.chart.pie
 
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -18,6 +19,7 @@ import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.LegendSide
 import com.pantrixui.android.components.chart.common.UNBOUNDED_CHART_WIDTH
 import com.pantrixui.android.components.chart.common.chartHeightIn
+import com.pantrixui.android.components.chart.common.chartIntrinsicHeight
 import com.pantrixui.android.components.chart.common.chartWidthIn
 import com.pantrixui.android.components.chart.common.roundTooltipAt
 import kotlin.math.roundToInt
@@ -35,8 +37,10 @@ internal enum class PieSlot {
  * Lays a pie out: the legend at its side, the pie in the middle of what is left, what its hole holds in the hole,
  * a box on each slice for a screen reader, and the tooltip of the slice that is pointed at.
  *
- * The chart is as wide as it is let be, and as tall as it is told or as its style says, as a chart with axes is;
- * the pie is the largest circle that has room in it.
+ * The chart is as wide as it is let be, and as tall as it is told or as its style says with a legend above or under
+ * it, as a chart with axes is; the pie is the largest circle that has room in it. Asked how tall it is before it is
+ * laid out, by a row as tall as its tallest child, it answers that height, the legend's at the width it is asked
+ * for.
  *
  * @property legend The legend, where the pie has one.
  * @property style The chart's style.
@@ -157,12 +161,12 @@ internal class PieMeasurePolicy(
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = style.height.roundToPx()
+    ): Int = chartIntrinsicHeight(measurables, width, legend, PieSlot.Legend, style, IntrinsicSize.Min)
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = style.height.roundToPx()
+    ): Int = chartIntrinsicHeight(measurables, width, legend, PieSlot.Legend, style, IntrinsicSize.Max)
 }
 
 /** Where [box] stands with its middle on this point. */

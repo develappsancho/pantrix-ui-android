@@ -12,6 +12,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -56,7 +59,7 @@ public class FilledTextFieldStyle(
     public val horizontalPadding: Dp = Dp.Unspecified,
     public val verticalPadding: Dp = Dp.Unspecified,
     public val iconPadding: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val borderWidth: Dp = Dp.Unspecified,
     public val textRole: TypeRole? = null
 ) : PantrixStyle<FilledTextFieldStyle> {
@@ -145,7 +148,7 @@ public class FilledTextFieldStyle(
             horizontalPadding = 16.dp,
             verticalPadding = 8.dp,
             iconPadding = 12.dp,
-            iconSize = 24.dp,
+            iconSize = IconSizeRole.ExtraLarge,
             borderWidth = 1.dp,
             textRole = TypeRole.Body
         )
@@ -159,7 +162,7 @@ public class FilledTextFieldStyle(
                     horizontalPadding = overrides.dimension("filledTextField.horizontalPadding"),
                     verticalPadding = overrides.dimension("filledTextField.verticalPadding"),
                     iconPadding = overrides.dimension("filledTextField.iconPadding"),
-                    iconSize = overrides.dimension("filledTextField.iconSize"),
+                    iconSize = overrides.iconSize("filledTextField.iconSize"),
                     borderWidth = overrides.dimension("filledTextField.borderWidth")
                 )
             } else {

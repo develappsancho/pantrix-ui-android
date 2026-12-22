@@ -52,6 +52,7 @@ import com.pantrixui.android.testing.PantrixTestTheme
 import com.pantrixui.android.testing.TestClipboard
 import com.pantrixui.android.testing.advanceTimeBy
 import com.pantrixui.android.testing.advanceTimeByFrame
+import kotlin.test.assertTrue
 
 /**
  * Pantrix's test theme (`PantrixTestTheme`), light unless [dark], at [density], in English unless
@@ -123,7 +124,7 @@ internal fun SemanticsNodeInteraction.showsPointer(icon: PointerIcon): Boolean =
 /** The node's text as it was laid out, with the style it was drawn in, from the text-layout action. */
 internal fun SemanticsNodeInteraction.textLayout(): TextLayoutResult {
     val results = mutableListOf<TextLayoutResult>()
-    performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+    performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(results)) }
     return results.single()
 }
 

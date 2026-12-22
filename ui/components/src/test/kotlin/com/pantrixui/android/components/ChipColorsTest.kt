@@ -45,7 +45,8 @@ class ChipColorsTest {
             icon = TOLD_APART.textSecondary,
             border = TOLD_APART.border,
             selectedContainer = TOLD_APART.primary.container,
-            selectedContent = TOLD_APART.primary.onContainer
+            selectedContent = TOLD_APART.primary.onContainer,
+            selectedBorder = Color.Transparent
         )
         assertEquals(themes, none)
         assertEquals(CHANGES.map { change -> change(themes) }, changed)
@@ -166,5 +167,6 @@ private val CHANGES: List<(ChipColors) -> ChipColors> = listOf(
     { it.copy(icon = OWN_ORANGE) },
     { it.copy(border = OWN_TEAL) },
     { it.copy(selectedContainer = OWN_BROWN) },
-    { it.copy(selectedContent = OWN_PINK) }
+    { it.copy(selectedContent = OWN_PINK) },
+    { it.copy(selectedBorder = OWN_TEAL) }
 )

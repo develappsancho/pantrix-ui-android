@@ -1,5 +1,6 @@
 package com.pantrixui.android.components.chart.cartesian
 
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -23,6 +24,7 @@ import com.pantrixui.android.components.chart.common.LegendSide
 import com.pantrixui.android.components.chart.common.UNBOUNDED_CHART_WIDTH
 import com.pantrixui.android.components.chart.common.ZOOM_BUTTON
 import com.pantrixui.android.components.chart.common.chartHeightIn
+import com.pantrixui.android.components.chart.common.chartIntrinsicHeight
 import com.pantrixui.android.components.chart.common.chartWidthIn
 import kotlin.math.roundToInt
 
@@ -35,7 +37,8 @@ import kotlin.math.roundToInt
  * The chart is as wide as it is let be, and where nothing bounds its width as wide as [UNBOUNDED_CHART_WIDTH]. It
  * is as tall as it is told. Told nothing, its plot with its axes is as tall as its style says, and a legend above
  * or under it, the buttons and the navigator add their own heights: a chart is not squeezed by the names of its
- * series, nor by what looks closer at it.
+ * series, nor by what looks closer at it. Asked how tall it is before it is laid out, by a row as tall as its
+ * tallest child, it answers that height, the legend's at the width it is asked for.
  *
  * @property legend The legend, where the chart has one.
  * @property style The chart's style.
@@ -204,12 +207,28 @@ internal class ChartMeasurePolicy(
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = style.height.roundToPx() + toolsIn(measurables)
+    ): Int = chartIntrinsicHeight(
+        measurables,
+        width,
+        legend,
+        ChartSlot.Legend,
+        style,
+        IntrinsicSize.Min,
+        over = toolsIn(measurables)
+    )
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = style.height.roundToPx() + toolsIn(measurables)
+    ): Int = chartIntrinsicHeight(
+        measurables,
+        width,
+        legend,
+        ChartSlot.Legend,
+        style,
+        IntrinsicSize.Max,
+        over = toolsIn(measurables)
+    )
 
     /** How much taller the row of buttons and the navigator make a chart that has them, each with its gap. */
     private fun IntrinsicMeasureScope.toolsIn(measurables: List<IntrinsicMeasurable>): Int {

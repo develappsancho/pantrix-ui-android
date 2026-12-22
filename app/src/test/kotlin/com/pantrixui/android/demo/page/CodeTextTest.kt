@@ -18,7 +18,7 @@ class CodeTextTest {
         val code = "val count = 3 // sayaç\n    PantrixBadge(count = count)"
         val tokens = kotlinTokens(code)
         assertEquals(listOf("val", "3", "// sayaç", "PantrixBadge"), tokens.map { code.substring(it.start, it.end) })
-        tokens.zipWithNext { one, next -> assertEquals(true, one.end <= next.start, "$one before $next") }
+        tokens.zipWithNext().forEach { (one, next) -> assertEquals(true, one.end <= next.start, "$one before $next") }
     }
 
     @Test

@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
@@ -109,7 +108,6 @@ import kotlin.test.assertTrue
  * them it is, and whether it can be pressed. It is as tall as its style says, with a finger's room around it, and its
  * label gives way before its icon and its remove button do.
  */
-@OptIn(ExperimentalTestApi::class)
 @Suppress("LargeClass") // Every behaviour of the chip and the filter, as the component that draws both.
 @RunWith(RobolectricTestRunner::class)
 class ChipTest {
@@ -409,7 +407,7 @@ class ChipTest {
         }
         val style = ChipStyle.preset
         val edge = style.horizontalPadding
-        val beside = style.iconPadding + style.iconSize + style.iconPadding
+        val beside = style.iconPadding + style.iconSize.onOwnScale + style.iconPadding
         assertRoom(key = "plain", label = "Plain", style.height, before = edge, after = edge)
         assertRoom(key = "icon", label = "Icon", style.height, before = beside, after = edge)
         assertRoom(key = "value", label = "Value", style.height, before = edge, after = beside)
@@ -419,8 +417,8 @@ class ChipTest {
         // The icon is as large as the style says, the smaller room in from the edge, in the middle of the height.
         val withIcon = bounds(chip("icon"))
         val left = withIcon.left + style.iconPadding
-        val top = withIcon.top + (style.height - style.iconSize) / 2
-        val place = DpRect(left, top, left + style.iconSize, top + style.iconSize)
+        val top = withIcon.top + (style.height - style.iconSize.onOwnScale) / 2
+        val place = DpRect(left, top, left + style.iconSize.onOwnScale, top + style.iconSize.onOwnScale)
         assertEquals(place, bounds(iconOf("icon")), "the icon")
     }
 
@@ -443,6 +441,35 @@ class ChipTest {
         chip("a").performTouchInput { click(Offset(center.x, -OUTSIDE.toPx())) }
         assertEquals(1, clicks)
     }
+
+    /**
+     * A chip whose style reserves no touch target takes its own size in the layout, and a press in the target around
+     * it still reaches it: two rows of such chips stand as close as they are put.
+     */
+    @Test
+    fun a_chip_that_reserves_no_touch_target_takes_its_own_size_and_is_still_reached_around_it() =
+        runComposeUiTest {
+            var clicks = 0
+            setContent {
+                TestTheme {
+                    Column(Modifier.testTag("rows")) {
+                        listOf("a", "b").forEach { key ->
+                            PantrixChip(
+                                label = key.uppercase(),
+                                onClick = { if (key == "a") clicks++ },
+                                style = ChipStyle(reservesTouchTarget = false),
+                                tagKey = key
+                            )
+                        }
+                    }
+                }
+            }
+            val chip = bounds(chip("a"))
+            assertEquals(HEIGHT, chip.height)
+            assertEquals(HEIGHT * 2, bounds(onNodeWithTag("rows")).height, "two chips, nothing between")
+            chip("a").performTouchInput { click(Offset(center.x, -OUTSIDE.toPx())) }
+            assertEquals(1, clicks)
+        }
 
     /**
      * A finger is given the theme's touch target around a small button, wherever nothing else is hit closer: the

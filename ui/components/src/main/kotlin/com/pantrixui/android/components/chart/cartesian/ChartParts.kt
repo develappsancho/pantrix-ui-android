@@ -246,7 +246,7 @@ internal class PlotHolder {
 
 /** What is written around this chart's plot: its places, and what its axes say of their labels and titles. */
 internal fun ChartParts.words(axes: ChartAxes): PlotWords = PlotWords(
-    places = reading.places,
+    places = reading.placeNames,
     placeLabels = axes.places?.labels ?: false,
     valueLabels = axes.values?.labels ?: false,
     placeTitle = axes.places?.title,

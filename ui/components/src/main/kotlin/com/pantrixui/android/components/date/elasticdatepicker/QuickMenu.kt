@@ -46,6 +46,7 @@ import com.pantrixui.android.foundation.date.PantrixTimeUnit
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.platform.numberKeyboardOptions
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.typography.LocalPantrixTextStyle
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
@@ -367,10 +368,11 @@ private fun boxesOf(vararg words: String): IntArray {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val asked = words.toList()
-    return remember(asked, box, type, measurer, density) {
+    val icon = box.iconSize.toDp()
+    return remember(asked, box, type, measurer, density, icon) {
         // The box's room at its start, the words, the room beside the slot and the slot: the icon and its padding.
         val around = with(density) {
-            box.horizontalPadding.roundToPx() * 2 + box.iconSize.roundToPx() + box.iconPadding.roundToPx()
+            box.horizontalPadding.roundToPx() * 2 + icon.roundToPx() + box.iconPadding.roundToPx()
         }
         IntArray(asked.size) { measurer.measure(asked[it], type, maxLines = 1, density = density).size.width + around }
     }

@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.painter.BrushPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.avatar.AvatarColors
 import com.pantrixui.android.components.elements.avatar.AvatarStyle
@@ -49,6 +50,9 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
  * - **Boyut.** `size` ya da `modifier` avatarın boyutunu verir. Baş harfler ve ikon avatarın bir payıdır: her boyutta
  *   oranını korur. Stildeki boyut 40dp'dir.
  * - **Şekil.** Avatar bir dairedir; `AvatarStyle(shape = ...)` köşelerini değiştirir.
+ * - **Kenar ve kalınlık.** `AvatarColors(border = ...)` avatarın çevresine, resminin üstüne bir kenar çizer; kalınlığı
+ *   `AvatarStyle.borderWidth`'tir, söylenmedikçe 1dp. Baş harfler temanın `label` kalınlığıyla yazılır;
+ *   `AvatarStyle(initialsWeight = ...)` onları bir markanın işaretleri gibi daha kalın yazar.
  * - **Yazıldığı gibi.** Baş harfler büyük harfe çevrilmez. İlk iki harf tutulur, aralarındaki boşluklar atılır.
  * - **Ekran okuyucu.** `contentDescription` verilen avatar o adla, bir görsel olarak okunur. Null verilen gizlenir:
  *   yanında adı yazan avatar için doğrusu budur. Baş harfler hiçbir zaman okunmaz.
@@ -241,6 +245,35 @@ internal fun AvatarRoundedShape() {
 internal fun AvatarTransparentLogo() {
     PantrixAvatar(contentDescription = "Pantrix UI", tone = AvatarTone.Primary, tagKey = "logo") {
         PantrixImage(painter = painterResource(R.drawable.pantrix_mark), contentDescription = null)
+    }
+}
+
+/**
+ * Bir projenin işareti: kartın zemininde duran bir logo, kartın kenar renginde bir kenarla yerini bulur. Kenarı
+ * `AvatarColors(border = ...)` verir ve resmin üstüne çizilir. Logosu olmayan proje baş harfiyle durur: burada
+ * `AvatarStyle(initialsWeight = FontWeight.ExtraBold)` ile, markanın işaretleri gibi kalın. İkisi de `ShapeRole.Small`
+ * ile köşelidir.
+ */
+@DemoExample(DemoComponent.Avatar, "Kenar ve kalın harfler")
+@Composable
+internal fun AvatarEdgeAndWeight() {
+    val mark = AvatarStyle(shape = ShapeRole.Small, initialsWeight = FontWeight.ExtraBold)
+    Row(horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)) {
+        PantrixAvatar(
+            contentDescription = "Pantrix",
+            colors = AvatarColors(container = PantrixTheme.colors.surface, border = PantrixTheme.colors.border),
+            style = mark,
+            tagKey = "edged_logo"
+        ) {
+            PantrixImage(painter = painterResource(R.drawable.pantrix_mark), contentDescription = null)
+        }
+        PantrixAvatar(
+            contentDescription = "Pantrix Mağaza",
+            initials = "P",
+            tone = AvatarTone.Primary,
+            style = mark,
+            tagKey = "heavy_mark"
+        )
     }
 }
 

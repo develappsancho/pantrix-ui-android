@@ -286,7 +286,7 @@ internal fun <T> Record(
     val open = actions.open
     val room = look.style.cellPadding
     val paint = look.paintOf(at)
-    Column(modifier = Modifier.thenIf(at.index > 0) { lineAlong(look, top = true) }) {
+    Column(modifier = Modifier.thenIf(at.index > 0) { lineAlong(look, top = true, between = true) }) {
         Row(
             modifier = Modifier
                 .pantrixTestTag(look.tagAsWritten("Row", at.key))
@@ -299,7 +299,7 @@ internal fun <T> Record(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .thenIf(!at.enabled) { alpha(CLOSED_SHARE) }
+                    .thenIf(at.faint) { alpha(CLOSED_SHARE) }
                     .padding(
                         start = if (look.selects == null) room else 0.dp,
                         end = if (look.opens) 0.dp else room,
@@ -310,8 +310,9 @@ internal fun <T> Record(
             ) {
                 ProvidePantrixContentColor(paint.slots) {
                     if (content == null) {
+                        val covered = columns.coveredIn(row)
                         columns.forEach { column ->
-                            if (column.showInList) {
+                            if (column.showInList && column.key !in covered) {
                                 RecordLine(look, at, column, row, paint.quiet, merged = open != null)
                             }
                         }
@@ -391,7 +392,7 @@ internal fun LoadingRecords(
             PantrixSkeletonText(
                 lines = lines,
                 modifier = Modifier
-                    .thenIf(record > 0) { lineAlong(look, top = true) }
+                    .thenIf(record > 0) { lineAlong(look, top = true, between = true) }
                     .fillMaxWidth()
                     .padding(look.style.cellPadding),
                 contentDescription = null

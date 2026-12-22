@@ -19,7 +19,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
@@ -53,6 +52,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onNodeWithTag
@@ -64,6 +64,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
@@ -71,6 +73,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.divider.PantrixDivider
 import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
+import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.overlay.common.OverlayPresentation
 import com.pantrixui.android.components.overlay.menu.MenuColors
 import com.pantrixui.android.components.overlay.menu.MenuStyle
@@ -81,9 +84,13 @@ import com.pantrixui.android.components.overlay.popover.PopoverSide
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.foundation.token.shape.ShapeRole
+import com.pantrixui.android.foundation.token.typography.LocalPantrixTextStyle
+import com.pantrixui.android.foundation.token.typography.TypeRole
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeBy
 import org.junit.runner.RunWith
@@ -159,6 +166,92 @@ class MenuTest {
         onNodeWithTag(TURKISH).assert(untold)
         assertEquals(0, drawnAs(TURKISH).atTheEnd().countOf(ink), "the check has left the row")
         assertTrue(drawnAs(ENGLISH).atTheEnd().countOf(ink) > 0, "and stands at the chosen one's end")
+    }
+
+    /**
+     * A menu drawn as a design draws its rows inside the panel: the room its style gives at the panel's sides, each
+     * row in its corners, the chosen one filled and written in what the theme pairs with its fill, every label in the
+     * style's type, and no check where the fill alone tells the choice. A screen reader is still told it.
+     */
+    @Test
+    fun a_chosen_row_stands_inside_the_panel_filled_in_its_corners_and_set_in_the_style_s_type() = runComposeUiTest {
+        var fill = Color.Unspecified
+        var ink = Color.Unspecified
+        var surface = Color.Unspecified
+        lateinit var type: TextStyle
+        setContent {
+            TestTheme {
+                fill = PantrixTheme.colors.primary.container
+                ink = PantrixTheme.colors.primary.onContainer
+                surface = PantrixTheme.colors.surface
+                type = PantrixTheme.typography.footnote
+                OnThePage {
+                    RowMenu(
+                        style = MenuStyle(
+                            elevation = 0.dp,
+                            horizontalPadding = INSET.dp,
+                            itemShape = ShapeRole.Small,
+                            labelRole = TypeRole.Footnote,
+                            labelWeight = FontWeight.Bold,
+                            checksSelected = false
+                        ),
+                        colors = MenuColors(selectedContainer = fill)
+                    ) {
+                        Choice("Türkçe", key = "tr", chosen = "tr") {}
+                        Choice("English", key = "en", chosen = "tr") {}
+                    }
+                }
+            }
+        }
+        val menu = menu()
+        listOf(TURKISH, ENGLISH).forEach { tag ->
+            assertEquals(menu.left + dp(HAIRLINE + INSET), row(tag).left, "where $tag starts")
+            assertEquals(menu.right - dp(HAIRLINE + INSET), row(tag).right, "where $tag ends")
+        }
+        val chosen = drawnAs(TURKISH)
+        // Clear of the label and of the ring the row the menu opens on has inside its edge.
+        val clear = chosen.width - dp(INSET * 2).toInt() to chosen.height / 2
+        assertTrue(chosen[clear.first, clear.second].isCloseTo(fill), "the chosen row is filled")
+        assertTrue(chosen[0, 0].isCloseTo(surface), "out of its corner the panel shows")
+        assertTrue(drawnAs(ENGLISH)[clear.first, clear.second].isCloseTo(surface), "the other row is not filled")
+        assertEquals(ink, inkOf("Türkçe"))
+        assertEquals(0, chosen.atTheEnd().countOf(ink), "no check at the chosen row's end")
+        onNodeWithTag(TURKISH).assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+        val label = onNodeWithText("English", useUnmergedTree = true).textLayout().layoutInput.style
+        assertEquals(type.fontSize to FontWeight.Bold, label.fontSize to label.fontWeight, "the style's type")
+    }
+
+    /**
+     * A row given a type of its own is set in it, over the style's. A colour in that type writes a row that can be
+     * chosen, a quieter action, and not a chosen row, which keeps the colour that reads on its fill.
+     */
+    @Test
+    fun a_row_given_a_type_is_set_in_it() = runComposeUiTest {
+        lateinit var heavy: TextStyle
+        setContent {
+            TestTheme {
+                heavy = PantrixTheme.typography.title.copy(fontWeight = FontWeight.ExtraBold, color = Color.Magenta)
+                OnThePage {
+                    RowMenu(style = MenuStyle(labelWeight = FontWeight.SemiBold)) {
+                        PantrixMenuItem(
+                            text = "Pantrix",
+                            onClick = {},
+                            selected = true,
+                            textStyle = heavy,
+                            tagKey = "tr"
+                        )
+                        PantrixMenuItem(text = "Acme", onClick = {}, tagKey = "en")
+                        PantrixMenuItem(text = "New", onClick = {}, textStyle = heavy, tagKey = "new")
+                    }
+                }
+            }
+        }
+        val own = onNodeWithText("Pantrix", useUnmergedTree = true).textLayout().layoutInput.style
+        assertEquals(heavy.fontSize to FontWeight.ExtraBold, own.fontSize to own.fontWeight, "the row's own type")
+        assertTrue(inkOf("Pantrix") != Color.Magenta, "the chosen row's colour, not the type's")
+        assertEquals(Color.Magenta, inkOf("New"), "the type's colour on a row that can be chosen")
+        val usual = onNodeWithText("Acme", useUnmergedTree = true).textLayout().layoutInput.style
+        assertEquals(FontWeight.SemiBold, usual.fontWeight, "the style's weight on the others")
     }
 
     /** The menu is asked to close as the caller says now, and not as it said when the menu opened. */
@@ -676,7 +769,7 @@ class MenuTest {
             itemHeight = 60.dp,
             itemHorizontalPadding = 30.dp,
             verticalPadding = 2.dp,
-            iconSize = 40.dp
+            iconSize = IconSizeSpec.Fixed(40.dp)
         )
         setContent { TestTheme { OnThePage { RowMenu(style = own) } } }
         assertEquals(anchor().bottom + dp(value = 20), menu().top)
@@ -982,6 +1075,118 @@ class MenuTest {
         onNodeWithText("$.orders[2]", useUnmergedTree = true).assertExists()
     }
 
+    /**
+     * What stands at the end of the title's line is drawn there in the panel, in the title's type and colour, and on
+     * the sheet's title line in the sheet's; a screen reader hears it right after the title. Without a title there is
+     * no line, and nothing of it is drawn.
+     */
+    @Test
+    fun what_ends_the_title_s_line_stands_after_it_in_its_type_and_colour() = runComposeUiTest {
+        var presentation by mutableStateOf(OverlayPresentation.Popover)
+        var titled by mutableStateOf(true)
+        var quiet = Color.Unspecified
+        var footnote = TextStyle.Default
+        var sheetTitle = TextStyle.Default
+        var ink = Color.Unspecified
+        var type = TextStyle.Default
+        setContent {
+            TestTheme {
+                quiet = PantrixTheme.colors.textSecondary
+                footnote = PantrixTheme.typography.footnote
+                sheetTitle = PantrixTheme.typography.title
+                OnThePage {
+                    PantrixMenu(
+                        visible = true,
+                        onDismissRequest = {},
+                        anchor = { Box(Modifier.size(100.dp, 40.dp).testTag(ANCHOR)) },
+                        presentation = presentation,
+                        title = "Domain".takeIf { titled },
+                        titleTrailing = {
+                            ink = LocalPantrixContentColor.current
+                            type = LocalPantrixTextStyle.current
+                            PantrixText("5 domains")
+                        },
+                        tagKey = "actions"
+                    ) {
+                        PantrixMenuItem(text = "api.example.com", onClick = {}, tagKey = "api")
+                    }
+                }
+            }
+        }
+        val title = shown("Domain")
+        val count = shown("5 domains")
+        assertTrue(count.left > title.right, "the count after the title")
+        assertTrue(count.bottom <= row("$MENU.MenuItem_api").top, "the count over the rows")
+        assertEquals(quiet, ink)
+        assertEquals(footnote.fontSize to footnote.fontWeight, type.fontSize to type.fontWeight, "the footnote")
+        assertEquals(listOf("Domain", "5 domains"), readInTheMenu().take(2))
+
+        presentation = OverlayPresentation.Sheet
+        untilShown()
+        assertTrue(shown("5 domains").left > shown("Domain").right, "the count after the sheet's title")
+        assertEquals(sheetTitle.fontSize to sheetTitle.fontWeight, type.fontSize to type.fontWeight, "the title")
+        assertEquals(listOf("Domain", "5 domains"), readInTheMenu().take(2))
+
+        titled = false
+        waitForIdle()
+        onNodeWithText("5 domains", useUnmergedTree = true).assertDoesNotExist()
+        presentation = OverlayPresentation.Popover
+        waitForIdle()
+        onNodeWithText("5 domains", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    /** The words a screen reader meets in the menu, in the order it meets them. */
+    private fun ComposeUiTest.readInTheMenu(): List<String> = onAllNodes(
+        hasAnyAncestor(hasTestTag(MENU)) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Text),
+        useUnmergedTree = true
+    ).fetchSemanticsNodes().flatMap { node -> node.config[SemanticsProperties.Text].map { it.text } }
+
+    /**
+     * What leads a row stands before its label in place of an icon, in the label's colour, and what ends it after its
+     * trailing text, in the quieter colour; a screen reader hears what they say after the label.
+     */
+    @Test
+    fun a_row_holds_what_leads_and_ends_it_in_its_colours() = runComposeUiTest {
+        var label = Color.Unspecified
+        var quiet = Color.Unspecified
+        var leadingColor = Color.Unspecified
+        var trailingColor = Color.Unspecified
+        setContent {
+            TestTheme {
+                label = PantrixTheme.colors.textPrimary
+                quiet = PantrixTheme.colors.textSecondary
+                OnThePage {
+                    PantrixMenu(
+                        visible = true,
+                        onDismissRequest = {},
+                        anchor = { Box(Modifier.size(100.dp, 40.dp).testTag(ANCHOR)) },
+                        tagKey = "actions"
+                    ) {
+                        PantrixMenuItem(
+                            text = "My invitations",
+                            onClick = {},
+                            leading = {
+                                leadingColor = LocalPantrixContentColor.current
+                                Box(Modifier.size(24.dp).testTag("mark"))
+                            },
+                            trailing = {
+                                trailingColor = LocalPantrixContentColor.current
+                                PantrixText("2")
+                            },
+                            tagKey = "invitations"
+                        )
+                    }
+                }
+            }
+        }
+        val mark = onNodeWithTag("mark", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow
+        assertTrue(mark.right < shown("My invitations").left, "the mark before the label")
+        assertTrue(shown("2").left > shown("My invitations").right, "the count after the label")
+        assertEquals(label, leadingColor)
+        assertEquals(quiet, trailingColor)
+        assertEquals(listOf("My invitations", "2"), said("$MENU.MenuItem_invitations"))
+    }
+
     private fun ComposeUiTest.anchor(): Rect = onNodeWithTag(ANCHOR).fetchSemanticsNode().boundsOnTheScreen
 
     private fun ComposeUiTest.menu(): Rect = onNodeWithTag(MENU).fetchSemanticsNode().boundsOnTheScreen
@@ -1281,6 +1486,9 @@ private const val DELETE = "$MENU.MenuItem_delete"
 private const val TURKISH = "$MENU.MenuItem_tr"
 private const val ENGLISH = "$MENU.MenuItem_en"
 private const val SHORTCUT = "Ctrl+D"
+
+/** The room a design gives at a panel's sides, around rows in their corners. */
+private const val INSET = 6
 private const val ASKED_TO_CLOSE = "asked to close"
 private const val LONG_LABEL = "Move everything that was delivered to this address since last Tuesday to the archive"
 private const val MANY = 20

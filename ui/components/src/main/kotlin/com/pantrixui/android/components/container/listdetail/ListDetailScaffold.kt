@@ -1,6 +1,5 @@
 package com.pantrixui.android.components.container.listdetail
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.key

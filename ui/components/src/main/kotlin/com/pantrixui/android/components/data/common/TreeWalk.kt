@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import com.pantrixui.android.components.common.folded
-import com.pantrixui.android.components.data.treeview.TreeNode
 
 /**
  * What a key pressed on a row does: the row the focus goes [to], the branches it [opens], or the branch it [closes].

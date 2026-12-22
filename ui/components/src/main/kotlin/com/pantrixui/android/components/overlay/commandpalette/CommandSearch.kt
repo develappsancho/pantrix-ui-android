@@ -39,6 +39,9 @@ internal class CommandList(val sections: List<CommandSection>) {
  * whose label starts with what was typed, those with a word in the label that starts with it, those whose label holds
  * it, those whose label holds each word of it, and those that its group, a keyword or its supporting text found. The
  * places of the label that were found are marked.
+ *
+ * A command that is [PantrixCommand.alwaysListed] is listed whatever is typed, first in its group and in the order it
+ * was given: the app found it, by what this search does not read. The words typed that its label holds are marked.
  */
 internal fun commandList(
     commands: List<PantrixCommand>,
@@ -48,7 +51,12 @@ internal fun commandList(
     val words = query.folded(language).split(' ', '\t', '\n').filter { it.isNotEmpty() }
     val groups = LinkedHashMap<String?, MutableList<Match>>()
     commands.forEach { command ->
-        matchOf(command, words, language)?.let { match -> groups.getOrPut(command.group) { mutableListOf() } += match }
+        val match = if (command.alwaysListed) {
+            listedAnyway(command, words, language)
+        } else {
+            matchOf(command, words, language)
+        }
+        match?.let { groups.getOrPut(command.group) { mutableListOf() } += it }
     }
     return CommandList(
         groups.map { (group, matches) ->
@@ -95,6 +103,18 @@ private fun matchOf(
     return Match(command, rank, found)
 }
 
+/** [command], which the app found itself: first in its group, with the words typed that its label holds marked. */
+private fun listedAnyway(
+    command: PantrixCommand,
+    words: List<String>,
+    language: String
+): Match {
+    val label = command.label.folded(language)
+    val whole = words.joinToString(" ")
+    val found = label.placeOf(whole)?.let(::listOf) ?: merged(words.mapNotNull { label.placeOf(it) })
+    return Match(command, RANK_LISTED, if (words.isEmpty()) emptyList() else found)
+}
+
 /** Where [part] is in this text: where a word of it starts with [part] if one does, and else where it is first. */
 private fun String.placeOf(part: String): IntRange? {
     val start = wordStartOf(part).takeIf { it >= 0 } ?: indexOf(part).takeIf { it >= 0 } ?: return null
@@ -122,6 +142,7 @@ private fun merged(places: List<IntRange>): List<IntRange> {
     return kept
 }
 
+private const val RANK_LISTED = -1
 private const val RANK_START = 0
 private const val RANK_WORD = 1
 private const val RANK_INSIDE = 2

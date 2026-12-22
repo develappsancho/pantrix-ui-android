@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.common.underAPointer
@@ -319,6 +320,7 @@ public fun PantrixTriStateCheckbox(
             .triStateToggleable(state, source, pressed, enabled, Role.Checkbox, toggle)
     }
 
+    val resolved = PantrixTheme.style(CheckboxStyle, style)
     SelectionRow(
         modifier = modifier
             .pantrixTestTag(tag)
@@ -340,12 +342,14 @@ public fun PantrixTriStateCheckbox(
         supportingText = supportingText,
         enabled = enabled,
         error = error,
+        labelStyle = resolved.labelled(),
+        supportingStyle = resolved.supporting(),
         controlPosition = controlPosition
     ) {
         CheckboxBox(
             state = state,
             colors = boxColors,
-            style = PantrixTheme.style(CheckboxStyle, style),
+            style = resolved,
             interactionSource = source
         )
     }
@@ -382,6 +386,7 @@ private fun CheckboxBox(
             .focusRing(interactionSource, shape, focusRingWhereItStands(), platform.focusRingWidth)
             .drawWithCache {
                 val stroke = style.strokeWidth.toPx()
+                val check = style.checkStrokeWidth.takeOrElse { style.strokeWidth }.toPx()
                 val box = shape.createOutline(size, layoutDirection, this)
                 // The edge is drawn inside the box, so that the box is as large as its style says with its edge.
                 val edgeSize = Size(size.width - stroke, size.height - stroke)
@@ -393,8 +398,10 @@ private fun CheckboxBox(
                         translate(left = stroke / 2, top = stroke / 2) {
                             drawOutline(edge, colors.edgeAt(filled), style = Stroke(stroke))
                         }
-                        drawTick(colors.mark, ticked, stroke)
-                        drawDash(colors.mark, dashed, stroke)
+                    }
+                    if (check > 0f) {
+                        drawTick(colors.mark, ticked, check)
+                        drawDash(colors.mark, dashed, check)
                     }
                 }
             }

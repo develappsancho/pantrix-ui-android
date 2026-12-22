@@ -54,6 +54,7 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -550,8 +551,9 @@ private fun rememberLook(
     val type = remember(code) { code.forLines() }
     val digits = digitsWidth(count, type, options.lineNumbers)
     val language = PantrixTheme.locale.language
-    return remember(style, paint, type, tag, tagKey, options.search, options.softWrap, digits, language) {
-        JsonViewLook(style, paint, type, tag, tagKey, options.search, options.softWrap, digits, language)
+    val chevron = style.chevronSize.toDp()
+    return remember(style, paint, type, tag, tagKey, options.search, options.softWrap, digits, language, chevron) {
+        JsonViewLook(style, paint, type, tag, tagKey, options.search, options.softWrap, digits, language, chevron)
     }
 }
 

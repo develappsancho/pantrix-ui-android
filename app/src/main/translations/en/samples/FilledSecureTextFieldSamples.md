@@ -120,8 +120,8 @@ The field starts in error: there is a space in its text. Press the eye button to
 > İkon, temizleme düğmesi ve sayaç
 Icon, clear button and count
 
-> `leadingIcon` etiketin ve metnin önünde durur. Yuva içine konanı boyutlandırmaz: buradaki ikona dolgulu alanın stilindeki boyutu örnek kendisi verir, `PantrixTheme.style(FilledTextFieldStyle).iconSize`. Kutunun sonundakiler hep aynı sıradadır: önce temizleme düğmesi, sonra metni gösteren düğme, verilmişse en sonda `trailingIcon`.
-`leadingIcon` stands before the label and the text. A slot does not size what is put in it: the example itself gives this icon the size in the filled field's style, `PantrixTheme.style(FilledTextFieldStyle).iconSize`. What is at the box's end is always in the same order: first the clear button, then the button that shows the text, and last `trailingIcon`, where one is given.
+> `leadingIcon` etiketin ve metnin önünde durur. Yuva içine konanı boyutlandırmaz: buradaki ikona dolgulu alanın stilindeki boyutu örnek kendisi verir, `PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp()`. Kutunun sonundakiler hep aynı sıradadır: önce temizleme düğmesi, sonra metni gösteren düğme, verilmişse en sonda `trailingIcon`.
+`leadingIcon` stands before the label and the text. A slot does not size what is put in it: the example itself gives this icon the size in the filled field's style, `PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp()`. What is at the box's end is always in the same order: first the clear button, then the button that shows the text, and last `trailingIcon`, where one is given.
 
 > Temizleme düğmesi alan boş değilken görünür, imleci alanda bırakır ve Tab durağı değildir; göz düğmesi ise bir Tab durağıdır. `maxLength = 16` daha uzun bir şifreyi almaz ve sayacı kutunun altına yazar.
 The clear button shows while the field is not empty, leaves the caret in the field and is no stop for Tab; the eye button is a Tab stop. `maxLength = 16` turns down a longer password, and writes the count under the box.

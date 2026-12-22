@@ -20,6 +20,7 @@ import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
 import com.pantrixui.android.components.inputs.textfield.typed
 import com.pantrixui.android.components.overlay.menu.Hairline
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 
 /**
  * What a select's options need of its width, in pixels, asked at the density the select is measured at: the longest
@@ -49,16 +50,31 @@ internal fun <T> widthOfOptions(
     val inARow = PantrixTheme.typography.label
     val tickBox = PantrixTheme.style(CheckboxStyle).size
     val nothing = PantrixTheme.strings.noOptions
-    return remember(kind.several, options, words, box, list, measurer, inTheBox, inARow, tickBox, nothing) {
+    val listIcon = list.iconSize.toDp()
+    val boxIcon = box.iconSize.toDp()
+    return remember(
+        kind.several,
+        options,
+        words,
+        box,
+        list,
+        measurer,
+        inTheBox,
+        inARow,
+        tickBox,
+        nothing,
+        listIcon,
+        boxIcon
+    ) {
         {
             val written = Written(measurer, this)
             val shown = options.map { it.label } + listOfNotNull(words.placeholder)
-            val boxNeeds = (shown.maxOfOrNull { written.width(it, inTheBox) } ?: 0) + aroundAChoice(box)
+            val boxNeeds = (shown.maxOfOrNull { written.width(it, inTheBox) } ?: 0) + aroundAChoice(box, boxIcon)
             val rows = options.maxOfOrNull { option ->
-                written.width(option.label, inARow) + if (option.icon == null) 0 else beforeALabel(list.iconSize, list)
+                written.width(option.label, inARow) + if (option.icon == null) 0 else beforeALabel(listIcon, list)
             }
             // A list of several has a box to tick before each label, and a list of one a tick after the chosen one.
-            val mark = beforeALabel(if (kind.several) tickBox else list.iconSize, list)
+            val mark = beforeALabel(if (kind.several) tickBox else listIcon, list)
             val rowNeeds = (rows?.plus(mark) ?: written.width(nothing, inARow)) + atARowsEdges(list)
             val labelNeeds = words.label?.let { written.width(it, inARow) } ?: 0
             maxOf(boxNeeds, rowNeeds, labelNeeds)
@@ -109,9 +125,9 @@ private class Written(
  * What a select's box holds beside its choice, in pixels: the padding before it, the room between it and the
  * chevron's slot, and the slot. Each is counted as the box lays it out, a whole number of pixels by itself.
  */
-private fun Density.aroundAChoice(box: TextFieldStyle): Int {
+private fun Density.aroundAChoice(box: TextFieldStyle, icon: Dp): Int {
     val besideTheSlot = (box.horizontalPadding - box.iconPadding).coerceAtLeast(Dp.Hairline)
-    val slot = box.iconSize + box.iconPadding * 2
+    val slot = icon + box.iconPadding * 2
     return box.horizontalPadding.roundToPx() + besideTheSlot.roundToPx() + slot.roundToPx()
 }
 

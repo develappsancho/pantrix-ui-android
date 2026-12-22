@@ -1,5 +1,6 @@
-# Page Scaffold: every example's card and its code, and the tabs of a page's sticky header, inside the page's own scope,
-# go from one view to another.
+# Page Scaffold: every example's card and its code, the tabs of a page's sticky header, inside the page's own scope,
+# go from one view to another, the way back over a form's title goes back, and a heading of the page's own takes a
+# press.
 appId: ${APP_ID}
 tags:
   - page
@@ -57,3 +58,41 @@ tags:
     id: "TopBar_start"
 - assertVisible:
     text: "(Paste anything|Bir şey yapıştırın)"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_pagescaffoldwayback"
+      CODE: "CodeBlock_copy_pagescaffoldwayback"
+# The way back over a form's title stands in the page's scope, and a press on its first page goes back.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "new_project.Breadcrumb_trail.Item_projects"
+- tapOn:
+    id: "new_project.Breadcrumb_trail.Item_projects"
+- assertVisible:
+    text: "(Gone back to the projects: 1|Projelere 1 kez dönüldü)"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_pagescaffoldcolumnwidth"
+      CODE: "CodeBlock_copy_pagescaffoldcolumnwidth"
+# A form's own column: the page keeps it to its style's width, its card in the page's scope.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "profile.Card_form"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_pagescaffoldownheading"
+      CODE: "CodeBlock_copy_pagescaffoldownheading"
+# A heading of the page's own stands in the title's place, in the page's scope: a press on its status's tag changes it.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "project.Tag_status"
+- tapOn:
+    id: "project.Tag_status"
+- assertVisible:
+    text: "(The project takes no data|Proje veri almıyor)"

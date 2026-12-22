@@ -11,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -31,12 +30,15 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.data.datatable.DataTableCell
+import com.pantrixui.android.components.data.datatable.DataTableChevron
 import com.pantrixui.android.components.data.datatable.DataTableColors
 import com.pantrixui.android.components.data.datatable.DataTableColumn
 import com.pantrixui.android.components.data.datatable.DataTableLayout
 import com.pantrixui.android.components.data.datatable.DataTablePaint
 import com.pantrixui.android.components.data.datatable.DataTablePin
 import com.pantrixui.android.components.data.datatable.DataTableSort
+import com.pantrixui.android.components.data.datatable.DataTableSortArrowPlace
+import com.pantrixui.android.components.data.datatable.DataTableSortMark
 import com.pantrixui.android.components.data.datatable.DataTableStyle
 import com.pantrixui.android.components.data.datatable.DataTableTone
 import com.pantrixui.android.components.data.datatable.DataTableVariant
@@ -89,7 +91,8 @@ class DataTableColorsTest {
             DataTableColors(headerContent = OWN_ORANGE),
             DataTableColors(stripe = OWN_BROWN),
             DataTableColors(selected = OWN_PINK),
-            DataTableColors(divider = OWN_TEAL)
+            DataTableColors(divider = OWN_TEAL),
+            DataTableColors(sortedHeaderContent = OWN_PURPLE)
         )
         lateinit var painted: List<DataTablePaint>
         setContent { TestTheme(colors = TOLD_APART) { painted = given.map { it.orTheme() } } }
@@ -102,12 +105,15 @@ class DataTableColorsTest {
                 quiet = OWN_AMBER,
                 slots = OWN_AMBER,
                 headerInk = OWN_AMBER,
+                sortedHeaderInk = OWN_AMBER,
                 stripe = OWN_AMBER.copy(alpha = STRIPE)
             ),
-            THEME.copy(headerInk = OWN_ORANGE),
+            // The sorting header is written as the others are unless given: given, the others stay as they were.
+            THEME.copy(headerInk = OWN_ORANGE, sortedHeaderInk = OWN_ORANGE),
             THEME.copy(stripe = OWN_BROWN),
             THEME.copy(selected = OWN_PINK),
-            THEME.copy(divider = OWN_TEAL)
+            THEME.copy(divider = OWN_TEAL),
+            THEME.copy(sortedHeaderInk = OWN_PURPLE)
         )
         assertEquals(expected, painted)
         assertEquals(given.size + 1, (painted + THEME).toSet().size, "every change shows")
@@ -139,6 +145,7 @@ class DataTableColorsTest {
                 quiet = OWN_PINK,
                 slots = OWN_PINK,
                 headerInk = OWN_PINK,
+                sortedHeaderInk = OWN_PINK,
                 stripe = OWN_PINK.copy(alpha = STRIPE)
             )
         )
@@ -169,14 +176,14 @@ class DataTableColorsTest {
         val second = TOLD_APART.textSecondary
         val ring = TOLD_APART.focusRing
         val expected = listOf(
-            THEME.copy(header = neutral.container, headerInk = neutral.onContainer, headerRing = neutral.onContainer),
-            THEME.copy(header = neutral.container, headerInk = OWN_ORANGE, headerRing = OWN_ORANGE),
+            THEME.copy(header = neutral.container).headed(neutral.onContainer, ring = neutral.onContainer),
+            THEME.copy(header = neutral.container).headed(OWN_ORANGE, ring = OWN_ORANGE),
             THEME.copy(header = TOLD_APART.surface),
             // A band no role has says nothing of what reads on it: the names stay what they were.
             THEME.copy(header = OWN_TEAL, headerRing = second),
-            filled.copy(header = TOLD_APART.surface, headerInk = second, headerRing = ring),
-            filled.copy(header = TOLD_APART.background, headerInk = second, headerRing = ring),
-            filled.copy(header = neutral.container, headerInk = neutral.onContainer, headerRing = neutral.onContainer)
+            filled.copy(header = TOLD_APART.surface).headed(second, ring = ring),
+            filled.copy(header = TOLD_APART.background).headed(second, ring = ring),
+            filled.copy(header = neutral.container).headed(neutral.onContainer, ring = neutral.onContainer)
         )
         assertEquals(expected, painted)
         assertTrue(primary.onColor != second, "a filled table's text is the second text: the band's is not told")
@@ -604,6 +611,76 @@ class DataTableColorsTest {
         assertEquals(true to false, sides(), "at the column's end: an arrow before the name, and one after it")
     }
 
+    /** Where the style says so the arrow stands after the name in a column that ends at its end too, at its end. */
+    @Test
+    fun a_style_puts_the_arrow_after_the_name_in_every_column() = runComposeUiTest {
+        setContent {
+            ColorPage(colors = TOLD_APART) {
+                Sorted(
+                    listOf(DataTableSort("a")),
+                    name = "Name",
+                    alignment = Alignment.End,
+                    style = DataTableStyle(sortArrowPlace = DataTableSortArrowPlace.AfterName)
+                )
+            }
+        }
+        val ink = TOLD_APART.textSecondary
+        val header = drawnAs(NAMELESS)
+        val cell = onNodeWithTag(NAMELESS).fetchSemanticsNode().boundsInRoot
+        val name = onNodeWithText("Name", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val before = IntRect(0, 0, (name.left - cell.left).toInt(), header.height)
+        val after = IntRect((name.right - cell.left).toInt() + 1, 0, header.width, header.height)
+        assertNull(header.boundsOf(ink, within = before), "an arrow before the name")
+        assertNotNull(header.boundsOf(ink, within = after), "an arrow after the name")
+    }
+
+    /**
+     * Where the style marks every column that sorts, one the rows are not in the order of shows a mark of both ways
+     * at full strength: a chevron up over a chevron down, taller than it is wide, with nothing between the two where
+     * an arrow has its shaft. Without it, or with the mark left to a pointer, there is none.
+     */
+    @Test
+    fun a_style_marks_every_column_that_sorts_with_both_ways() = runComposeUiTest {
+        var mark by mutableStateOf<DataTableSortMark?>(null)
+        setContent {
+            ColorPage(colors = TOLD_APART) { Sorted(emptyList(), style = DataTableStyle(sortMark = mark)) }
+        }
+        val ink = TOLD_APART.textSecondary
+        assertFalse(drawnAs(NAMELESS).shows(ink), "a mark without the style")
+        mark = DataTableSortMark.OnHover
+        waitForIdle()
+        assertFalse(drawnAs(NAMELESS).shows(ink), "a mark that waits for a pointer")
+        mark = DataTableSortMark.Always
+        waitForIdle()
+        val header = drawnAs(NAMELESS)
+        val drawn = assertNotNull(header.boundsOf(ink), "the mark of both ways")
+        assertTrue(drawn.height > drawn.width, "one chevron over the other: ${drawn.width} by ${drawn.height}")
+        assertNull(header.columnsOf(ink, drawn.top + drawn.height / 2), "a line between the two chevrons")
+    }
+
+    /**
+     * The name of the column the rows are in the order of is written in the sorting header's colour where it is
+     * given, and in the header's once the order is another's. A column with a tone keeps the colour its fill pairs.
+     */
+    @Test
+    fun the_sorting_header_is_written_in_its_own_colour() = runComposeUiTest {
+        var sort by mutableStateOf(listOf(DataTableSort("a")))
+        var tone by mutableStateOf<DataTableTone?>(null)
+        setContent {
+            ColorPage(colors = TOLD_APART) {
+                Sorted(sort, name = "Name", colors = DataTableColors(sortedHeaderContent = OWN_PURPLE), tone = tone)
+            }
+        }
+        assertEquals(OWN_PURPLE, inkOf("Name"), "the sorting header")
+        sort = emptyList()
+        waitForIdle()
+        assertEquals(TOLD_APART.textSecondary, inkOf("Name"), "a header the rows are not in the order of")
+        sort = listOf(DataTableSort("a"))
+        tone = DataTableTone.Warning
+        waitForIdle()
+        assertEquals(TOLD_APART.warning.onContainer, inkOf("Name"), "the sorting header of a column with a tone")
+    }
+
     /**
      * Over the list the arrow is drawn after the name of the column the records are ordered by, where the column
      * ends at its end too. A name out of the order has none, under a pointer either: the strip keeps no place for
@@ -657,7 +734,7 @@ class DataTableColorsTest {
         assertTrue(rest.boundsOf(TOLD_APART.textSecondary, within = names) != null, "the names are not drawn")
         // A pixel is enough: the line is there as soon as anything has passed under the box.
         onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
-            .performSemanticsAction(SemanticsActions.ScrollBy) { it(1f, 0f) }
+            .performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(1f, 0f)) }
         waitForIdle()
         val moved = drawnAs(TABLE)
         repeat(HAIRLINE_PX) { assertEquals(line, moved[STRIP_BOX_PX - 1 - it, INSIDE], "the line, a pixel on") }
@@ -711,7 +788,7 @@ class DataTableColorsTest {
         assertEquals(COLOR_PAGE, rest[STRIP_BOX_PX, INSIDE], "the start, where the names stop")
         // A pixel is enough: the names have gone past their start as soon as they have moved.
         onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
-            .performSemanticsAction(SemanticsActions.ScrollBy) { it(1f, 0f) }
+            .performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(1f, 0f)) }
         waitForIdle()
         assertClose(shade, drawnAs(TABLE)[STRIP_BOX_PX, INSIDE], "the start, a pixel on")
         sort = listOf(DataTableSort("fourth"))
@@ -813,6 +890,80 @@ class DataTableColorsTest {
         val tinted = theme.primary.color.copy(alpha = SELECTED).compositeOver(theme.warning.container)
         assertClose(tinted, drawnAs(row("lin"))[INSIDE, ROW_PX / 2], "a chosen row: the tint over the tone")
         assertEquals(theme.warning.onContainer, inkOf("Lin"))
+    }
+
+    /**
+     * A row with a fill of the caller's own lies on it in place of the stripe, and is written as the table is; a
+     * chosen one has the table's tint over it, and a row with a tone lies on the tone's fill all the same.
+     */
+    @Test
+    fun a_row_lies_on_a_fill_of_the_caller_s_own() = runComposeUiTest {
+        setContent {
+            ColorPage(colors = TOLD_APART) {
+                Colours(
+                    striped = true,
+                    selected = setOf("alan"),
+                    rowTone = { if (it.id == "lin") DataTableTone.Danger else null },
+                    rowFill = { OWN_AMBER }
+                )
+            }
+        }
+        val theme = TOLD_APART
+        assertEquals(OWN_AMBER, drawnAs(row("ada"))[INSIDE, ROW_PX / 2], "a row on its own fill")
+        assertEquals(theme.textPrimary, inkOf("Ada"), "a row on its own fill is written as the table is")
+        assertEquals(OWN_AMBER, drawnAs(row("grace"))[INSIDE, ROW_PX / 2], "over the stripe")
+        val tinted = theme.primary.color.copy(alpha = SELECTED).compositeOver(OWN_AMBER)
+        assertClose(tinted, drawnAs(row("alan"))[INSIDE, ROW_PX / 2], "a chosen row: the tint over its fill")
+        assertEquals(theme.danger.container, drawnAs(row("lin"))[INSIDE, ROW_PX / 2], "a row with a tone")
+    }
+
+    /**
+     * Where the style points the chevron along the row, a closed row's points to its end, taller than it is wide with
+     * its tip at the end, the left one where the row is read from the right; an open row's points down. The theme's
+     * points down, wider than it is tall.
+     */
+    @Test
+    fun a_style_points_the_chevron_along_the_row_and_down_once_it_is_open() = runComposeUiTest {
+        var chevron by mutableStateOf<DataTableChevron?>(null)
+        var open by mutableStateOf(emptySet<String>())
+        var direction by mutableStateOf(LayoutDirection.Ltr)
+        setContent {
+            ColorPage(colors = TOLD_APART) {
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    Sorted(
+                        emptyList(),
+                        rows = GUESTS.take(1),
+                        opens = true,
+                        expanded = open,
+                        style = DataTableStyle(expanderChevron = chevron)
+                    )
+                }
+            }
+        }
+        val ink = TOLD_APART.textSecondary
+        val toggle = "$TABLE.Toggle_ada"
+
+        // The chevron's box, and whether its middle line touches the box's left and its right: where its tip is.
+        fun drawn(): Pair<IntRect, Pair<Boolean, Boolean>> {
+            val image = drawnAs(toggle)
+            val box = assertNotNull(image.boundsOf(ink), "no chevron is drawn")
+            val middle = assertNotNull(image.columnsOf(ink, box.top + box.height / 2), "the chevron's middle line")
+            return box to ((middle.first <= box.left + TIP_PX) to (middle.last >= box.right - 1 - TIP_PX))
+        }
+        val down = drawn().first
+        assertTrue(down.width > down.height, "the theme's chevron points down: ${down.width} by ${down.height}")
+        chevron = DataTableChevron.Along
+        waitForIdle()
+        val (along, tip) = drawn()
+        assertTrue(along.height > along.width, "a chevron along the row: ${along.width} by ${along.height}")
+        assertEquals(false to true, tip, "its tip, at the left and at the right")
+        direction = LayoutDirection.Rtl
+        waitForIdle()
+        assertEquals(true to false, drawn().second, "read from the right, its tip at the left and at the right")
+        open = setOf("ada")
+        waitForIdle()
+        val opened = drawn().first
+        assertTrue(opened.width > opened.height, "an open row's points down: ${opened.width} by ${opened.height}")
     }
 
     /** Each tone is one of the theme's roles: its soft fill behind the row, and its pair on it. */
@@ -917,6 +1068,18 @@ class DataTableColorsTest {
         assertEquals(0, row.countOf(ink), "a closed row shows something at full strength")
         assertTrue(row.countOf(faint) > A_FEW_PIXELS, "what it shows, at half its strength")
         assertClose(stripe, row[INSIDE, ROW_PX / 2], "the row's own stripe")
+        assertTrue(drawnAs(row("ada")).countOf(ink) > A_FEW_PIXELS, "the row beside it is as it was")
+    }
+
+    /** What a quiet row shows is drawn as faint as a closed row's, at half its strength, and its fill is not. */
+    @Test
+    fun what_a_quiet_row_shows_is_drawn_as_faint_as_a_closed_row_s() = runComposeUiTest {
+        setContent { ColorPage(colors = TOLD_APART) { Colours(rowQuiet = { it.id == "grace" }) } }
+        val ink = TOLD_APART.textPrimary
+        val faint = ink.copy(alpha = CLOSED).compositeOver(COLOR_PAGE)
+        val row = drawnAs(row("grace"))
+        assertEquals(0, row.countOf(ink), "a quiet row shows something at full strength")
+        assertTrue(row.countOf(faint) > A_FEW_PIXELS, "what it shows, at half its strength")
         assertTrue(drawnAs(row("ada")).countOf(ink) > A_FEW_PIXELS, "the row beside it is as it was")
     }
 
@@ -1084,7 +1247,7 @@ class DataTableColorsTest {
 
     private fun ComposeUiTest.scrollBy(pixels: Float) {
         onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
-            .performSemanticsAction(SemanticsActions.ScrollBy) { it(pixels, 0f) }
+            .performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(pixels, 0f)) }
         waitForIdle()
     }
 }
@@ -1121,7 +1284,9 @@ private fun Colours(
     rowTone: ((Guest) -> DataTableTone?)? = null,
     sorts: Boolean = false,
     loading: Boolean = false,
-    selectedCell: DataTableCell? = null
+    selectedCell: DataTableCell? = null,
+    rowQuiet: ((Guest) -> Boolean)? = null,
+    rowFill: ((Guest) -> Color)? = null
 ) {
     PantrixDataTable(
         rows = rows,
@@ -1146,6 +1311,8 @@ private fun Colours(
         style = LOW.merge(style),
         colors = colors,
         selectedCell = selectedCell,
+        rowQuiet = rowQuiet,
+        rowFill = rowFill,
         tagKey = "colours"
     )
 }
@@ -1187,7 +1354,9 @@ private fun Sorted(
     tone: DataTableTone? = null,
     rowTone: DataTableTone? = null,
     opens: Boolean = false,
-    layout: DataTableLayout = DataTableLayout.Table
+    layout: DataTableLayout = DataTableLayout.Table,
+    expanded: Set<String> = emptySet(),
+    style: DataTableStyle? = null
 ) {
     PantrixDataTable(
         rows = rows,
@@ -1206,12 +1375,13 @@ private fun Sorted(
         rowTone = { rowTone },
         sort = sort,
         onSortChange = {},
+        expanded = expanded,
         onExpandedChange = if (opens) ({}) else null,
         rowDetail = if (opens) ({}) else null,
         onRowClick = if (pressed) ({}) else null,
         empty = {},
         layout = layout,
-        style = LOW,
+        style = LOW.merge(style),
         colors = colors,
         tagKey = "colours"
     )
@@ -1262,7 +1432,8 @@ private val THEME = DataTablePaint(
     divider = TOLD_APART.divider,
     ring = TOLD_APART.focusRing,
     headerRing = TOLD_APART.focusRing,
-    cellFrame = TOLD_APART.primary.color
+    cellFrame = TOLD_APART.primary.color,
+    sortedHeaderInk = TOLD_APART.textSecondary
 )
 
 /** A table on a fill that is written in [content]: every part of it is told by that colour. */
@@ -1276,8 +1447,13 @@ private fun DataTablePaint.written(content: Color): DataTablePaint = copy(
     divider = content.asALine(),
     ring = content,
     headerRing = content,
-    cellFrame = content
+    cellFrame = content,
+    sortedHeaderInk = content
 )
+
+/** This paint with every header's name, a sorting one's too, written in [ink], and its focus ring in [ring]. */
+private fun DataTablePaint.headed(ink: Color, ring: Color): DataTablePaint =
+    copy(headerInk = ink, sortedHeaderInk = ink, headerRing = ring)
 
 /** Colours no theme has, one for each part. */
 private val OWN = DataTableColors(
@@ -1344,6 +1520,9 @@ private const val AT_REST = 0.4f
 
 /** How far into the arrow's own bounds its width is read: past the soft ends of its strokes. */
 private const val INTO_THE_ARROW = 6
+
+/** How far from the chevron's box its tip may be drawn: the soft edge of its round end. */
+private const val TIP_PX = 3
 
 /** How much of a header's or a row's colour is laid under it while a pointer is over it, and of an arrow's. */
 private const val UNDER_A_POINTER = 0.08f

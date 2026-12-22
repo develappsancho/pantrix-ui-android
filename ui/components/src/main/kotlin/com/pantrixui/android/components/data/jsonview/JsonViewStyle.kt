@@ -14,6 +14,9 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentColorFor
 import com.pantrixui.android.foundation.token.color.contentOn
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -55,7 +58,7 @@ public class JsonViewStyle(
     public val verticalPadding: Dp = Dp.Unspecified,
     public val linePadding: Dp = Dp.Unspecified,
     public val indent: Dp = Dp.Unspecified,
-    public val chevronSize: Dp = Dp.Unspecified,
+    public val chevronSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val chevronGap: Dp = Dp.Unspecified,
     public val borderWidth: Dp = Dp.Unspecified,
     public val guideWidth: Dp = Dp.Unspecified
@@ -125,7 +128,7 @@ public class JsonViewStyle(
             verticalPadding = 8.dp,
             linePadding = 4.dp,
             indent = 12.dp,
-            chevronSize = 16.dp,
+            chevronSize = IconSizeRole.Medium,
             chevronGap = 4.dp,
             borderWidth = 1.dp,
             guideWidth = 1.dp
@@ -139,7 +142,7 @@ public class JsonViewStyle(
                     verticalPadding = overrides.dimension("jsonView.verticalPadding"),
                     linePadding = overrides.dimension("jsonView.linePadding"),
                     indent = overrides.dimension("jsonView.indent"),
-                    chevronSize = overrides.dimension("jsonView.chevronSize"),
+                    chevronSize = overrides.iconSize("jsonView.chevronSize"),
                     chevronGap = overrides.dimension("jsonView.chevronGap"),
                     borderWidth = overrides.dimension("jsonView.borderWidth"),
                     guideWidth = overrides.dimension("jsonView.guideWidth")

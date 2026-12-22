@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -42,6 +43,7 @@ import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 
 /**
  * The app's top-level destinations down the start edge of a wide window, with the one the app is at marked: the
@@ -133,7 +135,7 @@ public fun PantrixNavigationRail(
 ) {
     requireOneKeyEach(items)
     val resolved = PantrixTheme.style(NavigationRailStyle, style)
-    val paint = colors.orTheme(pill = resolved.indicator != NavigationIndicator.None)
+    val paint = colors.orTheme(pill = resolved.indicator == NavigationIndicator.Pill)
     val tag = rememberPantrixTestTag("NavigationRail", tagKey = tagKey)
     val look = DestinationLook(resolved.destination(), paint, labelStyle)
     val select = reportedSelect(component = "NavigationRail", onSelect = onSelect, tag = tag)
@@ -178,10 +180,12 @@ public fun PantrixNavigationRail(
 }
 
 /** The sizes a destination of a rail of this style is drawn in. */
+@Composable
+@ReadOnlyComposable
 private fun NavigationRailStyle.destination(): DestinationGeometry = DestinationGeometry(
     indicatorWidth = indicatorWidth,
     indicatorHeight = indicatorHeight,
-    iconSize = iconSize,
+    iconSize = iconSize.toDp(),
     labelGap = labelGap,
     minHeight = itemMinHeight
 )

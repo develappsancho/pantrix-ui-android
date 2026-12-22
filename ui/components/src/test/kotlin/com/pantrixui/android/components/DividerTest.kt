@@ -7,11 +7,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -23,8 +28,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.surface.PantrixSurface
+import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.components.elements.divider.DividerOrientation
 import com.pantrixui.android.components.elements.divider.PantrixDivider
 import com.pantrixui.android.components.elements.divider.PantrixHorizontalDivider
@@ -34,6 +41,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 
@@ -199,6 +207,57 @@ class DividerTest {
         val middle = with(density) { 2.dp.roundToPx() }
         assertClose(Color.White, pixels[middle, indent / 2], "the indent")
         assertClose(Color.Red, pixels[middle, indent + indent / 2], "the line")
+    }
+
+    /** A dashed line is its dashes and its gaps from its start: the left, and the right where it is read from there. */
+    @Test
+    fun a_dashed_line_is_broken_into_its_dashes_from_its_start() = runComposeUiTest {
+        var direction by mutableStateOf(LayoutDirection.Ltr)
+        setContent {
+            TestTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    Box(Modifier.width(200.dp).background(Color.White).testTag("frame")) {
+                        PantrixHorizontalDivider(color = Color.Red, thickness = 4.dp, dash = DividerDash(12.dp, 4.dp))
+                    }
+                }
+            }
+        }
+
+        fun at(x: Int): Color {
+            val pixels = onNodeWithTag("frame").captureToImage().toPixelMap()
+            return pixels[with(density) { x.dp.roundToPx() }, pixels.height / 2]
+        }
+        assertClose(Color.Red, at(6), "the first dash")
+        assertClose(Color.White, at(14), "the first gap")
+        assertClose(Color.Red, at(22), "the second dash")
+        direction = LayoutDirection.Rtl
+        waitForIdle()
+        assertClose(Color.Red, at(14), "a dash from the right, 186 along")
+        assertClose(Color.White, at(186), "the first gap from the right, 14 from it")
+    }
+
+    @Test
+    fun a_dashed_vertical_line_is_broken_from_its_top() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Box(Modifier.size(width = 20.dp, height = 100.dp).background(Color.White).testTag("frame")) {
+                    PantrixVerticalDivider(color = Color.Red, thickness = 4.dp, dash = DividerDash(dash = 8.dp))
+                }
+            }
+        }
+        val pixels = onNodeWithTag("frame").captureToImage().toPixelMap()
+        val middle = with(density) { 2.dp.roundToPx() }
+        assertClose(Color.Red, pixels[middle, with(density) { 4.dp.roundToPx() }], "a dash")
+        assertClose(Color.White, pixels[middle, with(density) { 12.dp.roundToPx() }], "a gap")
+    }
+
+    @Test
+    fun a_dash_is_a_length_and_its_gap_is_as_long_unless_told() {
+        assertEquals(DividerDash(3.dp, 3.dp), DividerDash(3.dp))
+        assertEquals(DividerDash(3.dp).hashCode(), DividerDash(3.dp, 3.dp).hashCode())
+        assertNotEquals(DividerDash(3.dp), DividerDash(3.dp, 4.dp))
+        assertEquals("DividerDash(dash=${3.dp}, gap=${4.dp})", DividerDash(3.dp, 4.dp).toString())
+        assertFailsWith<IllegalArgumentException> { DividerDash(0.dp) }
     }
 
     /**

@@ -34,13 +34,19 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collectionItemInfo
@@ -48,9 +54,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.elements.checkbox.PantrixCheckbox
 import com.pantrixui.android.components.elements.icon.PantrixIcon
@@ -76,6 +84,9 @@ import kotlin.math.roundToInt
  * @property enabled Whether the row can be chosen and pressed. One that cannot is drawn fainter.
  * @property tone What the row means, or null for a row like the others.
  * @property chosenColumn The key of the row's column whose cell is the chosen one, or null where none of its is.
+ * @property quiet Whether the row is drawn fainter, as one that is not enabled is, and pressed all the same.
+ * @property fill The fill of the caller's own the row lies on, or unspecified for the table's.
+ * @property accent What the mark at the row's start edge means, or null for a row without one.
  */
 @Immutable
 internal data class RowAt(
@@ -86,8 +97,14 @@ internal data class RowAt(
     val open: Boolean,
     val enabled: Boolean = true,
     val tone: DataTableTone? = null,
-    val chosenColumn: String? = null
-)
+    val chosenColumn: String? = null,
+    val quiet: Boolean = false,
+    val fill: Color = Color.Unspecified,
+    val accent: DataTableTone? = null
+) {
+    /** Whether what the row shows is drawn fainter: it is closed, or quiet. */
+    val faint: Boolean get() = !enabled || quiet
+}
 
 /**
  * What one row is drawn in: the table's own colours, or the pair of the row's tone.
@@ -97,6 +114,7 @@ internal data class RowAt(
  * @property quiet Its chevron, and a record's labels in the list.
  * @property slots What the row's cells are given for what they show.
  * @property ring The focus ring inside the row.
+ * @property accent The mark at the row's start edge, or unspecified for a row without one.
  */
 @Immutable
 internal data class RowPaint(
@@ -104,23 +122,42 @@ internal data class RowPaint(
     val ink: Color,
     val quiet: Color,
     val slots: Color,
-    val ring: Color
+    val ring: Color,
+    val accent: Color = Color.Unspecified
 )
 
 /**
  * What the row at [at] is drawn in. A row with a tone lies on the soft fill of the tone's role, over the stripe a
- * striped table would give it, and all of it is written in the colour the theme pairs with that fill.
+ * striped table would give it, and all of it is written in the colour the theme pairs with that fill. A row with a
+ * fill of the caller's own lies on that in place of the stripe, and is written as the table is. The mark at its start
+ * is drawn in its accent's role colour, whatever the row lies on.
  */
 @Composable
 @ReadOnlyComposable
 internal fun TableLook.paintOf(at: RowAt): RowPaint {
-    val tone = at.tone?.of(PantrixTheme.colors)
+    val theme = PantrixTheme.colors
+    val tone = at.tone?.of(theme)
+    val accent = at.accent?.of(theme)?.color ?: Color.Unspecified
     return if (tone == null) {
         val stripe = if (striped && at.index % 2 == 1) paint.stripe else Color.Transparent
-        RowPaint(fill = stripe, ink = paint.ink, quiet = paint.quiet, slots = paint.slots, ring = paint.ring)
+        RowPaint(
+            fill = at.fill.takeOrElse { stripe },
+            ink = paint.ink,
+            quiet = paint.quiet,
+            slots = paint.slots,
+            ring = paint.ring,
+            accent = accent
+        )
     } else {
         val written = tone.onContainer
-        RowPaint(fill = tone.container, ink = written, quiet = written, slots = written, ring = written)
+        RowPaint(
+            fill = tone.container,
+            ink = written,
+            quiet = written,
+            slots = written,
+            ring = written,
+            accent = accent
+        )
     }
 }
 
@@ -157,9 +194,11 @@ internal fun <T> BodyRow(
     val look = frame.look
     val open = actions.open
     val paint = look.paintOf(at)
-    Column(modifier = Modifier.thenIf(at.index > 0) { lineAlong(look, top = true) }) {
+    val spans = frame.spansOf(row)
+    val own = remember(frame, spans) { frame.spanned(spans) }
+    Column(modifier = Modifier.thenIf(at.index > 0) { lineAlong(look, top = true, between = true) }) {
         TableRow(
-            frame = frame,
+            frame = own,
             minHeight = look.rowMinHeight,
             modifier = Modifier
                 .pantrixTestTag(look.tagAsWritten("Row", at.key))
@@ -169,10 +208,10 @@ internal fun <T> BodyRow(
                 if (look.opens && !look.opensAtEnd) Expander(look, at, paint, actions.toggle)
             },
             endBoxes = { if (look.opensAtEnd) Expander(look, at, paint, actions.toggle) },
-            cell = { placed -> BodyCell(frame, placed, row, at, paint, merged = open != null) }
+            cell = { placed -> BodyCell(own, placed, row, at, paint, merged = open != null) }
         )
         // What the row opens starts under its first column: after the boxes that stand before that.
-        if (detail != null) Detail(look, at, indent = look.boxWidth * look.startBoxes) { detail(row) }
+        if (detail != null) Detail(look, at, indent = look.edge + look.boxWidth * look.startBoxes) { detail(row) }
     }
 }
 
@@ -184,6 +223,10 @@ internal fun <T> BodyRow(
  *
  * A row that is not enabled is neither marked nor pressed, and where the others are buttons it says that it is one
  * that cannot be pressed.
+ *
+ * A row with an accent has its mark at its start edge, over all it shows: before the boxes, in the room the row
+ * leaves there, and at the right where it is read from there. The mark is only drawn: what it means is the row's
+ * cells to say, and a screen reader is told nothing of it.
  */
 @Composable
 internal fun Modifier.asARow(
@@ -216,7 +259,50 @@ internal fun Modifier.asARow(
             Modifier
         }
     }
-    return background(paint.fill).background(chosen).underAPointer(source, paint.ink).then(pressed)
+    return markedAtTheStart(look.style, paint.accent)
+        .background(paint.fill)
+        .background(chosen)
+        .underAPointer(source, paint.ink)
+        .then(pressed)
+}
+
+/**
+ * Draws a row's mark in [color] at its start edge, over all the row shows: the style's `accentWidth` wide, the style's
+ * `accentInset` from the row's top and foot, its corners away from the edge as round as `accentCorner`. Nothing where
+ * the row has no mark.
+ */
+private fun Modifier.markedAtTheStart(
+    style: DataTableStyle,
+    color: Color
+): Modifier = if (!color.isSpecified) {
+    this
+} else {
+    drawWithContent {
+        drawContent()
+        val wide = style.accentWidth.takeOrElse { 0.dp }.toPx()
+        val inset = style.accentInset.takeOrElse { 0.dp }.toPx()
+        val tall = size.height - inset * 2
+        if (wide > 0f && tall > 0f) {
+            val corner = style.accentCorner.takeOrElse { 0.dp }.toPx()
+            val round = CornerRadius(corner.coerceIn(0f, minOf(wide, tall / 2)))
+            val square = CornerRadius.Zero
+            val fromLeft = layoutDirection == LayoutDirection.Ltr
+            val left = if (fromLeft) 0f else size.width - wide
+            val outer = if (fromLeft) round else square
+            val inner = if (fromLeft) square else round
+            val mark = RoundRect(
+                left = left,
+                top = inset,
+                right = left + wide,
+                bottom = inset + tall,
+                topLeftCornerRadius = inner,
+                topRightCornerRadius = outer,
+                bottomRightCornerRadius = outer,
+                bottomLeftCornerRadius = inner
+            )
+            drawPath(Path().apply { addRoundRect(mark) }, color)
+        }
+    }
 }
 
 /**
@@ -225,7 +311,7 @@ internal fun Modifier.asARow(
  * the cells in it. One node for a cell, and not one for each text in it, keeps the tree of a table of many rows small.
  * The chosen cell is told as chosen, and in a row that is one button it is read on its own, right after the rest of
  * the row, so that the row's choice does not take its place. It has a frame round the whole of it, as tall as its
- * row. What a row that is not enabled shows is drawn fainter, whatever it is.
+ * row. What a row that is not enabled or is quiet shows is drawn fainter, whatever it is.
  */
 @Composable
 private fun <T> BodyCell(
@@ -254,7 +340,7 @@ private fun <T> BodyCell(
                 // A row after the first draws a line over its top, after what it holds: the frame stands under it.
                 framedInItsRow(look.paint.cellFrame, under = if (at.index > 0) look.style.borderWidth else 0.dp)
             }
-            .thenIf(!at.enabled) { alpha(CLOSED_SHARE) }
+            .thenIf(at.faint) { alpha(CLOSED_SHARE) }
             .padding(horizontal = look.style.cellPadding, vertical = look.style.cellVerticalPadding),
         contentAlignment = column.alignment.inACell()
     ) {
@@ -300,9 +386,10 @@ internal fun SelectBox(
 }
 
 /**
- * The button that opens what belongs to a row: a chevron that turns half way round as the row opens. A screen reader
- * is offered what a press does, to expand or to collapse, and is told which row's details these are. It opens a row
- * that is not enabled too: reading what a row holds changes nothing of it.
+ * The button that opens what belongs to a row: a chevron that turns half way round as the row opens, from down to up,
+ * or where the style points it along the row a quarter of the way, from the row's end to down. A screen reader is
+ * offered what a press does, to expand or to collapse, and is told which row's details these are. It opens a row that
+ * is not enabled too: reading what a row holds changes nothing of it.
  */
 @Composable
 internal fun Expander(
@@ -316,8 +403,16 @@ internal fun Expander(
     val name = PantrixTheme.strings.rowDetails(at.label)
     val source = remember { MutableInteractionSource() }
     val press: () -> Unit = { onToggle?.invoke(at.key) }
+    val along = look.style.expanderChevron == DataTableChevron.Along
+    // A chevron that points to the row's end turns towards the bottom: clockwise read from the left, and the other
+    // way read from the right, where it points left.
+    val down = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -QUARTER_TURN else QUARTER_TURN
     val turn by animateFloatAsState(
-        targetValue = if (at.open) HALF_TURN else 0f,
+        targetValue = when {
+            !at.open -> 0f
+            along -> down
+            else -> HALF_TURN
+        },
         animationSpec = tween(motion.duration(motion.normal), easing = motion.standardEasing.curve),
         label = "DataTableExpander"
     )
@@ -341,7 +436,7 @@ internal fun Expander(
             contentAlignment = Alignment.Center
         ) {
             PantrixIcon(
-                imageVector = PantrixIcons.ChevronDown,
+                imageVector = if (along) PantrixIcons.ChevronForward else PantrixIcons.ChevronDown,
                 contentDescription = null,
                 modifier = Modifier.rotate(turn),
                 size = EXPANDER_ICON,
@@ -412,7 +507,7 @@ internal fun LoadingRows(
             TableRow(
                 frame = frame,
                 minHeight = look.rowMinHeight,
-                modifier = Modifier.thenIf(row > 0) { lineAlong(look, top = true) },
+                modifier = Modifier.thenIf(row > 0) { lineAlong(look, top = true, between = true) },
                 boxes = { repeat(look.startBoxes) { Spacer(Modifier) } },
                 endBoxes = { repeat(look.endBoxes) { Spacer(Modifier) } },
                 cell = { placed ->
@@ -489,6 +584,7 @@ internal const val CLOSED_SHARE = 0.5f
 private const val EMPTY_ROWS = 3
 
 private const val HALF_TURN = 180f
+private const val QUARTER_TURN = 90f
 
 /**
  * A frame round the whole of a cell, inside its edges and as tall as the row it stands in, however much shorter what

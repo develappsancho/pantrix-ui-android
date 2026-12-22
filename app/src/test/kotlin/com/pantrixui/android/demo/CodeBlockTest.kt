@@ -34,6 +34,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Kod bloğunun kopyalama düğmesi: kodu panoya koyar ve olanı snackbar ile söyler. Bir de kodun temadan aldığı
@@ -193,7 +194,7 @@ class CodeBlockTest {
     private fun ComposeUiTest.inksOf(text: String): Map<String, Color> {
         val results = mutableListOf<TextLayoutResult>()
         onNodeWithText(text, useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(results)) }
         val written = results.single().layoutInput.text
         return written.spanStyles.associate { written.text.substring(it.start, it.end) to it.item.color }
     }

@@ -17,7 +17,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -53,6 +52,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.container.alert.AlertActionPlacement
 import com.pantrixui.android.components.container.alert.AlertColors
 import com.pantrixui.android.components.container.alert.AlertStyle
 import com.pantrixui.android.components.container.alert.AlertTone
@@ -61,18 +61,19 @@ import com.pantrixui.android.components.container.alert.PantrixAlert
 import com.pantrixui.android.components.elements.button.ButtonSize
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.link.PantrixLink
 import com.pantrixui.android.foundation.a11y.PantrixPlatform
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
 import com.pantrixui.android.foundation.token.typography.PantrixTypography
 import com.pantrixui.android.testing.RecordingAnalytics
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -536,6 +537,26 @@ class AlertTest {
         assertEquals(1, pressed)
     }
 
+    /** A link given as the action keeps a node of its own in the alert, found by its tag, and is followed there. */
+    @Test
+    fun a_link_in_the_action_keeps_its_own_node() = runComposeUiTest {
+        var followed = 0
+        setContent {
+            TestTheme {
+                InAColumn {
+                    Note(action = { PantrixLink(text = "Enter the code", onClick = { followed++ }, tagKey = "code") })
+                }
+            }
+        }
+        onNodeWithTag("Link_code").assertExists()
+        onNodeWithTag("Link_code").performClick()
+        assertEquals(1, followed)
+        val words = onNodeWithTag(ALERT).fetchSemanticsNode().config
+            .getOrElse(SemanticsProperties.Text) { emptyList() }
+            .joinToString(" ") { it.text }
+        assertTrue("Enter the code" !in words, "the link is heard apart from the alert's words: $words")
+    }
+
     /**
      * A small button is lower than the room a finger needs. In the action row it takes the room it is drawn in and no
      * more, so the alert ends its padding under the button. A finger still reaches it from the room around: a touch
@@ -560,6 +581,100 @@ class AlertTest {
         assertEquals(1, pressed, "a touch under the button")
         onNodeWithTag("Button_retry").performTouchInput { click(Offset(centerX, -reach / 2)) }
         assertEquals(2, pressed, "a touch over the button")
+    }
+
+    /**
+     * An action placed at the end stands beside the text, the gap before the cross, in the middle of the alert's
+     * height; the text breaks its lines in the room the action leaves, and the alert grows with the text, the
+     * padding under it.
+     */
+    @Test
+    fun an_action_at_the_end_stands_beside_the_text_in_the_alert_s_middle() = runComposeUiTest {
+        var pressed = 0
+        setContent {
+            TestTheme {
+                InAColumn {
+                    Note(
+                        message = LONG,
+                        action = { SmallButton(text = "Retry", key = "retry", onClick = { pressed++ }) },
+                        onDismiss = {},
+                        actionPlacement = AlertActionPlacement.End
+                    )
+                }
+            }
+        }
+        val alert = bounds(ALERT)
+        val text = textBounds(LONG)
+        val retry = bounds("Button_retry")
+        assertEquals(bounds(CLOSE).center.x - dp(CROSS) / 2 - dp(GAP), retry.right, HALF_A_PIXEL, "before the cross")
+        assertTrue(text.right <= retry.left - dp(GAP) + HALF_A_PIXEL, "the text ends the gap before the action")
+        assertEquals(dp(PADDING) + dp(ICON) + dp(GAP), text.left - alert.left, HALF_A_PIXEL, "the text's start")
+        assertTrue(onNodeWithText(LONG, useUnmergedTree = true).textLayout().lineCount > 1, "the message's lines")
+        assertEquals(dp(PADDING), alert.bottom - text.bottom, HALF_A_PIXEL, "under the text")
+        assertEquals(alert.center.y, retry.center.y, HALF_A_PIXEL, "the action in the alert's middle")
+        onNodeWithTag("Button_retry").performClick()
+        assertEquals(1, pressed)
+    }
+
+    /**
+     * A style's own icon size draws the icon at it, and the text's first line as tall: an alert of a small type with
+     * a small icon is no taller than its line and its padding.
+     */
+    @Test
+    fun a_style_s_icon_size_draws_the_icon_and_the_first_line_at_it() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                InAColumn { Note(style = AlertStyle(iconSize = IconSizeRole.Medium), onDismiss = {}) }
+            }
+        }
+        val alert = bounds(ALERT)
+        val text = textBounds(MESSAGE)
+        assertEquals(dp(PADDING) + dp(SMALL_ICON) + dp(GAP), text.left - alert.left, HALF_A_PIXEL, "the text's start")
+        assertEquals(dp(PADDING) * 2 + maxOf(dp(SMALL_ICON), text.height), alert.height, ONE_PIXEL, "the alert")
+        assertEquals(text.center.y, bounds(CLOSE).center.y, ONE_PIXEL, "the cross on the first line")
+    }
+
+    /**
+     * A line lower than the action at the end stands level with it: the text, its icon and the cross are in the
+     * middle of the alert's height, and the alert is as tall as the action and its padding.
+     */
+    @Test
+    fun a_line_lower_than_an_action_at_the_end_is_level_with_it() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                InAColumn {
+                    Note(
+                        style = AlertStyle(iconSize = IconSizeRole.Small),
+                        action = { SmallButton(text = "Retry", key = "retry", onClick = {}) },
+                        onDismiss = {},
+                        actionPlacement = AlertActionPlacement.End
+                    )
+                }
+            }
+        }
+        val alert = bounds(ALERT)
+        val retry = bounds("Button_retry")
+        assertTrue(textBounds(MESSAGE).height < retry.height, "the line is lower than the action")
+        assertEquals(dp(PADDING) * 2 + retry.height, alert.height, HALF_A_PIXEL, "the alert")
+        assertEquals(alert.center.y, textBounds(MESSAGE).center.y, ONE_PIXEL, "the text")
+        assertEquals(alert.center.y, bounds(CLOSE).center.y, ONE_PIXEL, "the cross")
+    }
+
+    /** Right to left, an action at the end stands at the left, after the cross. */
+    @Test
+    fun right_to_left_an_action_at_the_end_is_at_the_left() = runComposeUiTest {
+        setContent {
+            TestTheme(locale = PantrixLocale.Arabic) {
+                InAColumn {
+                    Note(
+                        action = { SmallButton(text = "Retry", key = "retry", onClick = {}) },
+                        actionPlacement = AlertActionPlacement.End
+                    )
+                }
+            }
+        }
+        assertEquals(dp(PADDING), bounds("Button_retry").left - bounds(ALERT).left, HALF_A_PIXEL, "at the left")
+        assertTrue(bounds("Button_retry").right < textBounds(MESSAGE).left, "before the text, read from the right")
     }
 
     /** A short action and a tall one share a line, as the parts of a toolbar do. */
@@ -666,9 +781,17 @@ private fun Note(
     style: AlertStyle? = null,
     action: (@Composable RowScope.() -> Unit)? = null,
     onDismiss: (() -> Unit)? = null,
+    actionPlacement: AlertActionPlacement = AlertActionPlacement.Under,
     key: String = "note"
 ) {
-    PantrixAlert(message = message, action = action, onDismiss = onDismiss, style = style, tagKey = key)
+    PantrixAlert(
+        message = message,
+        action = action,
+        onDismiss = onDismiss,
+        style = style,
+        actionPlacement = actionPlacement,
+        tagKey = key
+    )
 }
 
 /** A small button, as an alert's action is, tagged `Button_<key>`. */
@@ -742,6 +865,7 @@ private const val ICON_PX = 24
 
 /** The icon, the small close button and its cross, and a small button as it is drawn. */
 private val ICON = 24.dp
+private val SMALL_ICON = 16.dp
 private val CLOSE_BUTTON = 32.dp
 private val CROSS = 20.dp
 private val SMALL_BUTTON = 32.dp

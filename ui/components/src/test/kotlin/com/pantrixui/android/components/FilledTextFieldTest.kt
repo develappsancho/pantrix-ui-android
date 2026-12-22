@@ -69,6 +69,7 @@ import com.pantrixui.android.foundation.testing.TestScope
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeByFrame
@@ -507,10 +508,10 @@ class FilledTextFieldTest {
                 )
             }
         }
-        val slot = ANDROID.iconSize + ANDROID.iconPadding * 2
+        val slot = ANDROID.iconSize.onOwnScale + ANDROID.iconPadding * 2
         onNodeWithTag("Icon_lead", useUnmergedTree = true).assertLeftPositionInRootIsEqualTo(ANDROID.iconPadding)
         onNodeWithTag("Icon_trail", useUnmergedTree = true)
-            .assertLeftPositionInRootIsEqualTo(ANDROID.minWidth - ANDROID.iconPadding - ANDROID.iconSize)
+            .assertLeftPositionInRootIsEqualTo(ANDROID.minWidth - ANDROID.iconPadding - ANDROID.iconSize.onOwnScale)
         assertNear(slot + ANDROID.horizontalPadding - ANDROID.iconPadding, boundsOf("Name").left, "the label's start")
         // A slot takes none of the box's height.
         field("name").assertHeightIsEqualTo(ANDROID.height)
@@ -528,9 +529,9 @@ class FilledTextFieldTest {
                 )
             }
         }
-        val slot = ANDROID.iconSize + ANDROID.iconPadding * 2
+        val slot = ANDROID.iconSize.onOwnScale + ANDROID.iconPadding * 2
         onNodeWithTag("Icon_lead", useUnmergedTree = true)
-            .assertLeftPositionInRootIsEqualTo(ANDROID.minWidth - ANDROID.iconPadding - ANDROID.iconSize)
+            .assertLeftPositionInRootIsEqualTo(ANDROID.minWidth - ANDROID.iconPadding - ANDROID.iconSize.onOwnScale)
         val label = boundsOf("الاسم")
         val start = ANDROID.minWidth - slot - (ANDROID.horizontalPadding - ANDROID.iconPadding)
         assertNear(start, label.right, "the label's start, at the right")
@@ -888,7 +889,7 @@ private fun SlotIcon(key: String) {
     PantrixIcon(
         imageVector = PantrixIcons.Search,
         contentDescription = null,
-        size = PantrixTheme.style(FilledTextFieldStyle).iconSize,
+        size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp(),
         tagKey = key
     )
 }

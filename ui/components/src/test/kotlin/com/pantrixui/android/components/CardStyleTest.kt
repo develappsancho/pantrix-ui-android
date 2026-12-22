@@ -59,7 +59,7 @@ class CardStyleTest {
         assertNotEquals(style, CardStyle(shape = ShapeRole.Large, elevation = 2.dp))
         assertNotEquals(style, CardStyle(shape = ShapeRole.Medium, elevation = 1.dp))
         assertNotEquals<Any>(style, ShapeRole.Medium)
-        assertEquals("CardStyle(shape=Medium, elevation=${2.dp})", style.toString())
+        assertEquals("CardStyle(shape=Medium, elevation=${2.dp}, shadow=Unspecified, hairline=null)", style.toString())
     }
 
     @Test

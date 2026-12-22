@@ -39,6 +39,11 @@ tags:
     env:
       VIEW: "SegmentButton_view_navigationrailscrolls"
       CODE: "CodeBlock_copy_navigationrailscrolls"
+# A destination whose count is written short.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "NavigationRail_short.Item_starred"
 - runFlow:
     file: ../../subflows/example.yaml
     env:

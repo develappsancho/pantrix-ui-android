@@ -5,6 +5,8 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.accordion.AccordionStyle
 import com.pantrixui.android.components.container.card.CardStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -37,7 +39,7 @@ class AccordionStyleTest {
         val preset = AccordionStyle.preset
         assertEquals(CardStyle.preset.shape, preset.shape, "the corners")
         // Two lines of padding and an icon fit in the least height: a header with an icon is no taller for it.
-        assertTrue(preset.iconSize + preset.verticalPadding * 2 <= preset.headerMinHeight, "the icon")
+        assertTrue(preset.iconSize.onOwnScale + preset.verticalPadding * 2 <= preset.headerMinHeight, "the icon")
     }
 
     @Test
@@ -76,7 +78,10 @@ class AccordionStyleTest {
     fun what_a_style_does_not_set_stays_unset_when_it_is_scaled() {
         assertEquals(AccordionStyle(headerMinHeight = 60.dp), AccordionStyle(headerMinHeight = 40.dp).scaled(1.5f))
         assertEquals(AccordionStyle(sectionGap = 9.dp), AccordionStyle(sectionGap = 6.dp).scaled(1.5f))
-        assertEquals(AccordionStyle(iconSize = 20.dp), AccordionStyle(iconSize = 20.dp).scaled(1.5f))
+        assertEquals(
+            AccordionStyle(iconSize = IconSizeRole.Large),
+            AccordionStyle(iconSize = IconSizeRole.Large).scaled(1.5f)
+        )
         val round = AccordionStyle(shape = ShapeRole.Full)
         assertEquals(round, round.scaled(1.5f))
     }
@@ -92,8 +97,8 @@ class AccordionStyleTest {
         assertNotEquals<Any>(ANDROID, ShapeRole.Medium)
         assertEquals(
             "AccordionStyle(shape=Medium, headerMinHeight=${56.dp}, horizontalPadding=${16.dp}, " +
-                "verticalPadding=${12.dp}, contentPadding=${16.dp}, iconGap=${12.dp}, iconSize=${24.dp}, " +
-                "borderWidth=${1.dp}, sectionGap=${8.dp})",
+                "verticalPadding=${12.dp}, contentPadding=${16.dp}, iconGap=${12.dp}, " +
+                "iconSize=${IconSizeRole.ExtraLarge}, borderWidth=${1.dp}, sectionGap=${8.dp})",
             ANDROID.toString()
         )
     }
@@ -120,7 +125,7 @@ class AccordionStyleTest {
             verticalPadding = 14.dp,
             contentPadding = 22.dp,
             iconGap = 10.dp,
-            iconSize = 28.dp,
+            iconSize = IconSizeSpec.Fixed(28.dp),
             borderWidth = 2.dp,
             sectionGap = 4.dp
         )
@@ -155,7 +160,7 @@ private val ANDROID = AccordionStyle(
     verticalPadding = 12.dp,
     contentPadding = 16.dp,
     iconGap = 12.dp,
-    iconSize = 24.dp,
+    iconSize = IconSizeRole.ExtraLarge,
     borderWidth = 1.dp,
     sectionGap = 8.dp
 )
@@ -171,7 +176,7 @@ private val CHANGES: List<Pair<String, (AccordionStyle) -> AccordionStyle>> = li
     "verticalPadding" to { it.with(verticalPadding = 14.dp) },
     "contentPadding" to { it.with(contentPadding = 22.dp) },
     "iconGap" to { it.with(iconGap = 10.dp) },
-    "iconSize" to { it.with(iconSize = 28.dp) },
+    "iconSize" to { it.with(iconSize = IconSizeSpec.Fixed(28.dp)) },
     "borderWidth" to { it.with(borderWidth = 2.dp) },
     "sectionGap" to { it.with(sectionGap = 4.dp) }
 )
@@ -182,7 +187,7 @@ private fun AccordionStyle.dimensions(): List<Dp> = listOf(
     verticalPadding,
     contentPadding,
     iconGap,
-    iconSize,
+    iconSize.onOwnScale,
     borderWidth,
     sectionGap
 )
@@ -196,7 +201,7 @@ private fun AccordionStyle.with(
     verticalPadding: Dp = this.verticalPadding,
     contentPadding: Dp = this.contentPadding,
     iconGap: Dp = this.iconGap,
-    iconSize: Dp = this.iconSize,
+    iconSize: IconSizeSpec = this.iconSize,
     borderWidth: Dp = this.borderWidth,
     sectionGap: Dp = this.sectionGap
 ): AccordionStyle = AccordionStyle(

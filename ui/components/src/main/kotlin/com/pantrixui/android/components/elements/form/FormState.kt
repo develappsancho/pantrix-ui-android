@@ -2,6 +2,7 @@ package com.pantrixui.android.components.elements.form
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -132,7 +133,9 @@ public fun rememberFormState(): FormState = remember { FormState() }
  * Declares a field.
  *
  * Remembered by [id], so the value survives recomposition but a genuinely different field — a
- * different row of a dynamic list — gets its own state.
+ * different row of a dynamic list — gets its own state. Its [rules] are taken again at each composition, its value and
+ * whether it was touched kept: a message a screen builds from the theme's language follows the language, and one the
+ * field shows is written again in the new words.
  *
  * @param id the field's name in the form, and the automation tag of the component bound to it.
  * @param initial the value the field starts with, and goes back to when it is reset.
@@ -146,6 +149,8 @@ public fun <T> FormState.field(
     vararg rules: Rule<T>
 ): FormField<T> {
     val field = remember(id) { FormField(id, initial, rules.toList()) }
+    val current = rules.toList()
+    SideEffect { field.takeRules(current) }
     DisposableEffect(field) {
         field.isAttached = true
         register(field)

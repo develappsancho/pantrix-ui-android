@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 class PantrixStringsTest {
     private companion object {
         /** How many things a pack says. A new one is added here, and to the two packs that are not English. */
-        const val FIELDS = 220
+        const val FIELDS = 223
     }
 
     @Test
@@ -875,12 +875,39 @@ class PantrixStringsTest {
         assertEquals(listOf("a, b, and c", "a, b ve c", "a، b، وc"), packs.map { it.list(listOf("a", "b", "c")) })
     }
 
+    /** What a field that may stay empty writes after its label, in every pack. */
+    @Test
+    fun a_field_that_may_stay_empty_is_told_in_every_pack() {
+        assertEquals(
+            listOf("Optional", "İsteğe bağlı", "اختياري"),
+            listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic).map { it.optional }
+        )
+    }
+
+    /** What the button that leaves something without doing it is called, in every pack. */
+    @Test
+    fun leaving_without_doing_is_told_in_every_pack() {
+        assertEquals(
+            listOf("Cancel", "Vazgeç", "إلغاء"),
+            listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic).map { it.cancel }
+        )
+    }
+
     /** What a screen reader hears of a tab whose changes are not saved, in every pack. */
     @Test
     fun an_unsaved_tab_is_told_in_every_pack() {
         assertEquals(
             listOf("Unsaved", "Kaydedilmedi", "غير محفوظ"),
             listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic).map { it.unsaved }
+        )
+    }
+
+    /** What a list says while the search the app asked for has not answered, in every pack. */
+    @Test
+    fun a_search_that_has_not_answered_is_told_in_every_pack() {
+        assertEquals(
+            listOf("Searching", "Aranıyor", "جارٍ البحث"),
+            listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic).map { it.searching }
         )
     }
 

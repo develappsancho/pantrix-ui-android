@@ -404,7 +404,7 @@ class SidebarTest {
             assertEquals(padding, all.right - top.right, HALF_A_PIXEL, "a row's end")
             assertEquals(dp(max(style.rowHeight, target)), top.height, HALF_A_PIXEL, "a row's height")
             assertEquals(dp(ROOM_OVER_THE_ROWS), top.top - all.top, HALF_A_PIXEL, "over the first row")
-            val name = dp(style.horizontalPadding * 2 + style.iconSize + style.iconGap)
+            val name = dp(style.horizontalPadding * 2 + style.iconSize.onOwnScale + style.iconGap)
             assertEquals(name, textBounds("Overview").left - all.left, HALF_A_PIXEL, "a name's start")
             assertEquals(top.center.y, textBounds("Overview").center.y, ONE_PIXEL, "a name's line")
             val section = bounds(section("quality"))

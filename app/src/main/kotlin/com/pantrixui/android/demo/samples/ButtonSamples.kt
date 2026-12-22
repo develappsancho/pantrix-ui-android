@@ -3,6 +3,7 @@ package com.pantrixui.android.demo.samples
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
@@ -16,13 +17,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
+import com.pantrixui.android.components.elements.button.ButtonSizeStyle
 import com.pantrixui.android.components.elements.button.ButtonStyle
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.button.buttonColors
+import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.components.elements.form.Rules
 import com.pantrixui.android.components.elements.form.field
 import com.pantrixui.android.components.elements.form.rememberFormState
@@ -46,9 +50,14 @@ import kotlinx.coroutines.launch
  * - **Altı varyant.** `variant` düğmenin ne kadar öne çıktığını söyler: ekrandaki tek ana iş `Solid`, ikincil işler
  *   `Outline`, `Soft` ve `Subtle`, üçüncül işler `Text`, geri alınamayan iş `Destructive`.
  * - **Beş boyut.** `size` yüksekliği, iç boşluğu ve etiketin yazı stilini birlikte seçer: 24dp'den 56dp'ye, 8'er dp
- *   arayla. Yükseklik en az yüksekliktir: sistemin yazı boyutu büyütülünce düğme etiketiyle birlikte uzar.
+ *   arayla. Yükseklik en az yüksekliktir: sistemin yazı boyutu büyütülünce düğme etiketiyle birlikte uzar. Bir tema her
+ *   boyutun etiketini `ButtonSizeStyle`'ın `labelRole`'üyle temanın başka bir basamağına, `labelWeight`'iyle başka bir
+ *   kalınlığa taşır.
  * - **İkonlar.** `leadingIcon` etiketin önünde, `trailingIcon` arkasında durur ve etiketin rengini alır.
  * - **Yükleniyor.** `loading` öndeki ikonun yerine bir spinner koyar ve iş bitene kadar basışları durdurur.
+ * - **Satır içi.** `inline` düğmeyi bir satırdaki kelimeler kadar alçak, yanlarında boşluksuz çizer: bir kod alanının
+ *   altındaki "Yeniden gönder" ya da bir kartın üstündeki "← Geri". Düzende dokunma hedefi ayırmaz; parmak onu
+ *   çevresindeki boşluktan bulur.
  * - **Form.** `form` verilen düğmeye basılınca önce form doğrulanır: bir alan geçersizken `onClick` çağrılmaz, o alan
  *   odağı alır. Form gönderilirken düğme kendiliğinden yükleniyor görünür.
  * - **Her rolde.** Varsayılan renk temanın `primary` rolüdür, `Destructive`'te `danger` rolü;
@@ -184,6 +193,50 @@ internal fun ButtonLoadingAndDisabled() {
 }
 
 /**
+ * `inline` düğmeyi bir satırdaki kelimeler yapar: etiketi ve ikonu kadar alçaktır, yanlarında boşluk yoktur, böylece
+ * kelimeleri yanındaki metnin durduğu yerde durur. Düzende dokunma hedefi ayırmaz, sonraki satırı itmez: Compose, bir
+ * parmağın istediğinden küçük bir hedefe çevresindeki dokunuşu da verir. Varyantı bir metin düğmesininkidir, `size`
+ * etiketinin yazısını seçer; `loading` onda da çalışır.
+ */
+@DemoExample(DemoComponent.Button, "Satır içi")
+@Composable
+internal fun ButtonInline() {
+    var sending by remember { mutableStateOf(false) }
+    LaunchedEffect(sending) {
+        if (sending) {
+            delay(SAVE_MILLIS)
+            sending = false
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)) {
+        PantrixButton(
+            text = "Geri",
+            onClick = {},
+            variant = ButtonVariant.Text,
+            size = ButtonSize.Small,
+            leadingIcon = { PantrixIcon(imageVector = PantrixIcons.ArrowBack, contentDescription = null) },
+            inline = true,
+            tagKey = "inline_back"
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.xs)
+        ) {
+            PantrixText(text = "Kod gelmedi mi?", style = PantrixTheme.typography.footnote)
+            PantrixButton(
+                text = "Yeniden gönder",
+                onClick = { sending = true },
+                variant = ButtonVariant.Text,
+                size = ButtonSize.Small,
+                loading = sending,
+                inline = true,
+                tagKey = "inline_resend"
+            )
+        }
+    }
+}
+
+/**
  * `fullWidth` düğmeyi bulunduğu yerin genişliğine yayar: bir formun altındaki gönder düğmesi, bir sheet'in iki düğmesi.
  * Burada sütun en fazla 360dp'dir, düğmeler onu doldurur.
  */
@@ -234,8 +287,12 @@ internal fun ButtonRolesAndOwnColors() {
 
 /**
  * `shape` tek bir düğmenin köşelerini değiştirir: temanın şekillerinden biri ya da herhangi bir `Shape`. `style` ise
- * düğmenin geometrisini değiştirir: burada `pressedScale` ile basılıyken küçülen bir düğme. Yalnızca verilen alanlar
+ * düğmenin geometrisini ve etiketinin yazısını değiştirir: burada `pressedScale` ile basılıyken küçülen bir düğme ve
+ * `ButtonSizeStyle(labelWeight = FontWeight.Bold)` ile etiketi kalın yazılan bir düğme. Yalnızca verilen alanlar
  * değişir, gerisi temanın ve bileşenin kendi stilinden gelir.
+ *
+ * `ButtonStyle(borderDash = …)` kenarı olan bir düğmenin kenarını kesik çizer: bir listenin altında yeni bir şey
+ * ekleyen, tam genişlikte "Adım ekle" gibi.
  */
 @DemoExample(DemoComponent.Button, "Şekil ve stil")
 @Composable
@@ -254,7 +311,22 @@ internal fun ButtonShapeAndStyle() {
             style = ButtonStyle(pressedScale = 0.94f),
             tagKey = "press_scale"
         )
+        PantrixButton(
+            text = "Kalın etiket",
+            onClick = {},
+            variant = ButtonVariant.Outline,
+            style = ButtonStyle(medium = ButtonSizeStyle(labelWeight = FontWeight.Bold)),
+            tagKey = "bold_label"
+        )
     }
+    PantrixButton(
+        text = "Adım ekle",
+        onClick = {},
+        variant = ButtonVariant.Outline,
+        fullWidth = true,
+        style = ButtonStyle(borderDash = DividerDash(dash = 4.dp, gap = 3.dp)),
+        tagKey = "add_step"
+    )
 }
 
 /**

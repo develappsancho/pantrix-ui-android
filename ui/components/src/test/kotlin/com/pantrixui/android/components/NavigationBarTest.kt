@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.width
 import com.pantrixui.android.components.elements.badge.BadgeColors
 import com.pantrixui.android.components.elements.badge.BadgeTone
 import com.pantrixui.android.components.navigation.common.NavigationBadge
+import com.pantrixui.android.components.navigation.common.NavigationIndicator
 import com.pantrixui.android.components.navigation.common.NavigationItem
 import com.pantrixui.android.components.navigation.common.requireOneKeyEach
 import com.pantrixui.android.components.navigation.navigationbar.NavigationBarStyle
@@ -73,6 +74,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -175,6 +177,43 @@ class NavigationBarTest {
         assertFalse(onThePill.isCloseTo(inTheLabels), "the two tints are one colour: nothing is told")
         assertClose(onThePill, current[current.width / 2 - beside, inTheRoom], "the pill under a finger")
         onNodeWithTag(item("inbox")).performTouchInput { up() }
+    }
+
+    /**
+     * With the underline, the current destination has no pill and a line of the style's size under its label, in its
+     * label's colour; the others keep the line's room and draw none, so that the labels stand in one line.
+     */
+    @Test
+    fun the_underline_marks_the_current_destination_under_its_label() = runComposeUiTest {
+        setContent {
+            TestTheme(colors = TOLD_APART) {
+                Bar(
+                    selected = "inbox",
+                    style = NavigationBarStyle(
+                        indicator = NavigationIndicator.Underline,
+                        underlineWidth = 34.dp,
+                        underlineThickness = 4.dp
+                    )
+                )
+            }
+        }
+        val current = onNodeWithTag(item("inbox")).captureToImage().toPixelMap()
+        val label = boundsOf("Inbox")
+        val top = onNodeWithTag(item("inbox")).getUnclippedBoundsInRoot().top
+        val under = with(density) { (label.bottom - top).roundToPx() }
+        val below = IntRect(0, under, current.width, current.height)
+        val line = assertNotNull(current.boundsOf(TOLD_APART.primary.color, within = below), "no line under the label")
+        // As wide as the style says, its round ends drawn softer than the line's middle.
+        val (wide, thick) = with(density) { 34.dp.roundToPx() to 4.dp.roundToPx() }
+        assertTrue(line.width in wide - thick..wide && line.height == thick, "the line covers $line")
+        // The pill's room beside the icon is the bar's own fill: no pill is drawn there.
+        val (gap, pill) = with(density) { ANDROID.labelGap.roundToPx() to ANDROID.indicatorHeight.roundToPx() }
+        val beside = with(density) { (ANDROID.indicatorWidth / 2 - 6.dp).roundToPx() }
+        val inTheRoom = with(density) { (label.top - top).roundToPx() } - gap - pill / 2
+        assertEquals(TOLD_APART.surface, current[current.width / 2 - beside, inTheRoom], "a pill behind the icon")
+        val other = onNodeWithTag(item("starred")).captureToImage().toPixelMap()
+        assertNull(other.boundsOf(TOLD_APART.primary.color), "a line under a destination that is not the current one")
+        assertEquals(boundsOf("Inbox").top, boundsOf("Starred").top, "the labels in one line")
     }
 
     @Test
@@ -321,8 +360,8 @@ class NavigationBarTest {
         assertNear(destination.left + destination.width / 2, label.left + label.width / 2, "the label's middle")
         // The badge's top is the icon's, which is in the middle of the pill's room.
         val badge = onNodeWithContentDescription("3 unread", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val iconTop = top + (ANDROID.indicatorHeight - ANDROID.iconSize) / 2
-        val iconEnd = destination.left + destination.width / 2 + ANDROID.iconSize / 2
+        val iconTop = top + (ANDROID.indicatorHeight - ANDROID.iconSize.onOwnScale) / 2
+        val iconEnd = destination.left + destination.width / 2 + ANDROID.iconSize.onOwnScale / 2
         assertNear(iconTop, badge.top, "the badge's top, level with the icon's")
         assertNear(iconEnd, badge.left + badge.width / 2, "the badge's middle, on the icon's far edge")
         assertTrue(badge.top >= destination.top, "the badge is over the bar's top edge")
@@ -341,7 +380,7 @@ class NavigationBarTest {
         }
         val destination = bounds(item("inbox"))
         val badge = onNodeWithContentDescription("3 unread", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val iconStart = destination.left + destination.width / 2 - ANDROID.iconSize / 2
+        val iconStart = destination.left + destination.width / 2 - ANDROID.iconSize.onOwnScale / 2
         assertNear(iconStart, badge.left + badge.width / 2, "the badge's middle, on the icon's left edge")
     }
 
@@ -407,6 +446,55 @@ class NavigationBarTest {
         // The badge is a count, and the count the destination was given.
         val badge = onNodeWithContentDescription("3 unread", useUnmergedTree = true).fetchSemanticsNode()
         assertEquals(listOf("3"), badge.config.getOrNull(SemanticsProperties.Text)?.map { it.text })
+    }
+
+    /**
+     * A destination whose count runs into the hundreds says how many where its badge is told to write them, as a
+     * badge by itself does, and caps the count at `99+` where it is not.
+     */
+    @Test
+    fun a_destination_s_badge_writes_its_count_up_to_its_max_count_and_99_unless_told() = runComposeUiTest {
+        val jobs = NavigationBadge("186 jobs", count = 186, maxCount = 999)
+        val logs = NavigationBadge("1200 logs", count = 1200, maxCount = 999)
+        val items = listOf(
+            NavigationItem("jobs", "Jobs", PantrixIcons.Inbox, badge = jobs),
+            NavigationItem("mail", "Mail", PantrixIcons.Inbox, badge = NavigationBadge("186 mails", count = 186)),
+            NavigationItem("logs", "Logs", PantrixIcons.Folder, badge = logs)
+        )
+        setContent { TestTheme { Bar(items, selected = "jobs") } }
+        mapOf("186 jobs" to "186", "186 mails" to "99+", "1200 logs" to "999+").forEach { (said, written) ->
+            val badge = onNodeWithContentDescription(said, useUnmergedTree = true).fetchSemanticsNode()
+            assertEquals(listOf(written), badge.config.getOrNull(SemanticsProperties.Text)?.map { it.text }, said)
+        }
+    }
+
+    /**
+     * A compact badge writes its destination's count short by the thousand, and a count past what an Int holds is
+     * written too; a screen reader still hears what the badge says.
+     */
+    @Test
+    fun a_destination_s_compact_badge_writes_its_count_short() = runComposeUiTest {
+        val jobs = NavigationBadge("jobs", 884_400, compact = true)
+        val logs = NavigationBadge("logs", 3_200_000_000L, compact = true)
+        val few = NavigationBadge("few", 999, maxCount = 9, compact = true)
+        val items = listOf(
+            NavigationItem("jobs", "Jobs", PantrixIcons.Inbox, badge = jobs),
+            NavigationItem("logs", "Logs", PantrixIcons.Folder, badge = logs),
+            NavigationItem("few", "Few", PantrixIcons.Inbox, badge = few)
+        )
+        setContent { TestTheme { Bar(items, selected = "jobs") } }
+        mapOf("jobs" to "884.4K", "logs" to "3.2B", "few" to "999").forEach { (said, written) ->
+            val badge = onNodeWithContentDescription(said, useUnmergedTree = true).fetchSemanticsNode()
+            assertEquals(listOf(written), badge.config.getOrNull(SemanticsProperties.Text)?.map { it.text }, said)
+        }
+    }
+
+    @Test
+    fun a_destination_s_badge_takes_only_a_positive_max_count() {
+        assertFailsWith<IllegalArgumentException> { NavigationBadge("3 unread", count = 3, maxCount = 0) }
+        assertFailsWith<IllegalArgumentException> { NavigationBadge("3 unread", count = 3, maxCount = -1) }
+        assertFailsWith<IllegalArgumentException> { NavigationBadge(contentDescription = null, maxCount = 0) }
+        assertEquals(1, NavigationBadge("2 unread", count = 2, maxCount = 1).maxCount)
     }
 
     /** A badge that says nothing adds nothing: the destination is its label, to the letter. */
@@ -496,7 +584,13 @@ class NavigationBarTest {
         val teal = BadgeColors(container = OWN_TEAL)
         assertNotEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3, colors = teal))
         assertNotEquals<Any>(badge, "3 unread")
-        assertEquals("NavigationBadge(contentDescription=3 unread, count=3, tone=Danger, colors=null)", "$badge")
+        assertEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3, maxCount = 99))
+        assertNotEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3, maxCount = 999))
+        assertNotEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3, compact = true))
+        assertEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3L), "a count as a Long")
+        val named = "NavigationBadge(contentDescription=3 unread, count=3, tone=Danger, colors=null, maxCount=99, " +
+            "compact=false)"
+        assertEquals(named, "$badge")
 
         val item = NavigationItem("inbox", "Inbox", PantrixIcons.Inbox, badge = badge)
         val same = NavigationItem("inbox", "Inbox", PantrixIcons.Inbox, badge = badge)

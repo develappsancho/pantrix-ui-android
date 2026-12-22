@@ -54,15 +54,19 @@ internal fun cellsIn(
     return Rect(if (room.rtl) 0f else aside, 0f, size.width - if (room.rtl) aside else 0f, size.height - under)
 }
 
-/** The cell of the datum [index] at [rect], with its value written in it where it has room. */
+/**
+ * The cell of the datum [index] at [rect], in its shade or plain, with its value written in it where it has room.
+ */
 private fun HeatmapParts.tileOf(
     index: Int,
     rect: Rect,
     room: TileRoom
 ): Tile {
     val value = model.values[index]
-    val written = words.label(value)?.takeIf { room.wide(it) + room.gap * 2f <= rect.width && room.line <= rect.height }
-    return Tile(index, rect, shades.shadeOf(value), listOfNotNull(written))
+    // A plain column's figure is written whether the cells write their values or not: it has no shade to say it.
+    val text = words.label(value) ?: words.strings.compact(value).takeIf { isPlain(index) }
+    val written = text?.takeIf { room.wide(it) + room.gap * 2f <= rect.width && room.line <= rect.height }
+    return Tile(index, rect, colorOf(index), listOfNotNull(written))
 }
 
 /**

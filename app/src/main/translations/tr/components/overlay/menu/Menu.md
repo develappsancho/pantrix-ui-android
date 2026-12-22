@@ -54,6 +54,9 @@ menünün nasıl gösterildiği: varsayılan dar bir pencerede bir sheet, daha g
 > what the menu's rows are for, `Copy the path of createdAt as`: a line over them in the panel, in the rows' quieter colour, which is not pressed and takes no focus, and the sheet's title in a narrow window. A screen reader hears it as the menu's name as it opens. Null for none, as the panel and the sheet have by default.
 menünün satırlarının ne için olduğu, `createdAt'ın yolunu şöyle kopyala`: panelde satırların üstünde, satırların daha soluk renginde, basılmayan ve odak almayan bir satır; dar bir pencerede sheet'in başlığı. Ekran okuyucu onu menü açılırken menünün adı olarak duyar. Hiçbiri için null, panelin ve sheet'in varsayılanı gibi.
 
+> what stands at the end of `title`'s line, in the title's type and colour, which it may set otherwise for itself: how many there are of what the rows choose from, `5 domains`. It is drawn only with a `title`, on the panel's line and on the sheet's alike, and a screen reader hears it after the title. Null for nothing there.
+`title`'ın satırının sonunda, başlığın yazısında ve renginde duran şey; kendisi başka bir renk seçebilir: satırların arasından seçtiği şeyin kaç tane olduğu, `5 domains`. Yalnızca bir `title` ile çizilir, panelin satırında da sheet'inkinde de; ekran okuyucu onu başlıktan sonra duyar. Orada bir şey olmaması için null.
+
 > a locale-independent key for automation: the panel's tag is `Menu_<tagKey>`, and its rows are named inside it, `Menu_<tagKey>.MenuItem_<row's key>`. A menu shown as a sheet has the same tags, on the sheet.
 otomasyon için yerele bağlı olmayan bir anahtar: panelin etiketi `Menu_<tagKey>`'dir ve satırları onun içinde adlandırılır, `Menu_<tagKey>.MenuItem_<satırın anahtarı>`. Sheet olarak gösterilen bir menünün etiketleri aynıdır, sheet'in üstünde.
 
@@ -63,14 +66,14 @@ Satırlar: `PantrixMenuItem`'lar ve grupların arasında birer `PantrixDivider`.
 > One action in a `PantrixMenu`: a label, an optional icon before it and an optional shortcut after it. Among rows that each choose one thing, a language or an order, the one in effect is `selected`, with a check at its end.
 Bir `PantrixMenu` içindeki tek bir eylem: bir etiket, istenirse önünde bir simge ve sonunda bir kısayol. Her biri tek bir şey seçen satırlar arasında, bir dil ya da bir sıralama, geçerli olan `selected`'dır ve sonunda bir işaret durur.
 
-> Choosing it asks the menu to close and then calls `onClick`. It is at least as tall as the style's row and as Android's touch target, and its label is cut at one line where the panel is at its widest.
-Seçilince önce menüden kapanmasını ister, sonra `onClick`'i çağırır. En az stilin satırı ve Android'in dokunma hedefi kadar yüksektir. Panel en geniş hâlindeyken etiketi tek satırda kesilir.
+> Choosing it asks the menu to close, where it `closes` it, and then calls `onClick`. It is at least as tall as the style's row and as Android's touch target, and its label is cut at one line where the panel is at its widest.
+Seçmek, satır menüyü kapatıyorsa (`closes`) menünün kapanmasını ister, sonra `onClick`'i çağırır. En az stilin satırı ve Android'in dokunma hedefi kadar yüksektir; panel en geniş hâlindeyken etiketi tek satırda kesilir.
 
 > what the action does, in a word or two.
 Eylemin ne yaptığı, bir iki sözcükle.
 
-> called when the row is chosen, after the menu has been asked to close.
-Satır seçilince, menüden kapanması istendikten sonra çağrılır.
+> called when the row is chosen, after the menu has been asked to close where the row `closes` it.
+satır seçilince çağrılır; satır menüyü kapatıyorsa (`closes`) menünün kapanması istendikten sonra.
 
 > applied to the row.
 Satıra uygulanır.
@@ -101,6 +104,18 @@ satırın sonunda, kısayolun daha soluk renginde bir iki sözcük: seçimin ne 
 
 > the type `trailingText` is set in: the theme's `footnote` unless given, the code's for a path.
 `trailingText`'in yazıldığı yazı: verilmezse temanın `footnote`'u, bir yol için kodunki.
+
+> what leads the row in place of `icon`: a mark of the app's own, as a workspace's logo or its initials on a tile. It is given the label's colour as its content colour, and is a picture to a screen reader as the icon is, unless it says something of its own.
+satırın başında `icon`'un yerine duran: uygulamanın kendi işareti, bir workspace'in logosu ya da bir karo üzerindeki baş harfleri gibi. İçerik rengi olarak etiketin rengini alır ve kendine ait bir şey söylemedikçe, ikon gibi, bir ekran okuyucu için bir resimdir.
+
+> what stands after `trailingText` and before the shortcut and the check: a count on a badge, as the invitations waiting for the reader. It is given the shortcut's quieter colour as its content colour.
+`trailingText`'ten sonra, kısayoldan ve işaretten önce duran: bir rozet üzerinde bir sayı, okuru bekleyen davetler gibi. İçerik rengi olarak kısayolun daha sessiz rengini alır.
+
+> the type the label is set in: the style's (`MenuStyle.labelRole` and `labelWeight`) unless given, as a chosen workspace written heavier than the others. A colour in it writes the label of a row that can be chosen and is neither chosen nor destructive, as a quieter action under a list of choices; the row's own colour is kept otherwise, and for its icon and its check.
+etiketin dizildiği yazı: verilmezse stilinki (`MenuStyle.labelRole` ve `labelWeight`); örneğin seçili bir workspace'in ötekilerden daha kalın yazılması. İçindeki renk, seçilebilen, ne seçili ne de yıkıcı olan bir satırın etiketini yazar; örneğin bir seçenek listesinin altındaki daha sessiz bir eylem. Aksi halde satırın kendi rengi korunur; simgesi ve onay işareti de onu alır.
+
+> whether choosing the row asks the menu to close. A row that opens a part of the menu in its place, as the roles a member may be given under a "Change role" row with a way back, keeps it open: its `onClick` changes what the menu's content draws.
+satırı seçmenin menünün kapanmasını isteyip istemediği. Menünün bir bölümünü onun yerinde açan bir satır, bir "Rolü değiştir" satırının altında bir üyeye verilebilecek roller gibi, geri dönüş yoluyla, menüyü açık tutar: `onClick`'i menünün içeriğinin çizdiğini değiştirir.
 
 > a locale-independent key for automation: the row's tag is `MenuItem_<tagKey>`, inside the tag of a menu that has a key of its own.
 Otomasyon için dilden bağımsız bir anahtar: satırın etiketi `MenuItem_<tagKey>` olur, kendi anahtarı olan bir menünün etiketinin içinde.

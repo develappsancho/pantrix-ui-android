@@ -83,3 +83,28 @@ tags:
     file: ../../subflows/assert_chosen.yaml
     env:
       ID: "RadioGroup_delivery_end.RadioButton_express"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radiobuttonlabelstyle"
+      CODE: "CodeBlock_copy_radiobuttonlabelstyle"
+# The label's type: a model's name chosen in place of the other
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "RadioButton_haiku"
+- tapOn:
+    id: "RadioButton_haiku"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "RadioButton_haiku"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "RadioButton_sonnet"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_radiosupportingcolor"
+      CODE: "CodeBlock_copy_radiosupportingcolor"

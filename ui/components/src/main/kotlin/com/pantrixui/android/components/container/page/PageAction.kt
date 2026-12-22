@@ -72,8 +72,9 @@ public enum class PageTitlePlacement {
 /** How wide a [PantrixPageScaffold]'s content is. */
 public enum class PageWidth {
     /**
-     * At most the theme's content width, `PantrixTheme.layout.maxContentWidth`, from the start: a page that is
-     * read, since a line that runs across a whole wide window is not.
+     * At most the content width, from the start: the page style's `maxContentWidth`, or else the theme's,
+     * `PantrixTheme.layout.maxContentWidth`. A page that is read, since a line that runs across a whole wide window
+     * is not.
      */
     Content,
 
@@ -81,9 +82,9 @@ public enum class PageWidth {
     Full,
 
     /**
-     * At most the theme's content width, as [Content], but in the middle of the page, its heading with it: a start
-     * screen, or a page that is read in a wide window, whose one column stands where the eye is. A bar of the page's
-     * own stays across the whole page.
+     * At most the content width, as [Content], but in the middle of the page, its heading with it: a start screen,
+     * a form whose column is narrower than the theme's pages, or a page that is read in a wide window, whose one
+     * column stands where the eye is. A bar of the page's own stays across the whole page.
      */
     Centered
 }

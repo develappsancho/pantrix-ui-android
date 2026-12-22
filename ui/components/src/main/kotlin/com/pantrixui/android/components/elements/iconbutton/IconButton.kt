@@ -31,11 +31,9 @@ import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.common.writtenOnAFill
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
-import com.pantrixui.android.components.elements.button.ButtonStyle
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.colors
 import com.pantrixui.android.components.elements.button.disabledContainer
-import com.pantrixui.android.components.elements.button.forSize
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.foundation.a11y.focusRing
@@ -52,6 +50,7 @@ import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 
 /**
  * A button that shows only an icon: square, as tall as a [size] button, round by default, with the theme's minimum
@@ -75,7 +74,8 @@ import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentCo
  * @param colors this call's own colours, in place of [variant]'s.
  * @param interactionSource the button's interactions, hoisted: its focus, its hover and its presses. It keeps a source
  *   of its own when this is null.
- * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
+ * @param style this call's own [IconButtonStyle], how large the button and its icon are at each size: over every
+ *   enclosing one and under the density. Only the fields it sets change.
  * @param tagKey the button's automation key: the button is `IconButton_<tagKey>`, and without one a key of where it is
  *   called. Visible text is never the key.
  */
@@ -122,7 +122,7 @@ public fun PantrixIconButton(
     shape: Shape = PantrixTheme.shapes.full,
     colors: ButtonColors = variant.colors(),
     interactionSource: MutableInteractionSource? = null,
-    style: ButtonStyle? = null,
+    style: IconButtonStyle? = null,
     tagKey: String? = null
 ) {
     IconOnlyButton(
@@ -139,7 +139,7 @@ public fun PantrixIconButton(
         touchTarget = PantrixTheme.platform.minTouchTarget,
         interactionSource = interactionSource,
         insetRing = false,
-        style = PantrixTheme.style(ButtonStyle, style)
+        style = PantrixTheme.style(IconButtonStyle, style)
     )
 }
 
@@ -169,7 +169,7 @@ internal fun IconOnlyButton(
     touchTarget: Dp,
     interactionSource: MutableInteractionSource?,
     insetRing: Boolean,
-    style: ButtonStyle,
+    style: IconButtonStyle,
     disabledContent: Color = Color.Unspecified,
     inner: Modifier = Modifier
 ) {
@@ -190,7 +190,11 @@ internal fun IconOnlyButton(
         disabledContent = disabledContent,
         inner = inner,
         content = {
-            PantrixIcon(imageVector = imageVector, contentDescription = null, size = style.forSize(size).iconSize)
+            PantrixIcon(
+                imageVector = imageVector,
+                contentDescription = null,
+                size = style.forSize(size).iconSize.toDp()
+            )
         }
     )
 }
@@ -210,7 +214,8 @@ internal fun IconOnlyButton(
  * @param colors this call's own colours, in place of [variant]'s.
  * @param interactionSource the button's interactions, hoisted: its focus, its hover and its presses. It keeps a source
  *   of its own when this is null.
- * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
+ * @param style this call's own [IconButtonStyle], how large the button and its icon are at each size: over every
+ *   enclosing one and under the density. Only the fields it sets change.
  * @param tagKey the button's automation key: the button is `IconButton_<tagKey>`, and without one a key of where it is
  *   called. Visible text is never the key.
  */
@@ -225,7 +230,7 @@ public fun PantrixIconButton(
     shape: Shape = PantrixTheme.shapes.full,
     colors: ButtonColors = variant.colors(),
     interactionSource: MutableInteractionSource? = null,
-    style: ButtonStyle? = null,
+    style: IconButtonStyle? = null,
     tagKey: String? = null,
     content: @Composable () -> Unit
 ) {
@@ -242,7 +247,7 @@ public fun PantrixIconButton(
         touchTarget = PantrixTheme.platform.minTouchTarget,
         interactionSource = interactionSource,
         insetRing = false,
-        style = PantrixTheme.style(ButtonStyle, style),
+        style = PantrixTheme.style(IconButtonStyle, style),
         disabledContent = Color.Unspecified,
         content = content
     )
@@ -275,7 +280,7 @@ private fun PantrixIconButtonLayout(
     touchTarget: Dp,
     interactionSource: MutableInteractionSource?,
     insetRing: Boolean,
-    style: ButtonStyle,
+    style: IconButtonStyle,
     disabledContent: Color,
     inner: Modifier = Modifier,
     content: @Composable () -> Unit
@@ -301,7 +306,7 @@ private fun PantrixIconButtonLayout(
                 listOf(ContrastPair("content on container", colors.content, container, ContrastNeed.Mark))
             }
             .minTouchTarget(touchTarget)
-            .size(geometry.height)
+            .size(geometry.size)
             .focusRing(source, shape, focusRingWhereItStands(), PantrixTheme.platform.focusRingWidth, inset = insetRing)
             .clip(shape)
             .background(container, shape)

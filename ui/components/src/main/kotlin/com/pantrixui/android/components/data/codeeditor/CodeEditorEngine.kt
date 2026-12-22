@@ -1,6 +1,5 @@
 package com.pantrixui.android.components.data.codeeditor
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.text.input.InputTransformation
@@ -14,7 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.text.TextRange
 import com.pantrixui.android.components.data.common.SidewaysScroll
 
@@ -450,10 +448,7 @@ internal class FieldEdit(
  * What the edits made in this buffer did, as one edit of the text it started with: from the first change to the
  * last, as Foundation lists them. Nothing where no change was made.
  */
-@OptIn(ExperimentalFoundationApi::class)
 internal fun TextFieldBuffer.changedSpan(): FieldEdit? {
-    // Foundation's list of changes is experimental; the library already reads it for a paste
-    // (date/common/FieldDigits.kt).
     val list = changes
     if (list.changeCount == 0) return null
     var start = Int.MAX_VALUE

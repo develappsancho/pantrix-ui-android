@@ -83,6 +83,7 @@ import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithCol
 import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 import com.pantrixui.android.foundation.token.typography.TypeRole
 import com.pantrixui.android.foundation.token.typography.get
@@ -129,7 +130,7 @@ internal fun TreeRowView(
             CheckboxMark(state = tree.checks[node.key] ?: ToggleableState.Off, enabled = node.enabled)
         }
         node.icon?.let { icon ->
-            PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize, tint = ink)
+            PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize.toDp(), tint = ink)
         }
         Label(node, tree, ink)
         node.trailing?.let { end ->
@@ -159,12 +160,12 @@ private fun RowAction(
     val style = tree.look.style
     val source = remember { MutableInteractionSource() }
     val acts = tree.acts
-    val lit = style.iconSize + style.gap * 2
+    val lit = style.iconSize.toDp() + style.gap * 2
     val reach = max(PantrixTheme.platform.minTouchTarget, lit)
     Box(
         modifier = Modifier
             .pantrixTestTag(rememberPartTestTag(tree.look.tag, tree.look.tagKey, "Action", node.tagKey ?: node.key))
-            .pressedAround(icon = style.iconSize, lit = lit, reach = reach, end = style.horizontalPadding)
+            .pressedAround(icon = style.iconSize.toDp(), lit = lit, reach = reach, end = style.horizontalPadding)
             .focusProperties { canFocus = false }
             .clickable(
                 interactionSource = source,
@@ -188,7 +189,7 @@ private fun RowAction(
                 .indication(source, pantrixPressIndicationWithColor(ink)),
             contentAlignment = Alignment.Center
         ) {
-            PantrixIcon(imageVector = action.icon, contentDescription = null, size = style.iconSize, tint = ink)
+            PantrixIcon(imageVector = action.icon, contentDescription = null, size = style.iconSize.toDp(), tint = ink)
         }
     }
 }
@@ -389,7 +390,7 @@ private fun Modifier.twistyRoom(
     val style = tree.look.style
     val rtl = tree.look.rtl
     val toggle by rememberUpdatedState({ tree.toggle(node) })
-    val reach = style.horizontalPadding + style.indent * depth + style.iconSize + style.gap / 2
+    val reach = style.horizontalPadding + style.indent * depth + style.iconSize.toDp() + style.gap / 2
     return pointerInput(reach, rtl) {
         awaitEachGesture {
             // Before the row's own press sees it: a press taken here is not the row's.
@@ -420,12 +421,12 @@ private fun Twisty(
     val open = node.key in tree.shape.open
     Box(
         modifier = Modifier
-            .size(style.iconSize)
+            .size(style.iconSize.toDp())
             .pantrixTestTag(rememberPartTestTag(tree.look.tag, tree.look.tagKey, "Twisty", node.tagKey ?: node.key)),
         contentAlignment = Alignment.Center
     ) {
         when {
-            node.key in tree.loading -> PantrixSpinner(size = style.iconSize, color = tint)
+            node.key in tree.loading -> PantrixSpinner(size = style.iconSize.toDp(), color = tint)
             node.hasChildren -> Chevron(open, tree.look, tint)
         }
     }
@@ -450,7 +451,7 @@ private fun Chevron(
         imageVector = PantrixIcons.ChevronForward,
         contentDescription = null,
         modifier = Modifier.rotate(turn),
-        size = look.style.iconSize,
+        size = look.style.iconSize.toDp(),
         tint = tint
     )
 }

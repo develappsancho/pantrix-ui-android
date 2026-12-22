@@ -2,7 +2,6 @@ package com.pantrixui.android.components.chart.cartesian
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
-import com.pantrixui.android.components.chart.common.shortenedTo
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -104,7 +103,8 @@ private fun Room.sidesOf(
 ): TurnedSides {
     val gap = metrics.labelGap
     val names = if (words.placeLabels && words.places.isNotEmpty()) {
-        minOf(widestOf(words.places, measure).toFloat(), size.width / NAMES_SHARE)
+        // Beside a turned plot a name of two lines is written on one.
+        minOf(widestOf(words.places.map(::nameOnOneLine), measure).toFloat(), size.width / NAMES_SHARE)
     } else {
         0f
     }
@@ -201,10 +201,10 @@ private fun Room.sideNames(
             if ((chosen.lastOrNull() ?: 0) > 0) chosen.removeAt(chosen.lastIndex)
             chosen += xs.lastIndex
         }
-        chosen.map { words.places[it] to xs[it] }
+        chosen.map { nameOnOneLine(words.places[it]) to xs[it] }
     }
     return named.mapNotNull { (text, along) ->
-        shortenedTo(text, wide) { wide(it).toFloat() }?.let { name ->
+        shortenedName(text, wide) { wide(it).toFloat() }?.let { name ->
             val width = wide(name)
             val x = if (rtl) screen.right + metrics.labelGap else screen.left - metrics.labelGap - width
             PlacedWords(name, x, (screen.top + along - line / 2f).coerceIn(0f, (size.height - line).coerceAtLeast(0f)))

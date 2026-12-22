@@ -61,6 +61,7 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -301,7 +302,7 @@ internal fun FileDropZone(
             PantrixIcon(
                 imageVector = PantrixIcons.Upload,
                 contentDescription = null,
-                size = style.iconSize,
+                size = style.iconSize.toDp(),
                 tint = colours.content
             )
             PantrixText(

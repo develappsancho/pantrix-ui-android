@@ -2,7 +2,6 @@ package com.pantrixui.android.components
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -532,7 +531,7 @@ class CodeBlockColorsTest {
     }
 
     private fun ComposeUiTest.scrollBy(pixels: Float) {
-        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { it(pixels, 0f) }
+        onNode(scrollsSideways).performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(pixels, 0f)) }
         waitForIdle()
     }
 

@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -693,7 +692,7 @@ class ExampleCardTest {
     /** Bu düğümün ve altındakilerin yazıları, ekrana dizildikleri hâlleriyle. */
     private fun SemanticsNode.textLayouts(): List<TextLayoutResult> {
         val own = mutableListOf<TextLayoutResult>()
-        config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(own)
+        config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.let { lay -> assertTrue(lay(own)) }
         return own + children.flatMap { it.textLayouts() }
     }
 

@@ -1,6 +1,8 @@
 package com.pantrixui.android.components
 
 import androidx.compose.ui.text.TextRange
+import com.pantrixui.android.components.data.codeblock.CodeMark
+import com.pantrixui.android.components.data.codeblock.CodeTone
 import com.pantrixui.android.components.data.diffview.DiffChange
 import com.pantrixui.android.components.data.diffview.DiffKind
 import com.pantrixui.android.components.data.diffview.DiffLine
@@ -13,6 +15,8 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -37,6 +41,20 @@ class DiffLinesTest {
             assertEquals(fromA, fromB, "what is kept of ${a.toList()} and ${b.toList()}")
             assertEquals(longestCommon(a, b), fromA.size, "how much is kept of ${a.toList()} and ${b.toList()}")
         }
+    }
+
+    /** A line is copied with what is given in place of its own, its marks among them, and is told apart by them. */
+    @Test
+    fun a_line_is_copied_with_its_marks() {
+        val line = DiffLine(DiffKind.Added, null, "c", afterNumber = 3)
+        val finding = CodeMark(CodeTone.Danger, message = "Not here.")
+        val marked = line.copy(afterMark = finding)
+        assertEquals(DiffLine(DiffKind.Added, null, "c", afterNumber = 3, afterMark = finding), marked)
+        assertEquals(marked.hashCode(), line.copy(afterMark = finding).hashCode())
+        assertNotEquals(line, marked)
+        assertNull(marked.beforeMark)
+        assertEquals(line, marked.copy(afterMark = null))
+        assertTrue("afterMark=$finding" in marked.toString(), marked.toString())
     }
 
     @Test

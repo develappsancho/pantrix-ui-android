@@ -1,5 +1,6 @@
 package com.pantrixui.android.components.chart.scatter
 
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Measurable
@@ -18,6 +19,7 @@ import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.LegendSide
 import com.pantrixui.android.components.chart.common.UNBOUNDED_CHART_WIDTH
 import com.pantrixui.android.components.chart.common.chartHeightIn
+import com.pantrixui.android.components.chart.common.chartIntrinsicHeight
 import com.pantrixui.android.components.chart.common.chartWidthIn
 import kotlin.math.roundToInt
 
@@ -32,7 +34,9 @@ internal enum class ScatterSlot {
  * Lays a scatter chart out: the legend at its side, the plot in what is left, a box on each point for a screen
  * reader, and the tooltip beside the point that is pointed at.
  *
- * The chart is as wide as it is let be, and as tall as it is told or as its style says, as a chart with places is.
+ * The chart is as wide as it is let be, and as tall as it is told or as its style says with a legend above or under
+ * it, as a chart with places is. Asked how tall it is before it is laid out, by a row as tall as its tallest child,
+ * it answers that height, the legend's at the width it is asked for.
  *
  * @property legend The legend, where the chart has one.
  * @property style The chart's style.
@@ -161,12 +165,12 @@ internal class ScatterMeasurePolicy(
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = style.height.roundToPx()
+    ): Int = chartIntrinsicHeight(measurables, width, legend, ScatterSlot.Legend, style, IntrinsicSize.Min)
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = style.height.roundToPx()
+    ): Int = chartIntrinsicHeight(measurables, width, legend, ScatterSlot.Legend, style, IntrinsicSize.Max)
 }
 
 /** The smallest the box of a point is: what a finger that feels for the point finds it by. */

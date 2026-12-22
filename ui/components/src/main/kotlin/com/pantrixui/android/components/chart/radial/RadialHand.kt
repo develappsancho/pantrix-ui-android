@@ -69,9 +69,16 @@ internal class RadialHand(
      * the move is its last sent again.
      */
     fun hover(at: Offset) {
+        // A place held by a press stays where it is under a mouse that moves on.
+        if (state.holds(pointing.pin)) return
         val over = under(at)
         if (!still.moved(at, over?.selection)) return
-        if (over != null) pointAt(over.selection, keys = false) else left()
+        if (over != null) {
+            pointAt(over.selection, keys = false)
+            state.hovered = over.selection
+        } else {
+            left()
+        }
     }
 
     /**
@@ -80,7 +87,9 @@ internal class RadialHand(
      */
     fun left(focus: Boolean = false) {
         if (!focus) still.left()
-        if (byKeys == focus && mine != null && state.selection == mine) state.selection = null
+        val held = !focus && state.holds(pointing.pin)
+        val ours = mine != null && state.selection == mine
+        if (byKeys == focus && ours && !held) state.selection = null
     }
 
     /**
@@ -97,6 +106,7 @@ internal class RadialHand(
 
             pressed != null -> {
                 pointAt(pressed.selection, keys = false)
+                state.hovered = null
                 hand(pressed.selection, pressed.nearest)
             }
         }

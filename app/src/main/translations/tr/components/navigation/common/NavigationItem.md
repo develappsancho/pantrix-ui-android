@@ -36,11 +36,17 @@ TalkBack `contentDescription`'ı hedefin etiketinden sonra, hedefin bir parças�
 > What TalkBack says of the badge, after the destination's label, or null to say nothing.
 TalkBack'in rozet için, hedefin etiketinden sonra söylediği; hiçbir şey söylememesi için null.
 
-> The number to show, or null for a dot. It is capped as a badge's is: `99+`.
-Gösterilecek sayı; nokta için null. Bir rozetinki gibi sınırlanır: `99+`.
+> The number to show, or null for a dot. Above `maxCount` it reads that number and a plus, as a badge's does: `99+` unless told. A Long, as a queue's jobs can pass what an Int holds; the constructor that takes an Int makes the same badge. A count below zero is drawn as `0`.
+Gösterilecek sayı; nokta için null. `maxCount`'un üstünde, bir rozetinki gibi, o sayıyı ve bir artıyı yazar: söylenmedikçe `99+`. Bir kuyruğun işleri bir Int'in tuttuğunu aşabildiği için bir Long'dur; Int alan kurucu aynı rozeti kurar. Sıfırın altındaki bir sayı `0` olarak çizilir.
 
 > The colour role the badge is filled from.
 Rozetin dolgusunu aldığı renk rolü.
 
 > The badge's own colours, in place of its tone's: the ones it sets, with the tone's for the rest.
 Rozetin, tonunun renkleri yerine kendi renkleri: verdikleri kullanılır, gerisi tonunkidir.
+
+> The largest number that is written out, as a `PantrixBadge`'s: a destination whose count runs into the hundreds, as a queue's jobs, raises it to `999` and reads `186` where `99+` would hide how many. It has to be positive, and a `compact` badge has none. A bar's destination is narrow: a count of three digits is as wide as its icon.
+Tam yazılan en büyük sayı, bir `PantrixBadge`'inki gibi: sayısı yüzleri bulan bir hedef, bir kuyruğun işleri gibi, onu `999`'a çıkarır ve `99+`'nın kaç olduğunu gizleyeceği yerde `186` yazar. Pozitif olmalıdır; `compact` bir rozetin böyle bir sınırı yoktur. Bir bar'ın hedefi dardır: üç haneli bir sayı ikonu kadar geniştir.
+
+> Whether the count is written short, by the thousand, as a card writes its figure: `884.4K` and `1.2M`, in the theme's language as `PantrixStrings.compact` writes it, `884,4 B` in Turkish. Below a thousand it is written whole, and `maxCount` does not cut it. TalkBack still hears `contentDescription`.
+Sayının bir kartın rakamı gibi binlerle kısaltılarak yazılıp yazılmadığı: `884.4K` ve `1.2M`, temanın dilinde `PantrixStrings.compact`'ın yazdığı gibi, Türkçede `884,4 B`. Binin altında tam yazılır ve `maxCount` onu kesmez. TalkBack yine `contentDescription`'ı okur.

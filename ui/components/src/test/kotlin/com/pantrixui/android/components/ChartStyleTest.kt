@@ -133,7 +133,7 @@ class ChartStyleTest {
                 "sliceGap=${2.dp}, selectedSliceOffset=${4.dp}, gaugeWidth=${16.dp}, " +
                 "meterHeight=${8.dp}, trackerHeight=${32.dp}, bubbleMinSize=${8.dp}, bubbleMaxSize=${40.dp}, " +
                 "navigatorHeight=${44.dp}, barBandShare=0.7, markLineWidth=${1.dp}, markBandAlpha=0.12, " +
-                "patterns=null, nodeWidth=${12.dp}, nodeGap=${8.dp})",
+                "patterns=null, nodeWidth=${12.dp}, nodeGap=${8.dp}, gridDash=null, areaAlpha=NaN)",
             PHONE.toString()
         )
     }

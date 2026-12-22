@@ -246,6 +246,7 @@ class ChartAxesTest {
             bars("c", listOf(100, 200), stack = "s"),
             bars("d", listOf(1000, 2000), stack = "s", axis = ChartYAxis.Second)
         )
+
         @Suppress("DestructuringDeclarationWithTooManyEntries") // The four series, by name.
             val (a, b, c, d) = levelsOf(mixed)
         assertEquals(listOf(0.0, 0.0) to listOf<Double?>(1.0, 2.0), a.from to a.to)

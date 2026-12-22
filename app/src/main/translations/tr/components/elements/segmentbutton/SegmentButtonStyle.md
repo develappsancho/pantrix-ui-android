@@ -6,8 +6,8 @@
 > The pill has no shape of its own: it is the track's shape with each corner smaller by `trackPadding`, so the two curve around the same centres on every brand's shape scale. A pill as round as the track would look rounder than the room it is in.
 Hapın kendi şekli yoktur: izin şeklidir, her köşesi `trackPadding` kadar küçültülmüş. Böylece ikisinin köşeleri, her markanın şekil ölçeğinde aynı merkezlerin çevresinde döner. İz kadar yuvarlak bir hap, içinde durduğu yerden daha yuvarlak görünürdü.
 
-> The control is Android's segmented button: 40dp tall, a pill throughout, its icon 20dp, as the pill is as tall as a small button.
-Kontrol Android'in segmented button'ıdır: 40dp yüksekliğinde, bütünüyle bir hap; ikonu 20dp, çünkü hap küçük bir düğme kadar yüksektir.
+> The control is Android's segmented button: 40dp tall, a pill throughout, its icon the icon size scale's `lg`, as the pill is as tall as a small button.
+Kontrol Android'in segmented button'ıdır: 40dp yüksekliğinde, bütünüyle bir hap; ikonu ikon boyutu ölçeğinin `lg`'si, çünkü hap küçük bir düğme kadar yüksektir.
 
 > The height, the two paddings and the gap follow the density, since they are the room around the labels. The icon's size and the shape do not.
 Yükseklik, iki iç boşluk ve aralık yoğunlukla ölçeklenir, çünkü bunlar etiketlerin çevresindeki yerdir. İkonun boyutu ve şekil ölçeklenmez.
@@ -30,6 +30,21 @@ Bir segmentin ikonuyla etiketi arasındaki aralık.
 > The width and height of a segment's icon.
 Bir segmentin ikonunun genişliği ve yüksekliği.
 
+> The width of the edge drawn inside the track, in `SegmentButtonColors.border`: none unless given. `trackPadding` is measured from the track's outer edge, the edge's width in it.
+İzin içine `SegmentButtonColors.border` renginde çizilen kenarın genişliği: verilmedikçe yok. `trackPadding` izin dış kenarından ölçülür, kenarın genişliği de onun içindedir.
+
+> The room between two segments: none unless given.
+İki parça arasındaki boşluk: verilmedikçe yok.
+
+> The shadow under the pill, drawn as a page draws one: none unless given.
+Hapın altındaki, bir sayfanın çizdiği gibi çizilen gölge: verilmedikçe yok.
+
+> The role of the type scale the labels are set in: the label's role unless given. A call's own `labelStyle` goes over it.
+Etiketlerin dizildiği yazı ölçeğinin rolü: verilmedikçe label rolü. Bir çağrının kendi `labelStyle`'ı onun üstüne geçer.
+
+> The labels' weight: their role's own unless given, as a design whose controls are bold gives it.
+Etiketlerin kalınlığı: verilmedikçe rollerinin kendisi; kontrolleri kalın olan bir tasarımın verdiği gibi.
+
 > What `PantrixSegmentButton` is painted with, for a control that does not take the theme's: a colour that is set is used, and one that is left out stays the theme's role.
 Temanın renklerini almayan bir kontrol için `PantrixSegmentButton`'ın boyandığı renkler: verilen renk kullanılır, verilmeyen temanın rolünde kalır.
 
@@ -50,3 +65,6 @@ Seçili segmentin etiketi ve ikonu: `pill`'in üstünde okunan renk. Temanın `p
 
 > The label and the icon of the other segments: the colour that reads on `track`. The theme's `textSecondary`.
 Öteki segmentlerin etiketi ve ikonu: `track`'in üstünde okunan renk. Temanın `textSecondary` rengi.
+
+> The edge inside the track, where its style gives the edge a width. The theme's `border`.
+Stilinin kenara bir genişlik verdiği yerde izin içindeki kenar. Temanın `border`'ı.

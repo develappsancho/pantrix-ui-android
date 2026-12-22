@@ -63,6 +63,7 @@ import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -382,13 +383,13 @@ private fun Header(
         verticalAlignment = Alignment.CenterVertically
     ) {
         section.icon?.let { icon ->
-            PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize, tint = ink)
+            PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize.toDp(), tint = ink)
         }
         Titles(section, ink, quiet, Modifier.weight(1f))
         section.trailing?.let { end ->
             ProvidePantrixContentColor(if (place.enabled) paint.slots else paint.disabled) { end() }
         }
-        Chevron(place.open, style.iconSize, quiet)
+        Chevron(place.open, style.iconSize.toDp(), quiet)
     }
 }
 

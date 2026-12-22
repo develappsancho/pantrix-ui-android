@@ -48,9 +48,10 @@ internal data class PlacedColumn(
 /**
  * Where every column of a table is, in pixels, for one width of the table.
  *
- * A row has three parts side by side: what stays at its start ([startWidth] wide, the boxes that stand before the
- * first column first), the columns that scroll ([middleWidth] of them, shown in a window [middleViewport] wide) and
- * what stays at its end ([endWidth], the box that stands after the last column last).
+ * A row has three parts side by side: what stays at its start ([startWidth] wide, the room at the table's side and
+ * the boxes that stand before the first column first), the columns that scroll ([middleWidth] of them, shown in a
+ * window [middleViewport] wide) and what stays at its end ([endWidth], the box that stands after the last column and
+ * the room at the table's other side last).
  *
  * @property columns Every column in the order it is drawn: the ones at the start, the ones that scroll, the ones at
  *   the end.
@@ -59,6 +60,7 @@ internal data class PlacedColumn(
  * @property endControls The width of the box after the last column: the one that opens a row, where it stands at
  *   the end.
  * @property viewport The table's own width.
+ * @property edge The room at each of the table's sides, before the boxes at its start and after the box at its end.
  */
 @Immutable
 internal data class TableGeometry(
@@ -68,7 +70,8 @@ internal data class TableGeometry(
     val startWidth: Int,
     val middleWidth: Int,
     val endWidth: Int,
-    val viewport: Int
+    val viewport: Int,
+    val edge: Int = 0
 ) {
     /** How much of the columns that scroll is in view at a time. */
     val middleViewport: Int get() = (viewport - startWidth - endWidth).coerceAtLeast(0)
@@ -89,8 +92,8 @@ internal data class TableGeometry(
         grid: Boolean,
         gone: Float
     ): List<Int> = if (grid) {
-        val before = listOf(controls) + of(Zone.Start).map { it.x + it.width }
-        val after = of(Zone.End).map { viewport - endWidth + it.x } + (viewport - endControls)
+        val before = listOf(edge + controls) + of(Zone.Start).map { it.x + it.width }
+        val after = of(Zone.End).map { viewport - endWidth + it.x } + (viewport - endControls - edge)
         (before + after).distinct().filter { it in 1 until viewport }
     } else {
         listOfNotNull(
@@ -102,7 +105,7 @@ internal data class TableGeometry(
 
 /**
  * Gives every column its width and its place in a table [viewport] pixels wide, of which [controls] are taken by the
- * boxes before the first column and [endControls] by the box after the last.
+ * boxes before the first column, [endControls] by the box after the last, and [edge] at each of its sides.
  *
  * A column with a width has it. The others share what is left by their weights, and none is narrower than its least
  * width: one whose share would be less takes its least, and the rest share what that leaves. Where even the least
@@ -119,9 +122,10 @@ internal fun tableGeometry(
     asks: List<ColumnAsk>,
     viewport: Int,
     controls: Int,
-    endControls: Int = 0
+    endControls: Int = 0,
+    edge: Int = 0
 ): TableGeometry {
-    val boxes = controls + endControls
+    val boxes = controls + endControls + edge * 2
     val least = asks.sumOf { it.fixed ?: it.min }
     val unbounded = viewport == Constraints.Infinity
     val room = if (unbounded) least else (viewport - boxes).coerceAtLeast(0)
@@ -132,7 +136,7 @@ internal fun tableGeometry(
     val pinned = asks.indices.filter { asks[it].pin != DataTablePin.None }.sumOf { widths[it] }
     val keepsPins = fits || (boxes + pinned) <= width * PINNED_SHARE
     // How far each part of the row is filled: the one at the start begins after the boxes.
-    val filled = mutableMapOf(Zone.Start to controls, Zone.Middle to 0, Zone.End to 0)
+    val filled = mutableMapOf(Zone.Start to edge + controls, Zone.Middle to 0, Zone.End to 0)
     val placed = asks.indices.sortedBy { asks[it].pin.order }.map { index ->
         val zone = asks[index].zone(keepsPins)
         val x = filled.getValue(zone)
@@ -145,8 +149,9 @@ internal fun tableGeometry(
         endControls = endControls,
         startWidth = filled.getValue(Zone.Start),
         middleWidth = filled.getValue(Zone.Middle),
-        endWidth = filled.getValue(Zone.End) + endControls,
-        viewport = width
+        endWidth = filled.getValue(Zone.End) + endControls + edge,
+        viewport = width,
+        edge = edge
     )
 }
 

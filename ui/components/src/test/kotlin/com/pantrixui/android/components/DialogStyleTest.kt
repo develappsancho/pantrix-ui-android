@@ -1,10 +1,13 @@
 package com.pantrixui.android.components
 
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.overlay.dialog.DialogStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -37,7 +40,10 @@ class DialogStyleTest {
         assertEquals(base.with(maxWidth = 480.dp), base.merge(DialogStyle(maxWidth = 480.dp)))
         assertEquals(base.with(margin = 16.dp), base.merge(DialogStyle(margin = 16.dp)))
         assertEquals(base.with(elevation = 1.dp), base.merge(DialogStyle(elevation = 1.dp)))
-        assertEquals(base.with(iconSize = 32.dp), base.merge(DialogStyle(iconSize = 32.dp)))
+        assertEquals(
+            base.with(iconSize = IconSizeSpec.Fixed(32.dp)),
+            base.merge(DialogStyle(iconSize = IconSizeSpec.Fixed(32.dp)))
+        )
         assertEquals(base, base.merge(DialogStyle()))
         assertSame(base, base.merge(null))
     }
@@ -48,7 +54,7 @@ class DialogStyleTest {
         assertEquals(ShapeSpec.Unspecified, unset.shape)
         assertEquals(
             List(size = 5) { Dp.Unspecified },
-            listOf(unset.minWidth, unset.maxWidth, unset.margin, unset.elevation, unset.iconSize)
+            listOf(unset.minWidth, unset.maxWidth, unset.margin, unset.elevation, unset.iconSize.onOwnScale)
         )
     }
 
@@ -81,11 +87,22 @@ class DialogStyleTest {
         assertNotEquals(STYLE, STYLE.with(maxWidth = 561.dp))
         assertNotEquals(STYLE, STYLE.with(margin = 25.dp))
         assertNotEquals(STYLE, STYLE.with(elevation = 7.dp))
-        assertNotEquals(STYLE, STYLE.with(iconSize = 25.dp))
+        assertNotEquals(STYLE, STYLE.with(iconSize = IconSizeSpec.Fixed(25.dp)))
+        listOf(
+            DialogStyle(iconContainerSize = 44.dp),
+            DialogStyle(iconShape = ShapeRole.Large),
+            DialogStyle(headerAlignment = Alignment.Start)
+        ).forEach { change ->
+            assertNotEquals(STYLE, STYLE.merge(change), "after $change")
+            assertNotEquals(STYLE.hashCode(), STYLE.merge(change).hashCode(), "the hash after $change")
+            assertEquals(STYLE.merge(change), STYLE.merge(change).merge(DialogStyle()), "kept under an empty style")
+            assertEquals(STYLE.merge(change).scaled(2f), STYLE.scaled(2f).merge(change), "not scaled: $change")
+        }
         assertNotEquals<Any>(STYLE, ShapeRole.Large)
         assertEquals(
             "DialogStyle(shape=Large, minWidth=${280.dp}, maxWidth=${560.dp}, margin=${24.dp}, " +
-                "elevation=${6.dp}, iconSize=${24.dp})",
+                "elevation=${6.dp}, iconSize=${IconSizeRole.ExtraLarge}, shadow=Unspecified, " +
+                "iconContainerSize=${Dp.Unspecified}, iconShape=Unspecified, headerAlignment=null)",
             STYLE.toString()
         )
     }
@@ -109,7 +126,7 @@ class DialogStyleTest {
                 maxWidth = 480.dp,
                 margin = 16.dp,
                 elevation = 1.dp,
-                iconSize = 32.dp
+                iconSize = IconSizeSpec.Fixed(32.dp)
             ),
             DialogStyle.brandOverride(brand)
         )
@@ -140,7 +157,7 @@ private val STYLE = DialogStyle(
     maxWidth = 560.dp,
     margin = 24.dp,
     elevation = 6.dp,
-    iconSize = 24.dp
+    iconSize = IconSizeRole.ExtraLarge
 )
 
 /** This style with the fields given here in place of its own. */
@@ -150,5 +167,5 @@ private fun DialogStyle.with(
     maxWidth: Dp = this.maxWidth,
     margin: Dp = this.margin,
     elevation: Dp = this.elevation,
-    iconSize: Dp = this.iconSize
+    iconSize: IconSizeSpec = this.iconSize
 ): DialogStyle = DialogStyle(shape, minWidth, maxWidth, margin, elevation, iconSize)

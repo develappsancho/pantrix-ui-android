@@ -25,6 +25,7 @@ import com.pantrixui.android.components.elements.button.colors
 import com.pantrixui.android.components.elements.button.forSize
 import com.pantrixui.android.components.elements.button.labelStyle
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
+import com.pantrixui.android.components.elements.iconbutton.asIconButtonStyle
 import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
 import com.pantrixui.android.components.overlay.dialog.PantrixDialog
 import com.pantrixui.android.components.overlay.popover.PantrixPopover
@@ -245,7 +246,7 @@ internal fun PanelIconButton(
         touchTarget = 0.dp,
         interactionSource = null,
         insetRing = false,
-        style = style
+        style = style.asIconButtonStyle()
     )
 }
 

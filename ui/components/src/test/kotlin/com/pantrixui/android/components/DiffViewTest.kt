@@ -31,11 +31,15 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import com.pantrixui.android.components.data.codeblock.CodeMark
+import com.pantrixui.android.components.data.codeblock.CodeMarkAction
+import com.pantrixui.android.components.data.codeblock.CodeTone
 import com.pantrixui.android.components.data.diffview.DiffKind
 import com.pantrixui.android.components.data.diffview.DiffLayout
 import com.pantrixui.android.components.data.diffview.DiffLine
 import com.pantrixui.android.components.data.diffview.DiffViewState
 import com.pantrixui.android.components.data.diffview.PantrixDiffView
+import com.pantrixui.android.components.data.diffview.diffLines
 import com.pantrixui.android.testing.RecordingAnalytics
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,7 +56,8 @@ import kotlin.test.assertTrue
 /**
  * A comparison view: its rows side by side or in one column by its own width, the unchanged runs folded and opened at
  * a press, the changes brought into view and gone to by their keys, what a screen reader is told of each side, the
- * titles' summary, a comparison its caller made, and texts long enough to be compared away from the main thread.
+ * titles' summary, a comparison its caller made, texts long enough to be compared away from the main thread, and the
+ * marks of a line's sides: their messages and actions, and lines that never fold.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -292,6 +297,67 @@ class DiffViewTest {
         assertEquals(short, onNodeWithTag("DiffView_flat.Row_1").getUnclippedBoundsInRoot().height)
     }
 
+    /**
+     * A mark's message stands under its line with what said so, its action is a button that runs, and what the mark
+     * tells a screen reader is read with the line's side.
+     */
+    @Test
+    fun a_marked_line_says_its_message_under_it_and_its_actions_run() = runComposeUiTest {
+        var opened = 0
+        val finding = CodeMark(
+            CodeTone.Danger,
+            message = FINDING,
+            source = "lint",
+            description = "A finding",
+            actions = listOf(CodeMarkAction("Open") { opened++ })
+        )
+        val lines = diffLines(BEFORE, AFTER).map { if (it.afterNumber == 5) it.copy(afterMark = finding) else it }
+        val at = lines.indexOfFirst { it.afterNumber == 5 }
+        setContent { TestTheme { PantrixDiffView(lines = lines, layout = DiffLayout.SideBySide, tagKey = KEY) } }
+        onNodeWithTag("$VIEW.Note_${at}_after").assertExists()
+        onNode(hasText(FINDING), useUnmergedTree = true).assertExists()
+        onNode(hasText("lint"), useUnmergedTree = true).assertExists()
+        onNodeWithTag("$VIEW.NoteAction_${at}_after_1").performClick()
+        waitForIdle()
+        assertEquals(1, opened, "the action ran")
+        val said = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Added, line 5, A finding")
+        assertEquals(1, onAllNodes(said, useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+
+    /** A marked line is never folded away: it stands with the context around it, and the rest folds as it did. */
+    @Test
+    fun a_marked_line_is_never_folded() = runComposeUiTest {
+        val lines = diffLines(LONG_BEFORE, LONG_AFTER).map {
+            if (it.afterNumber == 6) it.copy(afterMark = CodeMark(CodeTone.Primary)) else it
+        }
+        setContent { TestTheme { PantrixDiffView(lines = lines, layout = DiffLayout.SideBySide, tagKey = KEY) } }
+        (2..8).forEach { onNodeWithTag(row("$it")).assertExists() }
+        onNodeWithTag(fold("0")).assertExists()
+        onNodeWithTag(fold("9")).assertExists()
+        onNodeWithTag(row("9")).assertDoesNotExist()
+        onNodeWithTag(row("16")).assertExists()
+    }
+
+    /** In one column an unchanged line is shown once, with its mark of the text before where it has no other. */
+    @Test
+    fun in_one_column_an_unchanged_line_carries_either_side_s_mark() = runComposeUiTest {
+        val read = CodeMark(CodeTone.Info, message = "Read before")
+        val lines = diffLines(BEFORE, AFTER).map { if (it.beforeNumber == 2) it.copy(beforeMark = read) else it }
+        setContent { TestTheme { PantrixDiffView(lines = lines, layout = DiffLayout.Unified, tagKey = KEY) } }
+        onNodeWithTag("$VIEW.Note_1_before").assertExists()
+        onNode(hasText("Read before"), useUnmergedTree = true).assertExists()
+    }
+
+    /** Side by side, an unchanged line's second column is read once, and the message under it is read all the same. */
+    @Test
+    fun a_message_under_an_unchanged_line_is_read() = runComposeUiTest {
+        val check = CodeMark(CodeTone.Warning, message = "Check the name")
+        val lines = diffLines(BEFORE, AFTER).map { if (it.afterNumber == 2) it.copy(afterMark = check) else it }
+        setContent { TestTheme { PantrixDiffView(lines = lines, layout = DiffLayout.SideBySide, tagKey = KEY) } }
+        onNodeWithTag("$VIEW.Note_1_after").assertExists()
+        assertEquals(1, onAllNodes(hasText("Check the name") and !hiddenFromScreenReaders).fetchSemanticsNodes().size)
+    }
+
     /** Shows the change at [index] as a screen does, from a coroutine of its own, and says what it said. */
     private fun ComposeUiTest.scrollTo(
         state: DiffViewState,
@@ -349,6 +415,7 @@ class DiffViewTest {
         const val CITY = "  \"city\": \"London\","
         const val TEAM = "  \"team\": \"engines\""
         const val NAME = "  \"name\": \"Ada\","
+        const val FINDING = "This line was put in without a review."
         const val BEFORE = "{\n$NAME\n  \"age\": 36,\n$CITY\n  \"active\": true\n}"
         const val AFTER = "{\n$NAME\n  \"age\": 37,\n  \"active\": true,\n$TEAM\n}"
         val NARROW = 400.dp

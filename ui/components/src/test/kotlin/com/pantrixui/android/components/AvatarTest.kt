@@ -41,12 +41,14 @@ import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pantrixui.android.components.elements.avatar.AvatarColors
 import com.pantrixui.android.components.elements.avatar.AvatarStyle
 import com.pantrixui.android.components.elements.avatar.AvatarTone
 import com.pantrixui.android.components.elements.avatar.PantrixAvatar
@@ -820,6 +822,42 @@ class AvatarTest {
         onNodeWithTag("Avatar_flat").assertWidthIsEqualTo(BIG).assertHeightIsEqualTo(0.dp)
     }
 
+    /** An edge given in the colours is drawn around the avatar over a picture that fills it, and none unless given. */
+    @Test
+    fun an_edge_given_in_the_colours_is_drawn_over_the_picture() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Column {
+                    Pictured(border = EDGE, key = "edged")
+                    Pictured(border = Color.Unspecified, key = "bare")
+                }
+            }
+        }
+        val edged = pixelsOf("edged")
+        val bare = pixelsOf("bare")
+        val middle = edged.height / 2
+        assertTrue(edged[0, middle].isCloseTo(EDGE), "the avatar's start is ${edged[0, middle]}, not its edge")
+        assertTrue(edged[edged.width - 1, middle].isCloseTo(EDGE), "and its end")
+        assertTrue(edged[edged.width / 2, middle].isCloseTo(PICTURE), "the picture inside the edge")
+        assertTrue(bare[0, middle].isCloseTo(PICTURE), "no edge where none is given")
+    }
+
+    /** The initials are set in the label's weight unless the style gives another: a heavier one inks more of them. */
+    @Test
+    fun the_initials_take_the_weight_their_style_gives() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Column {
+                    Letters("HH", key = "label")
+                    Letters("HH", key = "heavy", style = SQUARE.merge(AvatarStyle(initialsWeight = FontWeight.Black)))
+                }
+            }
+        }
+        val label = pixelsOf("label").inked()
+        val heavy = pixelsOf("heavy").inked()
+        assertTrue(heavy > label, "the heavy letters ink $heavy pixels, and the label's $label")
+    }
+
     /** The avatar [key] as it is drawn. */
     private fun ComposeUiTest.pixelsOf(key: String): PixelMap =
         onNodeWithTag("Avatar_$key").captureToImage().toPixelMap()
@@ -919,6 +957,23 @@ private fun Mark(
     )
 }
 
+/** A square avatar with initials under a picture of one colour, with an edge in [border], in `Avatar_[key]`. */
+@Composable
+private fun Pictured(
+    border: Color,
+    key: String
+) {
+    PantrixAvatar(
+        contentDescription = null,
+        initials = "HH",
+        colors = AvatarColors(border = border),
+        style = SQUARE,
+        size = BIG,
+        tagKey = key,
+        image = { Box(Modifier.background(PICTURE)) }
+    )
+}
+
 /** A square avatar with letters in each tone, in `Avatar_[theme]_<tone>`. */
 @Composable
 private fun Tones(theme: String) {
@@ -969,6 +1024,10 @@ private fun PixelMap.part(
     height: Int
 ): PixelMap = PixelMap(buffer, width, height, bufferOffset = bufferOffset + top * stride + left, stride = stride)
 
+/** How many pixels of this image are not the default tone's: the letters' ink. */
+private fun PixelMap.inked(): Int =
+    (0 until height).sumOf { y -> (0 until width).count { x -> !this[x, y].isCloseTo(TONE) } }
+
 /** Whether any pixel of this image is not what it is in [other], an image of the same size. */
 private fun PixelMap.differsFrom(other: PixelMap): Boolean = width != other.width ||
     height != other.height ||
@@ -988,6 +1047,9 @@ private val ARABIC = charArrayOf(Char(0x639), Char(0x645)).concatToString()
 
 /** The fill and the content colour of the default tone in the light theme. */
 private val TONE = PantrixColors.Light.neutral.color
+
+/** An edge's colour, which no role of the theme has and the picture has not. */
+private val EDGE = Color.Cyan
 private val ON_TONE = PantrixColors.Light.neutral.onColor
 private val PAGE = PantrixColors.Light.background
 

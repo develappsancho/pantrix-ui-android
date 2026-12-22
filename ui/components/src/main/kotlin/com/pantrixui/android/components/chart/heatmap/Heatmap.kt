@@ -43,7 +43,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * the same in a light theme and a dark one: the two colours are the caller's to choose for both. A value under
  * [min] is drawn as the least, and one over [max] as the most.
  *
- * Two scales are the same where all five are.
+ * Two scales are the same where all six are.
  *
  * @property min The value the lightest shade stands for. Left out, it is the least of the chart's values.
  * @property max The value the full colour stands for. Left out, it is the most of them.
@@ -51,6 +51,9 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   of a range has that range's shade. Nought, every value has a shade of its own.
  * @property color The colour of the most. Left out, it is the first of the theme's chart colours.
  * @property low The colour of the least. Left out, the least is a little of [color] on what the chart stands on.
+ * @property bands Ranges of a colour and a name each, in place of the shades: on target, watch, breach. A value has
+ *   the colour of the last band whose [HeatmapBand.from] it reaches, and of the first where it reaches none, and the
+ *   legend writes each band's name by its colour. Given bands, the five above say nothing. Empty for the shades.
  */
 @Immutable
 public class HeatmapScale(
@@ -58,21 +61,63 @@ public class HeatmapScale(
     public val max: Double? = null,
     public val steps: Int = 0,
     public val color: Color = Color.Unspecified,
-    public val low: Color = Color.Unspecified
+    public val low: Color = Color.Unspecified,
+    public val bands: List<HeatmapBand> = emptyList()
 ) {
     init {
         require(steps >= 0) { "A scale has no fewer shades than none: $steps" }
         require(min == null || max == null || min < max) { "A scale goes from its least up to its most: $min to $max" }
         require(listOfNotNull(min, max).all(Double::isFinite)) { "A scale ends at a number: $min to $max" }
+        require(bands.zipWithNext().all { (one, next) -> one.from < next.from }) {
+            "A scale's bands go up from one to the next: ${bands.map { it.from }}"
+        }
     }
 
-    private val all: List<Any?> get() = listOf(min, max, steps, color, low)
+    private val all: List<Any?> get() = listOf(min, max, steps, color, low, bands)
 
     override fun equals(other: Any?): Boolean = this === other || (other is HeatmapScale && all == other.all)
 
     override fun hashCode(): Int = all.hashCode()
 
-    override fun toString(): String = "HeatmapScale(min=$min, max=$max, steps=$steps, color=$color, low=$low)"
+    override fun toString(): String =
+        "HeatmapScale(min=$min, max=$max, steps=$steps, color=$color, low=$low, bands=$bands)"
+}
+
+/**
+ * A range of a [HeatmapScale] cut into bands: the values from [from] up to the next band's, in [color], called
+ * [name] in the legend. A band's colour is the caller's to choose for the light theme and the dark one, as a
+ * project's state is drawn: on target in the success role, watch in the warning role, breach in the danger role.
+ *
+ * ```
+ * HeatmapScale(
+ *     bands = listOf(
+ *         HeatmapBand(from = 0.0, color = colors.success.container, name = "On target"),
+ *         HeatmapBand(from = 0.95, color = colors.warning.container, name = "Watch"),
+ *         HeatmapBand(from = 0.99, color = colors.danger.container, name = "Breach")
+ *     )
+ * )
+ * ```
+ *
+ * @property from The least value of the band.
+ * @property color What a cell of the band is filled with.
+ * @property name What the legend calls the band.
+ */
+@Immutable
+public class HeatmapBand(
+    public val from: Double,
+    public val color: Color,
+    public val name: String
+) {
+    init {
+        require(from.isFinite()) { "A band starts at a number: $from" }
+    }
+
+    override fun equals(other: Any?): Boolean =
+        this === other || (other is HeatmapBand && from == other.from && color == other.color && name == other.name)
+
+    override fun hashCode(): Int = listOf(from, color, name).hashCode()
+
+    override fun toString(): String = "HeatmapBand(from=$from, color=$color, name=$name)"
 }
 
 /**
@@ -146,6 +191,10 @@ public class HeatmapScale(
  * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
  *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
  *   button. The scale of shades stands under the cells in the file.
+ * @param plainColumns the columns whose cells are not shaded, as [x] names them: a figure that is no part of the
+ *   scale, as how large each cohort of a retention grid was. Their cells stand on what the chart stands on, with their
+ *   values written in them whether the chart writes its values or not, and their values are left out of the scale's
+ *   least and most.
  * @param tagKey the chart's automation key: the chart is `Heatmap_<tagKey>`, its cells together
  *   `Heatmap_<tagKey>.Plot`, a cell `Heatmap_<tagKey>.Cell_<number>`, counted from one row after row among the
  *   cells that are filled, the scale `Heatmap_<tagKey>.Legend` and the tooltip `Heatmap_<tagKey>.Tooltip`. A press
@@ -207,6 +256,7 @@ public fun <T> PantrixHeatmap(
     style: ChartStyle? = null,
     colors: ChartColors? = null,
     export: ChartExport? = null,
+    plainColumns: Set<Any> = emptySet(),
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("Heatmap", tagKey = tagKey)
@@ -219,7 +269,9 @@ public fun <T> PantrixHeatmap(
     val words = remember(strings, xAxis, yAxis, tooltip?.format, labels) {
         HeatmapWords(strings, xAxis, yAxis, tooltip?.format, labels)
     }
-    val parts = remember(model, scale, look, words) { HeatmapParts(model, scale, look, words) }
+    val parts = remember(model, scale, look, words, plainColumns) {
+        HeatmapParts(model, scale, look, words, plainColumns)
+    }
     val named = remember(model, words) { model.rows.map { words.name(it, yAxis) } }
     TileBox(
         parts = parts,

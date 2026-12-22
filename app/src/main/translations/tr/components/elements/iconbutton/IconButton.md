@@ -42,8 +42,8 @@ bu çağrının kendi renkleri, `variant`'ınkilerin yerine.
 > the button's interactions, hoisted: its focus, its hover and its presses. It keeps a source of its own when this is null.
 düğmenin etkileşimleri, dışarı taşınmış: odağı, üstündeki işaretçi ve basışları. Bu null olduğunda kendi kaynağını tutar.
 
-> this call's own style: over every enclosing one and under the density. Only the fields it sets change.
-bu çağrının kendi stili: kapsayan her stilin üstünde, yoğunluğun altında. Yalnızca verdiği alanlar değişir.
+> this call's own `IconButtonStyle`, how large the button and its icon are at each size: over every enclosing one and under the density. Only the fields it sets change.
+bu çağrının kendi `IconButtonStyle`'ı, düğmenin ve ikonunun her boyutta ne kadar büyük olduğu: kapsayan her stilin üstünde ve yoğunluğun altında. Yalnızca verdiği alanlar değişir.
 
 > the button's automation key: the button is `IconButton_<tagKey>`, and without one a key of where it is called. Visible text is never the key.
 düğmenin otomasyon anahtarı: düğme `IconButton_<tagKey>`'dır, anahtar yoksa çağrıldığı yerden bir anahtar alır. Görünen metin hiçbir zaman anahtar olmaz.

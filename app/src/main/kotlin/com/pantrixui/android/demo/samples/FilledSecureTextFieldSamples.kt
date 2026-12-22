@@ -32,6 +32,7 @@ import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import kotlinx.coroutines.launch
 
@@ -123,7 +124,7 @@ internal fun FilledSecureTextFieldSupportingTextAndError() {
 
 /**
  * `leadingIcon` etiketin ve metnin önünde durur. Yuva içine konanı boyutlandırmaz: buradaki ikona dolgulu alanın
- * stilindeki boyutu örnek kendisi verir, `PantrixTheme.style(FilledTextFieldStyle).iconSize`. Kutunun sonundakiler hep
+ * stilindeki boyutu örnek kendisi verir, `PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp()`. Kutunun sonundakiler hep
  * aynı sıradadır: önce temizleme düğmesi, sonra metni gösteren düğme, verilmişse en sonda `trailingIcon`.
  *
  * Temizleme düğmesi alan boş değilken görünür, imleci alanda bırakır ve Tab durağı değildir; göz düğmesi ise bir Tab
@@ -140,7 +141,7 @@ internal fun FilledSecureTextFieldIconAndButtons() {
             PantrixIcon(
                 imageVector = PantrixIcons.Person,
                 contentDescription = null,
-                size = PantrixTheme.style(FilledTextFieldStyle).iconSize
+                size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp()
             )
         },
         showClearButton = true,

@@ -415,7 +415,7 @@ private fun PieBox(
                 PieCanvas(
                     pie = pie,
                     scene = PieScene(holder, writing, moving, sizes),
-                    pointing = PiePointing(state, onSelect, report),
+                    pointing = PiePointing(state, onSelect, report, frame.tooltip?.pin ?: false),
                     description = description,
                     empty = frame.empty,
                     modifier = Modifier.layoutId(PieSlot.Plot)
@@ -616,7 +616,8 @@ private fun PieTooltip(
         swatches = listOf(Swatch(patch = true, pattern = pie.patternOf(index))) + members.map { Swatch.None },
         content = tooltip.content,
         look = pie.look,
-        modifier = Modifier.layoutId(PieSlot.Tooltip)
+        modifier = Modifier.layoutId(PieSlot.Tooltip),
+        onClose = { state.selection = null }.takeIf { state.holds(tooltip.pin) }
     )
 }
 

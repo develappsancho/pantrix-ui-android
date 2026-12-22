@@ -24,11 +24,11 @@ Bir satırın dolgusunun köşeleri: orta.
 > The room between the sidebar's edge and a row's fill, and again between the fill's edge and what the row holds: 12dp.
 Sidebar'ın kenarıyla bir satırın dolgusu arasındaki, bir de dolgunun kenarıyla satırın içindekiler arasındaki boşluk: 12dp.
 
-> A row's icon, and a section's chevron: 20dp.
-Bir satırın ikonu ve bir bölümün oku: 20dp.
+> A row's icon, and a section's chevron: the icon size scale's `lg`.
+Bir satırın ikonu ve bir bölümün oku: ikon boyutu ölçeğinin `lg`'si.
 
-> A row's icon on the rail, where the icon is the row: 24dp.
-Rayda, satırın ikondan ibaret olduğu yerde, bir satırın ikonu: 24dp.
+> A row's icon on the rail, where the icon is the row: the icon size scale's `xl`.
+İkonun satırın kendisi olduğu rayda bir satırın ikonu: ikon boyutu ölçeğinin `xl`'i.
 
 > The room between a row's icon and its label: 12dp.
 Bir satırın ikonuyla etiketinin arası: 12dp.
@@ -41,6 +41,9 @@ Açık bir bölümün hedefleri boyunca inen çizginin kalınlığı: 1dp.
 
 > How thick the bar on the rail's edge is, beside the row the app is at: 4dp.
 Rayın kenarında, uygulamanın bulunduğu satırın yanındaki çubuğun kalınlığı: 4dp.
+
+> Whether the column marks the row the app is at with that bar on its edge too, besides the row's fill, as a design that draws the bar at both widths does: unspecified in the preset, which is no.
+Sütunun, uygulamanın bulunduğu satırı satırın dolgusunun yanında kendi kenarındaki o çubukla da işaretleyip işaretlemediği; çubuğu iki genişlikte de çizen bir tasarımın yaptığı gibi: hazır stilde belirsiz, bu da hayır demektir.
 
 > What a `PantrixSidebar` is painted with, for a sidebar that does not take the theme's colours: a colour that is set is used, and one that is left out stays the theme's.
 Temanın renklerini almayan bir sidebar için `PantrixSidebar`'ın renkleri: verilen renk kullanılır, verilmeyen temanınki kalır.

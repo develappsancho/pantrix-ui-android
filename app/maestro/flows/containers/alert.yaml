@@ -51,6 +51,11 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_alertactionattheend"
+      CODE: "CodeBlock_copy_alertactionattheend"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_alertformerror"
       CODE: "CodeBlock_copy_alertformerror"
 - runFlow:

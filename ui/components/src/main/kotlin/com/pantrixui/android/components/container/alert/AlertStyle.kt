@@ -14,6 +14,8 @@ import com.pantrixui.android.foundation.token.color.PantrixColor
 import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.color.contentColorFor
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -39,6 +41,9 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  *   [padding]: unspecified in the preset, which takes [padding].
  * @property verticalPadding The room between the alert's top and bottom edges and what it holds, where it is not
  *   [padding]: unspecified in the preset, which takes [padding].
+ * @property iconSize How large the icon is, and how tall the text's first line, which the icon and the close button
+ *   stand on: unspecified in the preset, which takes an icon's own size (`IconStyle`), the icon size scale's largest
+ *   step. An alert in a small type takes a smaller step. It is a mark and not air: the density leaves it as it is.
  */
 @Immutable
 public class AlertStyle(
@@ -48,7 +53,8 @@ public class AlertStyle(
     public val borderWidth: Dp = Dp.Unspecified,
     public val accentWidth: Dp = Dp.Unspecified,
     public val horizontalPadding: Dp = Dp.Unspecified,
-    public val verticalPadding: Dp = Dp.Unspecified
+    public val verticalPadding: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified
 ) : PantrixStyle<AlertStyle> {
     override fun merge(other: AlertStyle?): AlertStyle {
         return if (other == null) {
@@ -61,12 +67,13 @@ public class AlertStyle(
                 borderWidth = other.borderWidth.takeOrElse { borderWidth },
                 accentWidth = other.accentWidth.takeOrElse { accentWidth },
                 horizontalPadding = other.horizontalPadding.takeOrElse { horizontalPadding },
-                verticalPadding = other.verticalPadding.takeOrElse { verticalPadding }
+                verticalPadding = other.verticalPadding.takeOrElse { verticalPadding },
+                iconSize = other.iconSize.takeOrElse { iconSize }
             )
         }
     }
 
-    /** The room is air, and follows the density. The corners and the two lines stay as they are. */
+    /** The room is air, and follows the density. The corners, the two lines and the icon stay as they are. */
     override fun scaled(scale: Float): AlertStyle = if (scale == 1f) {
         this
     } else {
@@ -77,7 +84,8 @@ public class AlertStyle(
             borderWidth = borderWidth,
             accentWidth = accentWidth,
             horizontalPadding = horizontalPadding.scaledForDensity(scale),
-            verticalPadding = verticalPadding.scaledForDensity(scale)
+            verticalPadding = verticalPadding.scaledForDensity(scale),
+            iconSize = iconSize
         )
     }
 
@@ -86,16 +94,17 @@ public class AlertStyle(
         return other is AlertStyle &&
             shape == other.shape && padding == other.padding && contentGap == other.contentGap &&
             borderWidth == other.borderWidth && accentWidth == other.accentWidth &&
-            horizontalPadding == other.horizontalPadding && verticalPadding == other.verticalPadding
+            horizontalPadding == other.horizontalPadding && verticalPadding == other.verticalPadding &&
+            iconSize == other.iconSize
     }
 
     override fun hashCode(): Int =
-        arrayOf(shape, padding, contentGap, borderWidth, accentWidth, horizontalPadding, verticalPadding)
+        arrayOf(shape, padding, contentGap, borderWidth, accentWidth, horizontalPadding, verticalPadding, iconSize)
             .contentHashCode()
 
     override fun toString(): String = "AlertStyle(shape=$shape, padding=$padding, contentGap=$contentGap, " +
         "borderWidth=$borderWidth, accentWidth=$accentWidth, horizontalPadding=$horizontalPadding, " +
-        "verticalPadding=$verticalPadding)"
+        "verticalPadding=$verticalPadding, iconSize=$iconSize)"
 
     /** The alert's style key: `PantrixTheme.style(AlertStyle)`. */
     public companion object : PantrixStyleKey<AlertStyle>("alert") {
@@ -116,7 +125,8 @@ public class AlertStyle(
                     borderWidth = overrides.dimension("alert.borderWidth"),
                     accentWidth = overrides.dimension("alert.accentWidth"),
                     horizontalPadding = overrides.dimension("alert.horizontalPadding"),
-                    verticalPadding = overrides.dimension("alert.verticalPadding")
+                    verticalPadding = overrides.dimension("alert.verticalPadding"),
+                    iconSize = overrides.iconSize("alert.iconSize")
                 )
             } else {
                 null
@@ -153,13 +163,16 @@ public class AlertStyle(
  * @property border The edge all the way round the alert, at the style's `borderWidth`, where it is not the icon's
  *   colour: an alert of any variant given one draws it, over its fill and beside the bar of [AlertVariant.Accent].
  *   Left out, [AlertVariant.Outline]'s edge is [accent] and the other two variants draw none.
+ * @property title The title, where it is written in a colour of its own: [content] unless given. A design that sets
+ *   its titles in the page's darkest text over a quieter message gives that colour.
  */
 @Immutable
 public data class AlertColors(
     public val container: Color = Color.Unspecified,
     public val content: Color = Color.Unspecified,
     public val accent: Color = Color.Unspecified,
-    public val border: Color = Color.Unspecified
+    public val border: Color = Color.Unspecified,
+    public val title: Color = Color.Unspecified
 )
 
 /**
@@ -190,7 +203,9 @@ internal fun AlertColors?.orToneOf(
         content = content,
         accent = accent,
         // Unspecified draws no edge: only an outlined alert has one of its own, in the colour that marks its tone.
-        border = own.border.takeOrElse { if (variant == AlertVariant.Outline) accent else Color.Unspecified }
+        border = own.border.takeOrElse { if (variant == AlertVariant.Outline) accent else Color.Unspecified },
+        // Unspecified writes the title as the message is, in what the alert gives what it holds.
+        title = own.title
     )
 }
 

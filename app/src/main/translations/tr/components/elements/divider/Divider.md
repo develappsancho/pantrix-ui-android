@@ -36,14 +36,17 @@ yatay bir çizginin `label`'ının çizgi boyunca nerede durduğu: söylenmedik�
 > the gap before a horizontal line without a label, or above a vertical one: none unless told.
 etiketsiz yatay bir çizginin önündeki ya da dikey bir çizginin üstündeki boşluk: başka bir şey söylenmedikçe yok.
 
+> how the line is broken into dashes, as a dashed rule sets a form's actions apart, or null for a solid line.
+çizginin kesiklere nasıl bölündüğü, kesikli bir çizginin bir formun eylemlerini ayırdığı gibi; düz bir çizgi için null.
+
 > A horizontal line as wide as its container and `thickness` tall.
 Bulunduğu yer kadar geniş, `thickness` kadar yüksek yatay bir çizgi.
 
 > Without a `label`, the line is decorative, hidden from screen readers, and `startIndent` leaves a gap before it. With one, the label sits on the line where `align` puts it and a screen reader reads it; `startIndent` is not used.
 `label` verilmeyen çizgi süstür, ekran okuyucudan gizlenir ve `startIndent` başında bir boşluk bırakır. `label` verilince etiket çizginin üstünde, `align`'ın koyduğu yerde durur ve ekran okuyucu onu okur. O zaman `startIndent` kullanılmaz.
 
-> Given no `color`, it is drawn as a `PantrixDivider` is: in the theme's `divider`, or on a fill in a share of what is written there.
-`color` verilmezse bir `PantrixDivider` gibi çizilir: temanın `divider` renginde, bir dolgunun üstünde ise orada yazılan rengin bir payıyla.
+> Given no `color`, it is drawn as a `PantrixDivider` is: in the theme's `divider`, or on a fill in a share of what is written there. Given a `dash`, it is broken into dashes from its start, on both sides of a label.
+`color` verilmezse bir `PantrixDivider` gibi çizilir: temanın `divider`'ında, ya da bir dolgunun üstünde orada yazılanın bir payında. Bir `dash` verilirse başından başlayarak, bir etiketin iki yanında da kesiklere bölünür.
 
 > the line's modifier.
 çizginin modifier'ı.
@@ -65,6 +68,9 @@ etiketi olmayan bir çizginin önündeki boşluk.
 
 > A vertical line as tall as its container and `thickness` wide, hidden from screen readers. `startIndent` leaves a gap above it.
 Bulunduğu yer kadar yüksek, `thickness` kadar geniş dikey bir çizgi. Ekran okuyucudan gizlenir. `startIndent` üstünde bir boşluk bırakır.
+
+> Given no `color`, it is drawn as a `PantrixDivider` is: in the theme's `divider`, or on a fill in a share of what is written there. Given a `dash`, it is broken into dashes from its top.
+`color` verilmezse bir `PantrixDivider` gibi çizilir: temanın `divider`'ında, ya da bir dolgunun üstünde orada yazılanın bir payında. Bir `dash` verilirse üstünden başlayarak kesiklere bölünür.
 
 > the gap above the line.
 çizginin üstündeki boşluk.

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.foundation.adaptive.WindowWidthClass
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
@@ -44,7 +45,19 @@ public class SupportingPaneScaffoldStyle(
      * How wide the strip is that a finger, a stylus or a mouse catches the handle by, centred on the gap and over the
      * panes' edges where the gap is narrower: Android's touch target, 48dp.
      */
-    public val handleTarget: Dp = Dp.Unspecified
+    public val handleTarget: Dp = Dp.Unspecified,
+    /**
+     * Which side of the main content the supporting pane stands at: the end, the right in a language read from the
+     * left, unless told. A list of what the main content shows, as a chat's conversations, stands at the start. The
+     * pane's side sheet comes from that side too, and in the main content's place it slides in from there.
+     */
+    public val side: SupportingPaneSide? = null,
+    /**
+     * The narrowest width class of the scaffold's room the supporting pane stands beside the main content in, where
+     * the room keeps both at their least: Expanded unless told. A pane a tablet's Medium window keeps beside its main
+     * content gives Medium.
+     */
+    public val besideFrom: WindowWidthClass? = null
 ) : PantrixStyle<SupportingPaneScaffoldStyle> {
     override fun merge(other: SupportingPaneScaffoldStyle?): SupportingPaneScaffoldStyle = if (other == null) {
         this
@@ -56,7 +69,9 @@ public class SupportingPaneScaffoldStyle(
             gap = other.gap.takeOrElse { gap },
             handleWidth = other.handleWidth.takeOrElse { handleWidth },
             handleHeight = other.handleHeight.takeOrElse { handleHeight },
-            handleTarget = other.handleTarget.takeOrElse { handleTarget }
+            handleTarget = other.handleTarget.takeOrElse { handleTarget },
+            side = other.side ?: side,
+            besideFrom = other.besideFrom ?: besideFrom
         )
     }
 
@@ -70,7 +85,9 @@ public class SupportingPaneScaffoldStyle(
             gap = gap.scaledForDensity(scale),
             handleWidth = handleWidth,
             handleHeight = handleHeight,
-            handleTarget = handleTarget
+            handleTarget = handleTarget,
+            side = side,
+            besideFrom = besideFrom
         )
     }
 
@@ -79,7 +96,8 @@ public class SupportingPaneScaffoldStyle(
         return other is SupportingPaneScaffoldStyle &&
             supportingWidth == other.supportingWidth && minSupportingWidth == other.minSupportingWidth &&
             minMainWidth == other.minMainWidth && gap == other.gap && handleWidth == other.handleWidth &&
-            handleHeight == other.handleHeight && handleTarget == other.handleTarget
+            handleHeight == other.handleHeight && handleTarget == other.handleTarget && side == other.side &&
+            besideFrom == other.besideFrom
     }
 
     override fun hashCode(): Int = arrayOf(
@@ -89,12 +107,14 @@ public class SupportingPaneScaffoldStyle(
         gap,
         handleWidth,
         handleHeight,
-        handleTarget
+        handleTarget,
+        side,
+        besideFrom
     ).contentHashCode()
 
     override fun toString(): String = "SupportingPaneScaffoldStyle(supportingWidth=$supportingWidth, " +
         "minSupportingWidth=$minSupportingWidth, minMainWidth=$minMainWidth, gap=$gap, handleWidth=$handleWidth, " +
-        "handleHeight=$handleHeight, handleTarget=$handleTarget)"
+        "handleHeight=$handleHeight, handleTarget=$handleTarget, side=$side, besideFrom=$besideFrom)"
 
     /** The supporting pane scaffold's style key: `PantrixTheme.style(SupportingPaneScaffoldStyle)`. */
     public companion object : PantrixStyleKey<SupportingPaneScaffoldStyle>("supportingPaneScaffold") {
@@ -107,7 +127,9 @@ public class SupportingPaneScaffoldStyle(
             minMainWidth = 360.dp,
             handleWidth = 4.dp,
             handleHeight = 48.dp,
-            handleTarget = 48.dp
+            handleTarget = 48.dp,
+            side = SupportingPaneSide.End,
+            besideFrom = WindowWidthClass.Expanded
         )
 
         override fun brandOverride(
@@ -126,4 +148,13 @@ public class SupportingPaneScaffoldStyle(
             null
         }
     }
+}
+
+/** Which side of the main content a [PantrixSupportingPaneScaffold]'s supporting pane stands at. */
+public enum class SupportingPaneSide {
+    /** Before the main content: the left, and the right in a language read from the right. */
+    Start,
+
+    /** After the main content: the right, and the left in a language read from the right. */
+    End
 }

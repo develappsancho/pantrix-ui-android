@@ -61,6 +61,7 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
             "PantrixIconButton",
             "PantrixLink",
             "PantrixChip",
+            "PantrixChoiceChip",
             "PantrixCheckbox",
             "PantrixTriStateCheckbox",
             "PantrixSwitchButton",

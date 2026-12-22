@@ -45,7 +45,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /**
  * A sidebar's colours. One that is set is drawn on its part of the sidebar and what follows from it follows, one that

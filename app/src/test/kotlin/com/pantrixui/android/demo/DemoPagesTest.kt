@@ -3,7 +3,6 @@ package com.pantrixui.android.demo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -11,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onFirst
@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.demo.catalog.DemoLanguage
+import com.pantrixui.android.demo.navigation.DemoCategory
 import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.page.ComponentPage
 import com.pantrixui.android.demo.page.PAGE_API
@@ -30,7 +31,6 @@ import com.pantrixui.android.demo.shell.demoCommandRoot
 import com.pantrixui.android.demo.theme.AppTheme
 import com.pantrixui.android.demo.theme.LocalDemoFindings
 import com.pantrixui.android.foundation.diagnostics.PantrixFindings
-import com.pantrixui.android.foundation.theme.PantrixTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -52,7 +52,8 @@ import kotlin.test.assertTrue
  * Uygulamanın tanılaması açıktır: bir sayfa çizilince uygulamanın bulgularında hiçbir şey olmamalı. Tanılama sayfasının
  * bilerek bozulmuş örnekleri kendi alıcılarına bildirir, uygulamanınkine değil.
  *
- * Sayfalar tek bir testte sırayla çizilir: düşen sayfanın adı hatanın başında yazar.
+ * Sayfalar bölüm bölüm, her bölüm kendi Compose testinde sırayla çizilir: düşen sayfanın adı hatanın başında yazar.
+ * Bir Compose testinin bir dakikası vardır (`runComposeUiTest`, içindeki `runTest`'in süresi) ve bütün sayfalar yük altında bunu aşar; bir bölüm aşmaz.
  */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -77,11 +78,33 @@ class DemoPagesTest {
     @Test
     fun every_page_draws_in_english_too() = everyPageIn(DemoLanguage.English)
 
-    private fun everyPageIn(language: DemoLanguage) = runSizedComposeUiTest(
-        width = WIDTH,
-        height = HEIGHT
+    private fun everyPageIn(language: DemoLanguage) {
+        // Her sayfanın bulguları: hepsi bir arada söylenir, ilk bozuk sayfada durulmaz.
+        val foundOnPages = mutableListOf<String>()
+        DemoCategory.entries.forEach { category ->
+            val pages = DemoComponent.entries.filter { it.category == category }
+            if (pages.isNotEmpty()) foundOnPages += findingsOn(pages, language)
+        }
+        val found = foundOnPages.joinToString("\n")
+        assertTrue(foundOnPages.isEmpty(), "what the diagnostics found in ${language.name}:\n$found")
+    }
+
+    /** [pages] drawn one after another in one Compose test, and what the diagnostics found on each. */
+    private fun findingsOn(
+        pages: List<DemoComponent>,
+        language: DemoLanguage
+    ): List<String> {
+        val foundOnPages = mutableListOf<String>()
+        runSizedComposeUiTest(width = WIDTH, height = HEIGHT) { drawEach(pages, language, foundOnPages) }
+        return foundOnPages
+    }
+
+    private fun ComposeUiTest.drawEach(
+        pages: List<DemoComponent>,
+        language: DemoLanguage,
+        foundOnPages: MutableList<String>
     ) {
-        var shown by mutableStateOf(DemoComponent.entries.first())
+        var shown by mutableStateOf(pages.first())
         var findings: PantrixFindings? = null
         setContent {
             AppTheme(settings = remember { DemoSettings(language = language) }) {
@@ -93,9 +116,7 @@ class DemoPagesTest {
                 }
             }
         }
-        // Her sayfanın bulguları: hepsi bir arada söylenir, ilk bozuk sayfada durulmaz.
-        val foundOnPages = mutableListOf<String>()
-        DemoComponent.entries.forEach { component ->
+        pages.forEach { component ->
             val drawn = runCatching {
                 findings?.clear()
                 shown = component
@@ -144,8 +165,6 @@ class DemoPagesTest {
                 throw AssertionError("${component.name} in ${language.name}: ${cause.message}", cause)
             }
         }
-        val found = foundOnPages.joinToString("\n")
-        assertTrue(foundOnPages.isEmpty(), "what the diagnostics found in ${language.name}:\n$found")
     }
 
     /**

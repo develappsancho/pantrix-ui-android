@@ -39,8 +39,8 @@ Baş harf olmadığında çizilen: bir kişi, bir grup, bir şirket.
 > the colour under the initials or the icon, and theirs. A picture covers it.
 Baş harflerin ya da ikonun altındaki renk ve onların kendi rengi. Bir resim onu örter.
 
-> this avatar's own colours, in place of its tone's: the ones it sets, with the tone's for the rest.
-Bu avatarın, tonunun renkleri yerine geçen kendi renkleri. Verdiği renkler kullanılır, gerisi tonundan gelir.
+> this avatar's own colours, in place of its tone's: the ones it sets, with the tone's for the rest, and an edge around it where `AvatarColors.border` gives one.
+bu avatarın tonununkilerin yerine kendi renkleri: verdikleri, geri kalanlar için tonunkiler; `AvatarColors.border` bir kenar verirse çevresinde o kenar.
 
 > this call's own style: over every enclosing one and under the density. Only the fields it sets change.
 Bu çağrının kendi stili: çevresindeki her stili ezer, yoğunluk ona da uygulanır. Yalnızca verdiği alanlar değişir.

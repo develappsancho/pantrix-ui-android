@@ -23,8 +23,6 @@ import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.components.chart.heatmap.PantrixHeatmap
 import com.pantrixui.android.components.chart.treemap.PantrixTreemap
 import com.pantrixui.android.components.chart.treemap.TreemapItem
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /** The heatmap of the tests, and its parts. */
 internal const val HEATMAP = "Heatmap_slots"

@@ -63,10 +63,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
-import com.pantrixui.android.components.elements.button.ButtonStyle
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.iconbutton.IconButtonStyle
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
 import com.pantrixui.android.components.elements.selection.disclosure
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
@@ -163,7 +163,7 @@ private fun MonthArrow(
             touchTarget = PantrixTheme.platform.minTouchTarget,
             interactionSource = null,
             insetRing = false,
-            style = PantrixTheme.style(ButtonStyle),
+            style = PantrixTheme.style(IconButtonStyle),
             disabledContent = look.paint.disabled
         )
     }

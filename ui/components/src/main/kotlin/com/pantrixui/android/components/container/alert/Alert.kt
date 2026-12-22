@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -47,12 +46,12 @@ import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.common.edge
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
-import com.pantrixui.android.components.elements.button.ButtonStyle
 import com.pantrixui.android.components.elements.button.ButtonVariant
-import com.pantrixui.android.components.elements.button.geometry
 import com.pantrixui.android.components.elements.icon.IconStyle
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.iconbutton.IconButtonStyle
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
+import com.pantrixui.android.components.elements.iconbutton.forSize
 import com.pantrixui.android.components.elements.iconbutton.laidOutAsItsIcon
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.pantrixTextLinkStyles
@@ -68,6 +67,8 @@ import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
 import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -112,6 +113,20 @@ public enum class AlertVariant {
     Accent
 }
 
+/** Where an alert's action stands: under its message, or beside it at the alert's end. */
+public enum class AlertActionPlacement {
+    /** Under the message, at the end of the text's room. The default, and what a narrow window wants. */
+    Under,
+
+    /**
+     * At the alert's end, beside the text and in the middle of the alert's height, before the close button: for an
+     * alert of a line or two in a wide window, which a row of its own under the message would make twice as tall.
+     * The text takes the room the action leaves, and breaks its lines in it; it and its icon stand in the middle of
+     * the alert's height too, as the close button does, so that a line lower than the action is level with it.
+     */
+    End
+}
+
 /**
  * A message about what the user is doing, shown beside the thing it is about: the form that was just sent, the row
  * about to be deleted, the one field that needs a second look.
@@ -136,10 +151,11 @@ public enum class AlertVariant {
  * @param title a line above the message, in a heavier type: what it is about, in a few words.
  * @param icon the mark before the text: the tone's own unless another is given, and none when null. A primary and
  *   a neutral alert have none of their own. It is never read out: the message says what it stands for.
- * @param action what the user can do about it, under the message at the end: one or two small buttons. A text
- *   button's own colour is the brand's: `PantrixTheme.colors.warning.buttonColors(ButtonVariant.Text)` draws it in
- *   the tone's, which reads on the tone's fill. A button there takes the room it is drawn in: the room a finger
- *   needs around it reaches into the alert's padding, and the alert is no taller for it.
+ * @param action what the user can do about it, under the message at the end unless [actionPlacement] puts it beside
+ *   the text: one or two small buttons. A text button's own colour is the brand's:
+ *   `PantrixTheme.colors.warning.buttonColors(ButtonVariant.Text)` draws it in the tone's, which reads on the tone's
+ *   fill. A button there takes the room it is drawn in: the room a finger needs around it reaches into the alert's
+ *   padding, and the alert is no taller for it.
  * @param onDismiss called when the close button is pressed, or a screen reader's dismiss action is used. Null leaves
  *   the button out. The alert stays until the caller stops showing it.
  * @param announce whether a screen reader is told when the alert appears or changes: assertively for
@@ -151,6 +167,8 @@ public enum class AlertVariant {
  *   rest.
  * @param textStyle the type the message is set in, and the title in its bold: the theme's `body` unless given. A
  *   colour in it is not the text's, which is the alert's.
+ * @param actionPlacement where [action] stands: under the message, or beside the text at the alert's end, where a
+ *   wide window keeps the alert to the height of its text. A screen chooses it by the window: under, in a narrow one.
  * @param tagKey the alert's automation key: the alert is `Alert_<tagKey>` and its close button
  *   `AlertClose_<tagKey>`. A dismissal is reported as an `Alert` event, `dismiss`, with the tone and the variant and
  *   never the message.
@@ -219,6 +237,7 @@ public fun PantrixAlert(
     style: AlertStyle? = null,
     colors: AlertColors? = null,
     textStyle: TextStyle = PantrixTheme.typography.body,
+    actionPlacement: AlertActionPlacement = AlertActionPlacement.Under,
     tagKey: String? = null
 ) {
     PantrixAlert(
@@ -234,7 +253,8 @@ public fun PantrixAlert(
         style = style,
         colors = colors,
         tagKey = tagKey,
-        textStyle = textStyle
+        textStyle = textStyle,
+        actionPlacement = actionPlacement
     )
 }
 
@@ -265,7 +285,8 @@ public fun PantrixAlert(
  * @param variant how it is drawn: a pale fill, an edge alone, or the fill with a bar.
  * @param title a line above the message, in a heavier type: what it is about, in a few words.
  * @param icon the mark before the text: the tone's own unless another is given, and none when null.
- * @param action what the user can do about it, under the message at the end: one or two small buttons.
+ * @param action what the user can do about it, under the message at the end unless [actionPlacement] puts it beside
+ *   the text: one or two small buttons.
  * @param onDismiss called when the close button is pressed, or a screen reader's dismiss action is used. Null leaves
  *   the button out.
  * @param announce whether a screen reader is told when the alert appears or changes.
@@ -273,6 +294,7 @@ public fun PantrixAlert(
  * @param colors this alert's own colours, where they are not its tone's.
  * @param textStyle the type the message is set in, and the title in its bold: the theme's `body` unless given. A
  *   colour in it is not the text's, which is the alert's.
+ * @param actionPlacement where [action] stands: under the message, or beside the text at the alert's end.
  * @param tagKey the alert's automation key: the alert is `Alert_<tagKey>` and its close button `AlertClose_<tagKey>`.
  */
 @Composable
@@ -289,6 +311,7 @@ public fun PantrixAlert(
     style: AlertStyle? = null,
     colors: AlertColors? = null,
     textStyle: TextStyle = PantrixTheme.typography.body,
+    actionPlacement: AlertActionPlacement = AlertActionPlacement.Under,
     tagKey: String? = null
 ) {
     val resolved = PantrixTheme.style(AlertStyle, style)
@@ -301,6 +324,8 @@ public fun PantrixAlert(
     val bar = if (variant == AlertVariant.Accent) resolved.accentWidth else 0.dp
     // The text's colour is the alert's, read against its fill; the type given brings its shape alone.
     val type = textStyle.copy(color = Color.Unspecified)
+    val iconSize = resolved.iconSize.takeOrElse { PantrixTheme.style(IconStyle).size }.toDp()
+    val beside = action.takeIf { actionPlacement == AlertActionPlacement.End }
     Row(
         modifier = modifier
             .pantrixTestTag(tag)
@@ -318,33 +343,49 @@ public fun PantrixAlert(
                 vertical = resolved.verticalPadding.takeOrElse { resolved.padding }
             )
             .padding(start = bar),
-        horizontalArrangement = Arrangement.spacedBy(resolved.contentGap)
+        horizontalArrangement = Arrangement.spacedBy(resolved.contentGap),
+        verticalAlignment = if (beside != null) Alignment.CenterVertically else Alignment.Top
     ) {
-        // What stands on no fill is drawn as it is anywhere on what the alert stands on.
-        ProvidePantrixContentColor(own.content.takeOrElse { LocalPantrixContentColor.current }) {
+        val mark: @Composable RowScope.() -> Unit = {
             if (icon != null) {
                 OnTheFirstLine(type) {
-                    PantrixIcon(imageVector = icon, contentDescription = null, tint = own.accent)
+                    PantrixIcon(imageVector = icon, contentDescription = null, size = iconSize, tint = own.accent)
                 }
             }
-            // The text takes the room the marks leave: with it the alert is as wide as what holds it.
-            AlertText(message, title, action, type, Modifier.weight(1f).alignByBaseline())
-            if (dismiss != null) OnTheFirstLine(type) { CloseButton(tag = closeTag, onClick = dismiss) }
+        }
+        // What stands on no fill is drawn as it is anywhere on what the alert stands on.
+        ProvidePantrixContentColor(own.content.takeOrElse { LocalPantrixContentColor.current }) {
+            if (beside == null) {
+                mark()
+                // The text takes the room the marks leave: with it the alert is as wide as what holds it.
+                AlertText(message, title, own.title, action, type, iconSize, Modifier.weight(1f).alignByBaseline())
+                if (dismiss != null) OnTheFirstLine(type) { CloseButton(tag = closeTag, onClick = dismiss) }
+            } else {
+                // The text and its icon stand in the middle of the alert's height, as the action and the cross do.
+                Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(resolved.contentGap)) {
+                    mark()
+                    AlertText(message, title, own.title, null, type, iconSize, Modifier.weight(1f).alignByBaseline())
+                }
+                Actions(Modifier, beside)
+                if (dismiss != null) CloseButton(tag = closeTag, onClick = dismiss)
+            }
         }
     }
 }
 
 /**
  * The title, the message and the actions, one under another, in the room the icon and the close button leave. They
- * are written in the colour the alert gives what it holds, as anything in the action is, and in [type]: the title in
- * its bold.
+ * are written in the colour the alert gives what it holds, as anything in the action is, the title in [titleColor]
+ * where it has one, and in [type]: the title in its bold.
  */
 @Composable
 private fun AlertText(
     message: AnnotatedString,
     title: String?,
+    titleColor: Color,
     action: (@Composable RowScope.() -> Unit)?,
     type: TextStyle,
+    iconSize: Dp,
     modifier: Modifier
 ) {
     val spacing = PantrixTheme.spacing
@@ -353,15 +394,15 @@ private fun AlertText(
     val linkStyles = pantrixTextLinkStyles(color = writing)
     val text = remember(message, linkStyles) { message.withLinkStyles(linkStyles) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-        AsTallAsAnIcon {
+        AsTallAsAnIcon(iconSize) {
             if (title != null) {
-                PantrixText(text = title, style = type.copy(fontWeight = FontWeight.Bold))
+                PantrixText(text = title, style = type.copy(fontWeight = FontWeight.Bold), color = titleColor)
             } else {
                 PantrixText(text = text, style = type)
             }
         }
         if (title != null) PantrixText(text = text, style = type)
-        if (action != null) Actions(action)
+        if (action != null) Actions(Modifier.align(Alignment.End).padding(top = spacing.xs), action)
     }
 }
 
@@ -379,7 +420,7 @@ private fun AnnotatedString.withLinkStyles(styles: TextLinkStyles): AnnotatedStr
 }
 
 /**
- * The actions, in a row under the text at its end.
+ * The actions, in a row where [modifier] places it: under the text at its end, or beside the text at the alert's end.
  *
  * What is in the row takes the room it is drawn in and no more. A small button is lower than the room a finger
  * needs, and keeping that room in the layout left more under the actions than the alert has anywhere else. The
@@ -387,13 +428,13 @@ private fun AnnotatedString.withLinkStyles(styles: TextLinkStyles): AnnotatedStr
  * into the alert's padding, where nothing else takes a press.
  */
 @Composable
-private fun ColumnScope.Actions(action: @Composable RowScope.() -> Unit) {
+private fun Actions(modifier: Modifier, action: @Composable RowScope.() -> Unit) {
     val spacing = PantrixTheme.spacing
     val platform = PantrixTheme.platform
     val asDrawn = remember(platform) { platform.copy(minTouchTarget = 0.dp) }
     CompositionLocalProvider(LocalPantrixPlatform provides asDrawn) {
         Row(
-            modifier = Modifier.align(Alignment.End).padding(top = spacing.xs),
+            modifier = modifier,
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
             content = action
@@ -402,13 +443,13 @@ private fun ColumnScope.Actions(action: @Composable RowScope.() -> Unit) {
 }
 
 /**
- * The text's first line, in the room an icon takes whether or not one stands beside it: an alert without an icon is
- * as tall as one with, so that alerts one under another are as tall as each other.
+ * The text's first line, in the room an icon of [iconSize] takes whether or not one stands beside it: an alert without
+ * an icon is as tall as one with, so that alerts one under another are as tall as each other.
  */
 @Composable
-private fun AsTallAsAnIcon(content: @Composable () -> Unit) {
+private fun AsTallAsAnIcon(iconSize: Dp, content: @Composable () -> Unit) {
     Box(contentAlignment = Alignment.CenterStart) {
-        Spacer(Modifier.height(PantrixTheme.style(IconStyle).size))
+        Spacer(Modifier.height(iconSize))
         content()
     }
 }
@@ -441,7 +482,9 @@ private fun CloseButton(
         imageVector = PantrixIcons.Close,
         contentDescription = PantrixTheme.strings.close,
         onClick = onClick,
-        modifier = Modifier.laidOutAsItsIcon(CloseButtonSize.geometry().iconSize),
+        modifier = Modifier.laidOutAsItsIcon(
+            PantrixTheme.style(IconButtonStyle).forSize(CloseButtonSize).iconSize.toDp()
+        ),
         variant = ButtonVariant.Text,
         size = CloseButtonSize,
         enabled = true,
@@ -452,7 +495,7 @@ private fun CloseButton(
         touchTarget = PantrixTheme.platform.minTouchTarget,
         interactionSource = null,
         insetRing = false,
-        style = PantrixTheme.style(ButtonStyle)
+        style = PantrixTheme.style(IconButtonStyle)
     )
 }
 

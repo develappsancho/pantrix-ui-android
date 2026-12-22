@@ -26,6 +26,7 @@ import com.pantrixui.android.demo.catalog.DemoPage
 import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -77,7 +78,7 @@ internal fun ComponentStylesForTheApp() {
     val styles: PantrixStyles = remember {
         pantrixStyles(
             ButtonStyle.override(ButtonStyle(shape = ShapeRole.Small)),
-            IconStyle.override(IconStyle(size = 28.dp))
+            IconStyle.override(IconStyle(size = IconSizeSpec.Fixed(28.dp)))
         )
     }
     PantrixTheme(styles = styles) { StyledRow("styled") }

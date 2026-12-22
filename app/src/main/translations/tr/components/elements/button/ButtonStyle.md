@@ -81,8 +81,8 @@ Varyantın renkleri: temanın `primary` rolünden, `ButtonVariant.Destructive` i
 > `ButtonVariant.Outline` and `ButtonVariant.Text` have no fill of their own. On a fill that says what is written on it, a top bar of the brand's colour, they are written as it is, their edge too, where the theme's `primary` would hardly be told from the fill. On the theme's own grounds they keep `primary`.
 `ButtonVariant.Outline` ve `ButtonVariant.Text`'in kendi dolgusu yoktur. Üstüne ne yazıldığını söyleyen bir dolguda, markanın renginde bir üst bar'da, temanın `primary`'si dolgudan zor ayırt edileceği için onlar da, kenarları da, oraya yazıldığı gibi yazılır. Temanın kendi zeminlerinde `primary`'yi korurlar.
 
-> `PantrixButton`'s geometry: its shape, its press feedback, and a height, padding and icon size for each `ButtonSize`. `PantrixIconButton` reads the sizes only.
-`PantrixButton`'ın geometrisi: şekli, basış geri bildirimi ve her `ButtonSize` için bir yükseklik, bir iç boşluk ve bir ikon boyutu. `PantrixIconButton` yalnızca boyutları okur.
+> `PantrixButton`'s geometry: its shape, its press feedback, and a height, padding, icon size and label's type for each `ButtonSize`. `PantrixIconButton` has a style of its own, `IconButtonStyle`; an icon button in a row of text buttons, in a group, a toolbar or a page's actions, takes this one's sizes, so that it is as tall as they are.
+`PantrixButton`'ın geometrisi: şekli, basış geri bildirimi ve her `ButtonSize` için bir yükseklik, iç boşluk, ikon boyutu ve etiket yazısı. `PantrixIconButton`'ın kendi stili vardır, `IconButtonStyle`; metin düğmelerinin bir satırında, bir grupta, bir araç çubuğunda ya da bir sayfanın eylemlerinde duran bir ikon düğmesi bu stilin boyutlarını alır, onlar kadar uzun olsun diye.
 
 > The button's shape: `ShapeRole.Full`, a pill.
 Düğmenin şekli: `ShapeRole.Full`, bir hap.
@@ -105,8 +105,17 @@ Basılıyken ölçek. `1f` ölçekleme yok demektir, hazır ayarınki: geri bild
 > `ButtonSize.ExtraLarge`'s geometry.
 `ButtonSize.ExtraLarge`'ın geometrisi.
 
-> One `ButtonSize`'s height, horizontal padding and icon size.
-Bir `ButtonSize`'ın yüksekliği, yatay iç boşluğu ve ikon boyutu.
+> The shadow under a `ButtonVariant.Solid` button that can be pressed, drawn as a page draws one, in the button's own fill at the alpha of each layer's colour: unspecified, which draws none, unless given. A design whose main buttons glow in their colour gives it.
+Basılabilen bir `ButtonVariant.Solid` butonun altındaki, bir sayfanın çizdiği gibi, butonun kendi dolgusunda her katmanın renginin saydamlığıyla çizilen gölge: verilmedikçe belirsiz, bu da hiç çizmez. Ana butonları kendi renklerinde parlayan bir tasarım verir.
+
+> The shadow under a `ButtonVariant.Outline` button that can be pressed, in its layers' own colours: unspecified, which draws none, unless given.
+Basılabilen bir `ButtonVariant.Outline` butonun altındaki, katmanlarının kendi renklerinde gölge: verilmedikçe belirsiz, bu da hiç çizmez.
+
+> How the edge of a button that has one is broken into dashes: a solid edge unless given. A button that offers to add something, "+ Add step" under the steps it adds to, is drawn dashed where a design sets it apart so, as a chip's `ChipStyle.borderDash` is. Neither length follows the density.
+Kenarı olan bir düğmenin kenarının kesiklere nasıl bölündüğü: verilmedikçe düz bir kenar. Bir şey eklemeyi öneren bir düğme, eklediği adımların altındaki "+ Add step" gibi, bir tasarım onu böyle ayırıyorsa kesik çizilir, bir çipin `ChipStyle.borderDash`'i gibi. İki uzunluk da yoğunluğu izlemez.
+
+> One `ButtonSize`'s height, horizontal padding, icon size and label's type.
+Bir `ButtonSize`'ın yüksekliği, yatay iç boşluğu, ikon boyutu ve etiketinin yazısı.
 
 > The button's height.
 Düğmenin yüksekliği.
@@ -114,5 +123,11 @@ Düğmenin yüksekliği.
 > The space between the button's sides and its content.
 Düğmenin yanları ile içeriği arasındaki boşluk.
 
-> The size of an icon button's icon, of the icon of a button in a group, of the cross that closes an alert or a sheet, and of a button's spinner while it loads. An icon put in a button's own slot is as large as it is made.
-Bir ikon düğmesinin ikonunun, bir gruptaki düğmenin ikonunun, bir alert'i ya da bir sheet'i kapatan çarpının ve yüklenen bir düğmenin spinner'ının boyutu. Bir düğmenin kendi yuvasına konan ikon ise nasıl yapıldıysa o boyuttadır.
+> The size of a button's spinner while it loads, and of the icon of an icon button that stands among text buttons of this style, in a group, a toolbar or a page's actions: a step of the icon size scale, or a fixed size. An icon put in a button's own slot is as large as it is made, and an icon button that stands on its own takes `IconButtonStyle`.
+Bir düğme yüklenirken dönen işaretinin ve bu stilin metin düğmeleri arasında, bir grupta, bir araç çubuğunda ya da bir sayfanın eylemlerinde duran bir ikon düğmesinin ikonunun boyutu: ikon boyutu ölçeğinin bir adımı ya da sabit bir boyut. Bir düğmenin kendi yuvasına konan ikon yapıldığı kadar büyüktür; tek başına duran bir ikon düğmesi de `IconButtonStyle`'ı alır.
+
+> The step of the type scale the label takes its size and line from: `caption` at `ButtonSize.ExtraSmall`, `footnote`, `label`, `body`, and `callout` at `ButtonSize.ExtraLarge`, unless a brand or a theme gives another.
+Etiketin boyutunu ve satır yüksekliğini aldığı yazı ölçeğinin basamağı: bir marka ya da tema başkasını vermedikçe `ButtonSize.ExtraSmall`'da `caption`, sonra `footnote`, `label`, `body` ve `ButtonSize.ExtraLarge`'da `callout`.
+
+> The label's weight: the theme's `label` weight at every size unless given, as a brand whose buttons are written in bold gives it.
+Etiketin kalınlığı: verilmedikçe her boyutta temanın `label` kalınlığı; düğmeleri kalın yazılan bir markanın verdiği gibi.

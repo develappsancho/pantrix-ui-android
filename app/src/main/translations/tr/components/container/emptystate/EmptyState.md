@@ -9,8 +9,8 @@ boş hâl, sonuç yok, burada bir şey yok, boş sayfa, sıfır hâl, yer tutucu
 > What a place shows while it has nothing to show: a list before its first item, a search that found nothing, a pane that waits for a document. It says what the place is for and what to do there, and gives the way to do it.
 Bir yerin gösterecek bir şeyi yokken gösterdiği: ilk öğesinden önceki bir liste, hiçbir şey bulamayan bir arama, bir belge bekleyen bir bölme. Yerin ne için olduğunu ve orada ne yapılacağını söyler, yapmanın yolunu da verir.
 
-> **Its parts.** An `icon` in a circle of the theme's neutral fill, a `title`, a `description` under it in the callout's type, and an `action` under them all: the app's own button, which it tags and whose press it hears. Only the title is needed.
-**Parçaları.** Temanın nötr dolgusunda bir dairede bir `icon`, bir `title`, altında callout'un yazısında bir `description` ve hepsinin altında bir `action`: uygulamanın kendi düğmesi, onu uygulama etiketler ve basışını uygulama duyar. Yalnızca başlık gerekir.
+> **Its parts.** An `icon` on the theme's neutral fill, in a circle unless the style gives a tile, a `title` in the title's type, a `description` under it in the callout's, unless the style gives other roles or weights, and an `action` under them all: the app's own button, which it tags and whose press it hears. Only the title is needed.
+**Parçaları.** Temanın nötr dolgusunda, stil köşeli bir kutu vermedikçe bir dairede `icon`; stil başka roller ya da kalınlıklar vermedikçe title yazısında `title`, altında callout yazısında `description`; hepsinin altında `action`: uygulamanın kendi düğmesi, onun etiketlediği ve basışını duyduğu. Yalnızca başlık gerekir.
 
 > **Its place.** It fills the width it is given, and stands in the middle of it: the title and the description run no wider than the style's `maxTextWidth`, centred. Its height is what it holds: a screen centres it in a taller room by the box it puts it in.
 **Yeri.** Verilen genişliği doldurur ve ortasında durur: başlık ve açıklama stilin `maxTextWidth`'inden geniş akmaz, ortalıdır. Yüksekliği tuttuğu kadardır: bir ekran onu daha yüksek bir yerde, içine koyduğu kutuyla ortalar.
@@ -27,8 +27,8 @@ boş hâlin modifier'ı. Verilen genişliği doldurur.
 > what to do there, in a line or two, or null for the title alone.
 orada ne yapılacağı, bir iki satırda; yalnızca başlık için null.
 
-> what the place holds when it is not empty, drawn in a circle over the title, or null for none.
-yer boş değilken neyi tuttuğu, başlığın üstünde bir dairede çizilir; hiçbiri için null.
+> what the place holds when it is not empty, drawn over the title in a circle, or in the shape the style's `iconShape` gives, or null for none.
+yer boş değilken neyi tuttuğu, başlığın üstünde bir dairede ya da stilin `iconShape`'inin verdiği şekilde çizilir; hiçbiri için null.
 
 > what is done about it, under the words: the app's own button, `PantrixButton`, which is tagged by the app. Null for none.
 bunun için ne yapılacağı, sözlerin altında: uygulamanın kendi düğmesi, `PantrixButton`; onu uygulama etiketler. Hiçbiri için null.

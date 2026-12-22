@@ -3,7 +3,6 @@ package com.pantrixui.android.components.elements.button
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -31,8 +31,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.edge
 import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.components.elements.form.FormState
@@ -56,6 +58,10 @@ import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
+import com.pantrixui.android.foundation.token.shadow.PantrixShadow
+import com.pantrixui.android.foundation.token.shadow.pantrixShadow
+import com.pantrixui.android.foundation.token.shadow.toShadow
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -92,6 +98,10 @@ import com.pantrixui.android.foundation.token.style.toShape
  *   submitting.
  * @param interactionSource the button's interactions, hoisted: its focus, its hover and its presses. It keeps a source
  *   of its own when this is null.
+ * @param inline whether the button is words in a line, as a "Resend" under a code field or a "← Back" over a card is:
+ *   as low as its label and its icons and with no room at its sides, so that its words stand where the text beside it
+ *   does. It reserves no touch target in the layout: a finger reaches it from the room around, as the platform matches
+ *   a touch to a target smaller than it needs. Its [variant] is a text button's, and its [size] gives its label's type.
  * @param tagKey the button's automation key: the button is `Button_<tagKey>`, and without one a key of where it is
  *   called. Visible text is never the key.
  */
@@ -171,6 +181,7 @@ public fun PantrixButton(
     contentDescription: String? = null,
     form: FormState? = null,
     interactionSource: MutableInteractionSource? = null,
+    inline: Boolean = false,
     tagKey: String? = null
 ) {
     LabelledButton(
@@ -190,8 +201,9 @@ public fun PantrixButton(
         contentDescription = contentDescription,
         form = form,
         tag = rememberPantrixTestTag("Button", tagKey = tagKey),
-        touchTarget = PantrixTheme.platform.minTouchTarget,
-        interactionSource = interactionSource
+        touchTarget = if (inline) 0.dp else PantrixTheme.platform.minTouchTarget,
+        interactionSource = interactionSource,
+        inline = inline
     )
 }
 
@@ -221,7 +233,8 @@ internal fun LabelledButton(
     tag: String?,
     touchTarget: Dp,
     interactionSource: MutableInteractionSource?,
-    inner: Modifier = Modifier
+    inner: Modifier = Modifier,
+    inline: Boolean = false
 ) {
     val isLoading = loading || form?.isSubmitting == true
 
@@ -241,16 +254,17 @@ internal fun LabelledButton(
         tag = tag,
         touchTarget = touchTarget,
         interactionSource = interactionSource,
-        inner = inner
+        inner = inner,
+        inline = inline
     ) {
         if (isLoading) {
-            PantrixSpinner(size = style.forSize(size).iconSize, contentDescription = null)
+            PantrixSpinner(size = style.forSize(size).iconSize.toDp(), contentDescription = null)
         } else {
             leadingIcon?.invoke()
         }
         PantrixText(
             text = text,
-            style = size.labelStyle(),
+            style = style.labelOf(size),
             maxLines = 1,
             role = TextRole.Label
         )
@@ -320,6 +334,40 @@ public fun PantrixButton(
     )
 }
 
+/**
+ * The shadow under a button of [variant] that can be pressed: a solid one's in its own [container] at each layer's
+ * alpha, an outlined one's in its layers' colours, and none for the others or one that cannot be pressed.
+ */
+@Composable
+@ReadOnlyComposable
+private fun buttonShadow(
+    style: ButtonStyle,
+    variant: ButtonVariant,
+    container: Color,
+    pressable: Boolean
+): PantrixShadow {
+    return when {
+        !pressable -> {
+            PantrixShadow.None
+        }
+
+        variant == ButtonVariant.Solid -> {
+            val given = style.solidShadow.toShadow()
+            PantrixShadow(
+                given.layers.map { it.copy(color = container.copy(alpha = it.color.alpha * container.alpha)) }
+            )
+        }
+
+        variant == ButtonVariant.Outline -> {
+            style.outlineShadow.toShadow()
+        }
+
+        else -> {
+            PantrixShadow.None
+        }
+    }
+}
+
 @Composable
 private fun PantrixButtonLayout(
     onClick: () -> Unit,
@@ -338,6 +386,7 @@ private fun PantrixButtonLayout(
     touchTarget: Dp,
     interactionSource: MutableInteractionSource?,
     inner: Modifier = Modifier,
+    inline: Boolean = false,
     content: @Composable RowScope.() -> Unit
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
@@ -356,6 +405,7 @@ private fun PantrixButtonLayout(
         else -> theme.disabledContent
     }
     val borderColor = if (enabled) colors.border else theme.disabledContent
+    val shadow = buttonShadow(style, variant, container, pressable = enabled && !loading)
 
     val scale by animatePressScale(source, active, style.pressedScale)
     val handleClick = rememberButtonClick(onClick, form, tag, variant)
@@ -375,17 +425,19 @@ private fun PantrixButtonLayout(
             .thenIf(condition = fullWidth) { fillMaxWidth() }
             // Outermost so the reserved hit area is not scaled or clipped by anything below.
             .minTouchTarget(touchTarget)
-            // The least it is tall: a label set in a reader's larger type makes it taller, and is not cut.
-            .heightIn(min = geometry.height)
+            // The least it is tall: a label set in a reader's larger type makes it taller, and is not cut. Words in a
+            // line are as low as they are.
+            .heightIn(min = if (inline) 0.dp else geometry.height)
             // Before the pressed scale's layer and the clip, so neither cuts off the ring drawn outside the button.
             .focusRing(source, shape, focusRingWhereItStands(), platform.focusRingWidth)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
+            .pantrixShadow(shadow, shape)
             .clip(shape)
             .background(container, shape)
-            .thenIf(colors.border != Color.Unspecified) { border(HAIRLINE, borderColor, shape) }
+            .thenIf(colors.border != Color.Unspecified) { edge(HAIRLINE, borderColor, shape, style.borderDash) }
             .underAPointer(source, contentColor)
             .clickable(
                 interactionSource = source,
@@ -395,7 +447,7 @@ private fun PantrixButtonLayout(
                 onClick = handleClick
             )
             .buttonSemantics(loading, loadingDescription, contentDescription)
-            .padding(horizontal = geometry.horizontalPadding),
+            .padding(horizontal = if (inline) 0.dp else geometry.horizontalPadding),
         horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {

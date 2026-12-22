@@ -65,5 +65,10 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_avataredgeandweight"
+      CODE: "CodeBlock_copy_avataredgeandweight"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_avatarowncolors"
       CODE: "CodeBlock_copy_avatarowncolors"

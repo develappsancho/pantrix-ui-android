@@ -25,6 +25,7 @@ import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.divider.DefaultStartIndent
 import com.pantrixui.android.components.elements.divider.DefaultThickness
 import com.pantrixui.android.components.elements.divider.DividerAlign
+import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.components.elements.divider.DividerOrientation
 import com.pantrixui.android.components.elements.divider.PantrixDivider
 import com.pantrixui.android.components.elements.divider.PantrixHorizontalDivider
@@ -50,6 +51,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * - **Etiket.** `label` yatay çizginin üstüne bir yazı koyar. `align` yazının yerini söyler: başta, ortada ya da
  *   sonda. Başa ya da sona yaslanan etiketin o yanında kısa bir çizgi kalır.
  * - **Kalınlık.** `thickness` çizginin kalınlığıdır; varsayılanı 1dp.
+ * - **Kesikli.** `dash` çizgiyi `DividerDash`'in kesiklerine ve boşluklarına böler, çizginin başından başlayarak.
  * - **Girinti.** `startIndent` yatay çizginin başında, dikey çizginin üstünde boşluk bırakır. Etiketli bir çizgide
  *   kullanılmaz.
  * - **Bulunduğu yerin rengi.** Renk verilmeyen çizgi temanın kendi zeminlerinde temanın `divider` rengindedir. Bir
@@ -68,7 +70,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
         "PantrixHorizontalDivider",
         "PantrixVerticalDivider",
         "DividerOrientation",
-        "DividerAlign"
+        "DividerAlign",
+        "DividerDash"
     ]
 )
 internal object DividerDemo
@@ -138,6 +141,22 @@ internal fun DividerThickness() {
     PantrixHorizontalDivider(thickness = DefaultThickness * 2)
     PantrixHorizontalDivider(thickness = DefaultThickness * 4)
     PantrixHorizontalDivider(label = "Etiketli", thickness = DefaultThickness * 2)
+}
+
+/**
+ * `dash` çizgiyi kesiklere böler: `DividerDash` bir kesiğin ve arkasındaki boşluğun uzunluğudur, boşluk verilmezse
+ * kesik kadar. Bir formun eylemlerini ya da bir listenin satırlarını ayıran kesikli çizgi böyle çizilir. Kesikler
+ * çizginin başından başlar; etiketli çizgide yazının iki yanı, dikey çizgide üstten aşağısı kesiklidir.
+ */
+@DemoExample(DemoComponent.Divider, "Kesikli")
+@Composable
+internal fun DividerDashed() {
+    PantrixHorizontalDivider(dash = DividerDash(dash = 3.dp))
+    PantrixHorizontalDivider(thickness = DefaultThickness * 2, dash = DividerDash(dash = 8.dp, gap = 4.dp))
+    PantrixHorizontalDivider(label = "Ya da", dash = DividerDash(dash = 4.dp))
+    Row(modifier = Modifier.height(PantrixTheme.spacing.xl)) {
+        PantrixVerticalDivider(dash = DividerDash(dash = 3.dp))
+    }
 }
 
 /**

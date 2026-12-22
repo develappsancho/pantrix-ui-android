@@ -19,6 +19,8 @@ internal fun outlinedFieldPairs(
         ContrastPair("text on container", colors.text, colors.container, ContrastNeed.Text),
         ContrastPair("placeholder on container", colors.placeholder, colors.container, ContrastNeed.Text)
             .takeIf { parts.placeholder != null },
+        ContrastPair("prefix and suffix on container", colors.placeholder, colors.container, ContrastNeed.Text)
+            .takeIf { parts.prefix != null || parts.suffix != null },
         ContrastPair("icon on container", colors.icon, colors.container, ContrastNeed.Mark).takeIf { hasIcons },
         ContrastPair("label on its ground", colors.label, Color.Transparent, ContrastNeed.Text)
             .takeIf { parts.label != null },

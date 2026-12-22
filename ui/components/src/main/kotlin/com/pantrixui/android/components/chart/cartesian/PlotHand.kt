@@ -58,14 +58,19 @@ internal class PlotHand(
         hovers: Boolean = false
     ) {
         val geometry = holder.geometry ?: return
+        // A place held by a press stays where it is under a mouse that moves on.
+        if (hovers && state.holds(pointing.pin)) return
         val now = selectionAt(geometry.fromScreen(at), geometry, model.places, chart.stand, pointing.shared)
-        if (!hovers || still.moved(at, now)) pointAt(now, keys = false)
+        if (!hovers || still.moved(at, now)) {
+            pointAt(now, keys = false)
+            state.hovered = if (hovers) now else null
+        }
     }
 
     /** The pointer has left the plot: what it pointed at is let go of, and what the keys went to is kept. */
     fun left() {
         still.left()
-        if (!byKeys && state.selection == mine) state.selection = null
+        if (!byKeys && state.selection == mine && !state.holds(pointing.pin)) state.selection = null
     }
 
     /** The focus has left the plot: what the keys went to is let go of, and what a pointer points at is kept. */
@@ -85,6 +90,7 @@ internal class PlotHand(
             state.selection = null
         } else {
             pointAt(pressed, keys = false)
+            state.hovered = null
             hand(pressed, nearest = nearestSeries(model.indexOf(pressed.x), at, geometry, chart.stand))
         }
     }

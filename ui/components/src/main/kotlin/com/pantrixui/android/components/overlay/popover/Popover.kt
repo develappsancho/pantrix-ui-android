@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
@@ -33,6 +34,8 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.shadow.ShadowSpec
+import com.pantrixui.android.foundation.token.shadow.toShadow
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -168,8 +171,8 @@ public fun PantrixPopover(
  * [PantrixPopover], with a press outside it that goes on to what it lands on where it [passesPresses]: the popover is
  * asked to close and what is under the press is pressed as well, as a press outside a layer of a web page is. A control
  * that opens several popovers side by side, as a date picker's ends do, takes one press to go from one to the next. The
- * popover still has the keyboard while it is shown. [padding] is the room inside its edge, or the theme's `lg` where it
- * is unspecified. Shown as a sheet ([presentation]), it passes no press: a sheet is modal.
+ * popover still has the keyboard while it is shown. [padding] is the room inside its edge, or the style's where it is
+ * unspecified. Shown as a sheet ([presentation]), it passes no press: a sheet is modal.
  */
 @Composable
 internal fun PantrixPopover(
@@ -195,7 +198,7 @@ internal fun PantrixPopover(
     val tag = rememberPantrixTestTag("Popover", tagKey = tagKey)
     val screen = LocalTestScope.current
     val inASheet = presentation.shownAs(visible) == OverlayPresentation.Sheet
-    val inside = padding.takeOrElse { PantrixTheme.spacing.lg }
+    val inside = padding.takeOrElse { resolved.padding.takeOrElse { PantrixTheme.spacing.lg } }
     val dismiss = {
         analytics.track(PantrixUiEvent(component = "Popover", action = "dismiss", testTag = tag, screen = screen))
         onDismissRequest()
@@ -262,7 +265,7 @@ internal fun PopoverSurface(
     style: PopoverStyle,
     colors: PopoverColors,
     scroll: ScrollState = rememberScrollState(),
-    padding: Dp = PantrixTheme.spacing.lg,
+    padding: Dp = style.padding.takeOrElse { PantrixTheme.spacing.lg },
     content: @Composable ColumnScope.() -> Unit
 ) {
     val spacing = PantrixTheme.spacing
@@ -271,7 +274,8 @@ internal fun PopoverSurface(
         color = colors.container,
         shape = style.shape.toShape(),
         border = colors.border,
-        elevation = style.elevation
+        elevation = if (style.shadow == ShadowSpec.Unspecified) style.elevation else 0.dp,
+        shadow = style.shadow.toShadow()
     ) {
         Column(Modifier.padding(padding)) {
             if (title != null) {

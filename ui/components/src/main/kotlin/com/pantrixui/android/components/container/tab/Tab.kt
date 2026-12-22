@@ -59,6 +59,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
@@ -71,11 +72,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.elements.badge.BadgeColors
 import com.pantrixui.android.components.elements.badge.BadgeTone
+import com.pantrixui.android.components.elements.badge.DEFAULT_MAX_COUNT
 import com.pantrixui.android.components.elements.badge.PantrixBadge
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.components.elements.icon.PantrixIcon
@@ -99,6 +103,7 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
@@ -114,28 +119,62 @@ import kotlin.math.roundToInt
  * says it already. It has no default for that reason: null is a decision.
  *
  * @property contentDescription What a screen reader says of the badge, after the tab's label, or null to say nothing.
- * @property count The number to show, or null for a dot. It is capped as a badge's is: `99+`.
+ * @property count The number to show, or null for a dot. Above [maxCount] it reads that number and a plus, as a
+ *   badge's does: `99+` unless told. A Long, as a log's entries can pass what an Int holds; the constructor that takes
+ *   an Int makes the same badge. A count below zero is drawn as `0`.
  * @property tone The colour role the badge is filled from.
  * @property colors The badge's own colours, in place of its tone's: the ones it sets, with the tone's for the rest.
+ * @property maxCount The largest number that is written out, as [PantrixBadge]'s: a tab whose count runs into the
+ *   hundreds, as a log's entries, raises it to `999` and reads `186` where `99+` would hide how many. It has to be
+ *   positive, and a [compact] badge has none.
+ * @property compact Whether the count is written short, by the thousand, as a card writes its figure: `884.4K` and
+ *   `1.2M`, in the theme's language as `PantrixStrings.compact` writes it, `884,4 B` in Turkish. Below a thousand it
+ *   is written whole, and [maxCount] does not cut it. A screen reader still hears [contentDescription].
  */
 @Immutable
 public class TabBadge(
     public val contentDescription: String?,
-    public val count: Int? = null,
+    public val count: Long? = null,
     public val tone: BadgeTone = BadgeTone.Danger,
-    public val colors: BadgeColors? = null
+    public val colors: BadgeColors? = null,
+    public val maxCount: Int = DEFAULT_MAX_COUNT,
+    public val compact: Boolean = false
 ) {
+    init {
+        require(maxCount > 0) { "maxCount must be positive, was $maxCount" }
+    }
+
+    /**
+     * The badge of a count that is an Int, as most are: the same badge as the one of that count as a Long.
+     *
+     * @param contentDescription what a screen reader says of the badge, as [TabBadge.contentDescription].
+     * @param count the number to show, or null for a dot, as [TabBadge.count].
+     * @param tone the colour role the badge is filled from.
+     * @param colors the badge's own colours, in place of its tone's.
+     * @param maxCount the largest number that is written out, as [TabBadge.maxCount].
+     * @param compact whether the count is written short, by the thousand, as [TabBadge.compact].
+     */
+    public constructor(
+        contentDescription: String?,
+        count: Int?,
+        tone: BadgeTone = BadgeTone.Danger,
+        colors: BadgeColors? = null,
+        maxCount: Int = DEFAULT_MAX_COUNT,
+        compact: Boolean = false
+    ) : this(contentDescription, count?.toLong(), tone, colors, maxCount, compact)
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         return other is TabBadge &&
             contentDescription == other.contentDescription && count == other.count && tone == other.tone &&
-            colors == other.colors
+            colors == other.colors && maxCount == other.maxCount && compact == other.compact
     }
 
-    override fun hashCode(): Int = arrayOf(contentDescription, count, tone, colors).contentHashCode()
+    override fun hashCode(): Int =
+        arrayOf(contentDescription, count, tone, colors, maxCount, compact).contentHashCode()
 
-    override fun toString(): String =
-        "TabBadge(contentDescription=$contentDescription, count=$count, tone=$tone, colors=$colors)"
+    override fun toString(): String = "TabBadge(contentDescription=$contentDescription, count=$count, tone=$tone, " +
+        "colors=$colors, maxCount=$maxCount, compact=$compact)"
 }
 
 /**
@@ -395,6 +434,7 @@ internal fun PantrixTabs(
                 .selectableGroup()
                 // After the padding, so that the mark is drawn where the tabs are placed.
                 .mark(slide, bounds, selectedIndex, indicator, resolved, own.indicator),
+            horizontalArrangement = Arrangement.spacedBy(resolved.gap.takeOrElse { 0.dp }),
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEachIndexed { index, tab ->
@@ -454,13 +494,18 @@ private fun RowScope.Tab(
         else -> colors.unselectedContent
     }
     val width = if (scrollable) Modifier.widthIn(min = style.minTabWidth) else Modifier.weight(1f)
+    val place = remember { TabPlace() }
+    // A pill is behind the whole tab whatever the style says: it is the tab's fill.
+    val byContent = style.indicatorWidth == TabIndicatorWidth.Content && style.indicator != TabIndicator.Pill
 
     Row(
         modifier = width
             .pantrixTestTag(tag)
             .checkName("Tab", tab.label)
             .onPlaced { coordinates ->
-                onPlaced(TabBounds(coordinates.positionInParent().x, coordinates.size.width.toFloat()))
+                place.tab = TabBounds(coordinates.positionInParent().x, coordinates.size.width.toFloat())
+                place.tabCoordinates = coordinates
+                onPlaced(place.marked(byContent))
             }
             // The style's height is the least a tab is tall, and the touch target a floor under it: a compact
             // density, or a style of the app's own, makes the row tighter and never harder to hit.
@@ -483,11 +528,42 @@ private fun RowScope.Tab(
                 onClick = onClick
             )
             .padding(horizontal = style.horizontalPadding),
-        horizontalArrangement = Arrangement.spacedBy(style.iconGap, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // What the tab holds, in a row of its own, so that a line as wide as it knows where it is.
+        val placed = Modifier.onPlaced { coordinates ->
+            // From the tab's own edge, its padding with it: where the content sits in the row the tab is placed in.
+            val inTab = place.tabCoordinates?.takeIf { it.isAttached }?.localPositionOf(coordinates, Offset.Zero)?.x
+            place.content = TabBounds(inTab ?: coordinates.positionInParent().x, coordinates.size.width.toFloat())
+            onPlaced(place.marked(byContent))
+        }
+        TabWords(tab, selected, scrollable, style, content, source, placed)
+    }
+}
+
+/**
+ * What a tab holds, in [content]'s colour: its icon, its label in the style's type for a tab [selected] or not, its
+ * badge and its end, in a row of their own that tells where it is by its [modifier].
+ */
+@Composable
+@Suppress("LongParameterList") // The tab, its state, its look, and where what it holds is told.
+private fun RowScope.TabWords(
+    tab: TabItem,
+    selected: Boolean,
+    scrollable: Boolean,
+    style: TabsStyle,
+    content: Color,
+    source: MutableInteractionSource,
+    modifier: Modifier
+) {
+    Row(
+        modifier = (if (scrollable) Modifier else Modifier.weight(1f, fill = false)).then(modifier),
+        horizontalArrangement = Arrangement.spacedBy(style.iconGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         tab.icon?.let { icon ->
-            PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize, tint = content)
+            PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize.toDp(), tint = content)
         }
         PantrixText(
             text = tab.label,
@@ -495,21 +571,46 @@ private fun RowScope.Tab(
             // long for its tab, it is the label that is cut. A tab that scrolls is as wide as what is in it, and a
             // weight there would hold the label to the least the tab is wide.
             modifier = if (scrollable) Modifier else Modifier.weight(1f, fill = false),
-            style = PantrixTheme.typography.label,
+            style = style.label(selected),
             color = content,
             maxLines = 1,
             role = TextRole.Label
         )
-        tab.badge?.let { badge ->
-            PantrixBadge(
-                count = badge.count,
-                tone = badge.tone,
-                colors = badge.colors,
-                contentDescription = badge.contentDescription
-            )
-        }
+        tab.badge?.let { TabBadgeMark(it) }
         TabEnd(tab, source, style, content)
     }
+}
+
+/**
+ * Where a tab is in its row and where what it holds is in the tab, as each was placed last: the place its mark is
+ * drawn at.
+ */
+private class TabPlace {
+    var tab: TabBounds? = null
+    var content: TabBounds? = null
+
+    /** The tab's own coordinates, outside its padding: what the content's place is told from. */
+    var tabCoordinates: LayoutCoordinates? = null
+
+    /** The tab's place, or what it holds where the mark is [byContent], once both are known. */
+    fun marked(byContent: Boolean): TabBounds {
+        val whole = tab ?: TabBounds(0f, 0f)
+        val inside = content
+        return if (byContent && inside != null) TabBounds(whole.left + inside.left, inside.width) else whole
+    }
+}
+
+/** A tab's badge, after its label: the [PantrixBadge] [badge] describes, its count written as the badge says. */
+@Composable
+private fun TabBadgeMark(badge: TabBadge) {
+    PantrixBadge(
+        count = badge.count,
+        maxCount = badge.maxCount,
+        tone = badge.tone,
+        colors = badge.colors,
+        contentDescription = badge.contentDescription,
+        compact = badge.compact
+    )
 }
 
 /**
@@ -529,7 +630,7 @@ private fun TabEnd(
     when {
         close != null -> CloseCross(close, style, content, tab.enabled, dot = tab.unsaved && !hovered && !focused)
 
-        tab.unsaved -> Box(modifier = Modifier.size(style.iconSize), contentAlignment = Alignment.Center) {
+        tab.unsaved -> Box(modifier = Modifier.size(style.iconSize.toDp()), contentAlignment = Alignment.Center) {
             UnsavedDot(style, content)
         }
     }
@@ -541,7 +642,7 @@ private fun UnsavedDot(
     style: TabsStyle,
     content: Color
 ) {
-    Box(Modifier.size(style.iconSize * DOT_SHARE).drawBehind { drawCircle(content) })
+    Box(Modifier.size(style.iconSize.toDp() * DOT_SHARE).drawBehind { drawCircle(content) })
 }
 
 /**
@@ -561,7 +662,7 @@ private fun CloseCross(
     val source = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .size(style.iconSize)
+            .size(style.iconSize.toDp())
             .clip(CircleShape)
             .underAPointer(source, content)
             .focusProperties { canFocus = false }
@@ -581,7 +682,7 @@ private fun CloseCross(
             PantrixIcon(
                 imageVector = PantrixIcons.Close,
                 contentDescription = null,
-                size = style.iconSize * CROSS_SHARE,
+                size = style.iconSize.toDp() * CROSS_SHARE,
                 tint = content
             )
         }

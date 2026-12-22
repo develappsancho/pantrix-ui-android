@@ -168,6 +168,15 @@ A press outside it, the back gesture and Escape close it. Opened by the keyboard
 > "Orta"
 "Centre"
 
+> "Projeler"
+"Projects"
+
+> "Pantrix Shop"
+"Pantrix Shop"
+
+> "Pantrix Console"
+"Pantrix Console"
+
 > // Kartın penceresi örnek kadar uzundur: dar bir pencerede açılan sheet'e yer kalsın diye örnek uzun tutulur.
 // The card's window is as tall as the example: the example is kept tall so that a sheet opened in a narrow window has room.
 
@@ -257,6 +266,12 @@ A sheet in a narrow window
 
 > `presentation = OverlayPresentation.Adaptive`: dar bir pencerede popover alttan bir sheet olur, başlığı sheet'in başlığı, içeriği altında; daha geniş pencerede düğmenin yanında bir popover. Karttaki pencere seçicisinden "Dar" ile "Geniş" arasında geç. Popover'ın varsayılanı her pencerede `Popover`'dır: bir bilgi kutusu çoğu zaman yanında kalmalıdır.
 `presentation = OverlayPresentation.Adaptive`: in a narrow window the popover becomes a sheet from the bottom, its title the sheet's title and its content under it; in a wider window it is a popover beside the button. Switch between "Narrow" and "Wide" in the card's window selector. A popover's default is `Popover` in every window: an information box should mostly stay beside what it is about.
+
+> Kendi boşluğu ve gölgesi
+Its own room and shadow
+
+> Popover'ın kendi iç boşluğu ve gölgesi (`PopoverStyle.padding`, `shadow`): burada kenarın içinde 12dp ve temanın gölge ölçeğinin büyük adımı, bir konsolun menüleri ve dialog'ları gibi. İçinde kendi listesi olan bir seçici daha az boşluk ister.
+The popover's own padding and shadow (`PopoverStyle.padding`, `shadow`): here 12dp inside its edge and the large step of the theme's shadow scale, as a console's menus and dialogs have. A picker that holds a list of its own takes less room.
 
 > Bir öğenin yanında açılan ve o öğe hakkında, öğenin kendisinin gösterebileceğinden fazlasını gösteren katman: bir durumun ne anlama geldiği, bir alanın ne beklediği, bir satır için birkaç kontrol. Scrim yoktur, sayfa çevresinde görünmeye devam eder; popover çapasının (`anchor`) yanında durur ve içerik kaydıkça onunla birlikte yer değiştirir.
 A layer that opens beside an element and shows more about it than the element itself can: what a status means, what a field expects, a few controls for one row. There is no scrim, and the page stays in view around it; the popover sits beside its anchor (`anchor`) and moves with it as the content scrolls.

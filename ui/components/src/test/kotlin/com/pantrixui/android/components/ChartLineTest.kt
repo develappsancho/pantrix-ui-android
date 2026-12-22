@@ -159,6 +159,7 @@ class ChartLineTest {
     @Test
     fun a_smooth_line_through_two_points_is_straight() {
         val two = listOf(Offset(0f, 0f), Offset(30f, 60f))
+
         @Suppress("DestructuringDeclarationWithTooManyEntries") // A curve's four points, by name.
             val (from, first, second, to) = traced(two, ChartCurve.Smooth).curves.single()
         assertEquals(Offset(0f, 0f) to Offset(30f, 60f), from to to)

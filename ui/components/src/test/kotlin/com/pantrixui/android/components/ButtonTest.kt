@@ -36,12 +36,15 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.pantrixui.android.components.elements.button.ButtonSize
+import com.pantrixui.android.components.elements.button.ButtonSizeStyle
+import com.pantrixui.android.components.elements.button.ButtonStyle
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.button.labelStyle
@@ -54,7 +57,10 @@ import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.platform.HapticType
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.style.ProvidePantrixStyles
+import com.pantrixui.android.foundation.token.style.pantrixStyles
 import com.pantrixui.android.foundation.token.typography.PantrixTypography
+import com.pantrixui.android.foundation.token.typography.TypeRole
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.RecordingHaptics
 import kotlinx.coroutines.CompletableDeferred
@@ -297,6 +303,31 @@ class ButtonTest {
             assertEquals(typography.label.fontWeight, label.fontWeight, "$size's weight")
             assertEquals(typography.label.letterSpacing, label.letterSpacing, "$size's tracking")
         }
+    }
+
+    /** A theme that gives a size another step or a weight sets that size's labels in them, and no other size's. */
+    @Test
+    fun a_size_s_label_takes_the_step_and_the_weight_its_style_gives() = runComposeUiTest {
+        lateinit var typography: PantrixTypography
+        val bold = ButtonStyle(medium = ButtonSizeStyle(labelRole = TypeRole.Body, labelWeight = FontWeight.Bold))
+        setContent {
+            TestTheme {
+                typography = PantrixTheme.typography
+                ProvidePantrixStyles(pantrixStyles(ButtonStyle.override(bold))) {
+                    Column {
+                        PantrixButton(text = "Save", onClick = {})
+                        PantrixButton(text = "Cancel", onClick = {}, size = ButtonSize.Small)
+                    }
+                }
+            }
+        }
+        val medium = onNodeWithText("Save", useUnmergedTree = true).textLayout().layoutInput.style
+        assertEquals(typography.body.fontSize, medium.fontSize, "the step the theme gives the medium size")
+        assertEquals(FontWeight.Bold, medium.fontWeight, "the weight it gives it")
+        assertEquals(typography.label.letterSpacing, medium.letterSpacing, "the label's tracking still")
+        val small = onNodeWithText("Cancel", useUnmergedTree = true).textLayout().layoutInput.style
+        assertEquals(typography.footnote.fontSize, small.fontSize, "the small size keeps its own step")
+        assertEquals(typography.label.fontWeight, small.fontWeight, "and the label's weight")
     }
 
     @Test

@@ -17,14 +17,21 @@ import androidx.compose.ui.focus.FocusRequester
  *
  * @property id The field's name in its form, and the automation tag of the component bound to it.
  * @param initial The value the field starts with, and the one [FormState.reset] puts back.
- * @param rules What the value is checked against, in order: the first to fail gives the [error].
+ * @param rules What the value is checked against, in order: the first to fail gives the [error]. They are the ones of
+ *   the latest composition of the [FormState.field] that declared the field.
  */
 @Stable
 public class FormField<T> internal constructor(
     public val id: String,
     private val initial: T,
-    private val rules: List<Rule<T>>
+    rules: List<Rule<T>>
 ) {
+    /**
+     * What the value is checked against now: the rules of the latest composition, whose messages a screen may build
+     * from the theme's language.
+     */
+    private var rules: List<Rule<T>> = rules
+
     /** What the field holds now: its first value until the user gives another, and that value again after a reset. */
     public var value: T by mutableStateOf(initial)
         internal set
@@ -77,6 +84,15 @@ public class FormField<T> internal constructor(
     public fun onFocusLost() {
         touched = true
         validate()
+    }
+
+    /**
+     * Takes the rules of a new composition. A message already shown is written again in their words, as after a change
+     * of language, and a field that shows none stays as it is: the user has not earned one yet.
+     */
+    internal fun takeRules(rules: List<Rule<T>>) {
+        this.rules = rules
+        if (error != null) validate()
     }
 
     /** Runs every rule and publishes the first failure. Returns true when the field is valid. */

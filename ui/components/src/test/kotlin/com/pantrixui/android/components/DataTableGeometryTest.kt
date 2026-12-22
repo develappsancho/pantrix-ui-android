@@ -418,7 +418,7 @@ class DataTableGeometryTest {
         assertEquals(
             "DataTableColumn(key=a, header=A, width=${120.dp}, weight=${1f}, minWidth=${Dp.Unspecified}, " +
                 "alignment=${Alignment.Start}, sortable=false, pin=None, resizable=false, showInList=true, " +
-                "tone=null, subtitle=null)",
+                "tone=null, subtitle=null, fitsContent=false)",
             column().toString()
         )
         assertTrue(column() == column() && column().equals(column()), "equal to another of the same")

@@ -134,6 +134,16 @@ class ChartPlacesAlongTest {
         assertEquals(listOf(0.0, 5.0, 10.0), numberMarks(0.0, 10.0, write) { it.size <= 3 }.map { it.at })
     }
 
+    /** A numeric axis given its values marks those the plot covers, each written as it says, and no round steps. */
+    @Test
+    fun a_numeric_axis_marks_the_places_it_is_given() {
+        val axis = ChartAxis(numeric = true, values = listOf(-24.0, -12.0, 0.0, 6.0), format = { "${it.toInt()} h" })
+        val along = assertNotNull(readingOf(line(-23 to 1, -11 to 2, 0 to 3), axis).along)
+        val marks = along.marks(-23.0, 0.0) { true }
+        assertEquals(listOf(-12.0, 0.0), marks.map { it.at }, "the values the plot covers")
+        assertEquals(listOf("-12 h", "0 h"), marks.map { it.text })
+    }
+
     /**
      * The numbers stand as far apart along the plot as they are, from the first at its start to the last at its
      * end; the axis is marked at round numbers that have room, written as the axis' format says, and a mark of the

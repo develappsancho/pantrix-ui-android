@@ -45,6 +45,7 @@ import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.style.toShape
 import kotlin.math.roundToInt
@@ -108,7 +109,12 @@ private fun NoteWords(
         verticalAlignment = Alignment.CenterVertically
     ) {
         mark.tone.icon()?.let { icon ->
-            PantrixIcon(imageVector = icon, contentDescription = null, size = look.style.iconSize, tint = role.color)
+            PantrixIcon(
+                imageVector = icon,
+                contentDescription = null,
+                size = look.style.iconSize.toDp(),
+                tint = role.color
+            )
         }
         mark.message?.let { message ->
             PantrixText(text = message, style = PantrixTheme.typography.footnote, color = role.onContainer)

@@ -23,6 +23,7 @@ import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.color.contrastRatio
 import com.pantrixui.android.foundation.token.color.roles
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixGround
 import kotlin.math.floor
 
 /** How readable a colour must be on the colour under it, as WCAG 2.2 asks. */
@@ -61,10 +62,11 @@ public data class ContrastPair(
  * what it needs is reported as [PantrixCheck.LowContrast], once for the component and those colours however many of
  * it show them. [pairs] is called only while the diagnostics are on, and again when they or the theme's colours change.
  *
- * A background that lets through what is under it, as that of a button without a fill, is measured on the theme's
- * background and on its surface, where the component stands on one of the theme's own grounds, and the lower of the
- * two counts. On a fill of another colour, which gives what stands on it a content colour of its own, such a pair is
- * not measured: what is under it is not known. Nor is a pair with an unspecified colour.
+ * A background that lets through what is under it, as that of a button without a fill, is measured over the ground an
+ * app's own fill tells (`LocalPantrixGround`), where one does; else on the theme's background and on its surface,
+ * where the component stands on one of the theme's own grounds, and the lower of the two counts. On a fill of another
+ * colour that tells no ground, which gives what stands on it a content colour of its own, such a pair is not measured:
+ * what is under it is not known. Nor is a pair with an unspecified colour.
  *
  * @param component The component's name in a finding, e.g. `Button`.
  * @param pairs The colours it draws on which, in the state it is in. A disabled component, which no one is asked to
@@ -131,17 +133,19 @@ private class ContrastNode(
         var diagnostics = PantrixDiagnostics.Off
         var colors: PantrixColors? = null
         var onAGround = true
+        var told = Color.Unspecified
         observeReads {
             diagnostics = currentValueOf(LocalPantrixDiagnostics)
             colors = currentValueOf(LocalPantrixColors)
             // The theme's own grounds give no content colour; a fill of another colour gives its own.
             onAGround = currentValueOf(LocalPantrixContentColor).isUnspecified
+            told = currentValueOf(LocalPantrixGround)
         }
         val theme = colors
         val window = currentValueOf(LocalDiagnosticsDesk)
         if (theme == null || window == null || !diagnostics.isOn) return
         val place = this
-        held = pairs().mapNotNull { pair -> pair.measuredOn(theme, onAGround) }.map { measured ->
+        held = pairs().mapNotNull { pair -> pair.measuredOn(theme, onAGround, told) }.map { measured ->
             PairHolder(diagnostics, measured, component, place)
         }
         held.forEach { window.raise(it.key, it) }
@@ -207,7 +211,10 @@ private data class ContrastKey(
     val ground: Color?
 )
 
-/** A pair as it was measured: its contrast, and the theme's ground it was measured on where it lets that through. */
+/**
+ * A pair as it was measured: its contrast, and the ground it was measured on where it lets that through, the theme's or
+ * the one a fill told.
+ */
 private class MeasuredPair(
     val pair: ContrastPair,
     val ratio: Float,
@@ -220,7 +227,11 @@ private class MeasuredPair(
         screen: String?
     ): PantrixFinding {
         val owner = component ?: "the theme"
-        val on = groundName?.let { " on the theme's $it" }.orEmpty()
+        val on = when (groundName) {
+            null -> ""
+            TOLD -> " on the ground its fill tells, ${hexOf(ground ?: Color.Unspecified)}"
+            else -> " on the theme's $groundName"
+        }
         val read = ratioText(ratio)
         val needed = ratioText(pair.need.ratio)
         return PantrixFinding(
@@ -243,21 +254,34 @@ private class MeasuredPair(
 
 /**
  * This pair as it is read in [theme]: null where it reads as it needs or cannot be measured. A background that lets
- * the ground through is laid over the theme's background and over its surface, and the lower reading counts, where
- * the pair is [onAGround] of the theme's; on another fill it is not measured.
+ * the ground through is laid over the ground a fill [told], where one did, itself over the theme's background; else
+ * over the theme's background and over its surface, and the lower reading counts, where the pair is [onAGround] of
+ * the theme's; on another fill it is not measured.
  */
 private fun ContrastPair.measuredOn(
     theme: PantrixColors,
-    onAGround: Boolean = true
+    onAGround: Boolean = true,
+    told: Color = Color.Unspecified
 ): MeasuredPair? {
     val opaque = background.alpha >= 1f
     val unknown = !foreground.isSpecified || !background.isSpecified
-    if (unknown || !(opaque || onAGround)) return null
-    val readings = if (opaque) {
-        listOf(MeasuredPair(this, contrastRatio(foreground, background), ground = null, groundName = null))
-    } else {
-        listOf(BACKGROUND to theme.background, SURFACE to theme.surface).map { (name, ground) ->
-            MeasuredPair(this, contrastRatio(foreground, background.compositeOver(ground)), ground, name)
+    val known = told.isSpecified
+    val readable = opaque || onAGround || known
+    if (unknown || !readable) return null
+    val readings = when {
+        opaque -> {
+            listOf(MeasuredPair(this, contrastRatio(foreground, background), ground = null, groundName = null))
+        }
+
+        known -> {
+            val ground = told.compositeOver(theme.background)
+            listOf(MeasuredPair(this, contrastRatio(foreground, background.compositeOver(ground)), ground, TOLD))
+        }
+
+        else -> {
+            listOf(BACKGROUND to theme.background, SURFACE to theme.surface).map { (name, ground) ->
+                MeasuredPair(this, contrastRatio(foreground, background.compositeOver(ground)), ground, name)
+            }
         }
     }
     return readings.minBy { it.ratio }.takeIf { it.ratio < need.ratio }
@@ -335,4 +359,5 @@ private const val NEEDED = "needed"
 private const val FOREGROUND = "foreground"
 private const val BACKGROUND = "background"
 private const val SURFACE = "surface"
+private const val TOLD = "told ground"
 private const val GROUND = "ground"

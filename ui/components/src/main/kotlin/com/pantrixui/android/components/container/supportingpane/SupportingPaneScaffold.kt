@@ -13,7 +13,6 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
-import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -65,7 +64,8 @@ import kotlin.math.roundToInt
 public enum class SupportingPanePresentation {
     /**
      * In a sheet the scaffold draws over the main content, under the supporting pane's title and a close button:
-     * from the bottom in a Compact room, where a drag of its handle pulls it closed, and from the end in a wider one.
+     * from the bottom in a Compact room, where a drag of its handle pulls it closed, and from the pane's side in a
+     * wider one.
      */
     Sheet,
 
@@ -109,15 +109,16 @@ public interface SupportingPaneScope {
  * and its results. Side by side where the room has space for both; over the main content, or in its place, where it
  * has not.
  *
- * - **Beside.** The scaffold counts its own room, not the window's: from Expanded on, and where the main content keeps
- *   the style's `minMainWidth`, the supporting pane is the style's `supportingWidth` wide at the end, the main content
- *   takes the rest past the gap, and back is the app's. The supporting pane stands there from the start;
+ * - **Beside.** The scaffold counts its own room, not the window's: from the style's `besideFrom` on, Expanded unless
+ *   told, and where the main content keeps the style's `minMainWidth`, the supporting pane is the style's
+ *   `supportingWidth` wide at its `side`, the end unless told, the main content takes the rest past the gap, and back
+ *   is the app's. The supporting pane stands there from the start;
  *   [SupportingPaneState.hide] puts it away, and the main content takes the whole room.
  * - **Narrow room.** Where there is no room beside, the supporting pane is closed until [SupportingPaneState.show].
  *   With [SupportingPanePresentation.Sheet] it opens in a sheet drawn in the scaffold's own room, over a scrim that a
- *   press closes: from the bottom in a Compact room, where a drag of its handle pulls it closed, and from the end in a
+ *   press closes: from the bottom in a Compact room, where a drag of its handle pulls it closed, and from its side in a
  *   wider one, under [supportingTitle] and a close button. A keyboard's focus moves into it and stays there until it
- *   closes. With [SupportingPanePresentation.Pane] it slides in from the end in the main content's place, following
+ *   closes. With [SupportingPanePresentation.Pane] it slides in from its side in the main content's place, following
  *   the back gesture's progress as the finger moves. The back button, the back gesture and Escape close it in both.
  * - **The room changes.** A window made narrower does not open the supporting pane over the main content; a supporting
  *   pane open over it stays in view, beside, as the window is made wider.
@@ -139,8 +140,8 @@ public interface SupportingPaneScope {
  *   while it is hidden: what they remember is kept. A pane that is not shown is not placed, so a keyboard and
  *   TalkBack skip it.
  * - **Reduced motion.** The supporting pane appears and leaves at once.
- * - **Reading direction.** The supporting pane is at the end, on the left where the language is read from right to
- *   left, and slides in from the left there.
+ * - **Reading direction.** The supporting pane at the end is on the left where the language is read from right to
+ *   left, and slides in from the left there; one at the start is on the right there.
  * - **Automation.** The scaffold is tagged `SupportingPaneScaffold_<tagKey>`, its panes `SupportingPaneMain_<tagKey>`
  *   and `SupportingPaneSupporting_<tagKey>`, the handle `SupportingPaneHandle_<tagKey>`, and the sheet's scrim and
  *   close button `SupportingPaneScrim_<tagKey>` and `SupportingPaneClose_<tagKey>`.
@@ -260,7 +261,7 @@ private fun arrangementOf(
     return when {
         fold?.orientation == FoldOrientation.Vertical -> Arrangement.SideBySide
         fold?.orientation == FoldOrientation.Horizontal -> Arrangement.Stacked
-        box.paneCount(2) > 1 && rules.fitsBeside(box.size.width) -> Arrangement.SideBySide
+        rules.besideIn(box) && rules.fitsBeside(box.size.width) -> Arrangement.SideBySide
         presentation == SupportingPanePresentation.Pane -> Arrangement.InPlace
         box.widthClass == WindowWidthClass.Compact -> Arrangement.BottomSheet
         else -> Arrangement.SideSheet
@@ -290,7 +291,12 @@ private fun SupportingPanes(
     // A supporting pane open over the main content stays in view as the room grows to have space beside it.
     LaunchedEffect(state, beside) { if (beside) state.cameBeside() }
     val focus = remember { SupportingFocus() }
-    val placing = SupportingPlacing(arrangement, shownBeside = state.isShownBeside, openOver = state.isOpenOver)
+    val placing = SupportingPlacing(
+        arrangement,
+        shownBeside = state.isShownBeside,
+        openOver = state.isOpenOver,
+        atStart = rules.atStart
+    )
     val scope = SupportingScope(state, placing.place, placing.supportingPlaced)
     val shown = rememberShownPane(
         selected = if (placing.inPlace && state.isOpenOver) SUPPORTING_KEY else null,
@@ -442,7 +448,8 @@ private enum class Arrangement(val isBeside: Boolean) {
 private data class SupportingPlacing(
     val arrangement: Arrangement,
     val shownBeside: Boolean,
-    val openOver: Boolean
+    val openOver: Boolean,
+    val atStart: Boolean = false
 ) {
     val inSheet: Boolean get() = arrangement == Arrangement.BottomSheet || arrangement == Arrangement.SideSheet
     val inPlace: Boolean get() = arrangement == Arrangement.InPlace
@@ -452,7 +459,7 @@ private data class SupportingPlacing(
     val sheetEdge: SheetEdge?
         get() = when (arrangement) {
             Arrangement.BottomSheet -> SheetEdge.Bottom
-            Arrangement.SideSheet -> SheetEdge.End
+            Arrangement.SideSheet -> if (atStart) SheetEdge.Start else SheetEdge.End
             else -> null
         }
 
@@ -541,6 +548,18 @@ private data class SupportingRules(
     /** Whether a room [room] wide has space for both panes at their narrowest. */
     fun fitsBeside(room: Dp): Boolean =
         room.value - gap.value - style.minSupportingWidth.value >= style.minMainWidth.value
+
+    /** Whether the supporting pane stands at the main content's start. */
+    val atStart: Boolean get() = style.side == SupportingPaneSide.Start
+
+    /**
+     * Whether [box] has room for two panes by its width class, the style's `besideFrom` or wider, or by an upright fold
+     * that parts it.
+     */
+    fun besideIn(box: PantrixWindow): Boolean {
+        val from = style.besideFrom ?: WindowWidthClass.Expanded
+        return box.paneCount(2) > 1 || box.widthClass.ordinal >= from.ordinal
+    }
 }
 
 /**
@@ -605,7 +624,8 @@ private class SupportingMeasurePolicy(
             val open = shown.key != null
             val moved = if (shown.opening) 1f else shown.slide.offset.value
             if (!open || moved > 0f) main.forEach { it.place(0, 0) }
-            if (open) supporting.forEach { it.placeRelative((moved * width).roundToInt(), 0) }
+            val towards = if (rules.atStart) -1f else 1f
+            if (open) supporting.forEach { it.placeRelative((towards * moved * width).roundToInt(), 0) }
         }
     }
 
@@ -665,7 +685,8 @@ private class SupportingMeasurePolicy(
             firstSize = FirstPane.Pixels(width - gap - span.width.roundToInt()),
             gap = gap,
             fold = fold?.let { clearStrip(it.bounds.left, it.bounds.right) },
-            reversed = layoutDirection == LayoutDirection.Rtl
+            // The main content is the first pane: it is drawn after the supporting one where that stands at the start.
+            reversed = (layoutDirection == LayoutDirection.Rtl) != rules.atStart
         )
     }
 

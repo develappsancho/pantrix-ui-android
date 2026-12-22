@@ -622,7 +622,7 @@ class JsonViewSamplesTest {
             SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)
         val layouts = mutableListOf<TextLayoutResult>()
         onNode(words, useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
         val written = layouts.single().layoutInput.text
         val marks = written.spanStyles.filter { it.item.background.isSpecified }
         return marks.map { written.text.substring(it.start, it.end) }

@@ -5,6 +5,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.components.navigation.common.NavigationIndicator
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
@@ -14,8 +17,8 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  * [PantrixNavigationRail]'s geometry, and how it marks the destination the app is at.
  *
  * The rail's destinations are a navigation bar's: the rail is 80dp wide beside a hairline, with a pill of 56dp by 28dp
- * behind the current destination's icon, a 20dp icon and 4dp over the label. The destinations stand one under another
- * from the top, 56dp tall each and 4dp apart, under a header 8dp over them.
+ * behind the current destination's icon, an icon of the icon size scale's `lg` and 4dp over the label. The destinations
+ * stand one under another from the top, 56dp tall each and 4dp apart, under a header 8dp over them.
  *
  * The pill's room takes the press and the focus ring, where a pill is drawn and where none is. The width, the
  * heights and the gaps follow the density; the pill and the icon do not.
@@ -39,7 +42,7 @@ public class NavigationRailStyle(
     public val width: Dp = Dp.Unspecified,
     public val indicatorWidth: Dp = Dp.Unspecified,
     public val indicatorHeight: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val labelGap: Dp = Dp.Unspecified,
     public val itemMinHeight: Dp = Dp.Unspecified,
     public val itemSpacing: Dp = Dp.Unspecified,
@@ -119,7 +122,7 @@ public class NavigationRailStyle(
             width = 80.dp,
             indicatorWidth = 56.dp,
             indicatorHeight = 28.dp,
-            iconSize = 20.dp,
+            iconSize = IconSizeRole.Large,
             labelGap = 4.dp,
             itemMinHeight = 56.dp,
             itemSpacing = 4.dp,
@@ -135,7 +138,7 @@ public class NavigationRailStyle(
                     width = overrides.dimension("navigationRail.width"),
                     indicatorWidth = overrides.dimension("navigationRail.indicatorWidth"),
                     indicatorHeight = overrides.dimension("navigationRail.indicatorHeight"),
-                    iconSize = overrides.dimension("navigationRail.iconSize"),
+                    iconSize = overrides.iconSize("navigationRail.iconSize"),
                     labelGap = overrides.dimension("navigationRail.labelGap"),
                     itemMinHeight = overrides.dimension("navigationRail.itemMinHeight"),
                     itemSpacing = overrides.dimension("navigationRail.itemSpacing"),

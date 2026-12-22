@@ -33,5 +33,8 @@ Etiketin yanında bir sayı ya da bir durum: "87 açık", "48,2 Mn istek"; yoksa
 > Whether the row can be pressed. One that cannot is written in the disabled text's colour. A section that cannot be pressed stays open or closed as the sidebar's `expanded` has it, and each destination inside it follows its own.
 Satıra basılıp basılamadığı. Basılamayan satır devre dışı yazı rengiyle yazılır. Basılamayan bir bölüm, sidebar'ın `expanded`'ı ne diyorsa öyle, açık ya da kapalı kalır, içindeki her hedef de kendi değerine uyar.
 
+> A count or a dot on the row, "Crashes 87", or null for none: at the row's end in the column, and on the icon's corner on a rail. It is drawn as a navigation bar's badge is, and a screen reader hears its `contentDescription` with the row. Unlike `detail` it is a mark to be seen at a glance: what waits for the reader.
+Satırdaki bir sayı ya da nokta, "Çökmeler 87"; yoksa null: sütunda satırın sonunda, rayda ikonun köşesinde. Bir gezinme çubuğunun rozeti gibi çizilir ve ekran okuyucu onun `contentDescription`'ını satırla birlikte duyar. `detail`'in tersine bir bakışta görülecek bir işarettir: okuyucuyu bekleyen şey.
+
 > The row's automation key, the same in every language, where it is to be another than `key`: a destination is `Item_<tagKey>` and a section `Section_<tagKey>`, inside the tag of a sidebar that has a key, as `Sidebar_main.Item_crashes`.
 Satırın otomasyon anahtarı. Her dilde aynıdır ve `key`'den başka olması istendiğinde verilir: anahtarı olan bir sidebar'ın test etiketinin içinde bir hedef `Item_<tagKey>`, bir bölüm `Section_<tagKey>` olur, `Sidebar_main.Item_crashes` gibi.

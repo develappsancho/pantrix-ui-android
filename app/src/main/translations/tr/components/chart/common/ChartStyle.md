@@ -146,3 +146,9 @@ Bir sankey düğümünün ne kadar geniş olduğu.
 
 > Between two nodes of a column of a sankey.
 Bir sankey kolonunun iki düğümü arası.
+
+> The dash the grid's lines are drawn in: none unless given, which draws them whole. A design whose grid is a dotted guide behind the data gives one.
+Izgaranın çizgilerinin çizildiği kesik: verilmedikçe yok, bu da onları bütün çizer. Izgarası verinin arkasında noktalı bir kılavuz olan bir tasarım bir tane verir.
+
+> How much of a series' colour a gradient fill has at its line, from nought to one, where it is strongest: Pantrix's own share unless given.
+Bir serinin renginden, geçişli bir dolgunun en güçlü olduğu çizgisinin yanında ne kadar aldığı, sıfırdan bire: verilmedikçe Pantrix'in kendi payı.

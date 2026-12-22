@@ -5,8 +5,11 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import com.pantrixui.android.components.chart.cartesian.PlacedWords
 import com.pantrixui.android.components.chart.tile.Tile
+import com.pantrixui.android.components.chart.tile.TileFoot
 import com.pantrixui.android.components.chart.tile.TileGeometry
+import com.pantrixui.android.components.chart.tile.TileMark
 import com.pantrixui.android.components.chart.tile.TileRoom
+import com.pantrixui.android.components.chart.tile.TileRule
 import kotlin.math.roundToInt
 
 /**
@@ -19,21 +22,52 @@ import kotlin.math.roundToInt
  *   start on its side.
  * @property end How far it reaches where the row ends.
  * @property turned Whether the funnel is on its side.
+ * @property standing Whether the stage is a bar that stands on the box's edge, its bottom on its side and where
+ *   lines start down it, and not in the middle of its row.
+ * @property rtl Whether lines start at the right, where a standing bar stands down the box.
  */
-private class Stage(
+internal class Stage(
     val row: Rect,
     val start: Float,
     val end: Float,
-    val turned: Boolean
+    val turned: Boolean,
+    val standing: Boolean = false,
+    val rtl: Boolean = false
 ) {
+    /** A box [reach] across, standing as the stage stands: on the box's edge, or in the middle of its row. */
+    fun boxOf(reach: Float): Rect {
+        val middle = row.center
+        return when {
+            !standing && turned -> Rect(row.left, middle.y - reach / 2f, row.right, middle.y + reach / 2f)
+            !standing -> Rect(middle.x - reach / 2f, row.top, middle.x + reach / 2f, row.bottom)
+            turned -> Rect(row.left, row.bottom - reach, row.right, row.bottom)
+            rtl -> Rect(row.right - reach, row.top, row.right, row.bottom)
+            else -> Rect(row.left, row.top, row.left + reach, row.bottom)
+        }
+    }
+
+    /** The bar a standing stage is drawn as, and null for one drawn by its outline. */
+    val bar: Rect? get() = if (standing) boxOf(start) else null
+
+    /** The side a standing bar stands on, whose corners are square, and null for a stage that stands on none. */
+    val foot: TileFoot?
+        get() = when {
+            !standing -> null
+            turned -> TileFoot.Bottom
+            rtl -> TileFoot.Right
+            else -> TileFoot.Left
+        }
+
     /** How long the row is the way the funnel goes: its height, or its width on its side. */
     private val long: Float get() = if (turned) row.width else row.height
 
-    /** The four corners of the stage, from where its row starts around to where it ends. */
+    /** The four corners of the stage, from where its row starts around to where it ends: none for a standing bar. */
     val outline: List<Offset>
         get() {
             val middle = row.center
-            return if (turned) {
+            return if (standing) {
+                emptyList()
+            } else if (turned) {
                 listOf(
                     Offset(row.left, middle.y - start / 2f),
                     Offset(row.right, middle.y - end / 2f),
@@ -84,6 +118,12 @@ private class Stage(
  * narrows or widens to the size of the stage after it, and the last keeps its size; a bar keeps its size all along
  * its row. The stages stand in the middle of the box across it, so that the funnel narrows from both sides.
  *
+ * A stage drawn as a standing bar ([FunnelDrawn.standing]) stands on the box's edge instead: its bottom on its side,
+ * where lines start down the box. Its corners are rounded at its free end alone, and the bars stand on a line of the
+ * axis' colour along that edge. A funnel drawn as bars with a loss ([FunnelDrawn.loss]) has, behind each stage
+ * after the first that lost any, a box as large as the stage before it, with how many were lost written in what the
+ * bar leaves of it where that has room and the stage wrote nothing beside itself.
+ *
  * A stage's name and its value are written in it where it has room for them: the name over the value, or the two
  * on one line where it has room for that alone. One that is too small has them beside it, on one line: at the side
  * lines go on to, or under it on its side, where the box has room there; under a stage on its side whose column is
@@ -102,6 +142,7 @@ internal fun FunnelParts.layStages(
     val reach = model.amounts.map { if (model.most > 0.0) (across * it / model.most).toFloat() else 0f }
     val tiles = ArrayList<Tile>(count)
     val beside = ArrayList<PlacedWords>()
+    val marks = ArrayList<TileMark>()
     for (index in 0 until count) {
         // On its side, the first stage is where lines start: at the right in a language read from the right.
         val place = if (turned && room.rtl) count - 1 - index else index
@@ -109,12 +150,44 @@ internal fun FunnelParts.layStages(
         val to = (place * (long + room.gap) + long).roundToInt().toFloat()
         val row = if (turned) Rect(from, 0f, to, across.toFloat()) else Rect(0f, from, across.toFloat(), to)
         val next = if (drawn.bars) reach[index] else reach.getOrElse(index + 1) { reach[index] }
-        val stage = Stage(row, reach[index], next, turned)
+        val stage = Stage(row, reach[index], next, turned, drawn.standing, room.rtl)
         val written = words.labels?.let { stage.write(model.stages[index].name, textOf(index, it.format), room) }
-        tiles += Tile(index, stage.row, colorOf(index), written?.inside.orEmpty(), stage.outline)
+        val loss = lossOf(index, stage, reach.getOrNull(index - 1), quiet = written?.beside.isNullOrEmpty(), room)
+        tiles += Tile(
+            index = index,
+            rect = stage.row,
+            color = colorOf(index),
+            lines = written?.inside.orEmpty(),
+            outline = stage.outline,
+            shape = stage.bar,
+            foot = stage.foot,
+            // A standing bar with its loss standing on it is square: the loss is rounded at the free end instead.
+            round = loss == null || stage.foot == null
+        )
         beside += written?.beside.orEmpty()
+        loss?.let {
+            marks += it.first
+            beside += it.second
+        }
     }
-    return TileGeometry(tiles, words = beside)
+    // Standing bars stand on a line of the axis' colour, across the box at their feet.
+    val rules = if (drawn.standing) listOf(footLine(size, turned, room.rtl)) else emptyList()
+    return TileGeometry(tiles, words = beside, marks = marks, rules = rules)
+}
+
+/** The line standing bars stand on, along the edge of a box of [size] that their feet are at. */
+private fun footLine(
+    size: IntSize,
+    turned: Boolean,
+    rtl: Boolean
+): TileRule {
+    val width = size.width.toFloat()
+    val height = size.height.toFloat()
+    return when {
+        turned -> TileRule(Offset(0f, height), Offset(width, height), over = true, axis = true)
+        rtl -> TileRule(Offset(width, 0f), Offset(width, height), over = true, axis = true)
+        else -> TileRule(Offset(0f, 0f), Offset(0f, height), over = true, axis = true)
+    }
 }
 
 /**
@@ -122,10 +195,14 @@ internal fun FunnelParts.layStages(
  *
  * @property bars Whether each stage is a bar as large as it counts for, and not a stage that narrows to the next.
  * @property horizontal Whether the stages follow one another from where lines start, and not down.
+ * @property standing Whether each bar stands on the box's edge, and not in the middle of its row.
+ * @property loss How what each stage lost against the one before it is shown, or null for not at all.
  */
 internal class FunnelDrawn(
     val bars: Boolean,
-    val horizontal: Boolean
+    val horizontal: Boolean,
+    val standing: Boolean = false,
+    val loss: LossPaint? = null
 )
 
 /**
@@ -152,10 +229,10 @@ private fun Stage.write(
     val both = name + BETWEEN + value
     return linesIn(listOf(name, value), room)?.let { Written(it) }
         ?: linesIn(listOf(both), room)?.let { Written(it) }
-        ?: wordsBeside(listOf(both), room)?.let { Written(beside = it) }
-        ?: wordsBeside(listOf(name, value), room)?.takeIf { turned }?.let { Written(beside = it) }
+        ?: wordsOutside(listOf(both), room)?.let { Written(beside = it) }
+        ?: wordsOutside(listOf(name, value), room)?.takeIf { turned }?.let { Written(beside = it) }
         ?: linesIn(listOf(name), room)?.let { Written(it) }
-        ?: wordsBeside(listOf(name), room)?.let { Written(beside = it) }
+        ?: wordsOutside(listOf(name), room)?.let { Written(beside = it) }
         ?: Written(shortIn(name, room).orEmpty())
 }
 
@@ -198,6 +275,43 @@ private fun Stage.wordsBeside(
     }
     val edge = across(high).second / 2f + room.labelGap
     val x = if (room.rtl) row.center.x - edge - wide else row.center.x + edge
+    val fits = x >= row.left && x + wide <= row.right && high <= row.height
+    return lines.takeIf { fits }?.mapIndexed { place, line ->
+        PlacedWords(line, x, row.center.y - high / 2f + place * room.line)
+    }
+}
+
+/** [lines] outside the stage: past a standing bar's end, or beside a stage in the middle of its row. */
+private fun Stage.wordsOutside(
+    lines: List<String>,
+    room: TileRoom
+): List<PlacedWords>? {
+    val wide = lines.maxOf { room.wide(it) }
+    val high = lines.size * room.line
+    val bar = bar
+    return if (bar != null) wordsPast(bar, lines, wide, high, room) else wordsBeside(lines, room)
+}
+
+/**
+ * [lines] past the end of a standing [bar], one under another: over it, each in the middle of its column, where the
+ * stages stand side by side, and a gap past its end, halfway down its row, where they go down. Null where the row has
+ * no room for them there.
+ */
+private fun Stage.wordsPast(
+    bar: Rect,
+    lines: List<String>,
+    wide: Float,
+    high: Float,
+    room: TileRoom
+): List<PlacedWords>? {
+    if (turned) {
+        val y = bar.top - room.labelGap - high
+        val fits = wide <= row.width && y >= row.top
+        return lines.takeIf { fits }?.mapIndexed { place, line ->
+            PlacedWords(line, row.center.x - room.wide(line) / 2f, y + place * room.line)
+        }
+    }
+    val x = if (rtl) bar.left - room.labelGap - wide else bar.right + room.labelGap
     val fits = x >= row.left && x + wide <= row.right && high <= row.height
     return lines.takeIf { fits }?.mapIndexed { place, line ->
         PlacedWords(line, x, row.center.y - high / 2f + place * room.line)

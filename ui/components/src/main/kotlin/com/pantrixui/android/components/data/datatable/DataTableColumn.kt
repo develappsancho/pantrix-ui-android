@@ -36,8 +36,9 @@ public enum class DataTablePin {
  * orders the rows by it.
  *
  * **Width.** A column given a [width] is that wide. One given none shares what the fixed columns leave, by its
- * [weight], and is no narrower than [minWidth]. Where the columns do not fit the table at their least widths, they
- * keep those and the table scrolls sideways.
+ * [weight], and is no narrower than [minWidth]. One that [fitsContent] is as wide as what it holds: its header, with
+ * the place of its order's arrow, and the widest of its rows' cells. Where the columns do not fit the table at their
+ * least widths, they keep those and the table scrolls sideways.
  *
  * @property key What tells this column from the others, the same in every language: what a [DataTableSort] names,
  *   and the column's automation key. No two columns of a table have one key.
@@ -69,6 +70,17 @@ public enum class DataTablePin {
  * @property subtitle A second, smaller line under the header in the table, or null for none: what kind of values the
  *   column holds, as `"date"` or `"number"`. A screen reader reads it after the header. The list a narrow table becomes
  *   writes the header alone before each value.
+ * @property span How many columns a row's cell here stands across: itself and the ones drawn after it, or null for
+ *   one. A row that says why it has no figures writes that across their columns, as a table's `colspan` does; the
+ *   cells it covers are not drawn in that row, and in the list a narrow table becomes they have no line in its record.
+ *   A span stays within the columns pinned to the same edge, or within the ones that scroll.
+ * @property fitsContent Whether the column is as wide as what it holds, in place of a [width] or a share: its header,
+ *   in the sorting header's type and with the place of its order's arrow where it sorts, and the widest of its rows'
+ *   cells, with the cell's room at their sides, and no narrower than [minWidth] where that is given. A column of
+ *   counts and dates is no wider than its words in every language, and leaves the rest to the columns that share. The
+ *   table composes each row's cell once more to measure it, never placed and hidden from a screen reader, though a
+ *   test that reads the unmerged tree finds its texts there: a column for a page of rows, not for thousands, whose
+ *   cells start nothing as they are composed.
  * @property cell What a row shows in this column. A screen reader reads it as one thing, apart from what it holds to
  *   press.
  */
@@ -88,6 +100,8 @@ public class DataTableColumn<T>(
     public val showInList: Boolean = true,
     public val tone: DataTableTone? = null,
     public val subtitle: String? = null,
+    public val span: ((row: T) -> Int)? = null,
+    public val fitsContent: Boolean = false,
     public val cell: @Composable (row: T) -> Unit
 ) {
     init {
@@ -113,6 +127,8 @@ public class DataTableColumn<T>(
             showInList,
             tone,
             subtitle,
+            span,
+            fitsContent,
             cell
         )
 
@@ -123,7 +139,7 @@ public class DataTableColumn<T>(
 
     override fun toString(): String = "DataTableColumn(key=$key, header=$header, width=$width, weight=$weight, " +
         "minWidth=$minWidth, alignment=$alignment, sortable=$sortable, pin=$pin, resizable=$resizable, " +
-        "showInList=$showInList, tone=$tone, subtitle=$subtitle)"
+        "showInList=$showInList, tone=$tone, subtitle=$subtitle, fitsContent=$fitsContent)"
 
     /** Holds [text], which builds a column of plain text. */
     public companion object {
@@ -179,6 +195,8 @@ public class DataTableColumn<T>(
          *   language, as `PantrixLocale.textOrder` and `rememberTextOrder` give it.
          * @param subtitle a second, smaller line under the header in the table, or null for none: what kind of values
          *   the column holds, as `"date"`. A screen reader reads it after the header.
+         * @param fitsContent whether the column is as wide as its header and its widest text, in place of a [width] or
+         *   a share, as [DataTableColumn.fitsContent] says.
          * @param text what a row shows in this column.
          */
         public fun <T> text(
@@ -197,6 +215,7 @@ public class DataTableColumn<T>(
             maxLines: Int = 1,
             textOrder: Comparator<String>? = null,
             subtitle: String? = null,
+            fitsContent: Boolean = false,
             text: (row: T) -> String
         ): DataTableColumn<T> = DataTableColumn(
             key = key,
@@ -212,6 +231,7 @@ public class DataTableColumn<T>(
             showInList = showInList,
             tone = tone,
             subtitle = subtitle,
+            fitsContent = fitsContent,
             cell = { row -> CellText(text = text(row), alignment = alignment, maxLines = maxLines) }
         )
     }

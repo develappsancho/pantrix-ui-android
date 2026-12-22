@@ -3,6 +3,7 @@ package com.pantrixui.android.components
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,7 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -21,6 +25,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -35,11 +40,13 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.page.PageAction
+import com.pantrixui.android.components.container.page.PageScaffoldColors
 import com.pantrixui.android.components.container.page.PageScaffoldStyle
 import com.pantrixui.android.components.container.page.PageScroll
 import com.pantrixui.android.components.container.page.PageTitlePlacement
@@ -50,6 +57,7 @@ import com.pantrixui.android.components.container.scaffold.LocalPantrixScaffoldP
 import com.pantrixui.android.components.container.scaffold.PantrixScaffold
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.foundation.a11y.scrollPadding
 import com.pantrixui.android.foundation.adaptive.PantrixWindow
 import com.pantrixui.android.foundation.adaptive.PantrixWindowFrame
@@ -59,8 +67,10 @@ import com.pantrixui.android.foundation.testing.TestScope
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.typography.PantrixTypography
 import com.pantrixui.android.testing.RecordingAnalytics
+import com.pantrixui.android.testing.onPantrixNode
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -73,6 +83,7 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Suppress("LargeClass") // Every behaviour of the page, as the scaffold that lays it out.
 class PageScaffoldTest {
     @Test
     fun the_bar_has_the_title_its_subtitle_and_a_back_button_and_the_title_is_the_page_s_heading_and_name() =
@@ -171,6 +182,38 @@ class PageScaffoldTest {
         waitForIdle()
         onNodeWithTag("TopBar_start").assertExists()
         assertNotEquals(type.display.fontSize, sizeOf("Paste anything"), "the bar's title took the content's type")
+    }
+
+    /**
+     * The line under a heading in the content is the theme's secondary text, in [TOLD_APART] a colour no other role
+     * has, unless the type it is given has a colour of its own; a type without one leaves it the theme's.
+     */
+    @Test
+    fun the_line_under_a_heading_takes_the_colour_of_its_type_where_it_has_one() = runComposeUiTest {
+        var subtitleStyle by mutableStateOf<TextStyle?>(null)
+        lateinit var type: PantrixTypography
+        setContent {
+            TestTheme(colors = TOLD_APART) {
+                type = PantrixTheme.typography
+                PantrixPageScaffold(
+                    title = "Paste anything",
+                    subtitle = "Any text, any format",
+                    titlePlacement = PageTitlePlacement.Content,
+                    subtitleStyle = subtitleStyle,
+                    tagKey = "start"
+                ) { PantrixText("Rows") }
+            }
+        }
+        val drawn = {
+            onNodeWithText("Any text, any format", useUnmergedTree = true).textLayout().layoutInput.style.color
+        }
+        assertEquals(TOLD_APART.textSecondary, drawn())
+        subtitleStyle = type.callout.copy(color = OWN_TEAL)
+        waitForIdle()
+        assertEquals(OWN_TEAL, drawn())
+        subtitleStyle = type.callout
+        waitForIdle()
+        assertEquals(TOLD_APART.textSecondary, drawn())
     }
 
     @Test
@@ -349,6 +392,51 @@ class PageScaffoldTest {
     }
 
     /**
+     * A page's style sets how wide its column runs at most, in place of the theme's content width: a form's narrower
+     * column in the middle with its heading, a list's rows with it, and at the start for a page of the content's
+     * width. Where the room is narrower than the column, the page's margins stay around it.
+     */
+    @Test
+    fun the_style_sets_how_wide_the_page_s_column_runs() = runComposeUiTest {
+        var list by mutableStateOf(false)
+        var width by mutableStateOf(PageWidth.Centered)
+        var window by mutableStateOf(LARGE)
+        val form = PageScaffoldStyle(maxContentWidth = FORM)
+        setContent {
+            Window(window) {
+                if (list) {
+                    PantrixLazyPageScaffold(title = "Form", width = width, style = form, tagKey = "form") {
+                        item { Box(Modifier.testTag("content").fillMaxWidth().height(10.dp)) }
+                    }
+                } else {
+                    PantrixPageScaffold(
+                        title = "Form",
+                        titlePlacement = PageTitlePlacement.Content,
+                        width = width,
+                        style = form,
+                        tagKey = "form"
+                    ) { Box(Modifier.testTag("content").fillMaxWidth().height(10.dp)) }
+                }
+            }
+        }
+        val page = { onNodeWithTag("PageScaffold_form").getBoundsInRoot() }
+        val content = { onNodeWithTag("content").getBoundsInRoot() }
+        val side = 32.dp + (LARGE - 64.dp - FORM) / 2
+        assertEquals(side to FORM, content().left - page().left to content().right - content().left)
+        assertEquals(side, onNodeWithText("Form").getBoundsInRoot().left - page().left, "the heading with it")
+        list = true
+        waitForIdle()
+        assertEquals(side to FORM, content().left - page().left to content().right - content().left, "a list's rows")
+        width = PageWidth.Content
+        waitForIdle()
+        assertEquals(32.dp to FORM, content().left - page().left to content().right - content().left, "at the start")
+        window = COMPACT
+        waitForIdle()
+        val margin = content().left - page().left
+        assertEquals(COMPACT - margin * 2, content().right - content().left, "a room narrower than the column")
+    }
+
+    /**
      * The style sets the room between the heading's title and the line under it, and how wide that line runs at most;
      * left unset, the line stands right under the title and as wide as the heading.
      */
@@ -378,14 +466,60 @@ class PageScaffoldTest {
         assertTrue(wide() <= 720.dp, "a line of 720dp at the most: ${wide()}")
     }
 
-    /** A style given over another keeps what it does not set, the heading's gap and line among them. */
+    /**
+     * The heading's actions stand in the middle of its lines unless the style sets them down by the last: then the
+     * foot of the button's touch target is the foot of the line under the title, and the button stands half the
+     * room its target adds above it.
+     */
+    @Test
+    fun the_style_sets_the_heading_s_actions_down_by_its_last_line() = runComposeUiTest {
+        var style by mutableStateOf<PageScaffoldStyle?>(null)
+        var target = 0.dp
+        setContent {
+            Window(LARGE) {
+                target = PantrixTheme.platform.minTouchTarget
+                PantrixPageScaffold(
+                    title = "Projects",
+                    subtitle = "Manage the projects in this workspace.",
+                    titlePlacement = PageTitlePlacement.Content,
+                    trailing = { PantrixButton(text = "New project", onClick = {}, tagKey = "new") },
+                    style = style,
+                    tagKey = "projects"
+                ) { PantrixText("Rows") }
+            }
+        }
+        val line = { onNodeWithText("Manage the projects in this workspace.").getBoundsInRoot() }
+        val title = { onNodeWithText("Projects").getBoundsInRoot() }
+        val button = { onPantrixNode("Button", "new", scope = "projects").getBoundsInRoot() }
+        val middle = (title().top + line().bottom) / 2
+        assertTrue(abs((button().top + button().bottom).value / 2 - middle.value) <= 1f, "in the middle: ${button()}")
+        style = PageScaffoldStyle(headingActionsAlignment = Alignment.Bottom)
+        waitForIdle()
+        val room = (target - (button().bottom - button().top)).coerceAtLeast(0.dp) / 2
+        assertEquals(line().bottom, button().bottom + room)
+    }
+
+    /**
+     * A style given over another keeps what it does not set, the heading's gap, line and actions and the column's width
+     * among them.
+     */
     @Test
     fun a_page_s_style_merges_and_compares_its_heading_s_fields() {
         val merged = PageScaffoldStyle(headingGap = 8.dp).merge(PageScaffoldStyle(subtitleMaxWidth = 720.dp))
         assertEquals(PageScaffoldStyle(headingGap = 8.dp, subtitleMaxWidth = 720.dp), merged)
+        val down = PageScaffoldStyle(headingActionsAlignment = Alignment.Bottom)
+        assertEquals(Alignment.Bottom, PageScaffoldStyle(headingGap = 8.dp).merge(down).headingActionsAlignment)
+        assertEquals(Alignment.Bottom, down.merge(PageScaffoldStyle(headingGap = 8.dp)).headingActionsAlignment)
+        assertNotEquals(down, PageScaffoldStyle(headingActionsAlignment = Alignment.Top))
+        assertEquals(Alignment.Bottom, down.scaled(2f).headingActionsAlignment)
         assertNotEquals(PageScaffoldStyle(headingGap = 8.dp), PageScaffoldStyle(headingGap = 12.dp))
         assertEquals(16.dp, PageScaffoldStyle(headingGap = 8.dp, subtitleMaxWidth = 720.dp).scaled(2f).headingGap)
         assertEquals(720.dp, PageScaffoldStyle(subtitleMaxWidth = 720.dp).scaled(2f).subtitleMaxWidth, "a read width")
+        val column = PageScaffoldStyle(maxContentWidth = FORM)
+        assertEquals(FORM, PageScaffoldStyle(headingGap = 8.dp).merge(column).maxContentWidth)
+        assertEquals(FORM, column.merge(PageScaffoldStyle(headingGap = 8.dp)).maxContentWidth)
+        assertNotEquals(column, PageScaffoldStyle(maxContentWidth = 860.dp))
+        assertEquals(FORM, column.scaled(2f).maxContentWidth, "a read width")
     }
 
     @Test
@@ -477,8 +611,8 @@ class PageScaffoldTest {
         assertEquals(16.dp + BAR, given?.calculateBottomPadding(), "the page's room and the bar's")
         val foot = HEIGHT - BAR
         val behind = (0 until 40).map { "row$it" }.first { tag ->
-            onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() &&
-                onNodeWithTag(tag).getBoundsInRoot().bottom > foot
+            val shown = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+            shown && onNodeWithTag(tag).getBoundsInRoot().bottom > foot
         }
         onNodeWithTag(behind).requestFocus()
         waitForIdle()
@@ -516,6 +650,142 @@ class PageScaffoldTest {
         onNodeWithText("Orders").assertDoesNotExist()
     }
 
+    /**
+     * Over a heading in the content the overline stands as far from the title as the subtitle under it; under a bar it
+     * leads the content, a section's gap over the header.
+     */
+    @Test
+    fun an_overline_stands_over_a_heading_and_leads_the_content_under_a_bar() = runComposeUiTest {
+        var placement by mutableStateOf(PageTitlePlacement.Content)
+        setContent {
+            Window(COMPACT) {
+                PantrixPageScaffold(
+                    title = "New order",
+                    subtitle = "Every field is needed",
+                    header = { Box(Modifier.testTag("header").fillMaxWidth().height(40.dp)) },
+                    titlePlacement = placement,
+                    style = PageScaffoldStyle(sectionGap = 16.dp, headingGap = 6.dp),
+                    overline = { Box(Modifier.testTag("overline").fillMaxWidth().height(20.dp)) },
+                    tagKey = "new_order"
+                ) { PantrixText("Fields") }
+            }
+        }
+        val overline = { onNodeWithTag("overline").getBoundsInRoot() }
+        val title = onNodeWithText("New order").assert(isHeading()).getBoundsInRoot()
+        val subtitle = onNodeWithText("Every field is needed").getBoundsInRoot()
+        assertEquals(6.dp, title.top - overline().bottom)
+        assertEquals(6.dp, subtitle.top - title.bottom)
+        assertEquals(title.left, overline().left)
+        assertEquals(16.dp, onNodeWithTag("header").getBoundsInRoot().top - subtitle.bottom)
+        placement = PageTitlePlacement.Bar
+        waitForIdle()
+        val bar = onNodeWithTag("TopBar_new_order").getBoundsInRoot()
+        assertTrue(overline().top >= bar.bottom, "under the bar: ${overline().top}, ${bar.bottom}")
+        assertEquals(16.dp, onNodeWithTag("header").getBoundsInRoot().top - overline().bottom)
+    }
+
+    @Test
+    fun a_list_s_page_has_its_overline_over_its_heading_and_as_its_first_row_under_a_bar() = runComposeUiTest {
+        var width by mutableStateOf(EXPANDED)
+        setContent {
+            Window(width) {
+                PantrixLazyPageScaffold(
+                    title = "Orders",
+                    titlePlacement = PageTitlePlacement.Adaptive,
+                    header = { Box(Modifier.testTag("header").fillMaxWidth().height(40.dp)) },
+                    state = rememberLazyListState(),
+                    overline = { Box(Modifier.testTag("overline").fillMaxWidth().height(20.dp)) },
+                    tagKey = "orders"
+                ) {
+                    items(100) { row -> PantrixText("Row $row") }
+                }
+            }
+        }
+        val heading = onNodeWithText("Orders").assert(isHeading()).getBoundsInRoot()
+        assertTrue(onNodeWithTag("overline").getBoundsInRoot().bottom <= heading.top)
+        width = COMPACT
+        waitForIdle()
+        val overline = onNodeWithTag("overline").getBoundsInRoot()
+        assertTrue(overline.top >= onNodeWithTag("TopBar_orders").getBoundsInRoot().bottom)
+        assertTrue(overline.bottom <= onNodeWithTag("header").getBoundsInRoot().top)
+        onNodeWithTag("PageScaffold_orders").performTouchInput { swipeUp() }
+        waitForIdle()
+        onNodeWithTag("overline").assertDoesNotExist()
+    }
+
+    /**
+     * A heading of the page's own stands in the place of the title and the subtitle, under the overline and before the
+     * actions, in the page's scope; the title still names the page, and in the bar the heading is not drawn.
+     */
+    @Test
+    fun a_heading_of_the_page_s_own_stands_in_the_title_s_place_and_the_title_still_names_the_page() =
+        runComposeUiTest {
+            var placement by mutableStateOf(PageTitlePlacement.Content)
+            setContent {
+                Window(EXPANDED) {
+                    PantrixPageScaffold(
+                        title = "Pantrix Pay",
+                        subtitle = "An iOS app",
+                        actions = listOf(EXPORT),
+                        titlePlacement = placement,
+                        style = PageScaffoldStyle(headingGap = 6.dp),
+                        overline = { Box(Modifier.testTag("overline").fillMaxWidth().height(20.dp)) },
+                        heading = {
+                            Row {
+                                Box(Modifier.testTag("mark").size(36.dp))
+                                PantrixText("Pantrix Pay", role = TextRole.Heading(level = 1))
+                                PantrixButton(text = "Active", onClick = {}, tagKey = "status")
+                            }
+                        },
+                        tagKey = "project"
+                    ) { PantrixText("Keys") }
+                }
+            }
+            onNodeWithText("An iOS app").assertDoesNotExist()
+            onNodeWithText("Pantrix Pay").assert(isHeading())
+            onNodeWithTag("project.Button_status").assertExists()
+            val overline = onNodeWithTag("overline").getBoundsInRoot()
+            val mark = onNodeWithTag("mark").getBoundsInRoot()
+            assertEquals(6.dp, mark.top - overline.bottom)
+            assertEquals(overline.left, mark.left)
+            assertTrue(onNodeWithTag("PageScaffold_project.Action_export").getBoundsInRoot().left >= overline.right)
+            onNodeWithTag("PageScaffold_project")
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Pantrix Pay"))
+            placement = PageTitlePlacement.Bar
+            waitForIdle()
+            onNodeWithTag("mark").assertDoesNotExist()
+            onNodeWithTag("TopBar_project").assertExists()
+            onNodeWithText("Pantrix Pay").assert(isHeading())
+        }
+
+    /**
+     * A head of its own ground stands from the page's edge to its edge under a heading over content that scrolls
+     * itself, and the content keeps the page's ground.
+     */
+    @Test
+    fun a_head_of_its_own_ground_runs_the_page_s_width_over_content_that_scrolls_itself() = runComposeUiTest {
+        setContent {
+            Window(EXPANDED) {
+                PantrixPageScaffold(
+                    title = "Pantrix Pay",
+                    header = { Box(Modifier.testTag("tabs").fillMaxWidth().height(40.dp)) },
+                    titlePlacement = PageTitlePlacement.Content,
+                    scroll = PageScroll.None,
+                    colors = PageScaffoldColors(head = HEAD),
+                    tagKey = "project"
+                ) { Box(Modifier.testTag("keys").fillMaxWidth().height(200.dp)) }
+            }
+        }
+        val page = onNodeWithTag("PageScaffold_project").captureToImage().toPixelMap()
+        val tabs = onNodeWithTag("tabs").getBoundsInRoot()
+        val keys = onNodeWithTag("keys").getBoundsInRoot()
+        with(density) {
+            assertEquals(HEAD, page[1, 1])
+            assertEquals(HEAD, page[page.width - 2, tabs.bottom.roundToPx() - 2])
+            assertNotEquals(HEAD, page[1, keys.top.roundToPx() + 2])
+        }
+    }
+
     @Test
     fun a_page_with_a_key_reports_itself_shown_without_its_title_and_one_without_a_key_does_not() =
         runComposeUiTest {
@@ -543,9 +813,11 @@ class PageScaffoldTest {
             assertTrue(analytics.events.none { "Orders" in it.toString() || "Products" in it.toString() })
         }
 
+    /** Over a heading in the content too, the app's overline is named inside the page's scope. */
     @Test
     fun what_the_app_puts_in_the_page_is_named_inside_the_page_s_scope_and_the_page_s_own_parts_are_not() =
         runComposeUiTest {
+            var placement by mutableStateOf(PageTitlePlacement.Bar)
             setContent {
                 Window(MEDIUM) {
                     PantrixPageScaffold(
@@ -553,6 +825,8 @@ class PageScaffoldTest {
                         actions = listOf(EXPORT),
                         trailing = { PantrixButton(text = "Account", onClick = {}, tagKey = "account") },
                         header = { PantrixButton(text = "Filter", onClick = {}, tagKey = "filter") },
+                        titlePlacement = placement,
+                        overline = { PantrixButton(text = "Shop", onClick = {}, tagKey = "shop") },
                         tagKey = "orders"
                     ) {
                         PantrixButton(text = "Save", onClick = {}, tagKey = "save")
@@ -562,8 +836,14 @@ class PageScaffoldTest {
             onNodeWithTag("orders.Button_save").assertExists()
             onNodeWithTag("orders.Button_filter").assertExists()
             onNodeWithTag("orders.Button_account").assertExists()
+            onNodeWithTag("orders.Button_shop").assertExists()
             onNodeWithTag("PageScaffold_orders.Action_export").assertExists()
             onNodeWithTag("TopBar_orders").assertExists()
+            placement = PageTitlePlacement.Content
+            waitForIdle()
+            onNodeWithTag("orders.Button_shop").assertExists()
+            onNodeWithTag("orders.Button_account").assertExists()
+            onNodeWithTag("PageScaffold_orders.Action_export").assertExists()
         }
 
     @Test
@@ -600,13 +880,15 @@ private val COMPACT = 360.dp
 private val MEDIUM = 700.dp
 private val EXPANDED = 900.dp
 private val LARGE = 1300.dp
+private val FORM = 620.dp
 private val HEIGHT = 640.dp
 private val BAR = 56.dp
+private val HEAD = Color(0xFFFF0000)
 
 /** The size of the type the text [text] is set in, as its layout reads it. */
 @OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.sizeOf(text: String): TextUnit {
     val layouts = mutableListOf<TextLayoutResult>()
-    onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+    onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
     return layouts.first().layoutInput.style.fontSize
 }

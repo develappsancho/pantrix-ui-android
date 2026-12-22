@@ -71,6 +71,7 @@ import com.pantrixui.android.components.inputs.textfield.rememberFieldText
 import com.pantrixui.android.components.inputs.textfield.rememberFormAction
 import com.pantrixui.android.components.inputs.textfield.rememberLimited
 import com.pantrixui.android.components.inputs.textfield.typed
+import com.pantrixui.android.components.inputs.textfield.wideAsATouchTarget
 import com.pantrixui.android.components.inputs.textfield.withAnActionToSubmit
 import com.pantrixui.android.foundation.a11y.focusRing
 import com.pantrixui.android.foundation.a11y.minTouchTarget
@@ -113,13 +114,18 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   colours, has no button to show its text and says so.
  * @param readOnly whether the text can only be read: it can still be focused, and shown by the button.
  * @param label what the field is for, written above the box: the field's name for a screen reader.
+ * @param optional whether the field may stay empty: the theme's word for it, `Optional`, stands at the end of the
+ *   [label], and a screen reader hears it after the label's words.
+ * @param required whether the field has to be filled: the theme's word for it, `Required`, stands at the end of the
+ *   [label] in the place of the word for one that may stay empty, and a screen reader hears it after the label's words.
+ *   It says so and checks nothing: a form's rule holds the field to it.
  * @param placeholder shown in the box while it is empty. It is no label: it goes as soon as the user types.
  * @param supportingText help under the box, in a smaller type. With [error] it is the message that says what to put
  *   right, which a screen reader announces as the error.
  * @param error whether the text is wrong: the border, the label, the supporting text and the caret turn to the danger
  *   role, and a screen reader is told.
  * @param leadingIcon what stands before the text, in the secondary text colour. A slot does not size what is put in
- *   it: `PantrixIcon(size = PantrixTheme.style(TextFieldStyle).iconSize)` is the style's size.
+ *   it: `PantrixIcon(size = PantrixTheme.style(TextFieldStyle).iconSize.toDp())` is the style's size.
  * @param trailingIcon what stands after the text, after the clear button and the button that shows the text.
  * @param showClearButton shows a button that empties the field, while the field can be typed into and is not empty.
  *   It leaves the caret in the field, and is no stop for Tab.
@@ -260,6 +266,8 @@ public fun PantrixSecureTextField(
     colors: TextFieldColors? = null,
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
+    optional: Boolean = false,
+    required: Boolean = false,
     tagKey: String? = null
 ) {
     SecureTextFieldCore(
@@ -270,6 +278,8 @@ public fun PantrixSecureTextField(
         error = error,
         parts = FieldParts(
             label = label,
+            optional = optional,
+            required = required,
             placeholder = placeholder,
             supportingText = supportingText,
             leadingIcon = leadingIcon,
@@ -312,6 +322,11 @@ public fun PantrixSecureTextField(
  * @param enabled whether the field can be typed into.
  * @param readOnly whether the text can only be read.
  * @param label what the field is for, written above the box: the field's name for a screen reader.
+ * @param optional whether the field may stay empty: the theme's word for it, `Optional`, stands at the end of the
+ *   [label], and a screen reader hears it after the label's words.
+ * @param required whether the field has to be filled: the theme's word for it, `Required`, stands at the end of the
+ *   [label] in the place of the word for one that may stay empty, and a screen reader hears it after the label's words.
+ *   It says so and checks nothing: a form's rule holds the field to it.
  * @param placeholder shown in the box while it is empty.
  * @param supportingText help under the box, while the field has no error to show there.
  * @param leadingIcon what stands before the text.
@@ -359,7 +374,9 @@ public fun PantrixSecureTextField(
     style: TextFieldStyle? = null,
     colors: TextFieldColors? = null,
     contentDescription: String? = null,
-    interactionSource: MutableInteractionSource? = null
+    interactionSource: MutableInteractionSource? = null,
+    optional: Boolean = false,
+    required: Boolean = false
 ) {
     val sync = rememberFieldText(field)
     // A secure field holds one line, so in a form its action key always has the form to submit.
@@ -373,6 +390,8 @@ public fun PantrixSecureTextField(
         error = field.error != null,
         parts = FieldParts(
             label = label,
+            optional = optional,
+            required = required,
             placeholder = placeholder,
             supportingText = field.error ?: supportingText,
             leadingIcon = leadingIcon,
@@ -615,7 +634,7 @@ private fun RevealButton(
     Box(
         modifier = Modifier
             .pantrixTestTag(tag)
-            .minTouchTarget(platform.minTouchTarget)
+            .wideAsATouchTarget(platform.minTouchTarget)
             .size(iconSize + iconPadding)
             .focusRing(source, CircleShape, focusRingWhereItStands(), platform.focusRingWidth)
             .clip(CircleShape)

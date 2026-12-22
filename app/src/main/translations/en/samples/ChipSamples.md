@@ -30,6 +30,66 @@ Press a chip: the line below says which one was pressed last.
 > "${on.size} süzgeç açık"
 "Filters on: ${on.size}"
 
+> "custom"
+"custom"
+
+> "screen"
+"screen"
+
+> "Özel"
+"Custom"
+
+> "Ekran"
+"Screen"
+
+> "network"
+"network"
+
+> "Ağ"
+"Network"
+
+> "crash"
+"crash"
+
+> "Çökme"
+"Crash"
+
+> "3,28 Mn"
+"3.28M"
+
+> "912 B"
+"912K"
+
+> "1,4 Mn"
+"1.4M"
+
+> "Tür seçili değil"
+"No type is on"
+
+> "${on.size} tür açık"
+"${on.size} types on"
+
+> "all"
+"all"
+
+> "Hepsi"
+"All"
+
+> "active"
+"active"
+
+> "Etkin"
+"Active"
+
+> "paused"
+"paused"
+
+> "Durdurulmuş"
+"Paused"
+
+> "Seçili: ${choices.first { it.first == chosen }.second}"
+"Chosen: ${choices.first { it.first == chosen }.second}"
+
 > "Açılan: $it"
 "Opened: $it"
 
@@ -38,6 +98,21 @@ Press a chip: the line below says which one was pressed last.
 
 > "Geri getir"
 "Restore"
+
+> "device_brand = Samsung"
+"device_brand = Samsung"
+
+> "os_version ≥ 14"
+"os_version ≥ 14"
+
+> "country = TR"
+"country = TR"
+
+> "koşul"
+"where"
+
+> "ve"
+"and"
 
 > "Yalnızca üyeler"
 "Members only"
@@ -78,6 +153,9 @@ Press a chip: the line below says which one was pressed last.
 > "Yüksek"
 "Tall"
 
+> "Kural ekle"
+"Add rule"
+
 > "Favoriler"
 "Favourites"
 
@@ -108,6 +186,24 @@ The second form: a chip that takes `selected` and `onSelectedChange` is a filter
 > Açık olan dolgulu çizilir ve başında bir onay işareti taşır; açık olduğu yalnızca renkten anlaşılmaz. Simgesi olan süzgeçte, "Favoriler"de, işaret simgenin yerini alır ve çipin genişliği değişmez. Süzgeçler yana kayan bir satırdadır; altındaki satır kaçının açık olduğunu söyler.
 A filter that is on is drawn filled and carries a tick at its start; it is not colour alone that shows it is on. In the filter that has an icon, "Favourites", the tick takes the icon's place and the chip's width does not change. The filters are in a row that scrolls sideways; the line below says how many are on.
 
+> Noktalı ve sayılı süzgeçler: kendi yuvaları
+Filters with a dot and a count: their own slots
+
+> Bir olay listesinin tür süzgeçleri: her tür etiketinin önünde kendi renginde bir nokta (`leading`), ardında kaç olayı olduğu (`trailing`) ile durur. Süzgeçtir, tek seçim değil: birkaç tür birden açılır, açık olana yeniden basmak onu kapatır. Nokta açık çipte de onay işaretinin yerinde kalır; açık olduğunu dolgu söyler. Sayı etiketle birlikte okunur, nokta okunmaz.
+An event list's type filters: each type stands with a dot in its own colour before its label (`leading`) and how many events it has after it (`trailing`). They are filters, not a single choice: several types are on at once, and a press on one that is on turns it off. On a chip that is on the dot stays in the tick's place; the fill says that it is on. The count is read with the label; the dot is not.
+
+> Altındaki satır kaç türün açık olduğunu söyler.
+The line under them says how many types are on.
+
+> Tek seçim
+One choice
+
+> Bir sıradan birini seçtiren çipler: bir listenin durum süzgeci ya da bir sayfanın gün aralığı gibi. Seçilen dolgulu ve kenarlı çizilir, onay işareti taşımaz: birden çok onay işareti birden çok seçim varmış gibi söylerdi. Ekran okuyucu her birini bir radyo düğmesi olarak duyar; sıra `Modifier.selectableGroup()` ile tek bir grup olur. Seçili çipe yeniden basmak bir şey değiştirmez.
+Chips that choose one of a row: a list's status filter, or a page's range of days. The chosen one is drawn filled and outlined, with no tick: several ticks would say that several are chosen. A screen reader hears each as a radio button; `Modifier.selectableGroup()` makes the row one group. Pressing the chosen chip again changes nothing.
+
+> Çipler etiketin önüne kendi renginde bir nokta (`leading`), ardına kaç tane olduklarını (`trailing`) yazar. Altındaki satır hangisinin seçili olduğunu söyler.
+The chips write a dot of their own colour before the label (`leading`) and how many there are after it (`trailing`). The line under them says which one is chosen.
+
 > Çıkarılabilen çipler: alıcılar
 Removable chips: recipients
 
@@ -116,6 +212,12 @@ Removable chips: recipients
 
 > Çipin kendisine basmak alıcıyı açar, çarpıya basmak açmaz. Alıcılar satıra sığmayınca alt satıra geçer. "Geri getir" hepsini geri koyar.
 A press on the chip itself opens the recipient; a press on the cross does not. Recipients that do not fit in the row go on to the next one. "Restore" puts them all back.
+
+> Önünde sessiz bir sözcük: süzgeç koşulları
+A quieter word before it: filter conditions
+
+> Bir adımın süzgeçleri: her biri önünde sessiz bir sözcükle yazılan bir koşul, `koşul device_brand = Samsung`. Çıkarılabilen çipin `leading` yuvası ikonun yerine, ikondan büyük olabilen bir sözcük alır; `trailing` etiketin arkasına, çarpıdan önce bir sayı koyar. İkisi de ikonun sessiz rengini ve bir sayının yazısını alır. Ekran okuyucu sözcükleri etiketle birlikte okur, çarpıyı ayrıca.
+A step's filters: each a condition written with a quieter word before it, `where device_brand = Samsung`. A removable chip's `leading` slot takes a word in the icon's place, which may be larger than an icon; `trailing` puts a count after the label, before the cross. Both take the icon's quiet colour and a count's type. A screen reader reads the words with the label, and the cross by itself.
 
 > Yalnızca gösteren çipler
 Chips that only show a value
@@ -156,20 +258,26 @@ Two chips whose colours were given by the caller. The first is a filled action: 
 > Şekil ve stil
 Shape and style
 
-> `style` yalnızca bu çipin geometrisini değiştirir; verilmeyen alanlar temanın stilinden gelir. İlk çip stilsizdir ve şekli stilinkidir: orta yuvarlak. İkincisinin köşeleri `ShapeRole.Small` ile az yuvarlak, üçüncüsününki `ShapeRole.Full` ile tam yuvarlaktır. Sonuncusu 40dp yüksekliğindedir ve etiketinin iki yanında 20dp boşluk vardır.
-`style` changes the geometry of this chip alone; the fields that are not given come from the theme's style. The first chip has no style and its shape is the style's: medium rounded. The second's corners are slightly rounded with `ShapeRole.Small`, and the third's are fully rounded with `ShapeRole.Full`. The last is 40dp tall and has 20dp of room at each side of its label.
+> `style` yalnızca bu çipin geometrisini değiştirir; verilmeyen alanlar temanın stilinden gelir. İlk çip stilsizdir ve şekli stilinkidir: orta yuvarlak. İkincisinin köşeleri `ShapeRole.Small` ile az yuvarlak, üçüncüsününki `ShapeRole.Full` ile tam yuvarlaktır. Dördüncüsü 40dp yüksekliğindedir ve etiketinin iki yanında 20dp boşluk vardır. Sonuncusunun kenarı `borderDash` ile kesiklidir: bir şey eklemeyi öneren çip, eklediği kuralların ardındaki "+ Kural ekle" gibi, ötekilerden böyle ayrılır.
+`style` changes this chip's geometry alone; the fields it leaves out come from the theme's style. The first chip has no style and the preset's shape: medium corners. The second's corners are slightly rounded with `ShapeRole.Small`, the third's fully with `ShapeRole.Full`. The fourth is 40dp tall with 20dp beside its label. The last one's edge is dashed with `borderDash`: a chip that offers to add something, as "+ Add rule" after the rules it adds to, is set apart from the others so.
 
 > Çip küçük bir eylemdir, açılıp kapanan bir süzgeçtir, ya da kullanıcının eklediği ve geri çıkarabildiği bir öğedir: bir alıcı, bir etiket, uygulanmış bir süzgeç.
 A chip is a compact action, a filter that goes on and off, or an item the user put in and can take out again: a recipient, a tag, an applied filter.
 
-> İki `PantrixChip` vardır. `onClick` alan bir eylemdir ya da yalnızca bir değeri gösterir, ve bir çıkarma düğmesi taşıyabilir. `selected` ve `onSelectedChange` alan bir süzgeçtir: açıktır ya da kapalıdır.
-There are two forms of `PantrixChip`. The one that takes `onClick` is an action or only shows a value, and can carry a remove button. The one that takes `selected` and `onSelectedChange` is a filter: it is on or off.
+> İki `PantrixChip` vardır. `onClick` alan bir eylemdir ya da yalnızca bir değeri gösterir, ve bir çıkarma düğmesi taşıyabilir. `selected` ve `onSelectedChange` alan bir süzgeçtir: açıktır ya da kapalıdır. `PantrixChoiceChip` ise birinin seçildiği bir sıranın çipidir.
+There are two `PantrixChip`s. The one that takes `onClick` is an action or shows a value alone, and can carry a remove button. The one that takes `selected` and `onSelectedChange` is a filter: it is on or off. `PantrixChoiceChip` is a chip of a row in which one is chosen.
 
 > **Eylem.** `onClick` verilen çip bir düğmedir ve adı etiketidir. `leadingIcon` etiketin önüne bir ikon koyar.
 **Action.** A chip given `onClick` is a button, and its name is its label. `leadingIcon` puts an icon before the label.
 
 > **Süzgeç.** Açık süzgeç dolgulu çizilir ve ikonun yerinde bir onay işareti taşır: açık olduğunu yalnızca renk söylemez. Ekran okuyucu seçili ya da değil bir onay kutusu duyar. Çip kendiliğinden değişmez: `selected` ne diyorsa odur.
 **Filter.** A filter that is on is drawn filled and carries a tick in the icon's place: it is not colour alone that says it is on. A screen reader hears a checkbox that is selected or not. The chip does not change by itself: it is whatever `selected` says.
+
+> **Süzgecin kendi yuvaları.** Süzgeç etiketinin önüne `leading`, ardına `trailing` ile ne konursa onu gösterir: bir türün renginde bir nokta, o türden kaç tane olduğu. Önündeki, açık da kapalı da, onay işaretinin yerinde durur: hangi tür olduğunu o, açık olduğunu dolgu ve kenar söyler. İkisi de ikonun renginde çizilir; çip tek bir hedef kalır ve ekran okuyucu yuvalarda yazanı etiketle birlikte duyar.
+**A filter's own slots.** A filter shows whatever is put before its label with `leading` and after it with `trailing`: a dot in a type's colour, how many there are of that type. What stands before it is in the tick's place, on and off alike: it says which type the chip is, and the fill and the edge that it is on. Both are drawn in the icon's colour; the chip stays one target, and a screen reader hears what the slots write with the label.
+
+> **Tek seçim.** `PantrixChoiceChip` bir sıradan birini seçtirir: seçileni dolgulu çizilir, onay işareti taşımaz ve ekran okuyucu onu bir radyo düğmesi olarak duyar. Etiketin önüne bir ikon ya da `leading` ile kendi renginde bir işaret, ardına `trailing` ile bir sayı alır; `ChipColors.selectedBorder` seçilene bir kenar verir.
+**A single choice.** `PantrixChoiceChip` has one of a row chosen: the chosen one is drawn filled, carries no tick, and a screen reader hears it as a radio button. It takes an icon, or a mark of its own colour with `leading`, before its label and a count with `trailing` after it; `ChipColors.selectedBorder` gives the chosen one an edge.
 
 > **Çıkarma düğmesi.** `onRemove` çipin sonuna bir çarpı koyar: kendi başına bir hedeftir ve ekran okuyucu onu etiketle birlikte okur, "Ayşe Yılmaz öğesini kaldır". Çip kendini kaldırmaz; bunu `onRemove` yapar.
 **Remove button.** `onRemove` puts a cross at the chip's end: it is a target of its own, and a screen reader reads it with the label, "Remove Ayşe Yılmaz". The chip does not take itself out; `onRemove` does.

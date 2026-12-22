@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.PantrixIconSizes
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -55,5 +56,16 @@ class IconSizeTest {
             }
         }
         onNodeWithTag("icon").assertWidthIsEqualTo(16.dp).assertHeightIsEqualTo(16.dp)
+    }
+
+    /** An icon given no size is the theme's largest step: a theme that draws its icons larger draws this one larger. */
+    @Test
+    fun an_icon_given_no_size_is_the_largest_step_of_the_theme_s_scale() = runComposeUiTest {
+        setContent {
+            PantrixTheme(darkTheme = false, iconSizes = PantrixIconSizes(xl = 30.dp)) {
+                Box(Modifier.testTag("icon")) { PantrixIcon(PantrixIcons.Check, contentDescription = null) }
+            }
+        }
+        onNodeWithTag("icon").assertWidthIsEqualTo(30.dp).assertHeightIsEqualTo(30.dp)
     }
 }

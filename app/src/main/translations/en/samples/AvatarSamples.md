@@ -66,6 +66,15 @@ An avatar that stands alone takes its name from its description: a screen reader
 > "Pantrix UI"
 "Pantrix UI"
 
+> "Pantrix"
+"Pantrix"
+
+> "Pantrix Mağaza"
+"Pantrix Store"
+
+> "P"
+"P"
+
 > "Tasarım ekibi"
 "Design team"
 
@@ -183,6 +192,12 @@ A transparent logo
 > Bir yanı saydam olan resim altındakini gösterir. Böyle bir resim tek başına, baş harfsiz ve ikonsuz verilir: bu logonun köşelerinde yalnızca tonun rengi durur. Resim uygulamanın kendi kaynağıdır: `painterResource(R.drawable…)`.
 A picture that is transparent in places shows what is under it. Such a picture is given alone, without initials or an icon: in this logo's corners there is only the tone's colour. The picture is the app's own resource: `painterResource(R.drawable…)`.
 
+> Kenar ve kalın harfler
+An edge and heavy letters
+
+> Bir projenin işareti: kartın zemininde duran bir logo, kartın kenar renginde bir kenarla yerini bulur. Kenarı `AvatarColors(border = ...)` verir ve resmin üstüne çizilir. Logosu olmayan proje baş harfiyle durur: burada `AvatarStyle(initialsWeight = FontWeight.ExtraBold)` ile, markanın işaretleri gibi kalın. İkisi de `ShapeRole.Small` ile köşelidir.
+A project's mark: a logo on the card's ground finds its place with an edge in the card's border colour. `AvatarColors(border = ...)` gives the edge, which is drawn over the picture. A project with no logo stands as its initial: here with `AvatarStyle(initialsWeight = FontWeight.ExtraBold)`, heavy as a brand's marks are. Both have the corners of `ShapeRole.Small`.
+
 > Kendi rengi
 A colour of its own
 
@@ -212,6 +227,9 @@ An avatar is drawn and not pressed. One that opens a profile goes inside what ta
 
 > **Şekil.** Avatar bir dairedir; `AvatarStyle(shape = ...)` köşelerini değiştirir.
 **Shape.** An avatar is a circle; `AvatarStyle(shape = ...)` changes its corners.
+
+> **Kenar ve kalınlık.** `AvatarColors(border = ...)` avatarın çevresine, resminin üstüne bir kenar çizer; kalınlığı `AvatarStyle.borderWidth`'tir, söylenmedikçe 1dp. Baş harfler temanın `label` kalınlığıyla yazılır; `AvatarStyle(initialsWeight = ...)` onları bir markanın işaretleri gibi daha kalın yazar.
+**An edge and a weight.** `AvatarColors(border = ...)` draws an edge around the avatar, over its picture; its width is `AvatarStyle.borderWidth`, 1dp unless told. The initials are set in the theme's `label` weight; `AvatarStyle(initialsWeight = ...)` sets them heavier, as a brand's marks are.
 
 > **Yazıldığı gibi.** Baş harfler büyük harfe çevrilmez. İlk iki harf tutulur, aralarındaki boşluklar atılır.
 **As written.** Initials are not put in upper case. The first two letters are kept, without the spaces between them.

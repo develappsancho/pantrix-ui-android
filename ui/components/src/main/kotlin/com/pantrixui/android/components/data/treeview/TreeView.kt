@@ -36,6 +36,7 @@ import com.pantrixui.android.foundation.diagnostics.checkContrast
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 
 /**
  * A hierarchy whose branches open and close: folders and files, categories, a document's headings.
@@ -207,7 +208,18 @@ public fun PantrixTreeView(
     val acts =
         rememberTreeActs(COMPONENT, nodes, expanded, onExpandedChange, selection, selected, onSelectionChange, tag)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val look = TreeLook(resolved, paint, tag, tagKey, guides, rtl, language, trailing, rowAction)
+    val look = TreeLook(
+        resolved,
+        paint,
+        tag,
+        tagKey,
+        guides,
+        rtl,
+        language,
+        trailing,
+        rowAction,
+        resolved.iconSize.toDp()
+    )
     val tree = TreeScene(shape, look, TreeChoice(selection, selected, checks), loading, walk, acts, closed)
     Column(
         modifier = modifier

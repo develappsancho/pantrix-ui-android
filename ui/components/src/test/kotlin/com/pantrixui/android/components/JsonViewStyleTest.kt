@@ -5,6 +5,8 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.card.CardStyle
 import com.pantrixui.android.components.data.jsonview.JsonViewStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -75,7 +77,10 @@ class JsonViewStyleTest {
     fun what_a_style_does_not_set_stays_unset_when_it_is_scaled() {
         assertEquals(JsonViewStyle(indent = 24.dp), JsonViewStyle(indent = 16.dp).scaled(1.5f))
         assertEquals(JsonViewStyle(linePadding = 6.dp), JsonViewStyle(linePadding = 4.dp).scaled(1.5f))
-        assertEquals(JsonViewStyle(chevronSize = 20.dp), JsonViewStyle(chevronSize = 20.dp).scaled(1.5f))
+        assertEquals(
+            JsonViewStyle(chevronSize = IconSizeSpec.Fixed(20.dp)),
+            JsonViewStyle(chevronSize = IconSizeSpec.Fixed(20.dp)).scaled(1.5f)
+        )
         assertEquals(JsonViewStyle(borderWidth = 2.dp), JsonViewStyle(borderWidth = 2.dp).scaled(1.5f))
         assertEquals(JsonViewStyle(guideWidth = 2.dp), JsonViewStyle(guideWidth = 2.dp).scaled(1.5f))
         val round = JsonViewStyle(shape = ShapeRole.Full)
@@ -94,7 +99,7 @@ class JsonViewStyleTest {
         assertNotEquals<Any>(ANDROID, ShapeRole.Medium)
         assertEquals(
             "JsonViewStyle(shape=Medium, horizontalPadding=${12.dp}, verticalPadding=${8.dp}, " +
-                "linePadding=${4.dp}, indent=${13.dp}, chevronSize=${16.dp}, chevronGap=${5.dp}, " +
+                "linePadding=${4.dp}, indent=${13.dp}, chevronSize=${IconSizeRole.Medium}, chevronGap=${5.dp}, " +
                 "borderWidth=${1.dp}, guideWidth=${3.dp})",
             ANDROID.with(indent = 13.dp, chevronGap = 5.dp, guideWidth = 3.dp).toString()
         )
@@ -121,7 +126,7 @@ class JsonViewStyleTest {
             verticalPadding = 14.dp,
             linePadding = 6.dp,
             indent = 22.dp,
-            chevronSize = 18.dp,
+            chevronSize = IconSizeSpec.Fixed(18.dp),
             chevronGap = 10.dp,
             borderWidth = 2.dp,
             guideWidth = 3.dp
@@ -156,7 +161,7 @@ private val ANDROID = JsonViewStyle(
     verticalPadding = 8.dp,
     linePadding = 4.dp,
     indent = 12.dp,
-    chevronSize = 16.dp,
+    chevronSize = IconSizeRole.Medium,
     chevronGap = 4.dp,
     borderWidth = 1.dp,
     guideWidth = 1.dp
@@ -172,7 +177,7 @@ private val CHANGES: List<Pair<String, (JsonViewStyle) -> JsonViewStyle>> = list
     "verticalPadding" to { it.with(verticalPadding = 14.dp) },
     "linePadding" to { it.with(linePadding = 6.dp) },
     "indent" to { it.with(indent = 22.dp) },
-    "chevronSize" to { it.with(chevronSize = 18.dp) },
+    "chevronSize" to { it.with(chevronSize = IconSizeSpec.Fixed(18.dp)) },
     "chevronGap" to { it.with(chevronGap = 10.dp) },
     "borderWidth" to { it.with(borderWidth = 2.dp) },
     "guideWidth" to { it.with(guideWidth = 3.dp) }
@@ -183,7 +188,7 @@ private fun JsonViewStyle.dimensions(): List<Dp> = listOf(
     verticalPadding,
     linePadding,
     indent,
-    chevronSize,
+    chevronSize.onOwnScale,
     chevronGap,
     borderWidth,
     guideWidth
@@ -197,7 +202,7 @@ private fun JsonViewStyle.with(
     verticalPadding: Dp = this.verticalPadding,
     linePadding: Dp = this.linePadding,
     indent: Dp = this.indent,
-    chevronSize: Dp = this.chevronSize,
+    chevronSize: IconSizeSpec = this.chevronSize,
     chevronGap: Dp = this.chevronGap,
     borderWidth: Dp = this.borderWidth,
     guideWidth: Dp = this.guideWidth

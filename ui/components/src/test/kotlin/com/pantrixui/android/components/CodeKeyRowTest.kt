@@ -342,7 +342,7 @@ class CodeKeyRowTest {
     /** Where the bottom of the line at [line] stands in the window, in the field that holds every line here. */
     private fun ComposeUiTest.bottomOf(line: Int): Dp {
         val layouts = mutableListOf<TextLayoutResult>()
-        code().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        code().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
         return code().getUnclippedBoundsInRoot().top + with(density) { layouts.first().getLineBottom(line).toDp() }
     }
 

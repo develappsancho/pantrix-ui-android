@@ -218,6 +218,9 @@ private fun LinkLayout(
     Box(
         modifier = modifier
             .pantrixTestTag(tag)
+            // A node of its own wherever it stands: inside a component that reads what it holds as one, an alert, it
+            // keeps its tag and is heard as a link, as a button there is.
+            .semantics(mergeDescendants = true) {}
             .checkName("Link", text)
             // The target's height alone is kept: a link starts where a text above it starts, and a touch beside a
             // short one still reaches it, as Compose gives a small node its target without room in the layout.

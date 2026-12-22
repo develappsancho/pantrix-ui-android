@@ -57,12 +57,23 @@ internal class ChartReading(
     /** The finest unit the chart's places are told apart by, for a chart whose places are moments. */
     private val unit: ChartTimeUnit = moments?.unitOf(model.times.orEmpty()) ?: ChartTimeUnit.Day
 
+    /** How each place is written where the axis says more of it than its words: none where it does not. */
+    private val placeLabels: List<ChartPlaceLabel>? = xAxis?.placeLabel?.let { label -> model.places.map(label) }
+
+    /** Each place as the tooltip's heading and a screen reader say it. */
     val places: List<String> = model.places.mapIndexed { index, place ->
-        xAxis?.label?.invoke(place)
+        placeLabels?.get(index)?.said()
+            ?: xAxis?.label?.invoke(place)
             ?: moments?.place(model.times.orEmpty()[index], unit)
             ?: model.numbers?.let { numbers -> xAxis?.format?.invoke(numbers[index]) }
             ?: written(place)
     }
+
+    /**
+     * Each place as it is written along the axis, where the places are names: in its own colour and weight, with a
+     * second line, where the axis gives a place's label.
+     */
+    val placeNames: List<String> = placeLabels?.map { it.asName() } ?: places
 
     /**
      * The places as the values they stand by along the axis, and what marks a stretch of the axis: moments, or the
@@ -82,10 +93,16 @@ internal class ChartReading(
         model.numbers != null -> PlacesAlong(
             at = model.numbers,
             marks = { from, to, fit ->
-                val write = { scale: ValueScale, value: Double ->
-                    xAxis?.format?.invoke(value) ?: scale.written(value, strings)
+                val given = xAxis?.values
+                if (given != null) {
+                    // The places the axis is told to mark, those of them the plot covers, each written as it says.
+                    given.filter { it in from..to }.map { AxisMark(it, xAxis.format?.invoke(it) ?: written(it)) }
+                } else {
+                    val write = { scale: ValueScale, value: Double ->
+                        xAxis?.format?.invoke(value) ?: scale.written(value, strings)
+                    }
+                    numberMarks(from, to, write, fit)
                 }
-                numberMarks(from, to, write, fit)
             },
             read = { (it as? Number)?.toDouble()?.takeIf(Double::isFinite) }
         )

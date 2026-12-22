@@ -32,6 +32,7 @@ import com.pantrixui.android.components.elements.divider.PantrixVerticalDivider
 import com.pantrixui.android.components.elements.segmentbutton.PantrixSegmentButton
 import com.pantrixui.android.components.elements.segmentbutton.SegmentOption
 import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.components.navigation.common.NavigationBadge
 import com.pantrixui.android.components.navigation.sidebar.PantrixSidebar
 import com.pantrixui.android.components.navigation.sidebar.SidebarColors
 import com.pantrixui.android.components.navigation.sidebar.SidebarFlyout
@@ -677,3 +678,33 @@ private val PINNED = listOf(
 private val NAMES: Map<String, String> = ((GROUPS + TITLED).flatMap { it.items } + PINNED)
     .flatMap { listOf(it) + it.children }
     .associate { it.key to it.label }
+
+/**
+ * Bir satırın sayısı (`SidebarItem.badge`, bir `NavigationBadge`): sütunda satırın sonunda, rayda ikonunun köşesinde.
+ * Ekran okuyucu onu satırla birlikte, açıklamasıyla duyar.
+ */
+@DemoExample(DemoComponent.Sidebar, "Satırın sayısı")
+@Composable
+internal fun SidebarBadges() {
+    var selected by rememberSaveable { mutableStateOf("overview") }
+    PantrixSidebar(
+        groups = listOf(
+            SidebarGroup(
+                SidebarItem("overview", "Genel bakış", PantrixIcons.Inbox),
+                SidebarItem("crashes", "Çökmeler", PantrixIcons.Warning, badge = NavigationBadge("87 yeni çökme", 87)),
+                SidebarItem(
+                    key = "network",
+                    label = "Ağ",
+                    icon = PantrixIcons.Refresh,
+                    badge = NavigationBadge("12 yeni hata", 12, compact = true)
+                )
+            )
+        ),
+        selected = selected,
+        onSelect = { selected = it },
+        expanded = emptySet(),
+        onExpandedChange = {},
+        modifier = Modifier.height(240.dp),
+        tagKey = "badged"
+    )
+}

@@ -45,6 +45,9 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -69,6 +72,7 @@ import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.color.contrastRatio
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
+import com.pantrixui.android.foundation.token.typography.TypeRole
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.RecordingHaptics
 import com.pantrixui.android.testing.advanceTimeBy
@@ -90,6 +94,7 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Suppress("LargeClass") // Every behaviour of the checkbox, as the component that draws it.
 class CheckboxTest {
     @Test
     fun a_checkbox_says_what_it_is_and_whether_it_is_checked() = runComposeUiTest {
@@ -518,6 +523,68 @@ class CheckboxTest {
         assertTrue(dash.height <= BIG_STROKE_PX + 1 && dash.width >= BIG_BOX_PX / 2, "the dash covers $dash")
     }
 
+    /** The dash takes the style's own width for its line where it gives one, and the edge's where it does not. */
+    @Test
+    fun the_tick_and_the_dash_take_their_own_width_where_the_style_gives_one() = runComposeUiTest {
+        lateinit var colors: PantrixColors
+        setContent {
+            TestTheme {
+                colors = PantrixTheme.colors
+                OnASurface {
+                    listOf(null to "thin", BOLD_CHECK to "bold").forEach { (check, key) ->
+                        PantrixTriStateCheckbox(
+                            state = ToggleableState.Indeterminate,
+                            onClick = {},
+                            style = CheckboxStyle(
+                                size = BIG_BOX,
+                                strokeWidth = THIN_EDGE,
+                                checkStrokeWidth = check ?: Dp.Unspecified
+                            ),
+                            tagKey = key
+                        )
+                    }
+                }
+            }
+        }
+
+        fun dashOf(key: String): IntRect {
+            val pixels = pixelsOf(key)
+            val fill = assertNotNull(pixels.boundsOf(colors.primary.color), "the fill of $key")
+            return assertNotNull(pixels.boundsOf(colors.primary.onColor, within = fill.deflate(BIG_STROKE_PX)), key)
+        }
+        assertTrue(dashOf("thin").height <= THIN_EDGE_PX + 1, "a dash as thin as the edge: ${dashOf("thin")}")
+        assertTrue(dashOf("bold").height >= BOLD_CHECK_PX - 1, "a dash of its own width: ${dashOf("bold")}")
+    }
+
+    /** The label and the help are set in the style's roles, the label at its weight. */
+    @Test
+    fun the_label_and_the_help_take_the_style_s_type() = runComposeUiTest {
+        lateinit var footnote: TextStyle
+        lateinit var caption: TextStyle
+        setContent {
+            TestTheme {
+                footnote = PantrixTheme.typography.footnote
+                caption = PantrixTheme.typography.caption
+                PantrixCheckbox(
+                    checked = true,
+                    onCheckedChange = {},
+                    label = "Create an SDK key now",
+                    supportingText = "The key is shown once",
+                    style = CheckboxStyle(
+                        labelRole = TypeRole.Footnote,
+                        labelWeight = FontWeight.Bold,
+                        supportingRole = TypeRole.Caption
+                    ),
+                    tagKey = "key"
+                )
+            }
+        }
+        val label = onNodeWithText("Create an SDK key now", useUnmergedTree = true).textLayout().layoutInput.style
+        val help = onNodeWithText("The key is shown once", useUnmergedTree = true).textLayout().layoutInput.style
+        assertEquals(footnote.fontSize to FontWeight.Bold, label.fontSize to label.fontWeight)
+        assertEquals(caption.fontSize, help.fontSize)
+    }
+
     @Test
     fun an_error_colours_the_box_and_the_message() = runComposeUiTest { checkAnErrorsColours(dark = false) }
 
@@ -833,6 +900,12 @@ private val BIG_BOX = 36.dp
 private val BIG_STROKE = 4.dp
 private const val BIG_BOX_PX = 36
 private const val BIG_STROKE_PX = 4
+
+/** An edge thin enough to be told from a bold tick's line, and still whole pixels: 2 against 6. */
+private val THIN_EDGE = 2.dp
+private const val THIN_EDGE_PX = 2
+private val BOLD_CHECK = 6.dp
+private const val BOLD_CHECK_PX = 6
 
 /** Far enough inside a box to be clear of its edge, and clear of its tick. */
 private const val INSIDE = 6

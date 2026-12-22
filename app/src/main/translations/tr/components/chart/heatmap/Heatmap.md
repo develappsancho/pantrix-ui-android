@@ -81,6 +81,9 @@ bu grafiğin kendi renkleri, temanınkiler olmadıkları yerde.
 > what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button. The scale of shades stands under the cells in the file.
 grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur. Renklerin ölçeği dosyada hücrelerin altında durur.
 
+> the columns whose cells are not shaded, as `x` names them: a figure that is no part of the scale, as how large each cohort of a retention grid was. Their cells stand on what the chart stands on, with their values written in them whether the chart writes its values or not, and their values are left out of the scale's least and most.
+hücreleri gölgelenmeyen sütunlar, `x`'in adlandırdığı gibi: ölçeğin parçası olmayan bir rakam, bir elde tutma ızgarasında her kohortun büyüklüğü gibi. Hücreleri grafiğin durduğu zeminde durur, grafik değerlerini yazsın ya da yazmasın değerleri içlerine yazılır ve değerleri ölçeğin en küçüğüne ve en büyüğüne katılmaz.
+
 > the chart's automation key: the chart is `Heatmap_<tagKey>`, its cells together `Heatmap_<tagKey>.Plot`, a cell `Heatmap_<tagKey>.Cell_<number>`, counted from one row after row among the cells that are filled, the scale `Heatmap_<tagKey>.Legend` and the tooltip `Heatmap_<tagKey>.Tooltip`. A press on a cell is reported as a `Heatmap` `select` event with the datum's number. Nothing of the values is reported.
 grafiğin otomasyon anahtarı: grafik `Heatmap_<tagKey>`, hücrelerinin tamamı `Heatmap_<tagKey>.Plot`, bir hücre, dolu hücreler arasında satır satır birden sayılarak, `Heatmap_<tagKey>.Cell_<number>`, ölçek `Heatmap_<tagKey>.Legend` ve tooltip `Heatmap_<tagKey>.Tooltip` olur. Bir hücreye basış, verinin sıra numarasıyla bir `Heatmap` `select` olayı olarak bildirilir. Değerlerden hiçbir şey bildirilmez.
 
@@ -90,8 +93,8 @@ Bir `PantrixHeatmap`'in bir değeri nasıl tona çevirdiği: ölçeğinin iki uc
 > A cell is drawn in `color`, the more of it the further its value is along the scale: a little of it for the least, and all of it for the most. The colour lies on what the chart stands on, so that a scale reads in a light theme and in a dark one. Given a `low` colour, the scale goes from it to `color` instead: the two are mixed in Oklab, where each step along looks as large as the next, and the least is drawn in `low` itself. Such a scale is the same in a light theme and a dark one: the two colours are the caller's to choose for both. A value under `min` is drawn as the least, and one over `max` as the most.
 Bir hücre `color` ile çizilir; değeri ölçek boyunca ne kadar ilerideyse renkten o kadar çok: en küçük için azı, en büyük için tamamı. Renk grafiğin durduğu zeminin üstünde durur; böylece ölçek açık temada da koyu temada da okunur. Bir `low` rengi verilirse ölçek bunun yerine ondan `color`'a gider: iki renk, her adımın bir öncekiyle aynı ölçüde değiştiği Oklab'da karıştırılır ve en küçük `low`'un kendisiyle çizilir. Böyle bir ölçek açık temada da koyu temada da aynıdır: iki rengi ikisine de uyacak biçimde seçmek çağırana kalır. `min`'in altındaki değer en küçük gibi, `max`'ın üstündeki en büyük gibi çizilir.
 
-> Two scales are the same where all five are.
-Beşi de aynı olan iki ölçek aynıdır.
+> Two scales are the same where all six are.
+Altısı da aynı olan iki ölçek aynıdır.
 
 > The value the lightest shade stands for. Left out, it is the least of the chart's values.
 En açık tonun karşıladığı değer. Verilmezse grafiğin değerlerinin en küçüğüdür.
@@ -107,3 +110,18 @@ En büyüğün rengi. Verilmezse temanın grafik renklerinin ilkidir.
 
 > The colour of the least. Left out, the least is a little of `color` on what the chart stands on.
 En küçüğün rengi. Verilmezse en küçük, `color`'ın grafiğin durduğu zeminin üstündeki biraz payıdır.
+
+> Ranges of a colour and a name each, in place of the shades: on target, watch, breach. A value has the colour of the last band whose `HeatmapBand.from` it reaches, and of the first where it reaches none, and the legend writes each band's name by its colour. Given bands, the five above say nothing. Empty for the shades.
+Tonların yerine, her birinin bir rengi ve bir adı olan aralıklar: hedefte, izle, aşım. Bir değer, `HeatmapBand.from`'una eriştiği son bandın rengini, hiçbirine erişmiyorsa ilkinin rengini alır; açıklama her bandın adını renginin yanına yazar. Bantlar verilince yukarıdaki beşi bir şey söylemez. Tonlar için boştur.
+
+> A range of a `HeatmapScale` cut into bands: the values from `from` up to the next band's, in `color`, called `name` in the legend. A band's colour is the caller's to choose for the light theme and the dark one, as a project's state is drawn: on target in the success role, watch in the warning role, breach in the danger role.
+Bantlara bölünmüş bir `HeatmapScale`'in bir aralığı: `from`'dan bir sonraki bandınkine kadar olan değerler, `color` renginde, açıklamada `name` adıyla. Bandın rengini açık tema ve koyu tema için çağıran seçer, bir projenin durumu çizilirken olduğu gibi: hedefte başarı rolünde, izle uyarı rolünde, aşım tehlike rolünde.
+
+> The least value of the band.
+Bandın en küçük değeri.
+
+> What a cell of the band is filled with.
+Bandın bir hücresinin dolgusu.
+
+> What the legend calls the band.
+Açıklamanın banda verdiği ad.

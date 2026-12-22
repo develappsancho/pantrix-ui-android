@@ -9,12 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,6 +68,13 @@ public enum class DiffLayout {
  * has its own comparison, of what a document means rather than of its lines, gives it as [DiffLine]s, to the overload
  * that takes them.
  *
+ * Each side of a line can carry what is said about it, its [DiffLine.beforeMark] and [DiffLine.afterMark]: a finding a
+ * review reports, the line a reader was sent to. A mark is drawn as a code block draws one, with its bar down the
+ * side's start and its message and its actions under the line; an unchanged line is drawn on the mark's band, and a
+ * line taken out or put in keeps its side's fill. A marked line is never folded away: it stands with [context] lines
+ * around it, as a change does. A screen marks the lines [diffLines] gives it and hands them to the overload that takes
+ * lines.
+ *
  * Lines of code are laid out from the left in every language.
  *
  * ```
@@ -103,9 +107,11 @@ public enum class DiffLayout {
  * @param tagKey the view's automation key: the view is `DiffView_<tagKey>`, a row of lines in it
  *   `DiffView_<tagKey>.Row_<line>` with the line's place among the comparison's lines, in one column
  *   `Row_<line>_before` and `Row_<line>_after` for a changed line's two sides, a row of folded lines
- *   `DiffView_<tagKey>.Fold_<line>` with the place of its first line, and the row of titles
- *   `DiffView_<tagKey>.Header_titles`. A row opened is reported as a `DiffView` event, `expand`, with how many lines it
- *   held; a change gone to by its keys as `change`, with its place. Nothing of the texts is reported.
+ *   `DiffView_<tagKey>.Fold_<line>` with the place of its first line, the row of titles
+ *   `DiffView_<tagKey>.Header_titles`, a mark's message under a line `DiffView_<tagKey>.Note_<line>_before` or
+ *   `Note_<line>_after` by its side, and its actions `NoteAction_<line>_<side>_<n>` from one. A row opened is reported
+ *   as a `DiffView` event, `expand`, with how many lines it held; a change gone to by its keys as `change`, with its
+ *   place. Nothing of the texts is reported.
  */
 @PantrixComponent(
     name = "DiffView",
@@ -135,6 +141,24 @@ PantrixDiffView(
     state = compare,
     tagKey = "review"
 )
+"""
+)
+@PantrixExample(
+    title = "A finding on the line a change put in, with what can be done about it",
+    code = """
+val lines = remember(saved, edited) {
+    diffLines(saved, edited).map { line ->
+        if (line.afterNumber != 22) return@map line
+        val finding = CodeMark(
+            CodeTone.Danger,
+            message = "This trust manager trusts every certificate.",
+            source = "lint",
+            actions = listOf(CodeMarkAction("Open the issue") { openIssue(4211) })
+        )
+        line.copy(afterMark = finding)
+    }
+}
+PantrixDiffView(lines = lines, tagKey = "review")
 """
 )
 @Composable
@@ -170,10 +194,10 @@ public fun PantrixDiffView(
 
 /**
  * [PantrixDiffView] for a comparison its caller made: what a document means compared rather than its lines, or
- * [diffLines]' lines made away from the screen.
+ * [diffLines]' lines made away from the screen, or marked by the screen.
  *
  * @param lines the comparison's lines, in the order the texts have them; the changes are the runs of lines that are
- *   not [DiffKind.Unchanged].
+ *   not [DiffKind.Unchanged]. A line's marks, [DiffLine.beforeMark] and [DiffLine.afterMark], are drawn with it.
  * @param modifier the view's modifier. A height given here is the room the rows scroll in.
  * @param layout how the two texts are set out.
  * @param context how many unchanged lines stand before and after each change before the rest fold; null folds none.

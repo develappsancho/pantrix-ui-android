@@ -14,10 +14,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.tab.PantrixTabs
 import com.pantrixui.android.components.container.tab.TabBadge
 import com.pantrixui.android.components.container.tab.TabIndicator
+import com.pantrixui.android.components.container.tab.TabIndicatorWidth
 import com.pantrixui.android.components.container.tab.TabItem
 import com.pantrixui.android.components.container.tab.TabsColors
 import com.pantrixui.android.components.container.tab.TabsStyle
@@ -34,6 +36,7 @@ import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.typography.TypeRole
 import kotlinx.coroutines.launch
 
 /**
@@ -48,7 +51,8 @@ import kotlinx.coroutines.launch
  * - **Paylaşılan ya da kayan satır.** Sekmeler satırın genişliğini paylaşır. `scrollable` ile her biri etiketi kadar
  *   geniştir ve satır yana kayar: seçili sekmede açılır, sonra seçileni ortasına getirir.
  * - **İkon ve rozet.** `TabItem.icon` etiketin önünde, `TabItem.badge` arkasında durur: bir sayı ya da bir nokta.
- *   Sekme dar kaldığında kısaltılan etikettir, rozet bütün kalır.
+ *   Sekme dar kaldığında kısaltılan etikettir, rozet bütün kalır. Rozet 99'u aşan sayıyı "99+" diye yazar;
+ *   `TabBadge.maxCount` bu sınırı yükseltir, `TabBadge.compact` sayıyı temanın dilinde binlerle kısaltır.
  * - **Devre dışı sekme.** `enabled`'ı false olan sekmeye basmak bir şey yapmaz, ok tuşları onu atlar ve hangi renk
  *   verilirse verilsin temanın devre dışı yazı rengiyle çizilir.
  * - **Klavye.** Takılı bir klavyede satır Tab tuşu için tek bir duraktır, seçili sekmenin üstünde. Ok tuşları sonraki
@@ -67,7 +71,7 @@ import kotlinx.coroutines.launch
  */
 @DemoPage(
     DemoComponent.Tabs,
-    api = ["PantrixTabs", "TabItem", "TabBadge", "TabIndicator", "TabsStyle", "TabsColors"]
+    api = ["PantrixTabs", "TabItem", "TabBadge", "TabIndicator", "TabIndicatorWidth", "TabsStyle", "TabsColors"]
 )
 internal object TabsDemo
 
@@ -193,8 +197,10 @@ internal fun TabsIndicators() {
  * Satıra sığmayacak kadar çok kategori, her biri ikonuyla. `scrollable = true` ile her sekme etiketi kadar geniştir
  * ve satır yana kayar. Seçilen sekme satırın ortasına gelir, böylece iki yanındaki sekmeler de görünür ve basılır.
  *
- * "Gelen kutusu"ndaki sayı yazılan en büyük sayıyı aşar: "99+". Son kategori devre dışıdır: basılamaz ve ok tuşları
- * onu atlar.
+ * "Gelen kutusu"ndaki sayı yazılan en büyük sayıyı aşar: "99+". "Yıldızlı"nın rozeti `maxCount = 999` ile yüzlerce
+ * iletiyi tam yazar: "142". "Günlük"ün rozeti `compact = true` ile sayıyı bir kartın rakamı gibi binlerle kısaltır,
+ * temanın dilinde: İngilizcede "884.4K", Türkçede "884,4 B". Sayı bir Long da olabilir. Son kategori devre dışıdır:
+ * basılamaz ve ok tuşları onu atlar.
  */
 @DemoExample(DemoComponent.Tabs, "Yana kayan, ikonlu kategoriler", uses = ["CATEGORIES"])
 @Composable
@@ -383,10 +389,60 @@ private val CATEGORIES = listOf(
         tagKey = "inbox",
         badge = TabBadge(contentDescription = "99'dan fazla okunmamış ileti", count = 128)
     ),
-    TabItem(label = "Yıldızlı", icon = PantrixIcons.Star, tagKey = "starred"),
+    TabItem(
+        label = "Yıldızlı",
+        icon = PantrixIcons.Star,
+        tagKey = "starred",
+        badge = TabBadge(
+            contentDescription = "142 yıldızlı ileti",
+            count = 142,
+            tone = BadgeTone.Info,
+            maxCount = 999
+        )
+    ),
+    TabItem(
+        label = "Günlük",
+        icon = PantrixIcons.Menu,
+        tagKey = "log",
+        badge = TabBadge(
+            contentDescription = "884.400 kayıt",
+            count = 884_400L,
+            tone = BadgeTone.Neutral,
+            compact = true
+        )
+    ),
     TabItem(label = "Klasörler", icon = PantrixIcons.Folder, tagKey = "folders"),
     TabItem(label = "Kişiler", icon = PantrixIcons.Person, tagKey = "people"),
     TabItem(label = "Takvim", icon = PantrixIcons.Calendar, tagKey = "calendar"),
     TabItem(label = "Arama", icon = PantrixIcons.Search, tagKey = "search"),
     TabItem(label = "Arşiv", icon = PantrixIcons.Folder, enabled = false, tagKey = "archive")
 )
+
+/**
+ * Alt çizgi yalnızca etiket kadar (`TabsStyle.indicatorWidth = TabIndicatorWidth.Content`): sekmenin iç boşluğu
+ * çizginin dışında kalır. Etiketler stilin yazısıyla yazılır (`labelRole`), seçili olan kalın (`selectedLabelWeight`),
+ * ötekiler yarı kalın (`labelWeight`). Sekmelerin iç boşluğu yok, aralarında `gap` kadar boşluk var: ilk etiket satırın
+ * kenarından başlar, etiketler 18dp aralıklı durur.
+ */
+@DemoExample(DemoComponent.Tabs, "Etiket kadar alt çizgi")
+@Composable
+internal fun TabsUnderlinedLabels() {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    PantrixTabs(
+        tabs = listOf(TabItem("Genel bakış", tagKey = "overview"), TabItem("Geçmiş", tagKey = "history")),
+        selectedIndex = tab,
+        onSelect = { tab = it },
+        scrollable = true,
+        style = TabsStyle(
+            horizontalPadding = 0.dp,
+            edgePadding = 0.dp,
+            minTabWidth = 0.dp,
+            gap = 18.dp,
+            indicatorWidth = TabIndicatorWidth.Content,
+            labelRole = TypeRole.Body,
+            labelWeight = FontWeight.SemiBold,
+            selectedLabelWeight = FontWeight.Bold
+        ),
+        tagKey = "underlined"
+    )
+}

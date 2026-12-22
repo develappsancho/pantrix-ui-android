@@ -39,8 +39,8 @@ Yazının önündeki işaret: başkası verilmezse tonun kendi ikonu, null veril
 > The tone's own icon; a primary and a neutral alert have none.
 Tonun kendi ikonu; Primary ve Neutral tonundaki alert'in ikonu yoktur.
 
-> what the user can do about it, under the message at the end: one or two small buttons. A text button's own colour is the brand's: `PantrixTheme.colors.warning.buttonColors(ButtonVariant.Text)` draws it in the tone's, which reads on the tone's fill. A button there takes the room it is drawn in: the room a finger needs around it reaches into the alert's padding, and the alert is no taller for it.
-Kullanıcının bu konuda yapabileceği şey; mesajın altında, bitiş kenarında durur: bir ya da iki küçük düğme. Metin düğmesinin kendi rengi markanınkidir: `PantrixTheme.colors.warning.buttonColors(ButtonVariant.Text)` onu tonun renginde çizer ve tonun dolgusunda o renk okunur. Oradaki bir düğme çizildiği kadar yer tutar: çevresinde bir parmağın istediği yer alert'in iç boşluğuna taşar ve alert bu yüzden uzamaz.
+> what the user can do about it, under the message at the end unless `actionPlacement` puts it beside the text: one or two small buttons. A text button's own colour is the brand's: `PantrixTheme.colors.warning.buttonColors(ButtonVariant.Text)` draws it in the tone's, which reads on the tone's fill. A button there takes the room it is drawn in: the room a finger needs around it reaches into the alert's padding, and the alert is no taller for it.
+Kullanıcının bu konuda yapabileceği: `actionPlacement` onu metnin yanına koymadıkça mesajın altında, bitiş kenarında bir ya da iki küçük düğme. Bir metin düğmesinin kendi rengi markanınkidir: `PantrixTheme.colors.warning.buttonColors(ButtonVariant.Text)` onu tonun renginde çizer, tonun dolgusunda okunan da odur. Oradaki bir düğme çizildiği kadar yer tutar: bir parmağın çevresinde ihtiyaç duyduğu alan alert'in iç boşluğuna taşar ve alert bu yüzden uzamaz.
 
 > called when the close button is pressed, or a screen reader's dismiss action is used. Null leaves the button out. The alert stays until the caller stops showing it.
 Kapatma düğmesine basıldığında ya da ekran okuyucunun kapatma eylemi kullanıldığında çağrılır. Null verilirse düğme konmaz. Alert, çağıran onu göstermeyi bırakana kadar kalır.
@@ -57,6 +57,9 @@ Bu alert'in, tonundan gelmeyen kendi renkleri: burada verilenler kullanılır, g
 > the type the message is set in, and the title in its bold: the theme's `body` unless given. A colour in it is not the text's, which is the alert's.
 mesajın yazı stili, başlığınki de onun kalını: verilmezse temanın `body`'si. İçindeki bir renk yazının değildir; yazının rengi alert'inkidir.
 
+> where `action` stands: under the message, or beside the text at the alert's end, where a wide window keeps the alert to the height of its text. A screen chooses it by the window: under, in a narrow one.
+`action`'ın nerede durduğu: mesajın altında ya da metnin yanında, alert'in sonunda; orada geniş bir pencere alert'i metni kadar yüksek tutar. Bir ekran onu pencereye göre seçer: dar bir pencerede altta.
+
 > the alert's automation key: the alert is `Alert_<tagKey>` and its close button `AlertClose_<tagKey>`. A dismissal is reported as an `Alert` event, `dismiss`, with the tone and the variant and never the message.
 Alert'in otomasyon anahtarı: alert `Alert_<tagKey>`, kapatma düğmesi `AlertClose_<tagKey>` olarak etiketlenir. Bir kapatma `Alert` olayı olarak bildirilir: `dismiss`, tonu ve çizimiyle; mesajıyla hiçbir zaman.
 
@@ -72,8 +75,8 @@ Ne olduğu ya da ne bilinmesi gerektiği, aralıkları ve bağlantılarıyla.
 > the mark before the text: the tone's own unless another is given, and none when null.
 Yazının önündeki işaret: başkası verilmezse tonun kendi ikonu, null verilirse hiçbiri.
 
-> what the user can do about it, under the message at the end: one or two small buttons.
-Kullanıcının bu konuda yapabileceği şey; mesajın altında, bitiş kenarında durur: bir ya da iki küçük düğme.
+> what the user can do about it, under the message at the end unless `actionPlacement` puts it beside the text: one or two small buttons.
+Kullanıcının bu konuda yapabileceği: `actionPlacement` onu metnin yanına koymadıkça mesajın altında, bitiş kenarında bir ya da iki küçük düğme.
 
 > called when the close button is pressed, or a screen reader's dismiss action is used. Null leaves the button out.
 Kapatma düğmesine basıldığında ya da ekran okuyucunun kapatma eylemi kullanıldığında çağrılır. Null verilirse düğme konmaz.
@@ -86,6 +89,9 @@ Bu çağrının kendi stili: çevresindeki her stili ezer, yoğunluk ona da uygu
 
 > this alert's own colours, where they are not its tone's.
 Bu alert'in, tonundan gelmeyen kendi renkleri.
+
+> where `action` stands: under the message, or beside the text at the alert's end.
+`action`'ın nerede durduğu: mesajın altında ya da metnin yanında, alert'in sonunda.
 
 > the alert's automation key: the alert is `Alert_<tagKey>` and its close button `AlertClose_<tagKey>`.
 Alert'in otomasyon anahtarı: alert `Alert_<tagKey>`, kapatma düğmesi `AlertClose_<tagKey>` olarak etiketlenir.
@@ -125,3 +131,12 @@ Tonun renginde bir kenar, dolgusuz: bir kart ya da bir dialog içindir; soluk bi
 
 > The pale fill with a bar down its leading edge: for alerts one under another, told apart at a glance.
 Soluk dolgu ve baş kenarı boyunca bir çubuk: alt alta duran alert'ler içindir, bir bakışta ayrılırlar.
+
+> Where an alert's action stands: under its message, or beside it at the alert's end.
+Bir alert'in eyleminin nerede durduğu: mesajının altında ya da yanında, alert'in sonunda.
+
+> Under the message, at the end of the text's room. The default, and what a narrow window wants.
+Mesajın altında, metnin alanının sonunda. Varsayılan budur ve dar bir pencere bunu ister.
+
+> At the alert's end, beside the text and in the middle of the alert's height, before the close button: for an alert of a line or two in a wide window, which a row of its own under the message would make twice as tall. The text takes the room the action leaves, and breaks its lines in it; it and its icon stand in the middle of the alert's height too, as the close button does, so that a line lower than the action is level with it.
+Alert'in sonunda, metnin yanında ve alert'in yüksekliğinin ortasında, kapatma düğmesinden önce: geniş bir penceredeki bir iki satırlık bir alert için; mesajın altındaki kendine ait bir satır onu iki kat uzatırdı. Metin, eylemin bıraktığı yeri alır ve satırlarını orada atlar; metin ve ikonu da, kapatma düğmesi gibi, alert'in yüksekliğinin ortasında durur; böylece eylemden alçak bir satır onunla aynı hizada olur.

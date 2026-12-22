@@ -74,6 +74,7 @@ import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithCol
 import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 
 /**
  * What every line of a JSON view is drawn with.
@@ -95,7 +96,8 @@ internal class JsonViewLook(
     val search: String,
     val softWrap: Boolean,
     val digits: Dp,
-    val language: String
+    val language: String,
+    val chevron: Dp
 ) {
     /**
      * What the button that copies the document is: all of it, as an open view writes it, whatever is folded on the
@@ -108,12 +110,12 @@ internal class JsonViewLook(
         tag = tag,
         tagKey = tagKey,
         colors = CopyColors(container = paint.container, ink = paint.key, mark = paint.punctuation, ring = paint.ring),
-        iconSize = style.chevronSize
+        iconSize = chevron
     )
 
     /** This look for the line that is selected: everything on it in the colour that reads on its fill. */
     fun forTheSelected(): JsonViewLook =
-        JsonViewLook(style, paint.forTheSelected(), type, tag, tagKey, search, softWrap, digits, language)
+        JsonViewLook(style, paint.forTheSelected(), type, tag, tagKey, search, softWrap, digits, language, chevron)
 
     /**
      * The room the line numbers take before a line: the numbers, and a level's indent between them and the line.
@@ -423,7 +425,7 @@ private fun Modifier.guided(
         drawBehind {
             val side = style.horizontalPadding.toPx()
             val gutter = look.gutter.toPx()
-            val first = side + gutter + style.chevronSize.toPx() / 2
+            val first = side + gutter + look.chevron.toPx() / 2
             val step = style.indent.toPx()
             // As far in as a line is set: half the room it has, where it wraps.
             val furthest = if (look.softWrap) (size.width - 2 * side - gutter) / 2 else size.width
@@ -448,7 +450,7 @@ private fun Chevron(
         imageVector = if (open) PantrixIcons.ChevronDown else PantrixIcons.ChevronForward,
         contentDescription = null,
         modifier = Modifier.layoutId(CHEVRON),
-        size = look.style.chevronSize,
+        size = look.chevron,
         tint = look.paint.punctuation
     )
 }
@@ -499,7 +501,7 @@ internal fun FaultNote(
         PantrixIcon(
             imageVector = PantrixIcons.Error,
             contentDescription = null,
-            size = style.chevronSize,
+            size = style.chevronSize.toDp(),
             tint = look.paint.fault
         )
         PantrixText(
@@ -590,7 +592,7 @@ private class LineMeasurePolicy(
     ): MeasureResult {
         val style = look.style
         val gutter = look.gutter.roundToPx()
-        val room = style.chevronSize.roundToPx() + style.chevronGap.roundToPx()
+        val room = look.chevron.roundToPx() + style.chevronGap.roundToPx()
         val wraps = constraints.hasBoundedWidth
         val indent = level * style.indent.roundToPx()
         val setIn = if (wraps) minOf(indent, (constraints.maxWidth - gutter).coerceAtLeast(0) / 2) else indent
@@ -599,7 +601,7 @@ private class LineMeasurePolicy(
         val words = measurables.first { it.layoutId == WORDS }.measure(Constraints(maxWidth = left))
         val chevron = measurables.firstOrNull { it.layoutId == CHEVRON }?.measure(Constraints())
         val number = measurables.firstOrNull { it.layoutId == NUMBER }?.measure(Constraints())
-        chevronReach = gutter + setIn + style.chevronSize.roundToPx() + style.chevronGap.roundToPx() / 2
+        chevronReach = gutter + setIn + look.chevron.roundToPx() + style.chevronGap.roundToPx() / 2
         val width = if (wraps) constraints.maxWidth else maxOf(constraints.minWidth, before + words.width)
         val height = constraints.constrainHeight(maxOf(words.height, chevron?.height ?: 0))
         return layout(width, height) {

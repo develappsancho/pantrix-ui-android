@@ -128,12 +128,13 @@ public fun PantrixCardSkeleton(
 ) {
     val spacing = PantrixTheme.spacing
     val typography = PantrixTheme.typography
+    val look = PantrixTheme.style(CardStyle, style)
     val tag = if (tagKey != null) rememberPantrixTestTag(component = "CardSkeleton", tagKey = tagKey) else null
     CardParts(
         modifier = modifier
             .pantrixTestTag(tag)
             .checkName("CardSkeleton", contentDescription)
-            .cardContainer(variant, PantrixTheme.style(CardStyle, style), shape, colors.orTheme(variant))
+            .cardContainer(variant, look, shape, colors.orTheme(variant, hairline = look.hairline == true))
             .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
     ) {
         if (mediaHeight != null) {

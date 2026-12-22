@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -36,7 +35,6 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -193,7 +191,8 @@ class LinkTest {
         assertEquals(over.right, link.right, "where the link ends: as wide as it is written")
         assertEquals(48.dp, link.bottom - link.top, "as tall as a touch target")
         // Written in the middle of that height.
-        val written = onNode(hasText("Go") and hasAnyAncestor(hasTestTag("Link_go"))).getBoundsInRoot()
+        val written = onNode(hasText("Go") and hasAnyAncestor(hasTestTag("Link_go")), useUnmergedTree = true)
+            .getBoundsInRoot()
         val above = (written.top - link.top).value
         val under = (link.bottom - written.bottom).value
         assertTrue(abs(above - under) <= 1f, "the link's text has $above over it and $under under it")

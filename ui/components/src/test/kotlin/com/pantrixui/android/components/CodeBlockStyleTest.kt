@@ -5,6 +5,8 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.card.CardStyle
 import com.pantrixui.android.components.data.codeblock.CodeBlockStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -80,7 +82,10 @@ class CodeBlockStyleTest {
         assertEquals(CodeBlockStyle(gutterGap = 24.dp), CodeBlockStyle(gutterGap = 16.dp).scaled(1.5f))
         assertEquals(CodeBlockStyle(linePadding = 6.dp), CodeBlockStyle(linePadding = 4.dp).scaled(1.5f))
         assertEquals(CodeBlockStyle(headerHeight = 60.dp), CodeBlockStyle(headerHeight = 40.dp).scaled(1.5f))
-        assertEquals(CodeBlockStyle(iconSize = 20.dp), CodeBlockStyle(iconSize = 20.dp).scaled(1.5f))
+        assertEquals(
+            CodeBlockStyle(iconSize = IconSizeSpec.Fixed(20.dp)),
+            CodeBlockStyle(iconSize = IconSizeSpec.Fixed(20.dp)).scaled(1.5f)
+        )
         assertEquals(CodeBlockStyle(borderWidth = 2.dp), CodeBlockStyle(borderWidth = 2.dp).scaled(1.5f))
         assertEquals(CodeBlockStyle(barWidth = 2.dp), CodeBlockStyle(barWidth = 2.dp).scaled(1.5f))
         assertEquals(CodeBlockStyle(headerLineWidth = 2.dp), CodeBlockStyle(headerLineWidth = 2.dp).scaled(1.5f))
@@ -104,7 +109,7 @@ class CodeBlockStyleTest {
         assertNotEquals<Any>(ANDROID, ShapeRole.Medium)
         assertEquals(
             "CodeBlockStyle(shape=Medium, horizontalPadding=${12.dp}, verticalPadding=${8.dp}, " +
-                "linePadding=${2.dp}, headerHeight=${50.dp}, gutterGap=${13.dp}, iconSize=${16.dp}, " +
+                "linePadding=${2.dp}, headerHeight=${50.dp}, gutterGap=${13.dp}, iconSize=${IconSizeRole.Medium}, " +
                 "borderWidth=${1.dp}, barWidth=${5.dp}, headerLineWidth=${Dp.Unspecified}, " +
                 "headerHorizontalPadding=${Dp.Unspecified})",
             ANDROID.with(headerHeight = 50.dp, gutterGap = 13.dp, barWidth = 5.dp).toString()
@@ -135,7 +140,7 @@ class CodeBlockStyleTest {
             linePadding = 6.dp,
             headerHeight = 60.dp,
             gutterGap = 22.dp,
-            iconSize = 18.dp,
+            iconSize = IconSizeSpec.Fixed(18.dp),
             borderWidth = 2.dp,
             barWidth = 5.dp,
             headerLineWidth = 1.dp,
@@ -172,7 +177,7 @@ private val ANDROID = CodeBlockStyle(
     linePadding = 2.dp,
     headerHeight = 44.dp,
     gutterGap = 12.dp,
-    iconSize = 16.dp,
+    iconSize = IconSizeRole.Medium,
     borderWidth = 1.dp,
     barWidth = 3.dp
 )
@@ -188,7 +193,7 @@ private val CHANGES: List<Pair<String, (CodeBlockStyle) -> CodeBlockStyle>> = li
     "linePadding" to { it.with(linePadding = 6.dp) },
     "headerHeight" to { it.with(headerHeight = 60.dp) },
     "gutterGap" to { it.with(gutterGap = 22.dp) },
-    "iconSize" to { it.with(iconSize = 18.dp) },
+    "iconSize" to { it.with(iconSize = IconSizeSpec.Fixed(18.dp)) },
     "borderWidth" to { it.with(borderWidth = 2.dp) },
     "barWidth" to { it.with(barWidth = 5.dp) },
     "headerLineWidth" to { it.with(headerLineWidth = 2.dp) },
@@ -201,7 +206,7 @@ private fun CodeBlockStyle.dimensions(): List<Dp> = listOf(
     linePadding,
     headerHeight,
     gutterGap,
-    iconSize,
+    iconSize.onOwnScale,
     borderWidth,
     barWidth,
     headerLineWidth,
@@ -217,7 +222,7 @@ private fun CodeBlockStyle.with(
     linePadding: Dp = this.linePadding,
     headerHeight: Dp = this.headerHeight,
     gutterGap: Dp = this.gutterGap,
-    iconSize: Dp = this.iconSize,
+    iconSize: IconSizeSpec = this.iconSize,
     borderWidth: Dp = this.borderWidth,
     barWidth: Dp = this.barWidth,
     headerLineWidth: Dp = this.headerLineWidth,

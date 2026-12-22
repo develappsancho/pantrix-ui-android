@@ -33,14 +33,38 @@ The label sits above the box and stays there; a press on the label puts the care
 > "kg"
 "kg"
 
-> "Şifre"
-"Password"
+> "acme"
+"acme"
+
+> "Workspace adresi"
+"Workspace address"
+
+> "pantrix.app/w/"
+"pantrix.app/w/"
+
+> "Cihazda en çok"
+"At most on the device"
+
+> "olay"
+"events"
+
+> "Adres: pantrix.app/w/${handle.text}"
+"Address: pantrix.app/w/${handle.text}"
 
 > "$missing karakter daha"
 "Characters missing: $missing"
 
-> "En az 8 karakter"
-"At least 8 characters"
+> "En az 4 karakter"
+"At least 4 characters"
+
+> "Web sitesi"
+"Website"
+
+> "https://"
+"https://"
+
+> "Açıklama"
+"Description"
 
 > "Bağdat Cad. No: 12\nKat 3, Daire 8"
 "Bağdat Cad. No: 12\nKat 3, Daire 8"
@@ -186,6 +210,12 @@ The label sits above the box and stays there; a press on the label puts the care
 > "Ulaşamazsanız kapıcıyı arayın."
 "If you cannot reach me, call the caretaker."
 
+> "Pantrix Shop"
+"Pantrix Shop"
+
+> "Projenin adı"
+"Project name"
+
 > // Sondan başa: sonra eklenen her boşluk, önce eklenenlerin solunda kalır ve yerlerini kaydırmaz.
 // From the end to the start: each space added later stands to the left of the ones added before it, and does not shift their places.
 
@@ -210,14 +240,26 @@ Leading and trailing icons
 > Temizleme düğmesi `trailingIcon`'dan önce durur ve Tab durağı değildir: her alandan sonra bir durak, takılı bir klavyeyle bir formu geçmek için gereken basışı ikiye katlardı. TalkBack düğmeye yine de bir düğme olarak ulaşır.
 The clear button stands before `trailingIcon` and is no stop for Tab: a stop after every field would double the presses it takes to get through a form with a keyboard plugged in. TalkBack still reaches the button as a button.
 
+> Önek ve sonek
+Prefix and suffix
+
+> `prefix` metnin önünde, `suffix` arkasında kutunun içinde duran sözlerdir: ilk alanda bir adresin baştaki parçası, ikincisinde bir sayının birimi. Yer tutucunun yazısında ve renginde çizilirler ve metnin parçası değildirler: kullanıcı onları yazmaz, silemez de; alanın metni yalnızca yazılandır, alttaki satır onu adresin önüne koyar. TalkBack sözleri metinle birlikte okur. Birkaç satırlık bir alan onları göstermez.
+`prefix` and `suffix` are words that stand in the box before the text and after it: in the first field the start of an address, in the second a number's unit. They are drawn in the placeholder's type and colour and are not part of the text: the user neither types them nor deletes them; the field's text is only what was typed, and the line below puts it after the address. TalkBack reads the words with the text. A field of several lines does not show them.
+
 > Yardım metni ve hata
 Supporting text and error
 
-> `supportingText` kutunun altında, küçük yazıyla durur. `error = true` olunca kenarlık, etiket, yardım metni ve imleç `danger` rolüne döner; yardım metni o zaman neyin düzeltileceğini söyleyen mesajdır ve TalkBack'e hata olarak bildirilir. Birkaç harf yaz: şifre sekiz karakterden kısa kaldıkça alan hatadadır ve kaç karakterin eksik olduğunu söyler.
-`supportingText` stands under the box, in a small type. With `error = true` the border, the label, the supporting text and the caret turn to the `danger` role; the supporting text is then the message that says what to put right, and TalkBack announces it as the error. Type a few letters: as long as the password is shorter than eight characters the field is in error, and says how many characters are missing.
+> `supportingText` kutunun altında, küçük yazıyla durur. `error = true` olunca kenarlık, etiket, yardım metni ve imleç `danger` rolüne döner; yardım metni o zaman neyin düzeltileceğini söyleyen mesajdır ve TalkBack'e hata olarak bildirilir. Birkaç harf yaz: kullanıcı adı dört karakterden kısa kaldıkça alan hatadadır ve kaç karakterin eksik olduğunu söyler.
+`supportingText` stands under the box, in a small type. With `error = true` the border, the label, the supporting text and the caret turn to the `danger` role; the supporting text is then the message that says what to put right, and TalkBack is told it as the error. Type a few letters: as long as the username is shorter than four characters the field is in error, and says how many characters are missing.
 
-> Bu alan metnini `TextFieldState` yerine bir `String` olarak tutar: `value` gösterilir, her değişiklik `onValueChange` ile sorulur. Şifre `visualTransformation` ile nokta nokta çizilir. `remember` ile tutulur, `rememberSaveable` ile değil: kaydedilen durum diske yazılabilir. Metnini gösteren düğmesi olan şifre alanı `PantrixSecureTextField`'dır.
-This field keeps its text as a `String`, not in a `TextFieldState`: `value` is shown, and `onValueChange` is asked for every change. The password is drawn as dots by `visualTransformation`. It is kept with `remember` and not with `rememberSaveable`: saved state may be written to disk. The password field that has a button to show its text is `PantrixSecureTextField`.
+> Bu alan metnini `TextFieldState` yerine bir `String` olarak tutar: `value` gösterilir, her değişiklik `onValueChange` ile sorulur. Metni olduğu gibi çizer: metnin nasıl gösterileceği `TextFieldState` alan biçimin `outputTransformation`'ıdır, şifre alanı da `PantrixSecureTextField`'dır.
+This field keeps its text as a `String`, not in a `TextFieldState`: `value` is shown, and `onValueChange` is asked for every change. It draws the text as it is: how the text is shown is the `outputTransformation` of the overload that takes a `TextFieldState`, and the password field is `PantrixSecureTextField`.
+
+> İsteğe bağlı alan ve etiketin yazısı
+An optional field and its label's type
+
+> Boş kalabilecek bir alan: `optional` etiketin sonuna temanın dilinde "İsteğe bağlı" yazar ve TalkBack onu etiketten sonra okur. İkinci alanın etiketi stilinden yazılır: `labelRole` onu dipnot boyunda, `labelWeight` kalın, `labelGap` kutudan 8dp yukarıda çizer. Aynı `optional`, `PantrixTextArea` ve `PantrixSecureTextField`'da da vardır.
+A field that may stay empty: `optional` writes "Optional" in the theme's language at the label's end, and TalkBack reads it after the label. The second field's label is set by its style: `labelRole` at the footnote's size, `labelWeight` in bold, and `labelGap` 8dp above the box. The same `optional` is on `PantrixTextArea` and `PantrixSecureTextField`.
 
 > Metnini String olarak tutan alan
 A field whose text is held as a String
@@ -318,6 +360,12 @@ Watching the interactions from outside
 > Fareyi kutu bildirir: etiketin ve yardım metninin üstündeki fare sayılmaz.
 It is the box that reports the pointer: a pointer over the label or over the supporting text does not count.
 
+> Sayaç ve etiketin yeri
+Where the count and the label stand
+
+> Sayaç etiketin sonunda (`TextFieldStyle.countPlacement = FieldCountPlacement.Label`), "İsteğe bağlı"nın durduğu yerde; etiket alanın başında bir sütunda (`labelPlacement = FieldLabelPlacement.Start`, `labelWidth`), alan onun yanında: geniş bir formun adları böyle hizalanır. Etiketi olmayan alan sayacını altında tutar. Doldurulması gereken alan (`required`) etiketinin sonuna temanın "Zorunlu" sözünü yazar.
+The count at the label's end (`TextFieldStyle.countPlacement = FieldCountPlacement.Label`), where "Optional" stands; the label in a column at the field's start (`labelPlacement = FieldLabelPlacement.Start`, `labelWidth`), the field beside it: a wide form lines its names up so. A field with no label keeps its count under it. A field that has to be filled (`required`) writes the theme's "Required" at its label's end.
+
 > Kullanıcının yazdığı metin: bir ad, bir e-posta adresi, birkaç satırlık bir not. Etiketi kutunun üstünde durur ve yerinden oynamaz: yer tutucuyu örtmez, yazarken de okunur. Kutunun altında yardım metni ya da hatanın mesajı, iki ucunda ikonlar, sonunda alanı boşaltan bir düğme ve altında bir karakter sayacı olabilir.
 Text the user types: a name, an email address, a note of a few lines. Its label sits above the box and stays there: it does not cover the placeholder, and can be read while typing too. The box may have supporting text or an error's message under it, icons at its two ends, a button at its end that empties the field, and a character count below.
 
@@ -330,11 +378,17 @@ The field is built on a `TextFieldState`: it holds the text, the selection and w
 > **Etiket ve yer tutucu.** `label` kutunun üstünde yazar ve alanın TalkBack'teki adıdır; etikete basmak da imleci kutuya koyar. `placeholder` alan boşken görünür. Etiketi olmayan alanın adını `contentDescription` söyler.
 **Label and placeholder.** `label` is written above the box and is the field's name in TalkBack; a press on the label puts the caret in the box too. `placeholder` shows while the field is empty. A field with no label gets its name from `contentDescription`.
 
+> **İsteğe bağlı alan.** `optional` etiketin sonuna temanın dilinde "İsteğe bağlı" yazar; TalkBack onu etiketten sonra okur. Etiketin yazısını stilin `labelRole`'ü ve `labelWeight`'i, etiketle kutu arasını `labelGap` verir.
+**Optional field.** `optional` writes "Optional" in the theme's language at the label's end; TalkBack reads it after the label. The style's `labelRole` and `labelWeight` give the label's type, and `labelGap` the room between the label and the box.
+
 > **Yardım metni ve hata.** `supportingText` kutunun altında yazar. `error` kenarlığı, etiketi, yardım metnini ve imleci `danger` rolüne çevirir; yardım metni o zaman neyin düzeltileceğini söyleyen mesajdır ve TalkBack'e hata olarak bildirilir.
 **Supporting text and error.** `supportingText` is written under the box. `error` turns the border, the label, the supporting text and the caret to the `danger` role; the supporting text is then the message that says what to put right, and TalkBack announces it as the error.
 
 > **İkonlar ve temizleme düğmesi.** `leadingIcon` metnin önünde, `trailingIcon` arkasında durur. `showClearButton` alan boş değilken onu boşaltan bir düğme gösterir: düğme imleci alanda bırakır ve Tab durağı değildir.
 **Icons and the clear button.** `leadingIcon` stands before the text and `trailingIcon` after it. While the field is not empty, `showClearButton` shows a button that empties it: the button leaves the caret in the field and is no stop for Tab.
+
+> **Önek ve sonek.** `prefix` metnin önünde, `suffix` arkasında kutunun içinde duran sözlerdir: bir adresin baştaki parçası, bir sayının birimi. Yer tutucunun renginde yazılırlar ve metnin parçası değildirler; TalkBack onları metinle birlikte okur. Yalnızca tek satırlık alan gösterir.
+**Prefix and suffix.** `prefix` and `suffix` are words that stand in the box before the text and after it: the start of an address, a number's unit. They are written in the placeholder's colour and are not part of the text; TalkBack reads them with it. Only a field of one line shows them.
 
 > **Uzunluk sınırı.** `maxLength` sınırı aşacak değişikliği bütünüyle geri çevirir ve kutunun altına sayacı yazar ("12/120"); `showCharacterCount = false` sayacı gizler.
 **Length limit.** With `maxLength` an edit that would pass the limit is turned down whole, and the count is written under the box ("12/120"); `showCharacterCount = false` hides the count.

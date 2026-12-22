@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.shadow.ShadowSpec
+import com.pantrixui.android.foundation.token.shadow.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -51,8 +53,8 @@ public enum class PopoverAlignment {
  * [PantrixPopover]'s geometry: how wide and tall it gets, how far it sits from its anchor and how close it comes to
  * the edges of the window.
  *
- * The padding inside it and the gaps between what it holds come from the theme's spacing, so they follow density, and
- * so do the gap, the margin and the narrowest width. The widest width, the tallest height, the corners and the shadow
+ * The gaps between what it holds come from the theme's spacing, so they follow density, and so do the padding inside
+ * it, the gap, the margin and the narrowest width. The widest width, the tallest height, the corners and the shadow
  * do not. A popover's colours are not part of its style: they are the theme's, and [PopoverColors] where a call has
  * its own.
  */
@@ -74,7 +76,17 @@ public class PopoverStyle(
      * Kept clear between the popover and the edges of the window, and of what covers the window there: a system bar,
      * a cutout, the keyboard.
      */
-    public val margin: Dp = Dp.Unspecified
+    public val margin: Dp = Dp.Unspecified,
+    /**
+     * The room inside the popover's edge, around its title and what it holds: the theme's `lg` where it is
+     * unspecified. A popover that holds a list of its own, as a picker of projects, takes less.
+     */
+    public val padding: Dp = Dp.Unspecified,
+    /**
+     * The popover's shadow, drawn as a page draws one, in place of [elevation], as a menu's and a sheet's are: a theme
+     * whose layers share one shadow gives it here too. Unspecified keeps the elevation.
+     */
+    public val shadow: ShadowSpec = ShadowSpec.Unspecified
 ) : PantrixStyle<PopoverStyle> {
     override fun merge(other: PopoverStyle?): PopoverStyle = if (other == null) {
         this
@@ -86,7 +98,9 @@ public class PopoverStyle(
             maxHeight = other.maxHeight.takeOrElse { maxHeight },
             elevation = other.elevation.takeOrElse { elevation },
             gap = other.gap.takeOrElse { gap },
-            margin = other.margin.takeOrElse { margin }
+            margin = other.margin.takeOrElse { margin },
+            padding = other.padding.takeOrElse { padding },
+            shadow = other.shadow.takeOrElse { shadow }
         )
     }
 
@@ -100,7 +114,9 @@ public class PopoverStyle(
             maxHeight = maxHeight,
             elevation = elevation,
             gap = gap.scaledForDensity(scale),
-            margin = margin.scaledForDensity(scale)
+            margin = margin.scaledForDensity(scale),
+            padding = padding.scaledForDensity(scale),
+            shadow = shadow
         )
     }
 
@@ -108,14 +124,15 @@ public class PopoverStyle(
         if (this === other) return true
         return other is PopoverStyle &&
             shape == other.shape && minWidth == other.minWidth && maxWidth == other.maxWidth &&
-            maxHeight == other.maxHeight && elevation == other.elevation && gap == other.gap && margin == other.margin
+            maxHeight == other.maxHeight && elevation == other.elevation && gap == other.gap &&
+            margin == other.margin && padding == other.padding && shadow == other.shadow
     }
 
     override fun hashCode(): Int =
-        arrayOf(shape, minWidth, maxWidth, maxHeight, elevation, gap, margin).contentHashCode()
+        arrayOf(shape, minWidth, maxWidth, maxHeight, elevation, gap, margin, padding, shadow).contentHashCode()
 
     override fun toString(): String = "PopoverStyle(shape=$shape, minWidth=$minWidth, maxWidth=$maxWidth, " +
-        "maxHeight=$maxHeight, elevation=$elevation, gap=$gap, margin=$margin)"
+        "maxHeight=$maxHeight, elevation=$elevation, gap=$gap, margin=$margin, padding=$padding, shadow=$shadow)"
 
     /** The popover's style key: `PantrixTheme.style(PopoverStyle)`. */
     public companion object : PantrixStyleKey<PopoverStyle>("popover") {
@@ -141,7 +158,8 @@ public class PopoverStyle(
                 maxHeight = overrides.dimension("popover.maxHeight"),
                 elevation = overrides.dimension("popover.elevation"),
                 gap = overrides.dimension("popover.gap"),
-                margin = overrides.dimension("popover.margin")
+                margin = overrides.dimension("popover.margin"),
+                padding = overrides.dimension("popover.padding")
             )
         } else {
             null

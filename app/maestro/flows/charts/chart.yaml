@@ -149,3 +149,22 @@ tags:
     env:
       VIEW: "SegmentButton_view_chartownlook"
       CODE: "CodeBlock_copy_chartownlook"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartplacelabels"
+      CODE: "CodeBlock_copy_chartplacelabels"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_chartpinnedtooltip"
+      CODE: "CodeBlock_copy_chartpinnedtooltip"
+# The screen opens March with its tooltip held open, and its close closes it.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Chart_pinned"
+- assertVisible:
+    id: "Chart_pinned.Tooltip"
+- tapOn:
+    id: "Chart_pinned.Tooltip.Close"

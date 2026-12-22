@@ -72,6 +72,9 @@ The last 15 minutes of a dashboard. The ranges chosen gather under the quick men
 > "Dar bir yerde (320dp)"
 "In a narrow place (320dp)"
 
+> "Gösterdiği kadar"
+"As wide as what it shows"
+
 > "Sıkışık (32dp)"
 "Compressed (32dp)"
 
@@ -177,8 +180,8 @@ The quick menu's ranges are the app's: here seven ranges from the last 15 minute
 > Genişlik ve boy
 Width and height
 
-> Seçici verilen genişliği style'ın `maxWidth`'ine kadar doldurur (varsayılan 560dp, Elastic UI'ın "restricted"ı). `maxWidth = Dp.Infinity` tam genişlik verir; dar bir yerde yandaki sözlü düğme yalnız simgesine iner; `height` ile alan sıkışık olur.
-The picker fills the width it is given up to the style's `maxWidth` (560dp by default, Elastic UI's "restricted"). `maxWidth = Dp.Infinity` gives the full width; in a narrow place the button in words is its icon alone; `height` makes the field compressed.
+> Seçici verilen genişliği style'ın `maxWidth`'ine kadar doldurur (varsayılan 560dp, Elastic UI'ın "restricted"ı). `maxWidth = Dp.Infinity` tam genişlik verir; dar bir yerde yandaki sözlü düğme yalnız simgesine iner; `height` ile alan sıkışık olur. `fillsWidth = false` alanı gösterdiği kadar geniş yapar: hızlı menünün düğmesi ve aralığın adı kadar; bir süzgeç çubuğunun öteki haplarının arasında durur ve adıyla büyüyüp küçülür.
+The picker fills the width it is given up to the style's `maxWidth` (560dp by default, Elastic UI's "restricted"). `maxWidth = Dp.Infinity` gives the full width; in a narrow place the button in words is its icon alone; `height` makes the field compressed. `fillsWidth = false` makes the field as wide as what it shows: the quick menu's button and the range's name; it stands among a filter bar's other pills, and grows and shrinks with its name.
 
 > Yükleniyor ve kapalı
 Loading and disabled

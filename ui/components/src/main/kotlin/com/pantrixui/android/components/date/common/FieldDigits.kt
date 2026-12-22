@@ -1,15 +1,13 @@
 package com.pantrixui.android.components.date.common
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.ui.text.TextRange
 
 /**
- * What an edit of one change put in; null for an edit of more. It comes from Foundation's list of changes, which is
- * experimental in Compose: it is the only way to tell a paste from what was there.
+ * What an edit of one change put in; null for an edit of more. It comes from Foundation's list of changes: it is the
+ * only way to tell a paste from what was there.
  */
-@OptIn(ExperimentalFoundationApi::class)
 internal fun TextFieldBuffer.inserted(): CharSequence? {
     if (changes.changeCount != 1) return null
     val range = changes.getRange(0)

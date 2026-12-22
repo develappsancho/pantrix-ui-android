@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.shadow.ShadowSpec
+import com.pantrixui.android.foundation.token.shadow.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -27,11 +29,18 @@ import com.pantrixui.android.foundation.token.style.PantrixStyleKey
  *
  * @property shape The card's corners: medium.
  * @property elevation The shadow under [CardVariant.Elevated]: 2dp. The other variants draw none.
+ * @property shadow A shadow drawn as a page draws one, under an elevated card and under an outlined one, in place of
+ *   [elevation]: unspecified in the preset, which keeps the elevation. A filled card draws none.
+ * @property hairline Whether an elevated card has the hairline an outlined one has, the theme's `divider`: unspecified
+ *   in the preset, which draws none. A design whose cards are set apart by their edge and lifted by their shadow gives
+ *   true.
  */
 @Immutable
 public class CardStyle(
     public val shape: ShapeSpec = ShapeSpec.Unspecified,
-    public val elevation: Dp = Dp.Unspecified
+    public val elevation: Dp = Dp.Unspecified,
+    public val shadow: ShadowSpec = ShadowSpec.Unspecified,
+    public val hairline: Boolean? = null
 ) : PantrixStyle<CardStyle> {
     override fun merge(other: CardStyle?): CardStyle {
         return if (other == null) {
@@ -39,7 +48,9 @@ public class CardStyle(
         } else {
             CardStyle(
                 shape = other.shape.takeOrElse { shape },
-                elevation = other.elevation.takeOrElse { elevation }
+                elevation = other.elevation.takeOrElse { elevation },
+                shadow = other.shadow.takeOrElse { shadow },
+                hairline = other.hairline ?: hairline
             )
         }
     }
@@ -48,11 +59,15 @@ public class CardStyle(
     override fun scaled(scale: Float): CardStyle = this
 
     override fun equals(other: Any?): Boolean = this === other ||
-        (other is CardStyle && shape == other.shape && elevation == other.elevation)
+        (
+            other is CardStyle && shape == other.shape && elevation == other.elevation && shadow == other.shadow &&
+                hairline == other.hairline
+        )
 
-    override fun hashCode(): Int = 31 * shape.hashCode() + elevation.hashCode()
+    override fun hashCode(): Int = arrayOf(shape, elevation, shadow, hairline).contentHashCode()
 
-    override fun toString(): String = "CardStyle(shape=$shape, elevation=$elevation)"
+    override fun toString(): String =
+        "CardStyle(shape=$shape, elevation=$elevation, shadow=$shadow, hairline=$hairline)"
 
     /** The card's style key: `PantrixTheme.style(CardStyle)`. */
     public companion object : PantrixStyleKey<CardStyle>("card") {
@@ -114,7 +129,7 @@ public data class CardColors(
  */
 @Composable
 @ReadOnlyComposable
-internal fun CardColors?.orTheme(variant: CardVariant): CardColors {
+internal fun CardColors?.orTheme(variant: CardVariant, hairline: Boolean = false): CardColors {
     val theme = PantrixTheme.colors
     val own = this ?: CardColors()
     val filled = variant == CardVariant.Filled
@@ -129,7 +144,7 @@ internal fun CardColors?.orTheme(variant: CardVariant): CardColors {
         content = written,
         border = own.border.takeOrElse {
             when {
-                variant != CardVariant.Outlined -> Color.Unspecified
+                variant == CardVariant.Filled || (variant == CardVariant.Elevated && !hairline) -> Color.Unspecified
 
                 // The divider, not the border colour: a card's edge is decoration around content, not a control's.
                 onAGround -> theme.divider

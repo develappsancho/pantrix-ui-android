@@ -35,7 +35,6 @@ import com.pantrixui.android.components.chart.common.ChartSelection
 import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.common.ChartZoom
-import com.pantrixui.android.components.chart.common.WHOLE
 import com.pantrixui.android.components.chart.common.share
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.l10n.PantrixLocale

@@ -50,8 +50,8 @@ class DemoCatalogTest {
         assertEquals("BadgeDotAndCount", badge.examples.first().key)
         assertEquals("Nokta ve sayı", badge.examples.first().title.tr)
         assertEquals(
-            listOf("BadgeDotAndCount", "BadgeMaxCount", "BadgeTones", "BadgeOnAnIcon"),
-            badge.examples.take(4).map { it.key }
+            listOf("BadgeDotAndCount", "BadgeMaxCount", "BadgeCompact", "BadgeTones", "BadgeOnAnIcon"),
+            badge.examples.take(5).map { it.key }
         )
     }
 

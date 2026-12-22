@@ -6,12 +6,19 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
+import com.pantrixui.android.foundation.token.shadow.ShadowSpec
+import com.pantrixui.android.foundation.token.shadow.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -19,15 +26,17 @@ import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
 import com.pantrixui.android.foundation.token.style.scaledForDensity
+import com.pantrixui.android.foundation.token.typography.TypeRole
+import com.pantrixui.android.foundation.token.typography.get
 
 /**
  * [PantrixMenu]'s geometry: the panel it draws, how far that sits from its anchor and from the edges of the window,
  * and the rows in it.
  *
- * The air follows density: the gap, the margin, the padding above the first row and below the last, a row's height
- * and the padding and the gap inside it, and the narrowest width. The widest width, the tallest height, the corners,
- * the shadow and the icon do not. A row is never shorter than Android's touch target, whatever the density. A menu's
- * colours are not part of its style: they are the theme's, and [MenuColors] where a call has its own.
+ * The air follows density: the gap, the margin, the padding above the first row, below the last and at the panel's
+ * sides, a row's height and the padding and the gap inside it, and the narrowest width. The widest width, the tallest
+ * height, the corners, the shadow and the icon do not. A row is never shorter than Android's touch target, whatever the
+ * density. A menu's colours are not part of its style: they are the theme's, and [MenuColors] where a call has its own.
  */
 @Immutable
 public class MenuStyle(
@@ -55,9 +64,30 @@ public class MenuStyle(
     /** Inside a row, before its icon and after its shortcut. */
     public val itemHorizontalPadding: Dp = Dp.Unspecified,
     /** A row's icon. */
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     /** Between a row's icon and its label, and between its label and its shortcut. */
-    public val iconGap: Dp = Dp.Unspecified
+    public val iconGap: Dp = Dp.Unspecified,
+    /** The panel's shadow, drawn as a page draws one, in place of [elevation]. Unspecified keeps the elevation. */
+    public val shadow: ShadowSpec = ShadowSpec.Unspecified,
+    /**
+     * At the panel's sides, between its edge and its rows: none unless given, the rows reaching from one edge to the
+     * other. A design whose rows are rounded and stand inside the panel sets it with [itemShape].
+     */
+    public val horizontalPadding: Dp = Dp.Unspecified,
+    /**
+     * A row's corners, which its fill when chosen, under a pointer and pressed, and its focus ring, take: square unless
+     * given.
+     */
+    public val itemShape: ShapeSpec = ShapeSpec.Unspecified,
+    /** The role of the type scale a row's label is set in: the theme's `label` unless given. */
+    public val labelRole: TypeRole? = null,
+    /** A row's label's weight: its role's own unless given, as a design whose menus write their rows in semibold. */
+    public val labelWeight: FontWeight? = null,
+    /**
+     * Whether a chosen row has a check at its end: it has unless told not to, as a menu whose chosen row is told by
+     * its fill alone ([MenuColors.selectedContainer]) is. A screen reader is told it is selected either way.
+     */
+    public val checksSelected: Boolean? = null
 ) : PantrixStyle<MenuStyle> {
     override fun merge(other: MenuStyle?): MenuStyle = if (other == null) {
         this
@@ -74,7 +104,13 @@ public class MenuStyle(
             itemHeight = other.itemHeight.takeOrElse { itemHeight },
             itemHorizontalPadding = other.itemHorizontalPadding.takeOrElse { itemHorizontalPadding },
             iconSize = other.iconSize.takeOrElse { iconSize },
-            iconGap = other.iconGap.takeOrElse { iconGap }
+            iconGap = other.iconGap.takeOrElse { iconGap },
+            shadow = other.shadow.takeOrElse { shadow },
+            horizontalPadding = other.horizontalPadding.takeOrElse { horizontalPadding },
+            itemShape = other.itemShape.takeOrElse { itemShape },
+            labelRole = other.labelRole ?: labelRole,
+            labelWeight = other.labelWeight ?: labelWeight,
+            checksSelected = other.checksSelected ?: checksSelected
         )
     }
 
@@ -93,21 +129,30 @@ public class MenuStyle(
             itemHeight = itemHeight.scaledForDensity(scale),
             itemHorizontalPadding = itemHorizontalPadding.scaledForDensity(scale),
             iconSize = iconSize,
-            iconGap = iconGap.scaledForDensity(scale)
+            iconGap = iconGap.scaledForDensity(scale),
+            shadow = shadow,
+            horizontalPadding = horizontalPadding.scaledForDensity(scale),
+            itemShape = itemShape,
+            labelRole = labelRole,
+            labelWeight = labelWeight,
+            checksSelected = checksSelected
         )
     }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        return other is MenuStyle &&
-            shape == other.shape && minWidth == other.minWidth && maxWidth == other.maxWidth &&
-            maxHeight == other.maxHeight && elevation == other.elevation && gap == other.gap &&
-            margin == other.margin && verticalPadding == other.verticalPadding && itemHeight == other.itemHeight &&
-            itemHorizontalPadding == other.itemHorizontalPadding && iconSize == other.iconSize &&
-            iconGap == other.iconGap
+        return other is MenuStyle && fields().contentEquals(other.fields())
     }
 
-    override fun hashCode(): Int = arrayOf(
+    override fun hashCode(): Int = fields().contentHashCode()
+
+    override fun toString(): String = "MenuStyle(shape=$shape, minWidth=$minWidth, maxWidth=$maxWidth, " +
+        "maxHeight=$maxHeight, elevation=$elevation, gap=$gap, margin=$margin, verticalPadding=$verticalPadding, " +
+        "itemHeight=$itemHeight, itemHorizontalPadding=$itemHorizontalPadding, iconSize=$iconSize, iconGap=$iconGap, " +
+        "shadow=$shadow, horizontalPadding=$horizontalPadding, itemShape=$itemShape, labelRole=$labelRole, " +
+        "labelWeight=$labelWeight, checksSelected=$checksSelected)"
+
+    private fun fields(): Array<Any?> = arrayOf(
         shape,
         minWidth,
         maxWidth,
@@ -119,12 +164,14 @@ public class MenuStyle(
         itemHeight,
         itemHorizontalPadding,
         iconSize,
-        iconGap
-    ).contentHashCode()
-
-    override fun toString(): String = "MenuStyle(shape=$shape, minWidth=$minWidth, maxWidth=$maxWidth, " +
-        "maxHeight=$maxHeight, elevation=$elevation, gap=$gap, margin=$margin, verticalPadding=$verticalPadding, " +
-        "itemHeight=$itemHeight, itemHorizontalPadding=$itemHorizontalPadding, iconSize=$iconSize, iconGap=$iconGap)"
+        iconGap,
+        shadow,
+        horizontalPadding,
+        itemShape,
+        labelRole,
+        labelWeight,
+        checksSelected
+    )
 
     /** The menu's style key: `PantrixTheme.style(MenuStyle)`. */
     public companion object : PantrixStyleKey<MenuStyle>("menu") {
@@ -142,7 +189,7 @@ public class MenuStyle(
             verticalPadding = 8.dp,
             itemHeight = 48.dp,
             itemHorizontalPadding = 12.dp,
-            iconSize = 24.dp,
+            iconSize = IconSizeRole.ExtraLarge,
             iconGap = 12.dp
         )
 
@@ -160,13 +207,23 @@ public class MenuStyle(
                 verticalPadding = overrides.dimension("menu.verticalPadding"),
                 itemHeight = overrides.dimension("menu.itemHeight"),
                 itemHorizontalPadding = overrides.dimension("menu.itemHorizontalPadding"),
-                iconSize = overrides.dimension("menu.iconSize"),
-                iconGap = overrides.dimension("menu.iconGap")
+                iconSize = overrides.iconSize("menu.iconSize"),
+                iconGap = overrides.dimension("menu.iconGap"),
+                horizontalPadding = overrides.dimension("menu.horizontalPadding"),
+                itemShape = overrides.shape("menu.itemShape")
             )
         } else {
             null
         }
     }
+}
+
+/** What this style's rows' labels are set in: its [MenuStyle.labelRole], the label's where unset, in its weight. */
+@Composable
+@ReadOnlyComposable
+internal fun MenuStyle.label(): TextStyle {
+    val type = PantrixTheme.typography[labelRole ?: TypeRole.Label]
+    return if (labelWeight == null) type else type.copy(fontWeight = labelWeight)
 }
 
 /**
@@ -188,13 +245,19 @@ public class MenuStyle(
  * @property border The hairline around the panel, which tells it from a surface of its own colour under it, as in the
  *   dark theme, where a shadow shows little. The theme's `divider` on the theme's own grounds. On a fill, where that
  *   line would not read, a share of [content]: the edge a subtle button has. A transparent colour draws none.
+ * @property selectedContainer The fill of the chosen row, in the style's row corners: none unless given, the check at
+ *   its end telling it.
+ * @property selectedContent The chosen row's label, icon and check: what the theme pairs with [selectedContainer]
+ *   where that is a role's colour, and [content] otherwise.
  */
 @Immutable
 public data class MenuColors(
     public val container: Color = Color.Unspecified,
     public val content: Color = Color.Unspecified,
     public val destructive: Color = Color.Unspecified,
-    public val border: Color = Color.Unspecified
+    public val border: Color = Color.Unspecified,
+    public val selectedContainer: Color = Color.Unspecified,
+    public val selectedContent: Color = Color.Unspecified
 )
 
 /**
@@ -211,7 +274,9 @@ internal data class MenuPaint(
     val destructive: Color,
     val disabled: Color,
     val border: Color,
-    val amongTheRows: Color
+    val amongTheRows: Color,
+    val selectedContainer: Color,
+    val selectedContent: Color
 )
 
 /** These colours with the theme's where one is not set: what a menu is drawn in. */
@@ -228,8 +293,9 @@ internal fun MenuColors?.orTheme(): MenuPaint {
     // The theme writes a second and a disabled text for its own grounds alone. On another fill both are told by the
     // rows' own colour: the one in it, the other in a share of it.
     val onAGround = !own.container.isSpecified || own.container == theme.surface || own.container == theme.background
+    val container = own.container.takeOrElse { theme.surface }
     return MenuPaint(
-        container = own.container.takeOrElse { theme.surface },
+        container = container,
         content = content,
         shortcut = if (onAGround) theme.textSecondary else content,
         destructive = own.destructive.takeOrElse { theme.danger.color },
@@ -237,7 +303,11 @@ internal fun MenuColors?.orTheme(): MenuPaint {
         // The divider, not the border colour: the edge is decoration around what the menu holds, not a control's.
         // The theme draws that line for its own grounds. On a fill it is told by what is written there.
         border = own.border.takeOrElse { if (onAGround) theme.divider else content.asLineOnAFill() },
-        amongTheRows = if (onAGround) Color.Unspecified else content
+        amongTheRows = if (onAGround) Color.Unspecified else content,
+        selectedContainer = own.selectedContainer,
+        selectedContent = own.selectedContent.takeOrElse {
+            theme.contentOn(own.selectedContainer, usual = container, otherwise = content)
+        }
     )
 }
 

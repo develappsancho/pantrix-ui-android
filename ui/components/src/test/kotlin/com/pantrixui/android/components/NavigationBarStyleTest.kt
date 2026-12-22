@@ -5,6 +5,8 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.navigation.common.NavigationIndicator
 import com.pantrixui.android.components.navigation.navigationbar.NavigationBarStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.pantrixStyles
 import org.junit.runner.RunWith
@@ -41,7 +43,7 @@ class NavigationBarStyleTest {
     @Test
     fun what_a_destination_holds_has_room_over_and_under_it() {
         val preset = NavigationBarStyle.preset
-        assertTrue(preset.iconSize <= preset.indicatorHeight, "the icon in the pill's room")
+        assertTrue(preset.iconSize.onOwnScale <= preset.indicatorHeight, "the icon in the pill's room")
         assertTrue(preset.indicatorHeight < preset.indicatorWidth, "a pill is wider than tall")
         val stack = preset.indicatorHeight + preset.labelGap + LABEL_LINE
         assertEquals(ROOM * 2, preset.height - stack, "the room over and under a destination")
@@ -71,7 +73,12 @@ class NavigationBarStyleTest {
     fun density_scales_the_height_and_the_gap_and_leaves_the_marks() {
         assertSame(ALL, ALL.scaled(1f))
         val scaled = ALL.scaled(1.5f)
-        assertEquals(listOf(96.dp, 56.dp, 28.dp, 20.dp, 6.dp), scaled.dimensions())
+        assertEquals(
+            listOf(96.dp, 56.dp, 28.dp, 20.dp, 6.dp, Dp.Unspecified, Dp.Unspecified),
+            scaled.dimensions()
+        )
+        val line = NavigationBarStyle(underlineWidth = 34.dp, underlineThickness = 3.dp)
+        assertEquals(line, line.scaled(1.5f), "the line is a mark")
         assertEquals(ALL.indicator, scaled.indicator)
         assertEquals(ALL.divider, scaled.divider)
         PantrixDensity.entries.forEach { density ->
@@ -85,7 +92,10 @@ class NavigationBarStyleTest {
     fun what_a_style_does_not_set_stays_unset_when_it_is_scaled() {
         assertEquals(NavigationBarStyle(height = 96.dp), NavigationBarStyle(height = 64.dp).scaled(1.5f))
         assertEquals(NavigationBarStyle(labelGap = 6.dp), NavigationBarStyle(labelGap = 4.dp).scaled(1.5f))
-        assertEquals(NavigationBarStyle(iconSize = 20.dp), NavigationBarStyle(iconSize = 20.dp).scaled(1.5f))
+        assertEquals(
+            NavigationBarStyle(iconSize = IconSizeRole.Large),
+            NavigationBarStyle(iconSize = IconSizeRole.Large).scaled(1.5f)
+        )
         val pill = NavigationBarStyle(indicatorWidth = 48.dp, indicatorHeight = 24.dp)
         assertEquals(pill, pill.scaled(1.5f))
         val marked = NavigationBarStyle(indicator = NavigationIndicator.None, divider = true)
@@ -103,7 +113,8 @@ class NavigationBarStyleTest {
         assertNotEquals<Any>(ALL, NavigationIndicator.Pill)
         assertEquals(
             "NavigationBarStyle(height=${64.dp}, indicatorWidth=${56.dp}, indicatorHeight=${28.dp}, " +
-                "iconSize=${20.dp}, labelGap=${4.dp}, indicator=Pill, divider=true)",
+                "iconSize=${IconSizeRole.Large}, labelGap=${4.dp}, indicator=Pill, divider=true, " +
+                "underlineWidth=${Dp.Unspecified}, underlineThickness=${Dp.Unspecified})",
             ALL.toString()
         )
     }
@@ -123,7 +134,7 @@ class NavigationBarStyleTest {
             height = 72.dp,
             indicatorWidth = 60.dp,
             indicatorHeight = 30.dp,
-            iconSize = 22.dp,
+            iconSize = IconSizeSpec.Fixed(22.dp),
             labelGap = 6.dp
         )
         assertEquals(branded, NavigationBarStyle.brandOverride(brand))
@@ -157,7 +168,7 @@ private val ALL = NavigationBarStyle(
     height = 64.dp,
     indicatorWidth = 56.dp,
     indicatorHeight = 28.dp,
-    iconSize = 20.dp,
+    iconSize = IconSizeRole.Large,
     labelGap = 4.dp,
     indicator = NavigationIndicator.Pill,
     divider = true
@@ -170,31 +181,44 @@ private val LABEL_LINE = 16.dp
 private val ROOM = 8.dp
 
 /** How many of a style's fields are sizes: all but what marks the current destination and the line. */
-private const val DIMENSIONS = 5
+private const val DIMENSIONS = 7
 
 /** Each field changed by itself, by its name. */
 private val CHANGES: List<Pair<String, (NavigationBarStyle) -> NavigationBarStyle>> = listOf(
     "height" to { it.with(height = 72.dp) },
     "indicatorWidth" to { it.with(indicatorWidth = 60.dp) },
     "indicatorHeight" to { it.with(indicatorHeight = 30.dp) },
-    "iconSize" to { it.with(iconSize = 22.dp) },
+    "iconSize" to { it.with(iconSize = IconSizeSpec.Fixed(22.dp)) },
     "labelGap" to { it.with(labelGap = 6.dp) },
     "indicator" to { it.with(indicator = NavigationIndicator.None) },
-    "divider" to { it.with(divider = false) }
+    "divider" to { it.with(divider = false) },
+    "underlineWidth" to { it.with(underlineWidth = 34.dp) },
+    "underlineThickness" to { it.with(underlineThickness = 3.dp) }
 )
 
 private fun NavigationBarStyle.dimensions(): List<Dp> =
-    listOf(height, indicatorWidth, indicatorHeight, iconSize, labelGap)
+    listOf(
+        height,
+        indicatorWidth,
+        indicatorHeight,
+        iconSize.onOwnScale,
+        labelGap,
+        underlineWidth,
+        underlineThickness
+    )
 
 /** [this] with the fields given changed, and the rest as they are. */
+@Suppress("LongParameterList") // Each of the style's fields, as a data class's copy takes them.
 private fun NavigationBarStyle.with(
     height: Dp = this.height,
     indicatorWidth: Dp = this.indicatorWidth,
     indicatorHeight: Dp = this.indicatorHeight,
-    iconSize: Dp = this.iconSize,
+    iconSize: IconSizeSpec = this.iconSize,
     labelGap: Dp = this.labelGap,
     indicator: NavigationIndicator? = this.indicator,
-    divider: Boolean? = this.divider
+    divider: Boolean? = this.divider,
+    underlineWidth: Dp = this.underlineWidth,
+    underlineThickness: Dp = this.underlineThickness
 ): NavigationBarStyle = NavigationBarStyle(
     height = height,
     indicatorWidth = indicatorWidth,
@@ -202,5 +226,7 @@ private fun NavigationBarStyle.with(
     iconSize = iconSize,
     labelGap = labelGap,
     indicator = indicator,
-    divider = divider
+    divider = divider,
+    underlineWidth = underlineWidth,
+    underlineThickness = underlineThickness
 )

@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
@@ -84,6 +83,7 @@ import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.platform.HapticType
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.RecordingHaptics
@@ -94,7 +94,6 @@ import org.robolectric.annotation.Config
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -1106,7 +1105,7 @@ class SelectTest {
     /** An icon stands before its option's label, the style's size and the style's gap from it. */
     @Test
     fun an_option_s_icon_stands_before_its_label() = runComposeUiTest {
-        val own = SelectStyle(iconSize = 30.dp, iconGap = 6.dp)
+        val own = SelectStyle(iconSize = IconSizeSpec.Fixed(30.dp), iconGap = 6.dp)
         val options = listOf(
             SelectOption(value = "docs", label = "Documents", icon = PantrixIcons.Folder, tagKey = "docs"),
             SelectOption(value = "none", label = "No folder", tagKey = "none")

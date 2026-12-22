@@ -14,6 +14,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.data.listitem.ListItemColors
 import com.pantrixui.android.components.data.listitem.ListItemDivider
+import com.pantrixui.android.components.data.listitem.ListItemSize
+import com.pantrixui.android.components.data.listitem.ListItemSizeStyle
 import com.pantrixui.android.components.data.listitem.ListItemStyle
 import com.pantrixui.android.components.data.listitem.PantrixListItem
 import com.pantrixui.android.components.data.tag.PantrixTag
@@ -48,8 +50,14 @@ import com.pantrixui.android.foundation.token.typography.TypeRole
  * - **Ölçüler.** Satırlar Material 3'ünkilerdir: bir, iki ve üç satırlık satır 56, 72 ve 88dp, yanlarda 16dp. Başlık
  *   gövde yazısıyla, açıklama ve sondaki yazı etiket yazısıyla yazılır; `headlineStyle`, `supportingTextStyle` ve
  *   `trailingTextStyle` onları değiştirir.
+ * - **Boyut.** `size` satırın en az yüksekliğini dört adımdan seçer: `ExtraSmall` bir menünün, `Small` bir panelin
+ *   eylemlerinin, `Medium` Material 3'ün kendi satırı, `Large` büyük bir işaretle ya da bir sayıyla başlayan satır. Her
+ *   adımın yüksekliklerini tema verir (`ListItemStyle`'ın `extraSmall`, `small`, `medium`, `large`'ı).
  */
-@DemoPage(DemoComponent.ListItem, api = ["PantrixListItem", "ListItemDivider", "ListItemStyle", "ListItemColors"])
+@DemoPage(
+    DemoComponent.ListItem,
+    api = ["PantrixListItem", "ListItemDivider", "ListItemSize", "ListItemStyle", "ListItemSizeStyle", "ListItemColors"]
+)
 internal object ListItemDemo
 
 /**
@@ -174,7 +182,35 @@ internal fun ListItemFound() {
 }
 
 /**
- * Kendi stili ve renkleri: daha sık satırlar (`ListItemStyle`), başlık temanın `callout` rolüyle, seçili satır bir
+ * `size` satırın en az yüksekliğini ailenin bir adımından alır: aynı satır dört boyutta. Bir menünün sık satırı, bir
+ * panelin eylemleri, Material 3'ün kendi satırı ve bir sayıyı okuyan uzun satır. Basılan bir satır, hangi adımda olursa
+ * olsun, dokunma hedefinden alçak olmaz.
+ */
+@DemoExample(DemoComponent.ListItem, "Dört boyut")
+@Composable
+internal fun ListItemSizes() {
+    Column {
+        listOf(
+            ListItemSize.ExtraSmall to "Çok küçük",
+            ListItemSize.Small to "Küçük",
+            ListItemSize.Medium to "Orta",
+            ListItemSize.Large to "Büyük"
+        ).forEach { (size, name) ->
+            PantrixListItem(
+                headline = name,
+                leading = { PantrixIcon(imageVector = PantrixIcons.Folder, contentDescription = null) },
+                trailingText = size.name,
+                divider = ListItemDivider.Inset,
+                size = size,
+                tagKey = "size_${size.ordinal}"
+            )
+        }
+    }
+}
+
+/**
+ * Kendi stili ve renkleri: daha sık satırlar (`ListItemStyle`'ın `medium` adımı), başlık temanın `callout` rolüyle,
+ * seçili satır bir
  * başarı rengiyle (`ListItemColors`), açıklama `footnote` yazısıyla (`supportingTextStyle`), fiyat kod yazısıyla
  * (`trailingTextStyle`). Satırlar 48dp'nin altına inmez: basılan bir satır dokunma hedefinden kısa olmaz.
  */
@@ -191,7 +227,10 @@ internal fun ListItemOwn() {
                 trailingText = price,
                 selected = chosen == index,
                 onClick = { chosen = index },
-                style = ListItemStyle(oneLineHeight = 48.dp, twoLineHeight = 60.dp, headlineRole = TypeRole.Callout),
+                style = ListItemStyle(
+                    headlineRole = TypeRole.Callout,
+                    medium = ListItemSizeStyle(oneLineHeight = 48.dp, twoLineHeight = 60.dp)
+                ),
                 colors = ListItemColors(selectedContainer = success.container, selectedContent = success.onContainer),
                 supportingTextStyle = PantrixTheme.typography.footnote,
                 trailingTextStyle = PantrixTheme.typography.code,

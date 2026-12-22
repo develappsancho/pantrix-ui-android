@@ -87,11 +87,17 @@ Ekran okuyucu `contentDescription`'ı sekmenin etiketinden sonra, sekmenin parç
 > What a screen reader says of the badge, after the tab's label, or null to say nothing.
 Ekran okuyucunun rozet için, sekmenin etiketinden sonra söylediği. Hiçbir şey söylememesi için null.
 
-> The number to show, or null for a dot. It is capped as a badge's is: `99+`.
-Gösterilecek sayı; nokta için null. Bir rozetinki gibi sınırlanır: `99+`.
+> The number to show, or null for a dot. Above `maxCount` it reads that number and a plus, as a badge's does: `99+` unless told. A Long, as a log's entries can pass what an Int holds; the constructor that takes an Int makes the same badge. A count below zero is drawn as `0`.
+Gösterilecek sayı; nokta için null. `maxCount`'un üstünde, bir rozetinki gibi, o sayıyı ve bir artıyı yazar: söylenmedikçe `99+`. Bir günlüğün kayıtları bir Int'in tuttuğunu aşabildiği için bir Long'dur; Int alan kurucu aynı rozeti kurar. Sıfırın altındaki bir sayı `0` olarak çizilir.
 
 > The colour role the badge is filled from.
 Rozetin dolgusunu aldığı renk rolü.
 
 > The badge's own colours, in place of its tone's: the ones it sets, with the tone's for the rest.
 Rozetin, tonunun renkleri yerine kendi renkleri: verdikleri kullanılır, gerisi tonunkidir.
+
+> The largest number that is written out, as `PantrixBadge`'s: a tab whose count runs into the hundreds, as a log's entries, raises it to `999` and reads `186` where `99+` would hide how many. It has to be positive, and a `compact` badge has none.
+Tam yazılan en büyük sayı, `PantrixBadge`'inki gibi: sayısı yüzleri bulan bir sekme, bir günlüğün kayıtları gibi, onu `999`'a çıkarır ve `99+`'nın kaç olduğunu gizleyeceği yerde `186` yazar. Pozitif olmalıdır; `compact` bir rozetin böyle bir sınırı yoktur.
+
+> Whether the count is written short, by the thousand, as a card writes its figure: `884.4K` and `1.2M`, in the theme's language as `PantrixStrings.compact` writes it, `884,4 B` in Turkish. Below a thousand it is written whole, and `maxCount` does not cut it. A screen reader still hears `contentDescription`.
+Sayının bir kartın rakamı gibi binlerle kısaltılarak yazılıp yazılmadığı: `884.4K` ve `1.2M`, temanın dilinde `PantrixStrings.compact`'ın yazdığı gibi, Türkçede `884,4 B`. Binin altında tam yazılır ve `maxCount` onu kesmez. Ekran okuyucu yine `contentDescription`'ı duyar.

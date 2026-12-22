@@ -109,3 +109,8 @@ tags:
     env:
       VIEW: "SegmentButton_view_sidebarinsets"
       CODE: "CodeBlock_copy_sidebarinsets"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_sidebarbadges"
+      CODE: "CodeBlock_copy_sidebarbadges"

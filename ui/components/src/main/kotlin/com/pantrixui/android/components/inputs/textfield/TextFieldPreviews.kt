@@ -9,6 +9,7 @@ import com.pantrixui.android.components.common.PreviewPage
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 
 @Preview
 @Composable
@@ -44,7 +45,7 @@ private fun TextFieldSample(dark: Boolean) {
                 PantrixIcon(
                     imageVector = PantrixIcons.Person,
                     contentDescription = null,
-                    size = PantrixTheme.style(TextFieldStyle).iconSize
+                    size = PantrixTheme.style(TextFieldStyle).iconSize.toDp()
                 )
             },
             showClearButton = true

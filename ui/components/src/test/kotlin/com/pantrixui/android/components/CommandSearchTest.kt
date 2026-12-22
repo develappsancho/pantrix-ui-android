@@ -186,16 +186,46 @@ class CommandSearchTest {
                 keywords = listOf("k"),
                 tagKey = "t",
                 supportingText = "S"
-            )
+            ),
+            PantrixCommand(
+                key = "a",
+                label = "A",
+                group = "G",
+                keywords = listOf("k"),
+                alwaysListed = true,
+                tagKey = "t"
+            ),
+            PantrixCommand(key = "a", label = "A", group = "G", keywords = listOf("k"), monospace = true, tagKey = "t")
         )
         others.forEach { assertTrue(one != it, "$it") }
         assertEquals(others.size + 1, (others + one).map { it.hashCode() }.toSet().size, "two hash alike")
         assertTrue(one != Any())
         assertEquals(
             "PantrixCommand(key=a, label=A, group=G, shortcut=null, keywords=[k], enabled=true, " +
-                "supportingText=null, tagKey=t)",
+                "supportingText=null, alwaysListed=false, ends=false/false, monospace=false, tagKey=t)",
             one.toString()
         )
+    }
+
+    /**
+     * A command the app found itself is listed whatever is typed, first in its group and in the order it was given,
+     * with the words typed that its label holds marked.
+     */
+    @Test
+    fun a_command_the_app_found_is_listed_whatever_is_typed_first_in_its_group() {
+        val commands = listOf(
+            PantrixCommand(key = "page", label = "Secret settings", group = "Pages"),
+            PantrixCommand(key = "list", label = "Secret issues", group = "Issues"),
+            PantrixCommand(key = "4211", label = "Hard-coded secret in a.kt", group = "Issues", alwaysListed = true),
+            PantrixCommand(key = "4212", label = "Token in a log line", group = "Issues", alwaysListed = true)
+        )
+        val list = commandList(commands, "secret", "en")
+        assertEquals(listOf("Pages", "Issues"), list.sections.map { it.group })
+        assertEquals(listOf("page", "4211", "4212", "list"), list.listed.map { it.command.key })
+        assertEquals(listOf(11..16), list.listed[1].found, "the words its label holds are marked")
+        assertEquals(emptyList(), list.listed[2].found)
+        assertEquals(listOf("4211", "4212"), keysIn(commands, "#4211 zzz", "en"), "whatever is typed")
+        assertTrue(commandList(commands, "", "en").listed.all { it.found.isEmpty() }, "nothing typed, nothing marked")
     }
 
     /** Only commands that can be run are walked; a disabled one is listed. */

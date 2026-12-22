@@ -48,6 +48,7 @@ import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -429,7 +430,7 @@ private fun HeaderRow(
                 PantrixIcon(
                     imageVector = icon,
                     contentDescription = null,
-                    size = style.iconSize,
+                    size = style.iconSize.toDp(),
                     tint = paint.lineNumber
                 )
             }
@@ -468,9 +469,10 @@ private fun copyLook(
 ): CopyLook {
     val paint = look.paint
     val label = header.title ?: header.language ?: CLIP_LABEL
-    return remember(look, label) {
+    val iconSize = look.style.iconSize.toDp()
+    return remember(look, label, iconSize) {
         val colors = CopyColors(paint.container, ink = paint.text, mark = paint.lineNumber, ring = paint.ring)
-        CopyLook("CodeBlock", label, look.tag, look.tagKey, colors, iconSize = look.style.iconSize)
+        CopyLook("CodeBlock", label, look.tag, look.tagKey, colors, iconSize = iconSize)
     }
 }
 

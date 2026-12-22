@@ -28,6 +28,11 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_tagsizes"
+      CODE: "CodeBlock_copy_tagsizes"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_taginarow"
       CODE: "CodeBlock_copy_taginarow"
 - runFlow:
@@ -68,3 +73,8 @@ tags:
     env:
       VIEW: "SegmentButton_view_tagownstyle"
       CODE: "CodeBlock_copy_tagownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tagmarkandlive"
+      CODE: "CodeBlock_copy_tagmarkandlive"

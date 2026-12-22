@@ -33,6 +33,69 @@ Press the box: the list opens under it, as wide as the box, and the box is drawn
 > "Dil ara…"
 "Search languages…"
 
+> "checkout_started"
+"checkout_started"
+
+> "ÖZEL OLAYLAR"
+"CUSTOM EVENTS"
+
+> "payment_failed"
+"payment_failed"
+
+> "Ana sayfa"
+"Home"
+
+> "EKRANLAR"
+"SCREENS"
+
+> "Sepet"
+"Cart"
+
+> "Adımın olayı"
+"The step's event"
+
+> "Olay ara…"
+"Search events…"
+
+> "Son 30 günde en az bir kez gönderilen olaylar"
+"Events sent at least once in the last 30 days"
+
+> "Yönetici"
+"Admin"
+
+> "Üyeleri ve faturayı yönetir"
+"Manages the members and the billing"
+
+> "Üye"
+"Member"
+
+> "Projeleri açar ve düzenler"
+"Opens and edits projects"
+
+> "İzleyici"
+"Viewer"
+
+> "Yalnızca okur"
+"Only reads"
+
+> "Yükleniyor"
+"Loading"
+
+> "Rol"
+"Role"
+
+> "Tam yetki"
+"Full access"
+
+> "Sınırlı"
+"Limited"
+
+> "“$query” ile eşleşen rol yok"
+"No role matches “$query”"
+
+> "Davetin rolünü seç"
+"Pick the invitation's role"
+
 > "Seçildi: ${PARTLY_DISABLED.first { it.value == value }.label}"
 "Selected: ${PARTLY_DISABLED.first { it.value == value }.label}"
 
@@ -312,6 +375,27 @@ Searchable
 > Alan, liste açılınca odağı kendiliğinden almaz: ekran klavyesi alana dokunulunca açılır. Odak arama alanında kalır: oklar eşleşen satırlar arasında bir işareti gezdirir, klavyenin onay tuşu işaretli satırı seçer. Bir şey yazılır yazılmaz işaret ilk eşleşendedir. Klavye açılınca liste kutunun altında kalır ve kısalır.
 The field does not take the focus by itself when the list opens: the on-screen keyboard opens when the field is touched. The focus stays in the search field: the arrows move a mark among the rows that match, and the keyboard's action key chooses the marked row. As soon as something is typed the mark is on the first match. When the keyboard comes up the list stays under the box and gets shorter.
 
+> Gruplar ve not
+Groups and a note
+
+> Bir adımın olayı: özel olaylar ve ekranlar, her biri kendi grubunda (`SelectOption.group`). Bir grubun seçenekleri art arda verilir ve grubun adının altında durur; başlığın sonunda listede o gruptan kaç seçenek olduğu yazar, arama daralttıkça o da azalır. Başlık bir başlık olarak okunur, klavye onu atlar ve aramada bakılmaz.
+A step's event: custom events and screens, each in its own group (`SelectOption.group`). A group's options are given one after another and stand under the group's name; at the end of the head the list writes how many of that group's options it holds, which drops as a search narrows it. The head is read as a heading, the keyboard passes over it, and a search does not look in it.
+
+> `footer` listenin altına, aramadan bağımsız, sessiz renkte bir not koyar: burada listenin neyi tuttuğu. Grup başlıkları stilin yazısıyla, kalın yazılır (`SelectStyle.groupRole`, `groupWeight`).
+`footer` puts a quiet note under the list, whatever is searched: here what the list holds. The group heads are set in the style's type, in bold (`SelectStyle.groupRole`, `groupWeight`).
+
+> İşaret, not ve durumlar
+Marks, notes and states
+
+> Bir davetin rolü. Her seçeneğin önünde kendi işareti (`SelectOption.leading`), burada rolün renginde bir nokta, adının altında da ne yapabileceği (`supportingText`) durur. Kutu seçilenin işaretini gösterir; `trailing` onun ardına sessiz bir not koyar.
+An invitation's role. Each option has a mark of its own before it (`SelectOption.leading`), here a dot in the role's colour, and under its name what it may do (`supportingText`). The box shows the chosen one's mark; `trailing` puts a quiet note after it.
+
+> Kutu dar, liste ondan geniştir (`SelectStyle.minListWidth`): rollerin altındaki satırlar sığar. İşaret adın satırında durur.
+The box is narrow and the list wider than it (`SelectStyle.minListWidth`): the lines under the roles fit. The mark stands on the name's line.
+
+> Aramada hiçbir şey kalmazsa `empty` aranan sözcükle kendi sözlerini yazar. "Yükleniyor" açıkken (`loading`) listenin sonunda yer tutucu satırlar durur. Dar pencerede liste bir sayfa olarak açılır (`OverlayPresentation.Adaptive`) ve başlığı alanın etiketi değil `sheetTitle` olur.
+Where a search leaves nothing, `empty` writes words of its own with what was searched. While "Loading" is on (`loading`), rows of placeholders stand at the list's end. In a narrow window the list opens as a sheet (`OverlayPresentation.Adaptive`), titled by `sheetTitle` and not by the field's label.
+
 > Kısmi devre dışı
 Partly disabled
 
@@ -446,6 +530,9 @@ It is for a list short enough to read, or one worth searching. For two or three 
 
 > **Seçenekler.** Bir `SelectOption` bir değer, bir etiket ve istenirse bir ikon taşır. `enabled = false` olan seçenek listede kalır ve okunur, ama seçilemez.
 **Options.** A `SelectOption` carries a value, a label and, if wanted, an icon. An option with `enabled = false` stays in the list and is read, but cannot be chosen.
+
+> **Gruplar ve not.** `SelectOption.group` seçenekleri gruplarının adı altında, listede kaç tane kaldığıyla birlikte toplar; grubun başı bir başlık olarak okunur ve klavye onu atlar. `footer` listenin altına sessiz renkte bir not koyar.
+**Groups and a note.** `SelectOption.group` gathers options under their group's name, with how many of them the list holds; a group's head is read as a heading and the keyboard passes over it. `footer` puts a note under the list in the quiet colour.
 
 > **Klavye.** Takılı bir klavyede Enter ya da boşluk listeyi açar ve odak seçili satıra gelir. Oklar satırlar arasında gezer ve sondan başa döner, Home ve End ilk ve son satıra gider, Enter ve boşluk seçer. Liste kapanınca odak yine kutudadır.
 **Keyboard.** On a keyboard plugged in, Enter or the space bar opens the list, and the focus comes to the selected row. The arrows move through the rows and go round from the last to the first, Home and End go to the first and the last row, and Enter and the space bar choose. Once the list has closed the focus is on the box again.

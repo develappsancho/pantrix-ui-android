@@ -4,10 +4,13 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CornerBasedShape
@@ -36,6 +39,8 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -47,6 +52,7 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -55,7 +61,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.takeOrElse
 import androidx.compose.ui.util.lerp
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
@@ -83,11 +92,19 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
+import com.pantrixui.android.foundation.token.shadow.PantrixShadow
+import com.pantrixui.android.foundation.token.shadow.toShadow
 import com.pantrixui.android.foundation.token.style.toShape
+import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
 
 /**
- * One choice of [PantrixSegmentButton]: the value it stands for, its label, an icon before it, and a key for
- * automation.
+ * One choice of [PantrixSegmentButton]: the value it stands for, its label, an icon or a slot before it, a slot after
+ * it, and a key for automation.
+ *
+ * Two options are equal when what they hold is: the slots by the lambdas themselves, which a list of options made
+ * anew each time it is drawn gives anew. Keep such a list in a `remember` where it is long or drawn often.
  *
  * @property value What the control gives to its `onSelect` when the segment is chosen, and compares with its
  *   `selected` by `==`.
@@ -95,6 +112,13 @@ import com.pantrixui.android.foundation.token.style.toShape
  * @property icon Drawn before the label, in the label's colour, or null for none. A screen reader passes over it.
  * @property enabled Whether the segment can be chosen. A press does nothing on one that cannot, and the arrow keys
  *   skip it.
+ * @property leading What stands before the label in place of [icon]: no larger than the style's icon size, in the
+ *   label's colour of the segment's state, chosen, not chosen or disabled, which it may set otherwise for itself, as
+ *   a group's own dot does. Null leaves the icon as it is.
+ * @property trailing What follows the label at the icon's distance, as large as it is, in the label's colour and
+ *   type: how many there are of what the segment shows, `214`. It takes its room before the label, which is cut
+ *   where the segment is narrow. The segment is named by its label, and a screen reader hears the slot's words after
+ *   it.
  * @property tagKey The segment's automation key, the same in every language: the segment is `Segment_<tagKey>`, or
  *   `Segment_<index>` without one, inside the tag of a control that has a key: `SegmentButton_sort.Segment_newest`.
  */
@@ -104,19 +128,22 @@ public class SegmentOption<out T>(
     public val label: String,
     public val icon: ImageVector? = null,
     public val enabled: Boolean = true,
+    public val leading: (@Composable () -> Unit)? = null,
+    public val trailing: (@Composable () -> Unit)? = null,
     public val tagKey: String? = null
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         return other is SegmentOption<*> &&
             value == other.value && label == other.label && icon == other.icon &&
-            enabled == other.enabled && tagKey == other.tagKey
+            enabled == other.enabled && leading == other.leading && trailing == other.trailing &&
+            tagKey == other.tagKey
     }
 
-    override fun hashCode(): Int = arrayOf(value, label, icon, enabled, tagKey).contentHashCode()
+    override fun hashCode(): Int = arrayOf(value, label, icon, enabled, leading, trailing, tagKey).contentHashCode()
 
-    override fun toString(): String =
-        "SegmentOption(value=$value, label=$label, icon=$icon, enabled=$enabled, tagKey=$tagKey)"
+    override fun toString(): String = "SegmentOption(value=$value, label=$label, icon=$icon, enabled=$enabled, " +
+        "leading=$leading, trailing=$trailing, tagKey=$tagKey)"
 }
 
 /**
@@ -148,8 +175,8 @@ public class SegmentOption<out T>(
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
  * @param colors this control's own colours: the ones it sets, with the theme's for the rest. A disabled control's
  *   track and a segment that cannot be chosen keep the theme's.
- * @param labelStyle the type the labels are set in: the theme's `label` unless given. A label set larger than the
- *   track makes it taller, as a large font scale does.
+ * @param labelStyle the type the labels are set in: the style's `labelRole` at its `labelWeight`, which is the theme's
+ *   `label` unless a style gives one. A label set larger than the track makes it taller, as a large font scale does.
  * @param contentDescription what a screen reader calls the group of segments, as a radio group is called by what it
  *   chooses: `Indentation`. Where words beside the control say it, the same words; null for a group heard by its
  *   segments alone.
@@ -230,7 +257,7 @@ public fun <T> PantrixSegmentButton(
     fullWidth: Boolean = true,
     style: SegmentButtonStyle? = null,
     colors: SegmentButtonColors? = null,
-    labelStyle: TextStyle = PantrixTheme.typography.label,
+    labelStyle: TextStyle = PantrixTheme.style(SegmentButtonStyle, style).labelled(),
     contentDescription: String? = null,
     tagKey: String? = null
 ) {
@@ -249,6 +276,7 @@ public fun <T> PantrixSegmentButton(
     val track = resolved.shape.toShape()
     val pill = remember(track, resolved.trackPadding) { InsetShape(track, resolved.trackPadding) }
     val select = rememberSegmentSelect(options, onSelect, tag)
+    val pillShadow = rememberPillShadow(pill, resolved.pillShadow.toShadow())
 
     FocusGoesWithTheStop(focusRequesters, tabStop, focused)
     PillSlidesToTheSelection(slide, chosen)
@@ -288,11 +316,9 @@ public fun <T> PantrixSegmentButton(
             // share the most the control is given: it fills its parent without a fillMaxWidth.
             .minTouchTarget(PantrixTheme.platform.minTouchTarget)
             .onFocusChanged { focused = it.hasFocus }
-            .clip(track)
-            .background(if (enabled) own.track else theme.disabledContainer)
-            .padding(resolved.trackPadding)
+            .track(track, own.track.takeIf { enabled } ?: theme.disabledContainer, resolved, own.border)
             // After the padding, so that the pill is drawn where the segments are placed.
-            .pill(slide, chosen, pill, own.pill)
+            .pill(slide, chosen, pill, own.pill, pillShadow)
             .selectableGroup()
             .thenIf(contentDescription != null) {
                 semantics { this.contentDescription = contentDescription.orEmpty() }
@@ -302,9 +328,9 @@ public fun <T> PantrixSegmentButton(
 }
 
 /**
- * One segment: an icon and a label in the middle of its share of the track, in the colour of what the segment is, and
- * one radio button for a screen reader, named by its label. The focus ring goes inside the segment, which the track
- * would cut off outside it.
+ * One segment: an icon or a slot, a label and a slot after it in the middle of its share of the track, in the colour
+ * of what the segment is, and one radio button for a screen reader, named by its label. The focus ring goes inside
+ * the segment, which the track would cut off outside it.
  */
 @Composable
 private fun <T> Segment(
@@ -358,18 +384,38 @@ private fun <T> Segment(
         horizontalArrangement = Arrangement.spacedBy(style.iconGap, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        option.icon?.let { icon ->
-            PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize, tint = ink)
+        val iconSize = style.iconSize.toDp()
+        val leading = option.leading
+        if (leading != null) {
+            Box(Modifier.sizeIn(maxWidth = iconSize, maxHeight = iconSize), contentAlignment = Alignment.Center) {
+                SegmentSlot(ink, labelStyle, leading)
+            }
+        } else {
+            option.icon?.let { icon ->
+                PantrixIcon(imageVector = icon, contentDescription = null, size = iconSize, tint = ink)
+            }
         }
-        // Measured after the icon, the label takes what the icon leaves in the width the segment is given.
+        // Measured after the icon and the slots, the label takes what they leave in the width the segment is given.
         PantrixText(
             text = option.label,
+            modifier = Modifier.weight(1f, fill = false),
             style = labelStyle,
             color = ink,
             maxLines = 1,
             role = TextRole.Label
         )
+        option.trailing?.let { SegmentSlot(ink, labelStyle, it) }
     }
+}
+
+/** What a segment's slot is drawn in unless it says otherwise: its label's colour and type. */
+@Composable
+private fun SegmentSlot(
+    ink: Color,
+    labelStyle: TextStyle,
+    content: @Composable () -> Unit
+) {
+    ProvidePantrixContentColor(ink) { ProvidePantrixTextStyle(labelStyle, content) }
 }
 
 /**
@@ -435,8 +481,15 @@ private class SegmentsMeasurePolicy(
         constraints: Constraints
     ): MeasureResult {
         val natural = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val gap = style.segmentGap.takeOrElse { 0.dp }.roundToPx()
+        val gaps = gap * (measurables.size - 1).coerceAtLeast(0)
         // A room without an end has a width of Constraints.Infinity, which fairWidths takes as such.
-        val widths = fairWidths(natural, constraints.maxWidth, equal = fullWidth)
+        val room = if (constraints.hasBoundedWidth) {
+            (constraints.maxWidth - gaps).coerceAtLeast(0)
+        } else {
+            constraints.maxWidth
+        }
+        val widths = fairWidths(natural, room, equal = fullWidth)
         val least = (style.height.roundToPx() - style.trackPadding.roundToPx() * 2).coerceAtLeast(0)
         val height = measurables.indices.maxOf { measurables[it].maxIntrinsicHeight(widths[it]) }
             .coerceAtLeast(least)
@@ -444,7 +497,7 @@ private class SegmentsMeasurePolicy(
         val placeables = measurables.mapIndexed { index, measurable ->
             measurable.measure(Constraints.fixed(widths[index], height))
         }
-        val width = widths.sum().coerceIn(constraints.minWidth, constraints.maxWidth)
+        val width = (widths.sum() + gaps).coerceIn(constraints.minWidth, constraints.maxWidth)
         val rtl = layoutDirection == LayoutDirection.Rtl
         return layout(width, height) {
             var start = 0
@@ -452,7 +505,7 @@ private class SegmentsMeasurePolicy(
                 placeable.placeRelative(start, 0)
                 // Where the segment is drawn: from the right edge, right to left.
                 val left = if (rtl) width - start - placeable.width else start
-                start += placeable.width
+                start += placeable.width + gap
                 SegmentPlace(left.toFloat(), placeable.width.toFloat())
             }
             slide.place(places)
@@ -538,17 +591,56 @@ private class PillSlide {
     }
 }
 
-/** Draws the pill behind the segments, at the chosen segment's place and as tall as the segments are. */
+/** The track: clipped to [shape], filled, edged inside where [style] gives an edge, and its padding in from it. */
+private fun Modifier.track(shape: Shape, fill: Color, style: SegmentButtonStyle, edgeColor: Color): Modifier {
+    val width = style.borderWidth.takeOrElse { 0.dp }
+    return clip(shape)
+        .background(fill)
+        .thenIf(width > 0.dp) { border(width, edgeColor, shape) }
+        .padding(style.trackPadding)
+}
+
+/**
+ * The painters of [shadow]'s layers in [shape], the lowest first: what draws the pill's shadow wherever the pill is in
+ * the frame. No shadow is none.
+ */
+@Composable
+private fun rememberPillShadow(shape: Shape, shadow: PantrixShadow): List<Painter> {
+    val shadows = LocalGraphicsContext.current.shadowContext
+    return remember(shape, shadow, shadows) {
+        shadow.layers.asReversed().map { layer ->
+            shadows.createDropShadowPainter(
+                shape = shape,
+                shadow = Shadow(
+                    radius = layer.blur,
+                    color = layer.color,
+                    spread = layer.spread,
+                    offset = DpOffset(layer.offsetX, layer.offsetY)
+                )
+            )
+        }
+    }
+}
+
+/**
+ * Draws the pill behind the segments, at the chosen segment's place and as tall as the segments are, over its shadow's
+ * layers.
+ */
 private fun Modifier.pill(
     slide: PillSlide,
     chosen: Int,
     shape: Shape,
-    color: Color
+    color: Color,
+    shadow: List<Painter>
 ): Modifier = drawBehind {
     val at = slide.pillAt(chosen)
     if (at != null) {
-        val outline = shape.createOutline(Size(at.width, size.height), layoutDirection, this)
-        translate(left = at.left) { drawOutline(outline, color) }
+        val size = Size(at.width, size.height)
+        val outline = shape.createOutline(size, layoutDirection, this)
+        translate(left = at.left) {
+            shadow.forEach { layer -> with(layer) { draw(size) } }
+            drawOutline(outline, color)
+        }
     }
 }
 

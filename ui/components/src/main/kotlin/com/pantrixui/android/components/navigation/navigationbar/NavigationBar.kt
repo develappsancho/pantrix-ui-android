@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
@@ -13,6 +14,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
@@ -30,6 +34,7 @@ import com.pantrixui.android.components.overlay.popover.PopoverSide
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 
 /**
  * The app's top-level destinations along the bottom of the screen, three to five of them, with the one the app is at
@@ -136,7 +141,7 @@ public fun PantrixNavigationBar(
 ) {
     requireOneKeyEach(items)
     val resolved = PantrixTheme.style(NavigationBarStyle, style)
-    val paint = colors.orTheme(pill = resolved.indicator != NavigationIndicator.None)
+    val paint = colors.orTheme(pill = resolved.indicator == NavigationIndicator.Pill)
     val tag = rememberPantrixTestTag("NavigationBar", tagKey = tagKey)
     val select = reportedSelect(component = "NavigationBar", onSelect = onSelect, tag = tag)
     val look = DestinationLook(resolved.destination(), paint, labelStyle)
@@ -168,13 +173,24 @@ public fun PantrixNavigationBar(
 }
 
 /** The sizes a destination of a bar of this style is drawn in: as tall as the bar. */
+@Composable
+@ReadOnlyComposable
 private fun NavigationBarStyle.destination(): DestinationGeometry = DestinationGeometry(
     indicatorWidth = indicatorWidth,
     indicatorHeight = indicatorHeight,
-    iconSize = iconSize,
+    iconSize = iconSize.toDp(),
     labelGap = labelGap,
-    minHeight = height
+    minHeight = height,
+    underline = if (indicator == NavigationIndicator.Underline) {
+        DpSize(underlineWidth.takeOrElse { UNDERLINE_WIDTH }, underlineThickness.takeOrElse { UNDERLINE_THICKNESS })
+    } else {
+        null
+    }
 )
+
+/** The line under the current destination's label where the style sets none: 24dp wide and 3dp thick. */
+private val UNDERLINE_WIDTH = 24.dp
+private val UNDERLINE_THICKNESS = 3.dp
 
 /**
  * A hairline along the top edge, over what is drawn here and inside its height: what is over the bar does not move

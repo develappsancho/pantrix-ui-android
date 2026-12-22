@@ -13,9 +13,12 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.chart.cartesian.StyledName
+import com.pantrixui.android.components.chart.cartesian.styledName
 import com.pantrixui.android.components.chart.common.drawNoData
 import com.pantrixui.android.components.chart.common.shortenedTo
 import com.pantrixui.android.components.chart.export.drawWords
@@ -34,6 +37,7 @@ internal class ChartWriting(
     private val type: TextStyle
 ) {
     private val laid = HashMap<String, TextLayoutResult>()
+    private val styled = HashMap<Triple<String, FontWeight?, Boolean>, TextLayoutResult>()
 
     /** [text] on one line, in the type the chart writes in. */
     fun layout(text: String): TextLayoutResult {
@@ -42,8 +46,39 @@ internal class ChartWriting(
         return laid.getOrPut(text) { measurer.measure(text, type, softWrap = false, maxLines = 1) }
     }
 
-    /** How much room [text] takes. */
-    fun size(text: String): IntSize = layout(text).size
+    /**
+     * [text] on one line in the chart's type at [weight], or the axis' own where that is null: [smaller], as the
+     * second line of a place's name is written.
+     */
+    fun layout(
+        text: String,
+        weight: FontWeight?,
+        smaller: Boolean
+    ): TextLayoutResult {
+        if (styled.size > MOST_KEPT) styled.clear()
+        return styled.getOrPut(Triple(text, weight, smaller)) {
+            val size = if (smaller) type.fontSize * SECOND_LINE_SHARE else type.fontSize
+            val own = type.merge(TextStyle(fontWeight = weight ?: type.fontWeight, fontSize = size))
+            measurer.measure(text, own, softWrap = false, maxLines = 1)
+        }
+    }
+
+    /**
+     * The lines of [name], each as it is laid out: the name's, and the second under it in a smaller type where it has
+     * one.
+     */
+    fun lines(name: StyledName): List<TextLayoutResult> =
+        name.lines.mapIndexed { index, line -> layout(line, name.weight, smaller = index > 0) }
+
+    /**
+     * How much room [text] takes: a place's name that is more than its words as wide as the wider of its lines and as
+     * tall as both.
+     */
+    fun size(text: String): IntSize {
+        val name = styledName(text) ?: return layout(text).size
+        val sizes = lines(name).map { it.size }
+        return IntSize(sizes.maxOf { it.width }, sizes.sumOf { it.height })
+    }
 }
 
 /** What a chart writes in what it draws, in the type its axes and its labels are written in. */
@@ -61,6 +96,9 @@ internal fun inkOn(fill: Color): Color = if (fill.luminance() > AS_FAR_FROM_BOTH
 
 /** The lightness that black and white read equally well on, by the contrast between each and it. */
 private const val AS_FAR_FROM_BOTH = 0.179f
+
+/** How large the second line of a place's name is written, of the chart's type. */
+private const val SECOND_LINE_SHARE = 0.85f
 
 /** How many pieces of writing are kept at the most: the names of the places, and the values written at their marks. */
 private const val MOST_KEPT = 2048

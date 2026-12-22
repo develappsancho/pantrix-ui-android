@@ -44,8 +44,16 @@ internal class HeatmapShades(
         return mixed.compositeOver(look.paint.ground)
     }
 
-    /** The shade of [value]: of how far along the scale it is, nought at the scale's least and one at its most. */
-    fun shadeOf(value: Double): Color = shade(shareAlong(value, least, most, scale.steps))
+    /**
+     * The shade of [value]: of how far along the scale it is, nought at the scale's least and one at its most; or the
+     * colour of its band where the scale has bands, laid on the paint's ground.
+     */
+    fun shadeOf(value: Double): Color {
+        val bands = scale.bands
+        if (bands.isEmpty()) return shade(shareAlong(value, least, most, scale.steps))
+        val band = bands.lastOrNull { value >= it.from } ?: bands.first()
+        return band.color.compositeOver(look.paint.ground)
+    }
 }
 
 /**

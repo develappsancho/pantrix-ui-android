@@ -31,6 +31,7 @@ internal class ScatterPointing(
     val report: ChartReport
 ) {
     val crosshair: Boolean get() = tooltip?.crosshair ?: true
+    val pin: Boolean get() = tooltip?.pin ?: false
 }
 
 /**
@@ -95,15 +96,23 @@ internal class ScatterHand(
      * the move is its last sent again.
      */
     fun hover(at: Offset) {
+        // A point held by a press stays where it is under a mouse that moves on.
+        if (state.holds(pointing.pin)) return
         val over = under(at)
         if (!still.moved(at, over)) return
-        if (over != null) pointAt(over, keys = false) else left()
+        if (over != null) {
+            pointAt(over, keys = false)
+            state.hovered = state.selection
+        } else {
+            left()
+        }
     }
 
     /** The pointer has left the points: what it pointed at is let go of, and what the keys went to is kept. */
     fun left() {
         still.left()
-        if (!byKeys && mine != null && state.selection == mine) state.selection = null
+        val ours = mine != null && state.selection == mine
+        if (!byKeys && ours && !state.holds(pointing.pin)) state.selection = null
     }
 
     /** The focus has left the chart: what the keys went to is let go of, and what a pointer points at is kept. */
@@ -120,8 +129,15 @@ internal class ScatterHand(
         val pointed = parts.find(state.selection)
         val letsGo = !mouse && if (pressed == null) state.selection == mine else pressed == pointed
         when {
-            letsGo -> state.selection = null
-            pressed != null -> pointAt(pressed, keys = false).also { hand(pressed) }
+            letsGo -> {
+                state.selection = null
+            }
+
+            pressed != null -> {
+                pointAt(pressed, keys = false)
+                state.hovered = null
+                hand(pressed)
+            }
         }
     }
 

@@ -99,17 +99,20 @@ Under each header, in a smaller type, the kind of the column's values is written
 > "Başlık şeridi"
 "Header band"
 
-> "Teslim edildi"
-"Delivered"
-
-> "İptal edildi"
-"Cancelled"
-
 > "Hazırlanıyor"
 "Preparing"
 
 > "Kolonlar"
 "Columns"
+
+> "İptal edildi, tutar iade edildi"
+"Cancelled, the total refunded"
+
+> "${it.customer} açıldı"
+"${it.customer} opened"
+
+> "${it.customer}: ${it.items} ürün, ${it.date}"
+"${it.customer}: ${it.items} items, ${it.date}"
 
 > "Deniz Arslan"
 "Deniz Arslan"
@@ -315,6 +318,36 @@ Dense rows in its own style
 > Kendi stiliyle sık bir tablo: `DataTableStyle` satırların ve başlığın en az yüksekliğini, hücrelerin iç boşluğunu ve kutunun köşesini verir. `expander = DataTableExpander.End` açılan satırın okunu satırın sonuna, bir listenin okunun durduğu yere koyar.
 A dense table in its own style: `DataTableStyle` gives the least height of the rows and the header, the cells' padding and the box's corners. `expander = DataTableExpander.End` puts an expanding row's arrow at the row's end, where a list's arrow stands.
 
+> Kenar payı, sessiz satırlar ve yayılan hücre
+Room at the sides, quiet rows and a spanning cell
+
+> Bir kartın içinde, kenarlarına kolonların arasındaki boşluktan geniş yer bırakan bir tablo: `edgePadding` tablonun iki yanındaki boşluktur, `cellPadding` her hücrenin kendi boşluğu. Başlığın dolgusu ve çizgiler yine kenarlara kadar uzanır. `rowDash` satırların arasındaki çizgiyi kesiklere böler; başlığın çizgisi düz kalır.
+A table in a card that leaves more room at its sides than between its columns: `edgePadding` is the room at the table's two sides, and `cellPadding` each cell's own. The header's fill and the lines still run to the sides. `rowDash` breaks the lines between the rows into dashes; the header's line stays solid.
+
+> Teslim edilen siparişler sessizdir (`rowQuiet`): soluk çizilirler ama kapalı değildir, satıra basmak onları da açar. İptal edilen siparişin durum hücresi tutarın kolonuna da yayılır (`span`): tutar yerine neden olmadığını yazar.
+Delivered orders are quiet (`rowQuiet`): they are drawn faint but are not closed, and a press on the row opens them too. A cancelled order's status cell spans the total's column too (`span`): it says why there is no total in its place.
+
+> Raporun başlıkları ve dolgulu satırlar
+A report's headers and filled rows
+
+> Bir raporun tablosu. Sıralayan her başlık, satırlar ona göre dizili değilken de iki yönlü bir işaret taşır (`sortMark = DataTableSortMark.Always`). Satırların dizildiği kolonun adı ve oku birincil renkte (`sortedHeaderContent`) ve daha kalın (`sortedHeaderTextStyle`) yazılır. Ok, sona yaslanan Adet ve Tutar'da da adın ardında durur (`sortArrowPlace = DataTableSortArrowPlace.AfterName`).
+A report's table. Every header that sorts carries a mark of both ways, while the rows are not in its order too (`sortMark = DataTableSortMark.Always`). The name and the arrow of the column the rows are in the order of are written in the primary colour (`sortedHeaderContent`) and heavier (`sortedHeaderTextStyle`). The arrow stands after the name in Items and Total too, which end at their end (`sortArrowPlace = DataTableSortArrowPlace.AfterName`).
+
+> İptal edilen siparişler sayfanın zeminine yatar (`rowFill`): yazıları tablonunki gibi kalır. Satırın başındaki ok satır boyunca bakar ve satır açılınca aşağı döner (`expanderChevron = DataTableChevron.Along`).
+The cancelled orders lie on the page's ground (`rowFill`): their text stays the table's. The chevron at a row's start points along the row, and turns down once the row is open (`expanderChevron = DataTableChevron.Along`).
+
+> Adet ve Tutar içerikleri kadar geniştir (`fitsContent = true`): başlıkları, okun yeriyle, ve en geniş değerleri kadar; kalan yer Müşteri, Şehir ve Durum'a kalır.
+Items and Total are as wide as what they hold (`fitsContent = true`): their headers, with the arrow's place, and their widest values; the rest is left to Customer, City and Status.
+
+> Satırın başındaki işaret
+The mark at a row's start
+
+> Her siparişin durumu satırın başında ince bir çizgiyle de durur (`rowAccent`): iptal edilen kırmızı, hazırlanan turuncu, teslim edilen yeşil; yoldaki siparişin çizgisi yoktur. Çizgi satırın kenarında, seçim kutusundan önce durur ve satırın zeminini değiştirmez: `rowTone` bütün satırı boyar, `rowAccent` yalnızca başını işaretler.
+Each order's status stands at its row's start as a thin bar too (`rowAccent`): a cancelled order's is red, one being prepared amber, a delivered one green; an order on its way has none. The bar stands at the row's edge, before the box that chooses it, and leaves the row's ground as it is: `rowTone` paints the whole row, `rowAccent` marks only its start.
+
+> Çizginin genişliği, satırın üstünden ve altından uzaklığı ve kenardan uzak köşelerinin yuvarlaklığı stilden gelir (`accentWidth`, `accentInset`, `accentCorner`); verilmezse 3dp genişliğinde, satır boyunca ve köşesizdir. Dar bir ekranda kayıtların listesinde de her kaydın başında durur, sağdan sola dillerde sağdadır. Çizgi yalnızca çizilir: ne anlama geldiğini satırın Durum hücresi söyler.
+The bar's width, how far it stands from the row's top and foot and how round its corners away from the edge are come from the style (`accentWidth`, `accentInset`, `accentCorner`); unless given, it is 3dp wide, runs the row's height and has square corners. On a narrow screen it stands at each record's start in the list of records too, and at the right in languages read from the right. The bar is only drawn: what it means is said by the row's Status cell.
+
 > Kayıtları satır satır, değerlerini kolon kolon gösteren tablo: siparişler, kullanıcılar, faturalar. Başlığı satırları sıralar, kutuları satırları seçtirir, satırları açılır, kolonları yerinde durur ya da yana kayar; dar bir ekranda kayıtların listesine döner.
 A table that shows records row by row and their values column by column: orders, users, invoices. Its header orders the rows, its boxes choose them, its rows open, its columns stay in place or scroll sideways; on a narrow screen it becomes a list of records.
 
@@ -366,8 +399,11 @@ The rows are the caller's. The table shows the rows given with `rows` in the ord
 > **Araç çubuğu ve ayak.** `toolbar` başlığın üstünde, `footer` satırların altında, tablonun kenarının içinde durur: bir başlık ve seçilenlerle yapılacak iş; bir `PantrixPagination`.
 **Toolbar and footer.** `toolbar` stands over the header and `footer` under the rows, inside the table's edge: a title and what is done with the chosen rows; a `PantrixPagination`.
 
-> **Görünüm.** `DataTableVariant.Plain` satırların arasına birer çizgi çeker, `Bordered` tablonun çevresine bir kenar daha, `Grid` kolonların arasına da çizgi çeker. `striped = true` her iki satırdan birini soluk bir dolguya yatırır.
-**Variants.** `DataTableVariant.Plain` draws a line between the rows, `Bordered` an edge around the table as well, and `Grid` a line between the columns too. `striped = true` lays every other row on a faint fill.
+> **Görünüm.** `DataTableVariant.Plain` satırların arasına birer çizgi çeker, `Bordered` tablonun çevresine bir kenar daha, `Grid` kolonların arasına da çizgi çeker. `striped = true` her iki satırdan birini soluk bir dolguya yatırır. Stilin `rowDash`'i satırların arasındaki çizgiyi kesikli çizer, `edgePadding`'i tablonun yanlarına hücrelerin arasındakinden başka bir pay bırakır.
+**Look.** `DataTableVariant.Plain` draws a line between the rows, `Bordered` an edge around the table as well, and `Grid` lines between the columns too. `striped = true` lays every other row on a faint fill. The style's `rowDash` draws the lines between the rows dashed, and its `edgePadding` leaves room at the table's sides other than between its cells.
+
+> **Sessiz satırlar ve yayılan hücreler.** `rowQuiet` bir satırı kapalı bir satır kadar soluk çizer ama basılır ve açılır. Bir kolonun `span`'i o satırdaki hücresini arkasındaki kolonlara da yayar: bir satırın neden sayısı olmadığını onların yerine yazar.
+**Quiet rows and spanning cells.** `rowQuiet` draws a row as faint as a closed one, and it is still pressed and opened. A column's `span` spreads its cell in that row over the columns after it: it writes why a row has no figures in their place.
 
 > **Genişliği değişen kolonlar.** `resizable = true` olan kolonun başlığının sonu fareyle sürüklenir. Klavye oraya kolonun adından sonra Tab ile gelir ve satır boyunca ok tuşları kolonu genişletir ya da daraltır; ekran okuyucuya genişlik, değiştirilebilen bir değer olarak söylenir. Parmak onu sürüklemez: o dar şerit bir parmağın tutacağı yer değildir.
 **Columns whose width changes.** The end of the header of a column with `resizable = true` is dragged with a mouse. The keyboard comes there with Tab after the column's name, and the arrow keys along the row make the column wider or narrower; a screen reader is told the width as a value that can be changed. A finger does not drag it: that narrow strip is no place for a finger to hold.
@@ -377,6 +413,18 @@ The rows are the caller's. The table shows the rows given with `rows` in the ord
 
 > **Başlıkların yazısı.** `headerTextStyle` başlıkların yazı stilidir. Başlıklar yazıldıkları gibi yazılır: küçük, aralıklı büyük harfler isteyen tablo stili verir ve başlıklarını büyük harfle yazar.
 **The headers' type.** `headerTextStyle` is the type the headers are written in. The headers are written as they are given: a table that wants small capitals set apart gives the type and writes its headers in capitals.
+
+> **Sıralamanın işaretleri.** Stilin `sortMark`'ı sıralayan her başlığa, satırlar ona göre dizili değilken de iki yönlü bir işaret koyar; `sortArrowPlace` oku sona yaslanan kolonlarda da adın ardına alır. Satırların dizildiği kolonun adı `DataTableColors`'ın `sortedHeaderContent`'iyle ve `sortedHeaderTextStyle`'la yazılır.
+**The sort's marks.** The style's `sortMark` puts a mark of both ways on every header that sorts, while the rows are not in its order too; `sortArrowPlace` moves the arrow after the name in the columns that end at their end too. The name of the column the rows are in the order of is written in `DataTableColors`' `sortedHeaderContent` and in `sortedHeaderTextStyle`.
+
+> **Satırın dolgusu ve oku.** `rowFill` bir satırı uygulamanın kendi rengine yatırır, yazısını tablonunki gibi bırakır. Stilin `expanderChevron`'ı satırı açan oku satır boyunca baktırır; satır açılınca ok aşağı döner.
+**A row's fill and chevron.** `rowFill` lays a row on the app's own colour, and leaves its text the table's. The style's `expanderChevron` points the chevron that opens a row along the row; once the row opens, the chevron turns down.
+
+> **Satırın başındaki işaret.** `rowAccent` satırın başına, seçim kutusundan önce, tonun rolünün renginde ince bir çizgi koyar: bütün satırı boyamadan bir durumu işaretler. Genişliği, satırın üstünden ve altından uzaklığı ve köşeleri stilin `accentWidth`, `accentInset` ve `accentCorner`'ıdır.
+**The mark at a row's start.** `rowAccent` puts a thin bar in the tone's role colour at the row's start, before the box that chooses it: it marks a state without painting the whole row. Its width, how far it stands from the row's top and foot, and its corners are the style's `accentWidth`, `accentInset` and `accentCorner`.
+
+> **İçeriği kadar kolonlar.** `fitsContent = true` olan kolon başlığı, okunun yeriyle, ve en geniş hücresi kadar geniştir; kalanı paylaşan kolonlara kalır. Tablo bunun için her satırın hücresini bir kez daha, görünmeden ölçer: bir sayfa satır içindir, binlercesi için değil.
+**Columns as wide as what they hold.** A column with `fitsContent = true` is as wide as its header, with its arrow's place, and its widest cell; the rest is left to the columns that share. For this the table measures each row's cell once more, unseen: it is for a page of rows, not thousands.
 
 > **Renkler.** `DataTableColors` tablonun dolgusunu, yazısını, başlığın şeridini ve yazısını, şeridi, seçili satırın dolgusunu ve çizgileri ayrı ayrı boyar; verilmeyen temanınkidir.
 **Colours.** `DataTableColors` paints the table's fill, its text, the header's band and its text, the stripe, the fill of a chosen row and the lines one by one; what is not given is the theme's.

@@ -70,9 +70,9 @@ import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
-import com.pantrixui.android.components.elements.button.ButtonStyle
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
+import com.pantrixui.android.components.elements.iconbutton.IconButtonStyle
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
 import com.pantrixui.android.components.elements.text.PantrixText
@@ -697,7 +697,7 @@ private fun Control(
         touchTarget = PantrixTheme.platform.minTouchTarget,
         interactionSource = null,
         insetRing = look.overlaid,
-        style = PantrixTheme.style(ButtonStyle),
+        style = PantrixTheme.style(IconButtonStyle),
         disabledContent = look.colors.disabledControl
     )
 }
@@ -765,7 +765,7 @@ private fun RestButton(
         touchTarget = 0.dp,
         interactionSource = null,
         insetRing = look.overlaid,
-        style = PantrixTheme.style(ButtonStyle)
+        style = PantrixTheme.style(IconButtonStyle)
     )
 }
 

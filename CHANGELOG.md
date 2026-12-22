@@ -28,9 +28,14 @@ What changed in Pantrix UI Android, for someone who uses the library.
 `com.pantrixui.android:foundation`
 
 - `PantrixTheme`, on a `DesignPreset` or in Pantrix's own look, light or dark as the system is, with its colours, type
-  scale, shapes, spacing, elevation, motion, density and component styles: the tokens of Pantrix UI's design system,
-  with the values of the Compose Multiplatform library. `PantrixTheme.isDark` says whether the nearest theme is dark,
-  and `PantrixPreviewTheme` is the theme a preview shows a screen in.
+  scale, icon sizes, shapes, spacing, elevation, shadows, motion, density and component styles: the tokens of Pantrix
+  UI's design system, with the values of the Compose Multiplatform library. `PantrixTheme.isDark` says whether the
+  nearest theme is dark, and `PantrixPreviewTheme` is the theme a preview shows a screen in.
+- The icon size scale, `PantrixTheme.iconSizes`, from `xs` 12dp to `xl` 24dp, and the shadow scale,
+  `PantrixTheme.shadows`, of shadows drawn as a page draws them (`Modifier.pantrixShadow`). A component's style asks for
+  a step of either with an `IconSizeRole` or a `ShadowRole`, or for one off it with `IconSizeSpec.Fixed` or
+  `ShadowSpec.Fixed`, and follows a theme given another scale. `LocalPantrixGround` and `ProvidePantrixGround` tell the
+  contrast check what a translucent fill of an app's own lies on.
 - Plus Jakarta Sans, the theme's typeface, from the library's resources (`PantrixTypeface.Default`). On Android 7.0
   and 7.1 one file stands for every weight, and Android draws the bold itself.
 - `PantrixStrings` in English, Turkish and Arabic, with lists joined as each language joins them
@@ -59,16 +64,18 @@ What changed in Pantrix UI Android, for someone who uses the library.
   `PantrixSkeleton` and `PantrixSkeletonText`, `PantrixSurface`, `PantrixAvatar`, `PantrixBadge` and
   `PantrixBadgedBox`; the buttons, `PantrixButton`, `PantrixIconButton`, `PantrixButtonGroup` and
   `PantrixSegmentButton`; the choices, `PantrixCheckbox`, `PantrixTriStateCheckbox`, `PantrixRadioButton`,
-  `PantrixRadioGroup`, `PantrixSwitchButton` and `PantrixChip`, controlled or bound to a form's field
-  (`rememberFormState`, `Rules`); `PantrixFileDrop` and `PantrixFileItem`; `PantrixKeycaps`, a shortcut's keys; and
-  the scroll bar of a column or a list (`Modifier.pantrixVerticalScroll`, `Modifier.pantrixScrollBar`). A link is
-  always underlined, as Android has it.
+  `PantrixRadioGroup`, `PantrixSwitchButton`, `PantrixChip` and `PantrixChoiceChip`, a chip of a row in which one is
+  chosen, controlled or bound to a form's field (`rememberFormState`, `Rules`); `PantrixFileDrop` and
+  `PantrixFileItem`; `PantrixKeycaps`, a shortcut's keys; and the scroll bar of a column or a list
+  (`Modifier.pantrixVerticalScroll`, `Modifier.pantrixScrollBar`). A link is always underlined, as Android has it.
 - The text fields, each as Pantrix UI's Compose Multiplatform library draws it on Android, on a `TextFieldState`, on
   a value or bound to a form's field: `PantrixTextField` and `PantrixFilledTextField`; `PantrixSecureTextField` and
   `PantrixFilledSecureTextField`, with the button that shows the text; `PantrixAutoResizeTextField` and
   `PantrixFilledAutoResizeTextField`, which set a text too long for their box smaller; and `PantrixTextArea` and
   `PantrixFilledTextArea`, of several lines, whose limit may be passed and counted in words (`TextLimit`). A text
-  area has no handle to drag it taller, as Android is used by touch.
+  area has no handle to drag it taller, as Android is used by touch. A label says that its field may stay empty or has
+  to be filled (`optional`, `required`), and a field of one line holds words beside its text (`prefix`, `suffix`). How a
+  text is shown is the `TextFieldState` overloads' `outputTransformation`; the overloads of a value draw it as it is.
 - The containers, each as Pantrix UI's Compose Multiplatform library draws it on Android: `PantrixCard` and
   `PantrixCardSkeleton`, `PantrixAlert`, `PantrixAccordion`, `PantrixEmptyState` and `PantrixTabs`; a screen's frames,
   `PantrixScaffold`, its navigation along the bottom of a narrow window and down the start of a wide one,
@@ -78,12 +85,19 @@ What changed in Pantrix UI Android, for someone who uses the library.
   `PantrixListDetailScaffold`, `PantrixSupportingPaneScaffold` and `PantrixTabletopLayout`, which go back with the
   system's back gesture through AndroidX's navigationevent 1.2.0. A scaffold's navigation stands in no vertical bar,
   which is iOS's.
+- The slots and the sizes a design asks for past the presets: `leading` and `trailing` on chips, segments, tags, menu
+  rows, select options and commands; a page's own `heading` and `overline`, and a top bar's own title; `TagSize` and
+  `ListItemSize`, four steps each; an inline `PantrixButton`; badges that write a large count short (`compact`) or pulse
+  while something is live (`pulse`); dashed edges and lines (`DividerDash`); and in the styles the words' type and
+  weight, a shadow in place of an elevation, and `IconButtonStyle`, apart from `ButtonStyle`.
 - The navigation: `PantrixNavigationBar`, along the bottom alone, `PantrixNavigationRail`, `PantrixSidebar`, with its
   rail and its cards, and `PantrixBreadcrumb`, whose links are always underlined, as Android has it.
 - The overlays: `PantrixDialog`, `PantrixModal`, `PantrixSheet`, `PantrixPopover`, `PantrixTooltip`, `PantrixMenu`
   and `PantrixMenuItem`, `PantrixSnackbarHost`, `PantrixSelect` and `PantrixMultiSelect`, `PantrixCommandPalette`
-  with its commands' shortcuts (`PantrixCommand`, `Modifier.commandShortcuts`), and `PantrixDiagnosticsInspector`,
-  which shows over a debug build what the theme's diagnostics have found. An overlay keeps off a fold.
+  with its commands' shortcuts (`PantrixCommand`, `Modifier.commandShortcuts`), its groups' counts and notes
+  (`CommandGroup`) and the commands an app finds itself (`searching`), and `PantrixDiagnosticsInspector`,
+  which shows over a debug build what the theme's diagnostics have found. A select's options stand in groups, with a
+  note under them, a mark before them and a list wider than its box. An overlay keeps off a fold.
 - The dates and times: `PantrixDatePicker`, a month's calendar that chooses a day or a stretch of days and walks its
   years; `PantrixTimePicker`, its columns by twenty-four hours or by twelve; `PantrixDateTextField`,
   `PantrixDateFilledTextField`, `PantrixTimeTextField` and `PantrixTimeFilledTextField`, which take digits in the
@@ -97,7 +111,8 @@ What changed in Pantrix UI Android, for someone who uses the library.
   swipe turns the slides; `PantrixTreeView` and `PantrixLazyTreeView` (`TreeNode`, `TreeSource`, `TreeViewState`);
   `PantrixCodeBlock` (`CodeLine`, `CodeMark`, `codeLines`), `PantrixCodeEditor` with its find bar and its row of keys
   (`CodeEditorState`, `CodeKey`), `PantrixJsonView` (`JsonViewState`) and `PantrixDiffView` (`DiffViewState`);
-  `PantrixDataTable`, whose columns are made wider by the arrow keys and by a screen reader (`DataTableColumn`,
+  `PantrixDataTable`, whose columns are made wider by the arrow keys and by a screen reader or fit their content, whose
+  cells span others, and whose rows take a tone, a fill, an accent or a quieter ink (`DataTableColumn`,
   `DataTableState`); and `PantrixGraph` (`GraphState`). A tab in code is laid out at Android's own stops, and code, a
   table and a diff are scrolled by a finger, with no stop of their own for a keyboard.
 - The charts: `PantrixChart`, which combines the series of `PantrixLineChart`, `PantrixAreaChart`, `PantrixBarChart`,
@@ -108,8 +123,10 @@ What changed in Pantrix UI Android, for someone who uses the library.
   `PantrixTreemap`; and `PantrixFunnelChart`, `PantrixSankeyChart` and `PantrixGanttChart`. A finger, a mouse, the
   keys and a screen reader point at their values (`ChartState`); two fingers, a mouse's wheel with Ctrl, a row of
   buttons and a navigator look closer (`ChartZoom`); dense series are thinned out (`ChartDecimation`); and a chart is
-  taken out of the app as a PNG, an SVG or a PDF (`ChartExport`). A press on a chart leaves the focus where it is, as
-  a touch does on Android.
+  taken out of the app as a PNG, an SVG or a PDF (`ChartExport`). A tooltip can stay open at the place pressed
+  (`ChartTooltip.pin`), an axis can write each place its own way (`ChartPlaceLabel`), a heatmap's scale can be cut into
+  named bands (`HeatmapBand`), and a funnel can stand as steps with what each lost (`FunnelLoss`). A press on a chart
+  leaves the focus where it is, as a touch does on Android.
 - A component's `tagKey` is its last parameter, followed only by the content it draws.
 
 #### Material 3

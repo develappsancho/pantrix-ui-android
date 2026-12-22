@@ -180,8 +180,8 @@ The field starts in error. Delete the space: the outline loses the error's colou
 > İkon, temizleme düğmesi ve eylem tuşu
 Icon, clear button and action key
 
-> `leadingIcon` etiketin ve metnin önünde durur. Yuva içine konanı boyutlandırmaz; ikon, dolgulu alanın stilindeki boyutu alır: `PantrixTheme.style(FilledTextFieldStyle).iconSize`. `showClearButton` alan boş değilken onu boşaltan düğmeyi gösterir: düğme imleci alanda bırakır ve Tab durağı değildir.
-`leadingIcon` stands before the label and the text. A slot does not size what is put in it; the icon takes the size in the filled field's style: `PantrixTheme.style(FilledTextFieldStyle).iconSize`. While the field is not empty, `showClearButton` shows the button that empties it: the button leaves the caret in the field, and is no stop for Tab.
+> `leadingIcon` etiketin ve metnin önünde durur. Yuva içine konanı boyutlandırmaz; ikon, dolgulu alanın stilindeki boyutu alır: `PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp()`. `showClearButton` alan boş değilken onu boşaltan düğmeyi gösterir: düğme imleci alanda bırakır ve Tab durağı değildir.
+`leadingIcon` stands before the label and the text. A slot does not size what is put in it; the icon takes the size in the filled field's style: `PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp()`. While the field is not empty, `showClearButton` shows the button that empties it: the button leaves the caret in the field, and is no stop for Tab.
 
 > `keyboardOptions` klavyenin eylem tuşunu "Ara" yapar; `onKeyboardAction` o tuşa basılınca çağrılır. Bir şey yazıp klavyenin "Ara" tuşuna ya da Enter'a bas: uygulamanın snackbar'ı arananı söyler.
 `keyboardOptions` makes the keyboard's action key "Search"; `onKeyboardAction` is called when that key is pressed. Type something and press the keyboard's "Search" key or Enter: the app's snackbar says what was searched for.

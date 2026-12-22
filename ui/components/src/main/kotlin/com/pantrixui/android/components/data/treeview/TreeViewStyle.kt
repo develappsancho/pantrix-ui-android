@@ -16,6 +16,9 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentColorFor
 import com.pantrixui.android.foundation.token.color.contentOn
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -52,7 +55,7 @@ public class TreeViewStyle(
     public val shape: ShapeSpec = ShapeSpec.Unspecified,
     public val rowHeight: Dp = Dp.Unspecified,
     public val indent: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val gap: Dp = Dp.Unspecified,
     public val horizontalPadding: Dp = Dp.Unspecified,
     public val guideWidth: Dp = Dp.Unspecified,
@@ -109,7 +112,7 @@ public class TreeViewStyle(
             shape = ShapeRole.Small,
             rowHeight = 48.dp,
             indent = 24.dp,
-            iconSize = 20.dp,
+            iconSize = IconSizeRole.Large,
             gap = 8.dp,
             horizontalPadding = 8.dp,
             guideWidth = 1.dp,
@@ -122,7 +125,7 @@ public class TreeViewStyle(
                     shape = overrides.shape("treeView.shape"),
                     rowHeight = overrides.dimension("treeView.rowHeight"),
                     indent = overrides.dimension("treeView.indent"),
-                    iconSize = overrides.dimension("treeView.iconSize"),
+                    iconSize = overrides.iconSize("treeView.iconSize"),
                     gap = overrides.dimension("treeView.gap"),
                     horizontalPadding = overrides.dimension("treeView.horizontalPadding"),
                     guideWidth = overrides.dimension("treeView.guideWidth")

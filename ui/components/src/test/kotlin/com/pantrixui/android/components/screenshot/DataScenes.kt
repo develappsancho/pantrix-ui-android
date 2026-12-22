@@ -42,6 +42,7 @@ import com.pantrixui.android.components.data.carousel.PantrixCarousel
 import com.pantrixui.android.components.data.codeblock.CodeBlockColors
 import com.pantrixui.android.components.data.codeblock.CodeBlockStyle
 import com.pantrixui.android.components.data.codeblock.CodeMark
+import com.pantrixui.android.components.data.codeblock.CodeMarkAction
 import com.pantrixui.android.components.data.codeblock.CodeToken
 import com.pantrixui.android.components.data.codeblock.CodeTokenKind
 import com.pantrixui.android.components.data.codeblock.CodeTone
@@ -62,7 +63,9 @@ import com.pantrixui.android.components.data.datatable.DataTableSort
 import com.pantrixui.android.components.data.datatable.DataTableTone
 import com.pantrixui.android.components.data.datatable.DataTableVariant
 import com.pantrixui.android.components.data.datatable.PantrixDataTable
+import com.pantrixui.android.components.data.diffview.DiffKind
 import com.pantrixui.android.components.data.diffview.DiffLayout
+import com.pantrixui.android.components.data.diffview.DiffLine
 import com.pantrixui.android.components.data.diffview.DiffViewColors
 import com.pantrixui.android.components.data.diffview.DiffViewState
 import com.pantrixui.android.components.data.diffview.PantrixDiffView
@@ -696,7 +699,9 @@ internal fun JsonViewScene() {
  * Two versions of a small file compared. Side by side under their names, with how many lines were put in and taken
  * out: a line written otherwise, its changed words on a stronger share of each side's fill, a line taken out across
  * from crossed room, one put in, and the first change shown with its bar. Under it the same in one column, a
- * change's lines taken out over the lines it put in, each with both texts' numbers, in the view's own colours.
+ * change's lines taken out over the lines it put in, each with both texts' numbers, in the view's own colours. Last,
+ * two lines side by side with marks: an unchanged one on an info band, and one put in with a finding's bar, its
+ * message, what said so under it and an action.
  */
 @Composable
 internal fun DiffViewScene() {
@@ -717,8 +722,22 @@ internal fun DiffViewScene() {
             layout = DiffLayout.Unified,
             colors = DiffViewColors(removed = colors.warning.container, added = colors.info.container)
         )
+        PantrixDiffView(lines = remember { MARKED_DIFF }, layout = DiffLayout.SideBySide)
     }
 }
+
+/** An unchanged line on an info band, and a line put in marked with a finding and an action. */
+private val MARKED_DIFF = listOf(
+    DiffLine(DiffKind.Unchanged, "{", "{", 1, 1).copy(afterMark = CodeMark(CodeTone.Info)),
+    DiffLine(DiffKind.Added, null, "  \"team\": \"engines\"", afterNumber = 2).copy(
+        afterMark = CodeMark(
+            CodeTone.Danger,
+            message = "A team is set without a review.",
+            source = "policy",
+            actions = listOf(CodeMarkAction("Review") {})
+        )
+    )
+)
 
 /**
  * Data tables as a page draws them, each a table at the frame's width but the last. One inside an edge, ordered by

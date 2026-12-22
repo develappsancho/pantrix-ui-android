@@ -24,6 +24,7 @@ import com.pantrixui.android.components.chart.cartesian.BarSeries
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
 import com.pantrixui.android.components.chart.cartesian.ChartMark
 import com.pantrixui.android.components.chart.cartesian.ChartMarkLabelPosition
+import com.pantrixui.android.components.chart.cartesian.ChartPlaceLabel
 import com.pantrixui.android.components.chart.cartesian.ChartReferenceBand
 import com.pantrixui.android.components.chart.cartesian.ChartReferenceLine
 import com.pantrixui.android.components.chart.cartesian.ChartSeries
@@ -101,6 +102,9 @@ import kotlin.time.Instant
  * - **Eksenler.** `xAxis` yerlerin, `yAxis` değerlerin eksenidir. Bir `ChartAxis` başlığını, yazılıp yazılmayacağını,
  *   çizgisini ve kılavuz çizgilerini söyler; değerlerin ekseni ayrıca en azını, en çoğunu, sıfırdan başlayıp
  *   başlamayacağını ve kaç değerin işaretleneceğini. Değerler yuvarlak sayılara işaretlenir.
+ * - **Bir yerin kendi yazısı.** `xAxis`'in `placeLabel`'ı her yer için bir `ChartPlaceLabel` verir: adını, altında
+ *   daha küçük ikinci bir satırı, kendi rengini ve kalınlığını. İki satırlı ad tek bir yer sayılır; eğik yazılınca ya
+ *   da yatay grafiğin yanında iki satır tek satıra iner. Tooltip ve ekran okuyucu iki satırı birlikte söyler.
  * - **İkinci eksen.** İki türden değeri olan grafikte (bir sayı ve bir oran) `axis = ChartYAxis.Second` diyen seri
  *   kendi ölçeğiyle çizilir; o ölçeğin ekseni (`secondYAxis`) grafiğin öbür yanında yazılır ve işaretleri ilk eksenin
  *   kılavuz çizgilerinin üstünde durur. Her değer kendi ekseninin yazımıyla yazılır. Bir yığın tek bir eksenin
@@ -118,7 +122,9 @@ import kotlin.time.Instant
  * - **Tooltip.** Gösterilen yerdeki değerler, yerin yanında küçük bir kartta. `shared` ile o yerdeki bütün serilerin
  *   değerleri birlikte, kapalıyken yalnızca imlece en yakın serinin değeri gösterilir. `format` kartın değerleri
  *   nasıl yazacağını söyler; verilmezse eksenin `format`'ı yazar. `content` kartın içini ekrana bırakır. Yanında yeri
- *   olmayan dar bir grafikte kart yerin üstünde, değerlerin olmadığı uçta durur.
+ *   olmayan dar bir grafikte kart yerin üstünde, değerlerin olmadığı uçta durur. `pin` ile basılan yerin kartı
+ *   açık kalır: başka bir yere dokununca oraya geçer, başındaki kapatma düğmesi onu kapatır; bir fare gidince de
+ *   kaybolmaz. Ekranın `ChartState.selection` ile seçtiği yer de böyle açık durur.
  * - **Bir yeri göstermek.** Parmak dokunarak ya da grafik boyunca sürüklenerek en yakın yeri gösterir; gösterdiği
  *   yere yeniden dokununca bırakır. Bir fare bağlıyken imleç grafiğin üstündeyken gösterir. Yer bir çizgiyle
  *   işaretlenir; çubuğu olan grafikte yerin bandı gölgelenir.
@@ -182,6 +188,7 @@ import kotlin.time.Instant
         "LineSeries",
         "BarSeries",
         "ChartAxis",
+        "ChartPlaceLabel",
         "ChartYAxis",
         "ChartTime",
         "ChartTimeUnit",
@@ -1089,6 +1096,85 @@ internal fun ChartOwnLook() {
         ),
         tagKey = "own_look"
     )
+}
+
+/**
+ * İki haftanın günlük siparişleri: hafta içi ve hafta sonu, üst üste. Her günün numarasının altında haftanın günü
+ * daha küçük yazılır, hafta sonunun günleri çubuklarının renginde (`placeLabel`, `ChartPlaceLabel`). İki satırlı ad
+ * tek bir yer sayılır: grafik daraldığında günler her ikinci, her üçüncü yazılır ya da eğik, tek satırda yazılır.
+ * Bir güne dokun: tooltip günü haftanın günüyle birlikte yazar.
+ */
+@DemoExample(DemoComponent.Chart, "Günler ve haftanın günü", uses = ["DayOfOrders", "TWO_WEEKS"])
+@Composable
+internal fun ChartPlaceLabels() {
+    val weekend = PantrixTheme.colors.chart[2]
+    PantrixChart(
+        series = listOf(
+            BarSeries("weekdays", "Hafta içi", TWO_WEEKS, x = { it.day }, y = { it.weekday }, stack = "days"),
+            BarSeries(
+                key = "weekends",
+                name = "Hafta sonu",
+                data = TWO_WEEKS,
+                x = { it.day },
+                y = { it.weekend },
+                color = weekend,
+                stack = "days"
+            )
+        ),
+        xAxis = ChartAxis(
+            placeLabel = { place ->
+                val day = TWO_WEEKS.first { it.day == place }
+                ChartPlaceLabel(
+                    text = day.day.toString(),
+                    secondLine = day.name,
+                    color = if (day.weekend != null) weekend else Color.Unspecified
+                )
+            }
+        ),
+        description = "İki haftanın günlük siparişleri, hafta içi ve hafta sonu",
+        tagKey = "place_labels"
+    )
+}
+
+/**
+ * Basılan yerin kartı açık kalır (`ChartTooltip(pin = true)`). Başka bir aya dokununca kart oraya geçer; başındaki
+ * kapatma düğmesi ya da ikinci bir dokunuş onu kapatır. Bir fare bağlıyken imleci başka bir aya götürmek ya da
+ * grafikten çıkarmak kartı yerinden oynatmaz. Grafik mart ayı açık başlar: ekran `ChartState.selection`'ı kendisi
+ * seçti.
+ */
+@DemoExample(DemoComponent.Chart, "Basılınca açık kalan tooltip", uses = ["Visits", "VISITS"])
+@Composable
+internal fun ChartPinnedTooltip() {
+    val state = rememberChartState()
+    LaunchedEffect(state) { state.selection = ChartSelection("Mar") }
+    PantrixChart(
+        series = listOf(
+            LineSeries("desktop", "Masaüstü", VISITS, x = { it.month }, y = { it.desktop }),
+            LineSeries("mobile", "Mobil", VISITS, x = { it.month }, y = { it.mobile })
+        ),
+        tooltip = ChartTooltip(pin = true),
+        state = state,
+        description = "Aylara göre masaüstü ve mobil ziyaretler",
+        tagKey = "pinned"
+    )
+}
+
+/** Bir günün siparişleri: hafta içiyse `weekday`'de, hafta sonuysa `weekend`'de. */
+private data class DayOfOrders(
+    val day: Int,
+    val name: String,
+    val weekday: Int?,
+    val weekend: Int?
+)
+
+/** İki hafta, on ikinci günden başlayarak: on altısı ve on yedisi, yirmi üçü ve yirmi dördü hafta sonu. */
+private val TWO_WEEKS = listOf("SAL", "ÇAR", "PER", "CUM", "CMT", "PAZ", "PZT").let { names ->
+    (0 until 14).map { index ->
+        val name = names[index % 7]
+        val orders = 80 + (index * 37) % 41
+        val weekend = name == "CMT" || name == "PAZ"
+        DayOfOrders(12 + index, name, weekday = orders.takeUnless { weekend }, weekend = orders.takeIf { weekend })
+    }
 }
 
 /** Bir ayın ziyaretleri, cihaza göre. */

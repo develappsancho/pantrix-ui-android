@@ -63,6 +63,12 @@ bileşenlerin dokunsal geri bildirimini çalan: dıştaki bir temanınki ya da c
 > whether the outermost theme makes the icons of the status bar and the navigation bar follow its colours rather than the system's dark mode. A theme inside another changes nothing of it. An app that sets them itself, or whose bars are coloured, turns it off. docs/guide/system-bars/SYSTEM_BARS_GUIDE.md has the whole of it.
 En dıştaki temanın durum çubuğunun ve gezinme çubuğunun simgelerini sistemin koyu modu yerine kendi renklerine uydurup uydurmadığı. Başka bir temanın içindeki tema buna dokunmaz. Bunları kendisi ayarlayan ya da çubukları renkli olan bir uygulama bunu kapatır. Tamamı docs/guide/system-bars/SYSTEM_BARS_GUIDE.md'dedir.
 
+> the sizes icons are drawn at, which the density does not scale, as it does not scale type: an enclosing theme's, or Pantrix's own.
+ikonların çizildiği boyutlar; yoğunluk yazıyı ölçeklemediği gibi bunları da ölçeklemez: kapsayan bir temanınkiler ya da Pantrix'in kendisininkiler.
+
+> the shadows the components' styles ask a step of, drawn as a page's are: an enclosing theme's, or Pantrix's own.
+bileşenlerin stillerinin bir basamağını istediği, bir sayfanınkiler gibi çizilen gölgeler: çevreleyen bir temanınkiler ya da Pantrix'in kendisininkiler.
+
 > what the theme is in effect for.
 temanın geçerli olduğu içerik.
 
@@ -110,6 +116,12 @@ Geçerli süreler ve yumuşatmalar; sistem daha az hareket isterken her süre s�
 
 > The spacing scale in effect, scaled by the density: `PantrixTheme.spacing.md`.
 Yoğunlukla ölçeklenmiş geçerli boşluk ölçeği: `PantrixTheme.spacing.md`.
+
+> The icon size scale in effect, which the density does not scale: `PantrixTheme.iconSizes.md`.
+Yoğunluğun ölçeklemediği, geçerli ikon boyutu ölçeği: `PantrixTheme.iconSizes.md`.
+
+> The shadow scale in effect, drawn as a page's shadows are: `PantrixTheme.shadows.sm`.
+Geçerli gölge ölçeği, bir sayfanın gölgeleri gibi çizilir: `PantrixTheme.shadows.sm`.
 
 > The depths of the shadows in effect.
 Gölgelerin geçerli derinlikleri.

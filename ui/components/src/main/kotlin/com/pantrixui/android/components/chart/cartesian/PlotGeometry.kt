@@ -3,6 +3,8 @@ package com.pantrixui.android.components.chart.cartesian
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
 import com.pantrixui.android.components.chart.common.BAR_BAND_SHARE
 import com.pantrixui.android.components.chart.common.ChartWindow
@@ -85,14 +87,18 @@ internal class SecondValues(
 /**
  * A piece of writing and where its box begins: its left and its top. Words that are [turn]ed, by so many degrees
  * clockwise, are turned about the point at ([x], [y]): the middle of their end, where they are turned back from the
- * left, and of their start where they are turned on from the right.
+ * left, and of their start where they are turned on from the right. Words of a [color] and a [weight] of their own,
+ * as what a funnel's stage lost, are written in them, where the chart that draws them reads them; the chart's label
+ * colour and type write the rest.
  */
 @Immutable
 internal data class PlacedWords(
     val text: String,
     val x: Float,
     val y: Float,
-    val turn: Float = 0f
+    val turn: Float = 0f,
+    val color: Color = Color.Unspecified,
+    val weight: FontWeight? = null
 )
 
 /**
@@ -345,7 +351,7 @@ internal fun plotGeometry(
     // Names that have no room side by side are turned, and take the room they reach down to under the plot.
     val widest = room.widestPlace(words)
     val turned = room.turnsPlaces(words, widest)
-    val tall = room.placesTall(turned, widest)
+    val tall = room.placesTall(turned, widest, words)
     val height = (size.height - over - room.under(words, tall)).coerceAtLeast(0f)
     val about = if (words.marks > 0) words.marks else marksFor(height, metrics.tickSpacing)
     val values = scale(about)

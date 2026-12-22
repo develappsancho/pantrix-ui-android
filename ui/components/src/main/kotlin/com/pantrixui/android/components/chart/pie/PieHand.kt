@@ -20,12 +20,14 @@ import com.pantrixui.android.components.chart.common.placeRound
  * @property state Where the slice that is pointed at is kept.
  * @property onSelect What a press on a slice calls.
  * @property report Where a press is reported.
+ * @property pin Whether a press holds the tooltip open.
  */
 @Stable
 internal class PiePointing(
     val state: ChartState,
     val onSelect: ((ChartPoint) -> Unit)?,
-    val report: ChartReport
+    val report: ChartReport,
+    val pin: Boolean = false
 )
 
 /**
@@ -67,15 +69,23 @@ internal class PieHand(
      * the move is its last sent again.
      */
     fun hover(at: Offset) {
+        // A slice held by a press stays where it is under a mouse that moves on.
+        if (state.holds(pointing.pin)) return
         val over = under(at)
         if (!still.moved(at, over)) return
-        if (over != null) pointAt(over, keys = false) else left()
+        if (over != null) {
+            pointAt(over, keys = false)
+            state.hovered = over
+        } else {
+            left()
+        }
     }
 
     /** The pointer has left the pie: what it pointed at is let go of, and what the keys went to is kept. */
     fun left() {
         still.left()
-        if (!byKeys && mine != null && state.selection == mine) state.selection = null
+        val ours = mine != null && state.selection == mine
+        if (!byKeys && ours && !state.holds(pointing.pin)) state.selection = null
     }
 
     /** The focus has left the pie: what the keys went to is let go of, and what a pointer points at is kept. */
@@ -91,8 +101,15 @@ internal class PieHand(
         val pressed = under(at)
         val letsGo = !mouse && state.selection == (pressed ?: mine)
         when {
-            letsGo -> state.selection = null
-            pressed != null -> pointAt(pressed, keys = false).also { hand(pressed) }
+            letsGo -> {
+                state.selection = null
+            }
+
+            pressed != null -> {
+                pointAt(pressed, keys = false)
+                state.hovered = null
+                hand(pressed)
+            }
         }
     }
 

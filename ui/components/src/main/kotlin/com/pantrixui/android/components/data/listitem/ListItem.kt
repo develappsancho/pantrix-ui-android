@@ -52,6 +52,7 @@ import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 import com.pantrixui.android.foundation.token.typography.TypeRole
 import com.pantrixui.android.foundation.token.typography.get
@@ -99,6 +100,10 @@ public enum class ListItemDivider {
  * @param supportingTextStyle the type the supporting text is set in: the style's `supportingRole` unless given.
  * @param trailingTextStyle the type [trailingText] is set in: [supportingTextStyle] unless given, as a time beside a
  *   message's title is written in the message's own small type.
+ * @param size how tall the row is at the least: a step of the style's family, Material 3's own row unless told; a row
+ *   of two or three lines is the step's own taller one.
+ * @param headlineMaxLines how many lines the title runs to before it is cut with an ellipsis: as many as it needs
+ *   unless told, and one for a row that stands as tall as the rows beside it whatever its title.
  * @param tagKey the row's automation key: the row is `ListItem_<tagKey>`.
  */
 @PantrixComponent(
@@ -172,6 +177,8 @@ public fun PantrixListItem(
     headlineStyle: TextStyle? = null,
     supportingTextStyle: TextStyle? = null,
     trailingTextStyle: TextStyle? = null,
+    size: ListItemSize = ListItemSize.Medium,
+    headlineMaxLines: Int = Int.MAX_VALUE,
     tagKey: String? = null
 ) {
     PantrixListItem(
@@ -193,7 +200,9 @@ public fun PantrixListItem(
         tagKey = tagKey,
         headlineStyle = headlineStyle,
         supportingTextStyle = supportingTextStyle,
-        trailingTextStyle = trailingTextStyle
+        trailingTextStyle = trailingTextStyle,
+        size = size,
+        headlineMaxLines = headlineMaxLines
     )
 }
 
@@ -248,6 +257,10 @@ public fun PantrixListItem(
  * @param supportingTextStyle the type the supporting text is set in: the style's `supportingRole` unless given.
  * @param trailingTextStyle the type [trailingText] is set in: [supportingTextStyle] unless given, as a time beside a
  *   message's title is written in the message's own small type.
+ * @param size how tall the row is at the least: a step of the style's family, Material 3's own row unless told; a row
+ *   of two or three lines is the step's own taller one.
+ * @param headlineMaxLines how many lines the title runs to before it is cut with an ellipsis: as many as it needs
+ *   unless told, and one for a row that stands as tall as the rows beside it whatever its title.
  * @param tagKey the row's automation key: the row is `ListItem_<tagKey>`.
  */
 @Composable
@@ -270,6 +283,8 @@ public fun PantrixListItem(
     headlineStyle: TextStyle? = null,
     supportingTextStyle: TextStyle? = null,
     trailingTextStyle: TextStyle? = null,
+    size: ListItemSize = ListItemSize.Medium,
+    headlineMaxLines: Int = Int.MAX_VALUE,
     tagKey: String? = null
 ) {
     val resolved = PantrixTheme.style(ListItemStyle, style)
@@ -286,7 +301,7 @@ public fun PantrixListItem(
             .pantrixTestTag(tag)
             .listItemChecks(headline.text, enabled, look)
             .listItemDivider(divider, paint.divider, resolved.horizontalPadding) { textSpan }
-            .heightIn(min = leastHeightOf(resolved, lines, pressed = press != null))
+            .heightIn(min = leastHeightOf(resolved.forSize(size), lines, pressed = press != null))
             .listItemPress(press, enabled, resolved, look)
             .semantics(mergeDescendants = true) { if (selected) this.selected = true }
             .padding(horizontal = resolved.horizontalPadding, vertical = resolved.verticalPadding),
@@ -303,14 +318,15 @@ public fun PantrixListItem(
                     textSpan = bounds.left to bounds.right
                 }
         ) {
-            ListItemText(headline, overline, trailingText, supportingText, supportingMaxLines, type, look)
+            val cuts = Lines(headlineMaxLines, supportingMaxLines)
+            ListItemText(headline, overline, trailingText, supportingText, cuts, type, look)
         }
         trailing?.let { ProvidePantrixContentColor(look.quiet) { it() } }
         if (chevron) {
             PantrixIcon(
                 imageVector = PantrixIcons.ChevronForward,
                 contentDescription = null,
-                size = resolved.chevronSize,
+                size = resolved.chevronSize.toDp(),
                 tint = look.quiet
             )
         }
@@ -356,6 +372,12 @@ private class ListItemType(
     val overline: TextStyle
 )
 
+/** How many lines the title and the supporting text each run to before they are cut. */
+private class Lines(
+    val headline: Int,
+    val supporting: Int
+)
+
 /** The overline, the title with its trailing text on its line, and the supporting text, one under another. */
 @Composable
 private fun ListItemText(
@@ -363,7 +385,7 @@ private fun ListItemText(
     overline: String?,
     trailingText: String?,
     supportingText: String?,
-    supportingMaxLines: Int,
+    lines: Lines,
     type: ListItemType,
     look: ListItemLook
 ) {
@@ -371,10 +393,16 @@ private fun ListItemText(
     val quiet = look.quiet
     overline?.let { PantrixText(it, style = type.overline, color = quiet, maxLines = 1) }
     if (trailingText == null) {
-        PantrixText(headline, style = type.title, color = ink)
+        PantrixText(headline, style = type.title, color = ink, maxLines = lines.headline)
     } else {
         Row(horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)) {
-            PantrixText(headline, Modifier.weight(1f).alignByBaseline(), style = type.title, color = ink)
+            PantrixText(
+                headline,
+                Modifier.weight(1f).alignByBaseline(),
+                style = type.title,
+                color = ink,
+                maxLines = lines.headline
+            )
             PantrixText(trailingText, Modifier.alignByBaseline(), style = type.trailing, color = quiet, maxLines = 1)
         }
     }
@@ -383,7 +411,7 @@ private fun ListItemText(
             text,
             style = type.supporting,
             color = quiet,
-            maxLines = supportingMaxLines,
+            maxLines = lines.supporting,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -392,7 +420,7 @@ private fun ListItemText(
 /** The least height of a row of [lines] lines, and never under Android's touch target where it is [pressed]. */
 @Composable
 private fun leastHeightOf(
-    style: ListItemStyle,
+    style: ListItemSizeStyle,
     lines: Int,
     pressed: Boolean
 ): Dp {

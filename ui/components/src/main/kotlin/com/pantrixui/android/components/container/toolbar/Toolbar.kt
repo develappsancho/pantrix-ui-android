@@ -39,6 +39,7 @@ import com.pantrixui.android.components.elements.divider.PantrixDivider
 import com.pantrixui.android.components.elements.divider.PantrixVerticalDivider
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
+import com.pantrixui.android.components.elements.iconbutton.asIconButtonStyle
 import com.pantrixui.android.components.overlay.menu.MenuRow
 import com.pantrixui.android.components.overlay.menu.PantrixMenu
 import com.pantrixui.android.components.overlay.popover.PopoverAlignment
@@ -390,7 +391,7 @@ private fun IconFormButton(
             touchTarget = PantrixTheme.platform.minTouchTarget,
             interactionSource = null,
             insetRing = false,
-            style = PantrixTheme.style(ButtonStyle)
+            style = PantrixTheme.style(ButtonStyle).asIconButtonStyle()
         )
     }
 }
@@ -590,7 +591,7 @@ private fun MoreButton(
             touchTarget = PantrixTheme.platform.minTouchTarget,
             interactionSource = null,
             insetRing = false,
-            style = PantrixTheme.style(ButtonStyle)
+            style = PantrixTheme.style(ButtonStyle).asIconButtonStyle()
         )
     }
 }

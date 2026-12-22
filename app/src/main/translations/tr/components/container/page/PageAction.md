@@ -42,14 +42,14 @@ Her genişlikte içeriğinin başında bir başlık olarak, sayfanın kendi bar�
 > How wide a `PantrixPageScaffold`'s content is.
 Bir `PantrixPageScaffold`'un içeriğinin genişliği.
 
-> At most the theme's content width, `PantrixTheme.layout.maxContentWidth`, from the start: a page that is read, since a line that runs across a whole wide window is not.
-En çok temanın içerik genişliği, `PantrixTheme.layout.maxContentWidth`, baştan itibaren: okunan bir sayfa, çünkü geniş bir pencereyi baştan sona geçen bir satır okunmaz.
+> At most the content width, from the start: the page style's `maxContentWidth`, or else the theme's, `PantrixTheme.layout.maxContentWidth`. A page that is read, since a line that runs across a whole wide window is not.
+Baştan, en çok içerik genişliği: sayfa stilinin `maxContentWidth`'i, yoksa temanınki, `PantrixTheme.layout.maxContentWidth`. Okunan bir sayfa; çünkü geniş bir pencerenin tamamı boyunca uzanan bir satır okunmaz.
 
 > As wide as the page, the default: a page of cards, a table or a dashboard uses all the room there is.
 Sayfa kadar geniş, varsayılan: kartların sayfası, bir tablo ya da bir pano olan bütün yeri kullanır.
 
-> At most the theme's content width, as `Content`, but in the middle of the page, its heading with it: a start screen, or a page that is read in a wide window, whose one column stands where the eye is. A bar of the page's own stays across the whole page.
-En çok temanın içerik genişliği, `Content` gibi, ama sayfanın ortasında, başlığıyla birlikte: bir açılış ekranı, ya da geniş bir pencerede okunan, tek sütunu gözün olduğu yerde duran bir sayfa. Sayfanın kendi bar'ı bütün sayfa boyunca kalır.
+> At most the content width, as `Content`, but in the middle of the page, its heading with it: a start screen, a form whose column is narrower than the theme's pages, or a page that is read in a wide window, whose one column stands where the eye is. A bar of the page's own stays across the whole page.
+`Content` gibi en çok içerik genişliği, ama başlığıyla birlikte sayfanın ortasında: bir başlangıç ekranı, sütunu temanın sayfalarından dar bir form ya da geniş bir pencerede okunan, tek sütunu gözün olduğu yerde duran bir sayfa. Sayfanın kendi barı bütün sayfa boyunca kalır.
 
 > What scrolls in a `PantrixPageScaffold`.
 Bir `PantrixPageScaffold`'da kayan.

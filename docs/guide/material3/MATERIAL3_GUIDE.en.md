@@ -21,7 +21,7 @@ dependencies {
 }
 ```
 
-The module is compiled against Material 3 1.5.0, the version the Compose bill of materials 2026.11.01 gives and Material 3's latest stable release. This is a lower bound: if the app has a newer Material 3, Gradle picks it. The theme API of 1.5.0: 48 colours; 15 text styles and an emphasized one for each; 5 shapes and 3 more (`largeIncreased`, `extraLargeIncreased`, `extraExtraLarge`).
+The module is compiled against Material 3 1.5.0, the version the Compose bill of materials 2026.12.00 gives and Material 3's latest stable release. This is a lower bound: if the app has a newer Material 3, Gradle picks it. The theme API of 1.5.0: 48 colours; 15 text styles and an emphasized one for each; 5 shapes and 3 more (`largeIncreased`, `extraLargeIncreased`, `extraExtraLarge`).
 
 ## 3. Two Directions
 
@@ -227,7 +227,7 @@ fun pantrix_s_screen_takes_the_app_s_colours() = runComposeUiTest {
 ### Verified
 
 *   Material 3 1.5.0's `ColorScheme`, `Typography`, `Shapes` and the outline tokens of the outlined button, the filter chip and the outlined card were read in its sources in the Gradle cache. That its constructor of fifteen styles gives the emphasized styles the plain ones was seen there.
-*   The bridge compiles against Material 3 1.5.0 with the Compose bill of materials 2026.11.01. Its tests and the sample app's passed under Robolectric on 2026-11-27.
+*   The bridge compiles against Material 3 1.5.0 with the Compose bill of materials 2026.12.00. Its tests and the sample app's passed under Robolectric on 2026-12-22.
 *   **The sample app:** it was installed on the Android emulator (API 34) and opened.
 *   detekt's `NoMaterialImport` rule leaves out `ui/material3/src` (`config/detekt/detekt.yml`), and still holds every other library module.
 

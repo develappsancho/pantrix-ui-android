@@ -14,6 +14,9 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.color.contentOn
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -51,7 +54,7 @@ public class AccordionStyle(
     public val verticalPadding: Dp = Dp.Unspecified,
     public val contentPadding: Dp = Dp.Unspecified,
     public val iconGap: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val borderWidth: Dp = Dp.Unspecified,
     public val sectionGap: Dp = Dp.Unspecified
 ) : PantrixStyle<AccordionStyle> {
@@ -121,7 +124,7 @@ public class AccordionStyle(
             verticalPadding = 12.dp,
             contentPadding = 16.dp,
             iconGap = 12.dp,
-            iconSize = 24.dp,
+            iconSize = IconSizeRole.ExtraLarge,
             borderWidth = 1.dp,
             sectionGap = 8.dp
         )
@@ -135,7 +138,7 @@ public class AccordionStyle(
                     verticalPadding = overrides.dimension("accordion.verticalPadding"),
                     contentPadding = overrides.dimension("accordion.contentPadding"),
                     iconGap = overrides.dimension("accordion.iconGap"),
-                    iconSize = overrides.dimension("accordion.iconSize"),
+                    iconSize = overrides.iconSize("accordion.iconSize"),
                     borderWidth = overrides.dimension("accordion.borderWidth"),
                     sectionGap = overrides.dimension("accordion.sectionGap")
                 )

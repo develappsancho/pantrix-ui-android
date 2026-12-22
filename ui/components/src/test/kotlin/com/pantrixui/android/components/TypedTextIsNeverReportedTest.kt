@@ -198,8 +198,10 @@ class TypedTextIsNeverReportedTest {
             field.performTextInput(WORD)
             field.performTextReplacement(NUMBER)
             // A field with no action of its own for the keyboard's key is typed into all the same.
+            @Suppress("RETURN_VALUE_NOT_USED") // A field with no action of its own throws.
             runCatching { field.performImeAction() }
             // Leaving the field is when one that told its text on the way out would tell it.
+            @Suppress("RETURN_VALUE_NOT_USED") // Whether the focus moved is not what is asked here.
             runCatching { onNodeWithTag(ELSEWHERE).requestFocus() }
             waitForIdle()
             typed++

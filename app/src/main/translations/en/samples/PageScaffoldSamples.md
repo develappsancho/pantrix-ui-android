@@ -90,6 +90,57 @@ The orders page of an admin panel. `titlePlacement = PageTitlePlacement.Adaptive
 > "Yapıştırılan metin burada okunur."
 "The text pasted is read here."
 
+> "Yeni proje"
+"New project"
+
+> "Bir proje, bir uygulamanın topladığı veridir"
+"A project is the data an app collects"
+
+> "Projeler"
+"Projects"
+
+> "Henüz geri dönülmedi"
+"Not gone back yet"
+
+> "Projelere $backs kez dönüldü"
+"Gone back to the projects: $backs"
+
+> "Profil"
+"Profile"
+
+> "Adın ve e-posta adresin"
+"Your name and email address"
+
+> "Ada Lovelace"
+"Ada Lovelace"
+
+> "ada@example.com"
+"ada@example.com"
+
+> "Pantrix Pay"
+"Pantrix Pay"
+
+> "Yeni anahtar"
+"New key"
+
+> "P"
+"P"
+
+> "Etkin"
+"Active"
+
+> "Pasif"
+"Inactive"
+
+> "io.pantrix.pay · Android"
+"io.pantrix.pay · Android"
+
+> "Proje veri alıyor"
+"The project takes data"
+
+> "Proje veri almıyor"
+"The project takes no data"
+
 > Bar'ın altında sekmeler, kendi kayan bir liste
 Tabs under the bar, a list that scrolls itself
 
@@ -114,6 +165,33 @@ Inside a shell with a bar of its own
 > Kendi barını çizen bir kabuğun içinde bir sayfa: kabuğun barında uygulamanın adı ve belgelerin sekmeleri var, sayfanın ikinci bir barı olmaz. `titlePlacement = PageTitlePlacement.Content`: başlık her genişlikte içeriğin başında, büyük yazıyla, eylemi yanında bir düğmedir; bölmenin adı, `show` olayı ve klavyeden kaçış sayfanınkiler olarak kalır. Geniş pencerede başlık `titleStyle` ile temanın display yazısında, altındaki satır `subtitleStyle` ile callout'ta durur, bir açılış ekranı gibi. `PageWidth.Centered`: sayfa temanın içerik genişliğinde, başlığıyla birlikte ortada durur; bunu yalnızca bir Large pencere gösterir, içerik genişliği oradan sınırlanır. `PageScaffoldStyle`'ın `headingGap`'i başlıkla altındaki satırın arasına 8 dp koyar, `subtitleMaxWidth` o satırı en çok 720 dp tutar. Kartın seçicisinde "Dar"a geç: başlık yine içeriktedir, temanın headline'ında.
 A page inside a shell that draws its own bar: the shell's bar holds the app's name and its documents' tabs, and the page has no second bar. `titlePlacement = PageTitlePlacement.Content`: the title is at the top of the content at every width, in a large type, with its action beside it as a button; the pane's name, the `show` event and the escape from the keyboard stay the page's. In a wide window the title stands in the theme's display type with `titleStyle`, and the line under it in callout with `subtitleStyle`, as on a start screen. `PageWidth.Centered`: the page stands at the theme's content width, in the middle with its heading; only a Large window shows it, since the content's width is bounded from there. `PageScaffoldStyle`'s `headingGap` puts 8 dp between the title and the line under it, and `subtitleMaxWidth` keeps that line to 720 dp at the most. Switch to "Narrow" in the card's picker: the title is still in the content, in the theme's headline.
 
+> Başlığının üstünde geri dönüş yolu olan bir form
+A form with the way back over its title
+
+> Bir listeden açılan bir form: başlığının üstünde, açıldığı yere dönen bir iz durur (`overline`). İz başlıkla aynı hizadan başlar ve başlıktan alt başlık kadar uzaktadır: ikisinin arası `PageScaffoldStyle`'ın `headingGap`'idir. Başlık içerikteyken (`PageTitlePlacement.Content`) iz başlığın üstündedir; başlık bar'dayken içeriğin başında durur. `overline`'a konan sayfanın `TestScope`'undadır: izin etiketi `new_project.Breadcrumb_trail`'dir.
+A form opened from a list: over its title stands a trail back to where it was opened (`overline`). The trail starts in line with the title and stands as far from it as the subtitle does: the room between them is `PageScaffoldStyle`'s `headingGap`. With the title in the content (`PageTitlePlacement.Content`) the trail is over the title; with the title in the bar it leads the content. What is put in `overline` is in the page's `TestScope`: the trail is tagged `new_project.Breadcrumb_trail`.
+
+> İzdeki "Projeler"e bas: sayfa kaç kez geri dönüldüğünü yazar. Kartın seçicisinde "Dar"a geç: başlık yine içeriktedir, iz de onun üstünde.
+Press "Projects" in the trail: the page writes how many times it went back. Switch to "Narrow" in the card's selector: the title is still in the content, and the trail over it.
+
+> Kendi sütun genişliği olan bir form
+A form with a column width of its own
+
+> Kendi sütun genişliği olan bir form: `width = PageWidth.Centered` sütunu sayfanın ortasına koyar, `PageScaffoldStyle`'ın `maxContentWidth`'i de onun en çok ne kadar geniş olacağını söyler; burada temanın içerik genişliği yerine 480dp. Başlık sütunla birlikte ortada durur. Oda sütundan darsa sütun odayı alır ve sayfanın kenar payları çevresinde kalır.
+A form with a column width of its own: `width = PageWidth.Centered` puts the column in the middle of the page, and `PageScaffoldStyle`'s `maxContentWidth` says how wide it runs at most; here 480dp, in place of the theme's content width. The heading stands in the middle with the column. Where the room is narrower than the column, the column takes the room and the page's margins stay around it.
+
+> Kartın seçicisinde "Geniş"e geç: kart 480dp'de kalır ve ortalanır; "Dar"da sayfanın genişliğini alır.
+Switch to "Wide" in the card's picker: the card stays at 480dp and in the middle; in "Narrow" it takes the page's width.
+
+> Kendi başlığı olan bir sayfa
+A page with a heading of its own
+
+> Bir projenin sayfası, kendi başlığıyla (`heading`): adının önünde işareti, yanında durumu, altında uygulama kimliği ve platformu. Başlık, düz bir başlığın ve alt başlığın yerinde durur; eylem arkasında kalır. Sayfanın adı yine `title`'dır, TalkBack onu duyurur; başlıktaki ad `TextRole.Heading` ile sayfanın başlığıdır. Başlığa konan sayfanın `TestScope`'undadır: durumun etiketi `project.Tag_status`'tur. İçerik kendisi kayar (`PageScroll.None`), başlık üstünde durur; başın zemini kartların yüzeyidir (`PageScaffoldColors`), altındaki zeminden ayrılır.
+A project's page with a heading of its own (`heading`): its mark before its name, its status beside it, its app id and platform under it. The heading stands in the place of a plain title and subtitle; the action stays after it. The page's name is still its `title`, which TalkBack announces; the name in the heading is the page's heading with `TextRole.Heading`. What is put in the heading is in the page's `TestScope`: the status's tag is `project.Tag_status`. The content scrolls itself (`PageScroll.None`) and the heading stands over it; the head's ground is the cards' surface (`PageScaffoldColors`), apart from the ground under it.
+
+> Durumun etiketine bas: proje etkinle pasif arasında değişir.
+Press the status's tag: the project goes between active and inactive.
+
 > Bir uygulamanın kabuğunun içindeki bir ekran: başında adı ve yapabildikleri, altında gösterdiği. Kabuk bir kez bir `PantrixScaffold` ile kurulur, gezinmesi dar pencerede altta, geniş pencerede yanda; her ekranı bu çerçeveler. Bu sayfadaki sayfalar kenarlı bir yüzeyin içindedir: sınırları böyle görünür. Kartın pencere seçicisiyle aynı sayfanın dar ve geniş hâli görülür.
 A screen inside an app's shell: its name and what it can do at its top, and under them what it shows. The shell is built once with a `PantrixScaffold`, its navigation along the bottom of a narrow window and down the side of a wide one; this frames each of its screens. The pages on this page stand inside a bordered surface, so that their edges show. The card's window picker shows the same page narrow and wide.
 
@@ -125,6 +203,15 @@ A screen inside an app's shell: its name and what it can do at its top, and unde
 
 > **Büyük başlık.** `largeTitle` ile başlık bar'ın altında büyük yazılır ve içerik kaydıkça bar'a çıkar.
 **Large title.** With `largeTitle` the title is written large under the bar, and goes up into the bar as the content scrolls.
+
+> **Başlığın üstündeki.** `overline` başlığın üstünde, alt başlık kadar uzağında durur: sayfanın açıldığı yere dönen iz, sayfanın neye ait olduğu. Başlık bar'dayken içeriğin başında, `header`'ın üstündedir.
+**Over the title.** `overline` stands over the title, as far from it as the subtitle: the trail back to where the page was opened, what the page belongs to. With the title in the bar it leads the content, over the `header`.
+
+> **Sayfanın kendi başlığı.** `heading`, başlık içerikteyken başlığın ve alt başlığın yerinde durur: bir projenin adının önünde işareti, yanında durumu, altında ayrıntı satırları. `overline` üstünde, geri düğmesi önünde, eylemler arkasında kalır. `title` sayfayı yine adlandırır: TalkBack ve olay için; başlık kendi adını `TextRole.Heading` ile sayfanın başlığı yapar. Başlık bar'dayken bar `title`'ı yazar, `heading` çizilmez.
+**The page's own heading.** `heading` stands in the place of the title and the subtitle while the title is in the content: a project's mark before its name, its status beside it, lines of its details under it. The `overline` stays over it, the back button before it, the actions after it. `title` still names the page, for TalkBack and the event; the heading makes its own name the page's heading with `TextRole.Heading`. While the title is in the bar, the bar writes `title` and `heading` is not drawn.
+
+> **Başın zemini.** `colors`'ın `head`'i, barı olmayan bir sayfanın üstünde duran kısmın kenardan kenara zeminidir: kendisi kayan bir içeriğin üstündeki başlık ve `header` (`PageScroll.None`) ile yapışkan başlık. Verilmezse sayfanın zemini.
+**The head's ground.** `colors`' `head` is the ground, from edge to edge, of what stands still at the top of a page with no bar: the heading and the `header` over content that scrolls itself (`PageScroll.None`), and the sticky header. The page's ground where it is not given.
 
 > **Başlığın altındakiler.** `header` başlığın altında içerikle birlikte kayar: bir açıklama, bir uyarı. `stickyHeader` bar'ın altında durur: sekmeler, arama, süzgeçler. Çizgi o zaman onun altındadır.
 **Under the title.** `header` stands under the title and scrolls with the content: a description, a notice. `stickyHeader` stays under the bar: tabs, a search, filters. The line is under it then.

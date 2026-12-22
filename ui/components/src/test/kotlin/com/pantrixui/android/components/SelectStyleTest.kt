@@ -8,6 +8,8 @@ import com.pantrixui.android.components.overlay.select.SelectOption
 import com.pantrixui.android.components.overlay.select.SelectStyle
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -57,7 +59,10 @@ class SelectStyleTest {
         assertEquals(base.with(verticalPadding = 2.dp), base.merge(SelectStyle(verticalPadding = 2.dp)))
         assertEquals(base.with(itemHeight = 56.dp), base.merge(SelectStyle(itemHeight = 56.dp)))
         assertEquals(base.with(horizontalPadding = 20.dp), base.merge(SelectStyle(horizontalPadding = 20.dp)))
-        assertEquals(base.with(iconSize = 18.dp), base.merge(SelectStyle(iconSize = 18.dp)))
+        assertEquals(
+            base.with(iconSize = IconSizeSpec.Fixed(18.dp)),
+            base.merge(SelectStyle(iconSize = IconSizeSpec.Fixed(18.dp)))
+        )
         assertEquals(base.with(iconGap = 6.dp), base.merge(SelectStyle(iconGap = 6.dp)))
         assertEquals(base, base.merge(SelectStyle()))
         assertSame(base, base.merge(null))
@@ -106,8 +111,9 @@ class SelectStyleTest {
         assertNotEquals<Any>(ANDROID, ShapeRole.Medium)
         assertEquals(
             "SelectStyle(shape=Medium, maxHeight=${320.dp}, elevation=${3.dp}, gap=${4.dp}, margin=${8.dp}, " +
-                "verticalPadding=${8.dp}, itemHeight=${48.dp}, horizontalPadding=${14.dp}, iconSize=${24.dp}, " +
-                "iconGap=${12.dp})",
+                "verticalPadding=${8.dp}, itemHeight=${48.dp}, horizontalPadding=${14.dp}, " +
+                "iconSize=${IconSizeRole.ExtraLarge}, iconGap=${12.dp}, minListWidth=${Dp.Unspecified}, " +
+                "groupRole=null, groupWeight=null)",
             ANDROID.toString()
         )
     }
@@ -144,7 +150,7 @@ class SelectStyleTest {
                 verticalPadding = 2.dp,
                 itemHeight = 56.dp,
                 horizontalPadding = 20.dp,
-                iconSize = 18.dp,
+                iconSize = IconSizeSpec.Fixed(18.dp),
                 iconGap = 6.dp
             ),
             SelectStyle.brandOverride(brand)
@@ -177,7 +183,8 @@ class SelectStyleTest {
             SelectOption(value = "tr", label = "Turkey", icon = PantrixIcons.Folder, tagKey = "tr"),
             SelectOption(value = "tr", label = "Türkiye", icon = PantrixIcons.Search, tagKey = "tr"),
             SelectOption(value = "tr", label = "Türkiye", icon = PantrixIcons.Folder, enabled = false, tagKey = "tr"),
-            SelectOption(value = "tr", label = "Türkiye", icon = PantrixIcons.Folder, tagKey = "turkiye")
+            SelectOption(value = "tr", label = "Türkiye", icon = PantrixIcons.Folder, tagKey = "turkiye"),
+            SelectOption(value = "tr", label = "Türkiye", icon = PantrixIcons.Folder, group = "Europe", tagKey = "tr")
         )
         others.forEach { other ->
             assertNotEquals(option, other)
@@ -185,11 +192,13 @@ class SelectStyleTest {
         }
         assertNotEquals<Any>(option, "tr")
         assertEquals(
-            "SelectOption(value=tr, label=Türkiye, icon=null, enabled=true, tagKey=null)",
+            "SelectOption(value=tr, label=Türkiye, icon=null, enabled=true, group=null, supportingText=null, " +
+                "own=false, tagKey=null)",
             SelectOption(value = "tr", label = "Türkiye").toString()
         )
         assertEquals(
-            "SelectOption(value=7, label=Seven, icon=${PantrixIcons.Folder}, enabled=false, tagKey=seven)",
+            "SelectOption(value=7, label=Seven, icon=${PantrixIcons.Folder}, enabled=false, group=null, " +
+                "supportingText=null, own=false, tagKey=seven)",
             SelectOption(value = 7, label = "Seven", icon = PantrixIcons.Folder, enabled = false, tagKey = "seven")
                 .toString()
         )
@@ -206,7 +215,7 @@ private val ANDROID = SelectStyle(
     verticalPadding = 8.dp,
     itemHeight = 48.dp,
     horizontalPadding = 14.dp,
-    iconSize = 24.dp,
+    iconSize = IconSizeRole.ExtraLarge,
     iconGap = 12.dp
 )
 
@@ -222,7 +231,7 @@ private fun SelectStyle.dimensions(): List<Dp> = listOf(
     verticalPadding,
     itemHeight,
     horizontalPadding,
-    iconSize,
+    iconSize.onOwnScale,
     iconGap
 )
 
@@ -236,7 +245,7 @@ private fun SelectStyle.oneFieldApart(): List<SelectStyle> = listOf(
     with(verticalPadding = 9.dp),
     with(itemHeight = 49.dp),
     with(horizontalPadding = 15.dp),
-    with(iconSize = 25.dp),
+    with(iconSize = IconSizeSpec.Fixed(25.dp)),
     with(iconGap = 13.dp)
 )
 
@@ -251,7 +260,7 @@ private fun SelectStyle.with(
     verticalPadding: Dp = this.verticalPadding,
     itemHeight: Dp = this.itemHeight,
     horizontalPadding: Dp = this.horizontalPadding,
-    iconSize: Dp = this.iconSize,
+    iconSize: IconSizeSpec = this.iconSize,
     iconGap: Dp = this.iconGap
 ): SelectStyle = SelectStyle(
     shape,

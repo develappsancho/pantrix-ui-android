@@ -4,7 +4,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
@@ -49,6 +52,9 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
+import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
 
 /**
  * Which control a select's engine is the engine of.
@@ -67,13 +73,29 @@ internal class SelectKind(
     val searchPlaceholder: String?
 )
 
-/** The words around a select's box, and what a screen reader calls it where it has no label. */
+/**
+ * The words around a select's box, what a screen reader calls it where it has no label, and the title of its list in a
+ * sheet where that is not the label.
+ */
 @Immutable
 internal class SelectWords(
     val label: String?,
     val placeholder: String?,
     val supportingText: String?,
-    val contentDescription: String?
+    val contentDescription: String?,
+    val sheetTitle: String? = null
+)
+
+/**
+ * What a call puts in its select beside the options: a note at the box's end after the choice, what the list says
+ * where it has no rows, whether its options are still being read, and what stands under them.
+ */
+@Immutable
+internal class SelectSlots(
+    val trailing: (@Composable () -> Unit)? = null,
+    val empty: (@Composable (query: String) -> Unit)? = null,
+    val loading: Boolean = false,
+    val footer: (@Composable () -> Unit)? = null
 )
 
 /** What a call draws its select with where that is not the theme's: its list's style and colours, and its box's. */
@@ -97,6 +119,7 @@ internal class SelectLooks(
  * @param onPick asked for the option at a place: to choose it, or in a list of several to turn it over.
  * @param presentation how the list is shown: under the box, or as a sheet from the bottom of the window with the
  *   label as its title, or by the window's width. The box stands where it is either way.
+ * @param slots what the call puts in the box and the list beside the options.
  */
 @Composable
 internal fun <T> SelectField(
@@ -112,7 +135,8 @@ internal fun <T> SelectField(
     looks: SelectLooks,
     tagKey: String?,
     interactionSource: MutableInteractionSource?,
-    presentation: OverlayPresentation
+    presentation: OverlayPresentation,
+    slots: SelectSlots = SelectSlots()
 ) {
     val boxStyle = PantrixTheme.style(TextFieldStyle, looks.fieldStyle)
     val boxColors = looks.fieldColors.orTheme()
@@ -137,7 +161,10 @@ internal fun <T> SelectField(
         tag = tag,
         tagKey = tagKey,
         search = if (kind.searchable) SelectSearch(kind.searchPlaceholder, boxStyle, boxColors) else null,
-        inASheet = inASheet
+        inASheet = inASheet,
+        footer = slots.footer,
+        empty = slots.empty,
+        loading = slots.loading
     )
     // Drawn as a field with the focus while its list is open: the focus is in the list, and the box is where the
     // user still is.
@@ -162,6 +189,7 @@ internal fun <T> SelectField(
             // The list is announced by the name of the field it belongs to.
             paneTitle = words.label ?: words.contentDescription,
             matchAnchorWidth = true,
+            leastWidth = list.style.minListWidth,
             // Under the box, and not under the help that is written under the box.
             anchorPlace = boxPlace,
             // The list opens under its box where the room there holds three of its rows, or all of them where it
@@ -172,7 +200,10 @@ internal fun <T> SelectField(
             leastHeightToStay = list.leastHeight(list.style.rowHeight(), rows = LEAST_ROWS_TO_STAY),
             modifier = Modifier.pantrixTestTag(listTag),
             anchor = {
-                val box = SelectBoxFrame(tag, tagKey, source, boxPlace)
+                // The chosen option's mark stands in the box with it, where one option is chosen.
+                val lead = chosen.singleOrNull()?.takeUnless { kind.several }?.let { options[it].leadOf(look) }
+                val note = slots.trailing.takeIf { valueText != null }
+                val box = SelectBoxFrame(tag, tagKey, source, boxPlace, lead, note)
                 SelectBox(kind.component, look, words, valueText, open = open, box = box) { open = it }
             }
         ) { scroll ->
@@ -197,7 +228,7 @@ private fun <T> SelectSheet(
     PantrixSheet(
         visible = visible,
         onDismissRequest = onDismissRequest,
-        title = words.label,
+        title = words.sheetTitle ?: words.label,
         // The list scrolls itself, in the room the sheet leaves it under the title.
         scrollContent = false,
         colors = SheetColors(container = list.paint.container),
@@ -225,14 +256,24 @@ private fun OpeningIsReported(
     }
 }
 
-/** What the box is told of itself beyond its look: its tag, its interactions, and where to tell that it stands. */
+/**
+ * What the box is told of itself beyond its look: its tag, its interactions, where to tell that it stands, the chosen
+ * option's mark before what it shows, and the call's note after it.
+ */
 @Immutable
 private class SelectBoxFrame(
     val tag: String?,
     val tagKey: String?,
     val source: MutableInteractionSource,
-    val place: AnchorPlace
+    val place: AnchorPlace,
+    val leading: (@Composable () -> Unit)? = null,
+    val trailing: (@Composable () -> Unit)? = null
 )
+
+/** This option's mark as the box shows it: its own, or its icon at the box's icon size, or null for neither. */
+private fun SelectOption<*>.leadOf(look: FieldLook): (@Composable () -> Unit)? = leading ?: icon?.let { icon ->
+    { PantrixIcon(imageVector = icon, contentDescription = null, size = look.style.iconSize.toDp()) }
+}
 
 /**
  * The box: a text field's, with what is chosen where a field's text is and a chevron at its end, which turns over
@@ -286,14 +327,14 @@ private fun SelectBox(
                 label = words.label,
                 placeholder = words.placeholder,
                 supportingText = words.supportingText,
-                leadingIcon = null,
+                leadingIcon = box.leading,
                 trailingIcon = {
                     // The slot gives it the colour an icon has in the box.
                     PantrixIcon(
                         imageVector = PantrixIcons.ChevronDown,
                         contentDescription = null,
                         modifier = Modifier.rotate(turn),
-                        size = look.style.iconSize
+                        size = look.style.iconSize.toDp()
                     )
                 },
                 showClearButton = false,
@@ -305,11 +346,40 @@ private fun SelectBox(
             tagKey = box.tagKey,
             boxModifier = Modifier.tellingItsPlaceTo(box.place)
         ) {
-            PantrixText(
-                text = valueText.orEmpty(),
-                style = fieldTextStyle(look.enabled, look.colors.text, look.style.typed()),
-                maxLines = 1
-            )
+            BoxValue(valueText, box.trailing, look)
+        }
+    }
+}
+
+/**
+ * What the box shows of the choice: [valueText], and after it the call's [trailing] note in the help's colour and the
+ * footnote type, the choice cut first where the box has no room for both.
+ */
+@Composable
+private fun BoxValue(
+    valueText: String?,
+    trailing: (@Composable () -> Unit)?,
+    look: FieldLook
+) {
+    val shown: @Composable (Modifier) -> Unit = { modifier ->
+        PantrixText(
+            text = valueText.orEmpty(),
+            modifier = modifier,
+            style = fieldTextStyle(look.enabled, look.colors.text, look.style.typed()),
+            maxLines = 1
+        )
+    }
+    if (trailing == null) {
+        shown(Modifier)
+    } else {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            shown(Modifier.weight(1f, fill = false))
+            ProvidePantrixContentColor(look.colors.supportingText) {
+                ProvidePantrixTextStyle(PantrixTheme.typography.footnote, trailing)
+            }
         }
     }
 }

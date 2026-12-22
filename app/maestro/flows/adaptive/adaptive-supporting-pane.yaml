@@ -49,3 +49,8 @@ tags:
     env:
       VIEW: "SegmentButton_view_adaptivesupportingpanefold"
       CODE: "CodeBlock_copy_adaptivesupportingpanefold"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_adaptivesupportingpaneatsta"
+      CODE: "CodeBlock_copy_adaptivesupportingpaneatsta"

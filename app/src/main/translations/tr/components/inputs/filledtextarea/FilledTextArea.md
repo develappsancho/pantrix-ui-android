@@ -48,8 +48,8 @@ Kutunun altındaki yardım metni, daha küçük bir yazıyla. `error` ile birlik
 > whether the text is wrong: the outline, the supporting text and the caret turn to the danger role, and a screen reader is told. A text past a soft `maxLength` is drawn in error as well.
 Metnin yanlış olup olmadığı: çerçeve, yardım metni ve imleç danger rolüne döner ve ekran okuyucuya bildirilir. Yumuşak bir `maxLength`'i geçen metin de hatalı çizilir.
 
-> what stands before the text, at its first line, in the secondary text colour. A slot does not size what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize)` is the style's size.
-Metnin önünde, ilk satırının hizasında durur ve ikincil yazı rengindedir. Yuva içine konanı boyutlandırmaz: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize)` stilin boyutundadır.
+> what stands before the text, at its first line, in the secondary text colour. A slot does not size what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp())` is the style's size.
+Metnin önünde, ilk satırının hizasında durur ve ikincil yazı rengindedir. Yuva içine konanı boyutlandırmaz: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp())` stilin boyutundadır.
 
 > what stands after the text at its first line, and after the clear button.
 Metnin arkasında, ilk satırının hizasında ve temizleme düğmesinden sonra durur.

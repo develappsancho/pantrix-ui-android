@@ -102,6 +102,15 @@ The trail over a documentation page's title: as low as a line of text. `minHeigh
 > Bağlantıların altı her zaman çizilidir: dokunarak kullanılan bir ekranda bağlantıyı yazıdan ayıran odur.
 The links are always underlined: on a screen used by touch, that is what sets a link apart from the text.
 
+> Oklar yerine eğik çizgiler
+Slashes in place of arrows
+
+> `separator = BreadcrumbSeparator.Slash`: sayfaların arasında ok yerine, bir yolun yazıldığı gibi eğik çizgi durur. Çizgi izin yazı stiliyle ve işaretlerin renginde yazılır, bir işaretin yerini (`separatorSize`) alır: iz, oklarla katlandığı yerde katlanır. Ekran okuyucu onu da okumaz.
+`separator = BreadcrumbSeparator.Slash`: between the pages stands a slash, as a path is written, in place of an arrow. The slash is written in the trail's type and in the marks' colour, and takes a mark's room (`separatorSize`): the trail folds where it folds with arrows. A screen reader does not read it either.
+
+> Üstteki iz varsayılan oklarla, alttaki aynı sayfalarla eğik çizgilerle yazılmış.
+The trail above is written with the default arrows, the one below with the same pages and slashes.
+
 > Kendi renkleri, küçük yazı ve küçük işaretlerle
 With its own colours, a small type and small marks
 
@@ -129,8 +138,8 @@ A trail is one line, and never wraps. When it does not fit its row it folds by i
 > **İkonlar.** `BreadcrumbItem.icon` sayfanın adından önce durur; `iconOnly` ile adının yerine geçer ve sayfa, adını ekran okuyucuya söyleyen bir düğme olur.
 **Icons.** `BreadcrumbItem.icon` stands before the page's name; with `iconOnly` it takes the name's place, and the page is a button that says its name to a screen reader.
 
-> **Yazı ve ölçüler.** `textStyle` adların yazı stilidir, verilmezse temanın `label` stili. `BreadcrumbStyle` adlarla işaretlerin arasını, işaretin ve ikonun boyunu verir. `minHeight` satırı dokunma hedefinden alçak kurar.
-**Type and sizes.** `textStyle` is the names' type, the theme's `label` where it is not given. `BreadcrumbStyle` gives the room between the names and the marks, and the size of the mark and of the icon. `minHeight` makes the row lower than the touch target.
+> **Yazı ve ölçüler.** `textStyle` adların yazı stilidir, verilmezse temanın `label` stili. `BreadcrumbStyle` adlarla işaretlerin arasını, işaretin ve ikonun boyunu verir. `minHeight` satırı dokunma hedefinden alçak kurar. `separator` işaretin ne olduğunu seçer: bir ok ya da bir yolun yazıldığı gibi eğik çizgi.
+**Type and sizes.** `textStyle` is the names' type, the theme's `label` where it is not given. `BreadcrumbStyle` gives the room between the names and the marks, and the size of the mark and of the icon. `minHeight` makes the row lower than the touch target. `separator` chooses what the mark is: an arrow, or a slash as a path is written.
 
 > **Renkler.** `BreadcrumbColors` bağlantıları, ekrandaki sayfayı ve işaretleri ayrı ayrı boyar. Bir dolgunun üstünde renk verilmeyen izin tamamı, dolgunun üstüne yazılan renktedir.
 **Colours.** `BreadcrumbColors` paints the links, the page on screen and the marks one by one. On a fill, all of a trail that is given no colour is in the colour that is written on the fill.
@@ -138,8 +147,8 @@ A trail is one line, and never wraps. When it does not fit its row it folds by i
 > **Ekran okuyucu.** Satır "Gezinti yolu" adlı bir gruptur, son sayfa "Geçerli sayfa" durumuyla okunur, aradaki işaretler okunmaz.
 **Screen reader.** The row is a group named "Breadcrumb", the last page is read with the state "Current page", and the marks in between are not read.
 
-> **Sağdan sola.** Sağdan sola okunan dillerde iz sağdan başlar ve işaretler döner.
-**Right to left.** In languages read from right to left the trail starts on the right, and the marks turn round.
+> **Sağdan sola.** Sağdan sola okunan dillerde iz sağdan başlar ve oklar döner; eğik çizgi her dilde aynıdır.
+**Right to left.** In languages read from right to left the trail starts on the right, and the arrows turn round; a slash is the same in every language.
 
 > **Otomasyon.** `tagKey` verilen izin sayfaları ve katlanmış sayfaların düğmesi onun içinde adlandırılır: `Breadcrumb_docs.Item_components`, `Breadcrumb_docs.More_pages`.
 **Automation.** In a trail that is given a `tagKey`, the pages and the button for the folded pages are named inside it: `Breadcrumb_docs.Item_components`, `Breadcrumb_docs.More_pages`.

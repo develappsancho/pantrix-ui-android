@@ -34,6 +34,7 @@ import com.pantrixui.android.demo.catalog.DemoPage
 import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.style.ProvidePantrixStyles
 import com.pantrixui.android.foundation.token.style.pantrixStyles
 
@@ -46,8 +47,8 @@ import com.pantrixui.android.foundation.token.style.pantrixStyles
  *
  * - **Üç kaynak.** Bir vektör (`imageVector`), bir bitmap (`bitmap`) ya da herhangi bir `painter`: üçü de aynı
  *   boyutta ve tek renkle çizilir.
- * - **Boyut.** `size` ikonun genişliği ve yüksekliğidir; verilmezse temanın `IconStyle`'ındaki boyut, 24dp. Kaynağın
- *   kendi boyutu ne olursa olsun ikon bu boyutta çizilir.
+ * - **Boyut.** `size` ikonun genişliği ve yüksekliğidir; verilmezse temanın `IconStyle`'ındaki boyut, ikon boyutu
+ *   ölçeğinin `xl`'i, Pantrix'in kendi ölçeğinde 24dp. Kaynağın kendi boyutu ne olursa olsun ikon bu boyutta çizilir.
  * - **Renk.** `tint` verilmeyen ikon durduğu yerin içerik rengini alır: bir düğmenin etiketinin rengini, devre dışı
  *   bir kontrolün soluk rengini. Hiçbir şeyin renk vermediği yerde temanın `onSurface` rengiyle çizilir.
  * - **Ekran okuyucu.** `contentDescription` her ikonda verilen bir karardır: bir söz verilirse okuyucu onu okur;
@@ -237,7 +238,7 @@ internal fun IconGallery() {
 @DemoExample(DemoComponent.Icon, "Stille varsayılan boyut")
 @Composable
 internal fun IconStyleOverride() {
-    val styles = remember { pantrixStyles(IconStyle.override(IconStyle(size = 32.dp))) }
+    val styles = remember { pantrixStyles(IconStyle.override(IconStyle(size = IconSizeSpec.Fixed(32.dp)))) }
     ProvidePantrixStyles(styles = styles) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.lg),

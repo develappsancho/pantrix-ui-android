@@ -3,6 +3,7 @@ package com.pantrixui.android.demo.samples
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,8 +19,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.container.card.PantrixCard
 import com.pantrixui.android.components.data.datatable.DataTableCell
+import com.pantrixui.android.components.data.datatable.DataTableChevron
 import com.pantrixui.android.components.data.datatable.DataTableColors
 import com.pantrixui.android.components.data.datatable.DataTableColumn
 import com.pantrixui.android.components.data.datatable.DataTableExpander
@@ -27,6 +33,8 @@ import com.pantrixui.android.components.data.datatable.DataTableLayout
 import com.pantrixui.android.components.data.datatable.DataTablePin
 import com.pantrixui.android.components.data.datatable.DataTableSelection
 import com.pantrixui.android.components.data.datatable.DataTableSort
+import com.pantrixui.android.components.data.datatable.DataTableSortArrowPlace
+import com.pantrixui.android.components.data.datatable.DataTableSortMark
 import com.pantrixui.android.components.data.datatable.DataTableStyle
 import com.pantrixui.android.components.data.datatable.DataTableTone
 import com.pantrixui.android.components.data.datatable.DataTableVariant
@@ -37,6 +45,7 @@ import com.pantrixui.android.components.data.pagination.PantrixPagination
 import com.pantrixui.android.components.elements.button.ButtonSize
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
+import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.components.elements.segmentbutton.PantrixSegmentButton
 import com.pantrixui.android.components.elements.segmentbutton.SegmentOption
 import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
@@ -111,6 +120,11 @@ import kotlin.time.Duration.Companion.milliseconds
  *   bir başlık ve seçilenlerle yapılacak iş; bir `PantrixPagination`.
  * - **Görünüm.** `DataTableVariant.Plain` satırların arasına birer çizgi çeker, `Bordered` tablonun çevresine bir kenar
  *   daha, `Grid` kolonların arasına da çizgi çeker. `striped = true` her iki satırdan birini soluk bir dolguya yatırır.
+ *   Stilin `rowDash`'i satırların arasındaki çizgiyi kesikli çizer, `edgePadding`'i tablonun yanlarına hücrelerin
+ *   arasındakinden başka bir pay bırakır.
+ * - **Sessiz satırlar ve yayılan hücreler.** `rowQuiet` bir satırı kapalı bir satır kadar soluk çizer ama basılır ve
+ *   açılır. Bir kolonun `span`'i o satırdaki hücresini arkasındaki kolonlara da yayar: bir satırın neden sayısı
+ *   olmadığını onların yerine yazar.
  * - **Genişliği değişen kolonlar.** `resizable = true` olan kolonun başlığının sonu fareyle sürüklenir. Klavye oraya
  *   kolonun adından sonra Tab ile gelir ve satır boyunca ok tuşları kolonu genişletir ya da daraltır; ekran okuyucuya
  *   genişlik, değiştirilebilen bir değer olarak söylenir. Parmak onu sürüklemez: o dar şerit bir parmağın tutacağı
@@ -119,6 +133,17 @@ import kotlin.time.Duration.Companion.milliseconds
  *   gizleyen ya da yerini değiştiren ekran tabloya başka bir liste verir.
  * - **Başlıkların yazısı.** `headerTextStyle` başlıkların yazı stilidir. Başlıklar yazıldıkları gibi yazılır: küçük,
  *   aralıklı büyük harfler isteyen tablo stili verir ve başlıklarını büyük harfle yazar.
+ * - **Sıralamanın işaretleri.** Stilin `sortMark`'ı sıralayan her başlığa, satırlar ona göre dizili değilken de iki
+ *   yönlü bir işaret koyar; `sortArrowPlace` oku sona yaslanan kolonlarda da adın ardına alır. Satırların dizildiği
+ *   kolonun adı `DataTableColors`'ın `sortedHeaderContent`'iyle ve `sortedHeaderTextStyle`'la yazılır.
+ * - **Satırın dolgusu ve oku.** `rowFill` bir satırı uygulamanın kendi rengine yatırır, yazısını tablonunki gibi
+ *   bırakır. Stilin `expanderChevron`'ı satırı açan oku satır boyunca baktırır; satır açılınca ok aşağı döner.
+ * - **Satırın başındaki işaret.** `rowAccent` satırın başına, seçim kutusundan önce, tonun rolünün renginde ince bir
+ *   çizgi koyar: bütün satırı boyamadan bir durumu işaretler. Genişliği, satırın üstünden ve altından uzaklığı ve
+ *   köşeleri stilin `accentWidth`, `accentInset` ve `accentCorner`'ıdır.
+ * - **İçeriği kadar kolonlar.** `fitsContent = true` olan kolon başlığı, okunun yeriyle, ve en geniş hücresi kadar
+ *   geniştir; kalanı paylaşan kolonlara kalır. Tablo bunun için her satırın hücresini bir kez daha, görünmeden ölçer:
+ *   bir sayfa satır içindir, binlercesi için değil.
  * - **Renkler.** `DataTableColors` tablonun dolgusunu, yazısını, başlığın şeridini ve yazısını, şeridi, seçili satırın
  *   dolgusunu ve çizgileri ayrı ayrı boyar; verilmeyen temanınkidir.
  * - **Klavye.** Tab sıralayan başlıklardan, kutulardan, oklardan, basılan satırlardan ve hücrelerin içindekilerden
@@ -144,6 +169,9 @@ import kotlin.time.Duration.Companion.milliseconds
         "DataTableSelection",
         "DataTableTone",
         "DataTableExpander",
+        "DataTableSortMark",
+        "DataTableSortArrowPlace",
+        "DataTableChevron",
         "DataTableState",
         "rememberDataTableState",
         "DataTableStyle",
@@ -732,6 +760,128 @@ internal fun DataTableOwnStyle() {
     )
 }
 
+/**
+ * Bir kartın içinde, kenarlarına kolonların arasındaki boşluktan geniş yer bırakan bir tablo: `edgePadding` tablonun
+ * iki yanındaki boşluktur, `cellPadding` her hücrenin kendi boşluğu. Başlığın dolgusu ve çizgiler yine kenarlara kadar
+ * uzanır. `rowDash` satırların arasındaki çizgiyi kesiklere böler; başlığın çizgisi düz kalır.
+ *
+ * Teslim edilen siparişler sessizdir (`rowQuiet`): soluk çizilirler ama kapalı değildir, satıra basmak onları da
+ * açar. İptal edilen siparişin durum hücresi tutarın kolonuna da yayılır (`span`): tutar yerine neden olmadığını
+ * yazar.
+ */
+@DemoExample(DemoComponent.DataTable, "Kenar payı, sessiz satırlar ve yayılan hücre")
+@Composable
+internal fun DataTableEdgeQuietSpan() {
+    val report = LocalExampleEvents.current
+    PantrixCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
+        PantrixDataTable(
+            rows = TABLE_ORDERS.take(6),
+            columns = remember {
+                listOf(
+                    DataTableColumn.text(key = "customer", header = "Müşteri") { it.customer },
+                    DataTableColumn.text(key = "city", header = "Şehir", width = 96.dp) { it.city },
+                    DataTableColumn(
+                        key = "status",
+                        header = "Durum",
+                        width = 120.dp,
+                        span = { if (it.status == "İptal edildi") 2 else 1 }
+                    ) { order ->
+                        val cancelled = order.status == "İptal edildi"
+                        PantrixText(
+                            text = if (cancelled) "İptal edildi, tutar iade edildi" else order.status,
+                            maxLines = 1
+                        )
+                    },
+                    DataTableColumn.text(key = "total", header = "Tutar", width = 96.dp, alignment = Alignment.End) {
+                        "${it.total} ₺"
+                    }
+                )
+            },
+            rowKey = { it.id },
+            rowQuiet = { it.status == "Teslim edildi" },
+            onRowClick = { report("${it.customer} açıldı") },
+            layout = DataTableLayout.Table,
+            style = DataTableStyle(cellPadding = 6.dp, edgePadding = 20.dp, rowDash = DividerDash(dash = 3.dp)),
+            tagKey = "edged"
+        )
+    }
+}
+
+/**
+ * Bir raporun tablosu. Sıralayan her başlık, satırlar ona göre dizili değilken de iki yönlü bir işaret taşır
+ * (`sortMark = DataTableSortMark.Always`). Satırların dizildiği kolonun adı ve oku birincil renkte
+ * (`sortedHeaderContent`) ve daha kalın (`sortedHeaderTextStyle`) yazılır. Ok, sona yaslanan Adet ve Tutar'da da
+ * adın ardında durur (`sortArrowPlace = DataTableSortArrowPlace.AfterName`).
+ *
+ * İptal edilen siparişler sayfanın zeminine yatar (`rowFill`): yazıları tablonunki gibi kalır. Satırın başındaki ok
+ * satır boyunca bakar ve satır açılınca aşağı döner (`expanderChevron = DataTableChevron.Along`).
+ *
+ * Adet ve Tutar içerikleri kadar geniştir (`fitsContent = true`): başlıkları, okun yeriyle, ve en geniş değerleri
+ * kadar; kalan yer Müşteri, Şehir ve Durum'a kalır.
+ */
+@DemoExample(DemoComponent.DataTable, "Raporun başlıkları ve dolgulu satırlar")
+@Composable
+internal fun DataTableReport() {
+    var sort by remember { mutableStateOf(listOf(DataTableSort("total", descending = true))) }
+    var open by remember { mutableStateOf(emptySet<String>()) }
+    val columns = remember { orderColumns(fits = true) }
+    val ground = PantrixTheme.colors.background
+    PantrixDataTable(
+        rows = remember(sort) { TABLE_ORDERS.take(6).sortedWith(sort.comparator(columns)) },
+        columns = columns,
+        rowKey = { it.id },
+        sort = sort,
+        onSortChange = { sort = it },
+        expanded = open,
+        onExpandedChange = { open = it },
+        rowDetail = { PantrixText(text = "${it.customer}: ${it.items} ürün, ${it.date}") },
+        style = DataTableStyle(
+            expander = DataTableExpander.Start,
+            sortMark = DataTableSortMark.Always,
+            sortArrowPlace = DataTableSortArrowPlace.AfterName,
+            expanderChevron = DataTableChevron.Along
+        ),
+        colors = DataTableColors(sortedHeaderContent = PantrixTheme.colors.primary.color),
+        rowFill = { if (it.status == "İptal edildi") ground else Color.Unspecified },
+        sortedHeaderTextStyle = TextStyle(fontWeight = FontWeight.ExtraBold),
+        tagKey = "report"
+    )
+}
+
+/**
+ * Her siparişin durumu satırın başında ince bir çizgiyle de durur (`rowAccent`): iptal edilen kırmızı, hazırlanan
+ * turuncu, teslim edilen yeşil; yoldaki siparişin çizgisi yoktur. Çizgi satırın kenarında, seçim kutusundan önce
+ * durur ve satırın zeminini değiştirmez: `rowTone` bütün satırı boyar, `rowAccent` yalnızca başını işaretler.
+ *
+ * Çizginin genişliği, satırın üstünden ve altından uzaklığı ve kenardan uzak köşelerinin yuvarlaklığı stilden gelir
+ * (`accentWidth`, `accentInset`, `accentCorner`); verilmezse 3dp genişliğinde, satır boyunca ve köşesizdir. Dar bir
+ * ekranda kayıtların listesinde de her kaydın başında durur, sağdan sola dillerde sağdadır. Çizgi yalnızca çizilir:
+ * ne anlama geldiğini satırın Durum hücresi söyler.
+ */
+@DemoExample(DemoComponent.DataTable, "Satırın başındaki işaret")
+@Composable
+internal fun DataTableAccents() {
+    var chosen by remember { mutableStateOf(emptySet<String>()) }
+    PantrixDataTable(
+        rows = TABLE_ORDERS.take(6),
+        columns = remember { orderColumns(sortable = false) },
+        rowKey = { it.id },
+        rowLabel = { it.customer },
+        selected = chosen,
+        onSelectionChange = { chosen = it },
+        style = DataTableStyle(accentWidth = 3.dp, accentInset = 8.dp, accentCorner = 2.dp),
+        rowAccent = {
+            when (it.status) {
+                "İptal edildi" -> DataTableTone.Danger
+                "Hazırlanıyor" -> DataTableTone.Warning
+                "Teslim edildi" -> DataTableTone.Success
+                else -> null
+            }
+        },
+        tagKey = "accents"
+    )
+}
+
 /** Bir sipariş: tablonun bir satırı. */
 private data class TableOrder(
     val id: String,
@@ -761,12 +911,14 @@ private val TABLE_ORDERS = listOf(
 
 /**
  * Bir sipariş tablosunun beş kolonu. Yazı kolonları yazılarına göre sıralanır, [textOrder] verilirse o dilin
- * alfabesiyle; adet ve tutar sayıdır ve kendi karşılaştırıcılarını verir. [totalTone] tutarın başlığını boyar.
+ * alfabesiyle; adet ve tutar sayıdır ve kendi karşılaştırıcılarını verir. [totalTone] tutarın başlığını boyar; [fits]
+ * adedi ve tutarı içerikleri kadar geniş yapar.
  */
 private fun orderColumns(
     sortable: Boolean = true,
     textOrder: Comparator<String>? = null,
-    totalTone: DataTableTone? = null
+    totalTone: DataTableTone? = null,
+    fits: Boolean = false
 ): List<DataTableColumn<TableOrder>> = listOf(
     DataTableColumn.text(
         key = "customer",
@@ -781,14 +933,16 @@ private fun orderColumns(
         key = "items",
         header = "Adet",
         alignment = Alignment.End,
-        comparator = compareBy<TableOrder> { it.items }.takeIf { sortable }
+        comparator = compareBy<TableOrder> { it.items }.takeIf { sortable },
+        fitsContent = fits
     ) { "${it.items}" },
     DataTableColumn.text(
         key = "total",
         header = "Tutar",
         alignment = Alignment.End,
         comparator = compareBy<TableOrder> { it.total }.takeIf { sortable },
-        tone = totalTone
+        tone = totalTone,
+        fitsContent = fits
     ) { "${it.total} ₺" }
 )
 

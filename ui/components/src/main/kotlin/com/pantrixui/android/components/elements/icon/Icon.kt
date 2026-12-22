@@ -27,6 +27,7 @@ import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 
 /**
  * An icon, [size] square and drawn in one colour: [tint], or else the content colour of where it sits, such as a
@@ -67,7 +68,7 @@ public fun PantrixIcon(
     imageVector: ImageVector,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    size: Dp = PantrixTheme.style(key = IconStyle).size,
+    size: Dp = PantrixTheme.style(key = IconStyle).size.toDp(),
     tint: Color = Color.Unspecified,
     tagKey: String? = null
 ) {
@@ -97,7 +98,7 @@ public fun PantrixIcon(
     bitmap: ImageBitmap,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    size: Dp = PantrixTheme.style(key = IconStyle).size,
+    size: Dp = PantrixTheme.style(key = IconStyle).size.toDp(),
     tint: Color = Color.Unspecified,
     tagKey: String? = null
 ) {
@@ -128,7 +129,7 @@ public fun PantrixIcon(
     painter: Painter,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    size: Dp = PantrixTheme.style(key = IconStyle).size,
+    size: Dp = PantrixTheme.style(key = IconStyle).size.toDp(),
     tint: Color = Color.Unspecified,
     tagKey: String? = null
 ) {

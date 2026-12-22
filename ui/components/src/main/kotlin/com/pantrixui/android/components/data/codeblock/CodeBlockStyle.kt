@@ -14,6 +14,9 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixColor
 import com.pantrixui.android.foundation.token.color.contentOn
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -61,7 +64,7 @@ public class CodeBlockStyle(
     public val linePadding: Dp = Dp.Unspecified,
     public val headerHeight: Dp = Dp.Unspecified,
     public val gutterGap: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val borderWidth: Dp = Dp.Unspecified,
     public val barWidth: Dp = Dp.Unspecified,
     public val headerLineWidth: Dp = Dp.Unspecified,
@@ -141,7 +144,7 @@ public class CodeBlockStyle(
             linePadding = 2.dp,
             headerHeight = 44.dp,
             gutterGap = 12.dp,
-            iconSize = 16.dp,
+            iconSize = IconSizeRole.Medium,
             borderWidth = 1.dp,
             barWidth = 3.dp
         )
@@ -155,7 +158,7 @@ public class CodeBlockStyle(
                     linePadding = overrides.dimension("codeBlock.linePadding"),
                     headerHeight = overrides.dimension("codeBlock.headerHeight"),
                     gutterGap = overrides.dimension("codeBlock.gutterGap"),
-                    iconSize = overrides.dimension("codeBlock.iconSize"),
+                    iconSize = overrides.iconSize("codeBlock.iconSize"),
                     borderWidth = overrides.dimension("codeBlock.borderWidth"),
                     barWidth = overrides.dimension("codeBlock.barWidth"),
                     headerLineWidth = overrides.dimension("codeBlock.headerLineWidth"),

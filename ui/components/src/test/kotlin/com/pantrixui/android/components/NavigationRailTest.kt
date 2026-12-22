@@ -59,6 +59,7 @@ import com.pantrixui.android.foundation.testing.TestScope
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
 import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.typography.PantrixTypography
 import com.pantrixui.android.testing.RecordingAnalytics
 import org.junit.runner.RunWith
@@ -214,7 +215,7 @@ class NavigationRailTest {
      */
     @Test
     fun the_rail_s_style_says_what_a_destination_holds() = runComposeUiTest {
-        val style = NavigationRailStyle(indicatorHeight = 36.dp, iconSize = 28.dp, labelGap = 10.dp)
+        val style = NavigationRailStyle(indicatorHeight = 36.dp, iconSize = IconSizeSpec.Fixed(28.dp), labelGap = 10.dp)
         setContent { TestTheme { Rail(style = style) } }
         val destination = bounds(item("inbox"))
         val label = boundsOf("Inbox")

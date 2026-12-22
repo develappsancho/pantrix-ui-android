@@ -78,6 +78,18 @@ Alanın dışarı taşınan etkileşimleri: odağı, üstündeki fare ve basış
 > how the list is shown: under the field, by default; as a sheet from the bottom of the window, its title the field's label; or the one in a narrow window and the other in a wider one. Chosen as the list opens, it stays until the list has closed.
 listenin nasıl gösterildiği: varsayılan alanın altında; pencerenin altından bir sheet olarak, başlığı alanın etiketi; ya da dar bir pencerede biri, daha geniş pencerede öteki. Liste açılırken seçilir, kapanana kadar kalır.
 
+> what stands under the list's options, whatever is searched: a note on what the list holds. It is given the list's quieter colour and the footnote type. Null for nothing there.
+Ne aranırsa aransın listenin seçeneklerinin altında duran: listenin neyi tuttuğuna dair bir not. Listenin daha sessiz rengini ve footnote yazısını alır. Orada bir şey olmaması için null.
+
+> what the list says where it has no rows to show, given what is searched (empty where nothing is): a line of the app's own, or a control, as a Try again for options that could not be read. The theme's words where it is null.
+listenin gösterecek satırı olmadığında ne dediği, aranan verilerek (hiçbir şey aranmıyorsa boş): uygulamanın kendi bir satırı ya da bir kontrol, okunamayan seçenekler için bir Yeniden dene gibi. Null ise temanın sözleri.
+
+> whether the options are still being read: rows of placeholders stand after those there are.
+seçeneklerin hâlâ okunup okunmadığı: olanların ardından yer tutucu satırlar durur.
+
+> the title of the list shown as a sheet, where it is to be other than `label`.
+sheet olarak gösterilen listenin başlığı, `label`'dan başka olacaksa.
+
 > the field's automation key: the field is `MultiSelect_<tagKey>`, its list `MultiSelectList_<tagKey>`, the list's search field `MultiSelectSearch_<tagKey>`, and its options are named inside it, `MultiSelect_<tagKey>.MultiSelectOption_<option's key>`. It reports that its list opened and that an option was ticked or cleared, by the option's key and never by its label.
 Alanın otomasyon anahtarı: alan `MultiSelect_<tagKey>`, listesi `MultiSelectList_<tagKey>`, listenin arama alanı `MultiSelectSearch_<tagKey>` diye etiketlenir, seçenekleri de onun içinde adlandırılır: `MultiSelect_<tagKey>.MultiSelectOption_<option's key>`. Listesinin açıldığını ve bir seçeneğin işaretlendiğini ya da işaretinin kaldırıldığını bildirir: seçeneğin anahtarıyla, hiçbir zaman etiketiyle değil.
 
@@ -128,3 +140,9 @@ Alanın dışarı taşınan etkileşimleri. Null verilirse alan kendi kaynağın
 
 > how the list is shown: under the field, as a sheet, or by the window's width.
 listenin nasıl gösterildiği: alanın altında, bir sheet olarak ya da pencerenin genişliğine göre.
+
+> what stands under the list's options: a note on what the list holds.
+Listenin seçeneklerinin altında duran: listenin neyi tuttuğuna dair bir not.
+
+> what the list says where it has no rows to show, given what is searched.
+listenin gösterecek satırı olmadığında, aranan verilerek, ne dediği.

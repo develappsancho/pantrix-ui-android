@@ -30,8 +30,8 @@ Bitiş kenarları buluşur, popover çapasının yanındaysa alt kenarları.
 > `PantrixPopover`'s geometry: how wide and tall it gets, how far it sits from its anchor and how close it comes to the edges of the window.
 `PantrixPopover`'ın geometrisi: ne kadar genişleyip yükseldiği, çapasından ne kadar uzakta durduğu ve pencerenin kenarlarına ne kadar yaklaştığı.
 
-> The padding inside it and the gaps between what it holds come from the theme's spacing, so they follow density, and so do the gap, the margin and the narrowest width. The widest width, the tallest height, the corners and the shadow do not. A popover's colours are not part of its style: they are the theme's, and `PopoverColors` where a call has its own.
-Popover'ın iç boşluğu ve içindekilerin arasındaki aralıklar temanın boşluk ölçeğinden gelir, bu yüzden yoğunlukla ölçeklenir. Çapaya uzaklık, kenar boşluğu ve en az genişlik de ölçeklenir. En çok genişlik, en çok yükseklik, köşeler ve gölge ölçeklenmez. Popover'ın renkleri stilinin parçası değildir: temanındır, kendi renkleri olan bir çağrıda `PopoverColors`'tan gelir.
+> The gaps between what it holds come from the theme's spacing, so they follow density, and so do the padding inside it, the gap, the margin and the narrowest width. The widest width, the tallest height, the corners and the shadow do not. A popover's colours are not part of its style: they are the theme's, and `PopoverColors` where a call has its own.
+Tuttuklarının arasındaki boşluklar temanın aralıklarından gelir, bu yüzden yoğunluğu izler; içindeki boşluk, mesafe, kenar payı ve en dar genişlik de öyle. En geniş genişlik, en uzun boy, köşeler ve gölge izlemez. Bir popover'ın renkleri stilinin parçası değildir: temanınkilerdir, bir çağrının kendi renkleri varsa `PopoverColors`'unkiler.
 
 > The popover's corners: medium.
 Popover'ın köşeleri: orta.
@@ -53,6 +53,12 @@ Popover'ın uygulamanın üstünde ne kadar yüksekte durduğu, yani gölgesinin
 
 > Kept clear between the popover and the edges of the window, and of what covers the window there: a system bar, a cutout, the keyboard.
 Popover ile pencerenin kenarları arasında, bir de pencereyi orada örten şeylerle arasında boş bırakılan yer: bir sistem çubuğu, bir ekran çentiği, klavye.
+
+> The room inside the popover's edge, around its title and what it holds: the theme's `lg` where it is unspecified. A popover that holds a list of its own, as a picker of projects, takes less.
+Popover'ın kenarının içindeki, başlığının ve tuttuğunun çevresindeki boşluk: belirtilmemişse temanın `lg`'si. Kendi listesini tutan bir popover, bir proje seçici gibi, daha azını alır.
+
+> The popover's shadow, drawn as a page draws one, in place of `elevation`, as a menu's and a sheet's are: a theme whose layers share one shadow gives it here too. Unspecified keeps the elevation.
+Popover'ın gölgesi, bir sayfanın çizdiği gibi, `elevation`'ın yerine, bir menününki ve bir sheet'inki gibi: katmanları tek bir gölgeyi paylaşan tema onu burada da verir. Belirtilmemişse yükseklik kalır.
 
 > What a `PantrixPopover` is painted with, for a call that does not take the theme's colours: a colour that is set is used, and one that is left out stays the theme's.
 Temanın renklerini almayan bir çağrı için `PantrixPopover`'ın boyandığı renkler: verilen renk kullanılır, verilmeyen temanın kalır.

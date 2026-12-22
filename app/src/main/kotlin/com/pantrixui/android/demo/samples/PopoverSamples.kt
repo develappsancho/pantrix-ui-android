@@ -40,6 +40,7 @@ import com.pantrixui.android.demo.page.LocalExampleEvents
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.shadow.ShadowRole
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 
 /**
@@ -537,3 +538,25 @@ private val ALIGNMENTS = listOf(
     SegmentOption(value = PopoverAlignment.Center, label = "Orta", tagKey = "center"),
     SegmentOption(value = PopoverAlignment.End, label = "Son", tagKey = "end")
 )
+
+/**
+ * Popover'ın kendi iç boşluğu ve gölgesi (`PopoverStyle.padding`, `shadow`): burada kenarın içinde 12dp ve temanın
+ * gölge ölçeğinin büyük adımı, bir konsolun menüleri ve dialog'ları gibi. İçinde kendi listesi olan bir seçici daha
+ * az boşluk ister.
+ */
+@DemoExample(DemoComponent.Popover, "Kendi boşluğu ve gölgesi")
+@Composable
+internal fun PopoverOwnRoom() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    PantrixPopover(
+        visible = open,
+        onDismissRequest = { open = false },
+        anchor = { PantrixButton(text = "Projeler", onClick = { open = true }, tagKey = "open_room_popover") },
+        title = "Projeler",
+        style = PopoverStyle(padding = 12.dp, shadow = ShadowRole.Large),
+        tagKey = "room_popover"
+    ) {
+        PantrixText("Pantrix Shop")
+        PantrixText("Pantrix Console")
+    }
+}

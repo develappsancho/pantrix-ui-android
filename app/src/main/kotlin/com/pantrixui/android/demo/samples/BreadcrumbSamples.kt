@@ -21,6 +21,7 @@ import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbColors
 import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbItem
+import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbSeparator
 import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbStyle
 import com.pantrixui.android.components.navigation.breadcrumb.PantrixBreadcrumb
 import com.pantrixui.android.demo.catalog.DemoExample
@@ -29,6 +30,7 @@ import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
 
 /**
  * Ekrandaki sayfanın üstündeki sayfaların izi: her biri oraya dönen bir bağlantı, sonuncusu ekrandaki sayfanın
@@ -48,18 +50,19 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * - **İkonlar.** `BreadcrumbItem.icon` sayfanın adından önce durur; `iconOnly` ile adının yerine geçer ve sayfa, adını
  *   ekran okuyucuya söyleyen bir düğme olur.
  * - **Yazı ve ölçüler.** `textStyle` adların yazı stilidir, verilmezse temanın `label` stili. `BreadcrumbStyle` adlarla
- *   işaretlerin arasını, işaretin ve ikonun boyunu verir. `minHeight` satırı dokunma hedefinden alçak kurar.
+ *   işaretlerin arasını, işaretin ve ikonun boyunu verir. `minHeight` satırı dokunma hedefinden alçak kurar. `separator`
+ *   işaretin ne olduğunu seçer: bir ok ya da bir yolun yazıldığı gibi eğik çizgi.
  * - **Renkler.** `BreadcrumbColors` bağlantıları, ekrandaki sayfayı ve işaretleri ayrı ayrı boyar. Bir dolgunun üstünde
  *   renk verilmeyen izin tamamı, dolgunun üstüne yazılan renktedir.
  * - **Ekran okuyucu.** Satır "Gezinti yolu" adlı bir gruptur, son sayfa "Geçerli sayfa" durumuyla okunur, aradaki
  *   işaretler okunmaz.
- * - **Sağdan sola.** Sağdan sola okunan dillerde iz sağdan başlar ve işaretler döner.
+ * - **Sağdan sola.** Sağdan sola okunan dillerde iz sağdan başlar ve oklar döner; eğik çizgi her dilde aynıdır.
  * - **Otomasyon.** `tagKey` verilen izin sayfaları ve katlanmış sayfaların düğmesi onun içinde adlandırılır:
  *   `Breadcrumb_docs.Item_components`, `Breadcrumb_docs.More_pages`.
  */
 @DemoPage(
     DemoComponent.Breadcrumb,
-    api = ["PantrixBreadcrumb", "BreadcrumbItem", "BreadcrumbStyle", "BreadcrumbColors"]
+    api = ["PantrixBreadcrumb", "BreadcrumbItem", "BreadcrumbStyle", "BreadcrumbSeparator", "BreadcrumbColors"]
 )
 internal object BreadcrumbDemo
 
@@ -206,7 +209,7 @@ internal fun BreadcrumbTextStyleAndSizes() {
         items = PLACES,
         onSelect = {},
         textStyle = PantrixTheme.typography.footnote,
-        style = BreadcrumbStyle(itemGap = 2.dp, separatorSize = 12.dp, iconSize = 12.dp),
+        style = BreadcrumbStyle(itemGap = 2.dp, separatorSize = 12.dp, iconSize = IconSizeRole.ExtraSmall),
         tagKey = "small"
     )
     PantrixBreadcrumb(items = PLACES, onSelect = {}, tagKey = "usual")
@@ -214,7 +217,7 @@ internal fun BreadcrumbTextStyleAndSizes() {
         items = PLACES,
         onSelect = {},
         textStyle = PantrixTheme.typography.callout,
-        style = BreadcrumbStyle(itemGap = 8.dp, separatorSize = 20.dp, iconSize = 20.dp),
+        style = BreadcrumbStyle(itemGap = 8.dp, separatorSize = 20.dp, iconSize = IconSizeRole.Large),
         tagKey = "large"
     )
 }
@@ -239,6 +242,25 @@ internal fun BreadcrumbOverATitle() {
         )
         PantrixText(text = PLACES.last().label, style = PantrixTheme.typography.headline)
     }
+}
+
+/**
+ * `separator = BreadcrumbSeparator.Slash`: sayfaların arasında ok yerine, bir yolun yazıldığı gibi eğik çizgi durur.
+ * Çizgi izin yazı stiliyle ve işaretlerin renginde yazılır, bir işaretin yerini (`separatorSize`) alır: iz, oklarla
+ * katlandığı yerde katlanır. Ekran okuyucu onu da okumaz.
+ *
+ * Üstteki iz varsayılan oklarla, alttaki aynı sayfalarla eğik çizgilerle yazılmış.
+ */
+@DemoExample(DemoComponent.Breadcrumb, "Oklar yerine eğik çizgiler")
+@Composable
+internal fun BreadcrumbSlashes() {
+    PantrixBreadcrumb(items = FOLDERS.take(3), onSelect = {}, tagKey = "chevrons")
+    PantrixBreadcrumb(
+        items = FOLDERS.take(3),
+        onSelect = {},
+        style = BreadcrumbStyle(separator = BreadcrumbSeparator.Slash),
+        tagKey = "slashes"
+    )
 }
 
 /**

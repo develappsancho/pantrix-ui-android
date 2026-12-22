@@ -56,6 +56,8 @@ import com.pantrixui.android.components.data.jsonview.jsonViewPaths
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.testing.TestScope
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.testing.RecordingAnalytics
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -877,7 +879,7 @@ class JsonViewTest {
             verticalPadding = 10.dp,
             linePadding = 7.dp,
             indent = 30.dp,
-            chevronSize = 12.dp,
+            chevronSize = IconSizeSpec.Fixed(12.dp),
             chevronGap = 9.dp,
             borderWidth = 3.dp
         )

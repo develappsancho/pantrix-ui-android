@@ -27,8 +27,18 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_textfieldprefixandsuffix"
+      CODE: "CodeBlock_copy_textfieldprefixandsuffix"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_textfieldsupportingtextande"
       CODE: "CodeBlock_copy_textfieldsupportingtextande"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldoptional"
+      CODE: "CodeBlock_copy_textfieldoptional"
 - runFlow:
     file: ../../subflows/example.yaml
     env:
@@ -100,3 +110,8 @@ tags:
 - assertVisible:
     id: "TextField_name"
     text: ".*Ada 42.*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_textfieldplacements"
+      CODE: "CodeBlock_copy_textfieldplacements"

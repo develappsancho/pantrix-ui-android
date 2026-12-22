@@ -66,6 +66,33 @@ Bar'ın kenarlarında açık bıraktığı pay: durum çubuğunun ve çentiğin 
 > the bar's automation key, the same in every language: the bar is tagged `TopBar_<tagKey>`, and the large title of a collapsing one `TopBar_<tagKey>.Title_large`.
 Bar'ın otomasyon anahtarı, her dilde aynıdır: bar `TopBar_<tagKey>` olarak, çöken bir bar'ın büyük başlığı `TopBar_<tagKey>.Title_large` olarak etiketlenir.
 
+> The bar with something of the app's own in its title's place: a logo where a screen's name would stand, a search that opens a command palette, a picker of the workspace. It stands where the title does, between the navigation icon and the actions, at the start or in the middle as its style has it, and is cut short where it is wider than the room between them; the bar keeps its height, its insets, its line and its colours.
+Başlığın yerinde uygulamanın kendi bir şeyi olan bar: bir ekranın adının duracağı yerde bir logo, bir komut paletini açan bir arama, çalışma alanının seçicisi. Başlığın durduğu yerde, gezinme ikonuyla eylemlerin arasında, stilinin istediği gibi başta ya da ortada durur ve aradaki yerden genişse kısaltılır; bar yüksekliğini, paylarını, çizgisini ve renklerini korur.
+
+> What `title` shows says itself to a screen reader: a logo its description, a search field its name. It is drawn in the bar's title colour where it gives none of its own. A bar with a title of its own has no collapsing band: a large title is words.
+`title`'ın gösterdiği, kendini ekran okuyucuya söyler: bir logo açıklamasını, bir arama alanı adını. Kendi rengini vermediği yerde bar'ın başlık renginde çizilir. Kendi başlığı olan bir bar'ın çöken bandı yoktur: büyük bir başlık sözlerdir.
+
+> what stands in the title's place.
+başlığın yerinde duran.
+
+> what stands after the title, in a row: icon buttons for what the screen can do, the most used first.
+başlığın arkasında, bir satırda duran: ekranın yapabildikleri için ikon düğmeleri, en çok kullanılan başta.
+
+> whether a line is drawn along the bar's bottom edge, to part it from what is under it.
+bar'ı altındakinden ayırmak için alt kenarı boyunca bir çizgi çizilip çizilmediği.
+
+> this bar's own geometry. Only the fields it sets change.
+bu bar'ın kendi geometrisi. Yalnızca verdiği alanlar değişir.
+
+> this bar's own colours, or null for the theme's.
+bu bar'ın kendi renkleri; temanınkiler için null.
+
+> the room the bar keeps clear at its edges, the status bar's and a cutout's.
+bar'ın kenarlarında açık bıraktığı yer: durum çubuğununki ve bir çentiğinki.
+
+> the bar's automation key, the same in every language: the bar is tagged `TopBar_<tagKey>`.
+bar'ın otomasyon anahtarı, her dilde aynı: bar `TopBar_<tagKey>` olarak etiketlenir.
+
 > A button that goes back to the screen before, for a `PantrixTopBar`'s navigation icon: an icon button TalkBack calls "Back" in the theme's language.
 Bir `PantrixTopBar`'ın gezinme ikonu için, önceki ekrana dönen düğme: TalkBack'in temanın dilinde "Geri" dediği bir ikon düğmesi.
 

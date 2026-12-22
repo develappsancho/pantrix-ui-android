@@ -3,8 +3,8 @@
 > `PantrixElasticDatePicker`'s field: how tall it is, its corners, the room inside it, the gap between it and the button beside it, and how wide it gets.
 `PantrixElasticDatePicker`'ın alanı: ne kadar yüksek olduğu, köşeleri, içindeki boşluk, yanındaki düğmeyle arası ve ne kadar genişlediği.
 
-> The field is as tall as a text field and has its corners, 48dp, since it stands beside a form's fields and a screen's search box. It fills the width it is given up to `maxWidth`, room for both ends of a range written as moments: Elastic UI's restricted width. What it opens is drawn with the styles of a popover, a sheet, a calendar and tabs.
-Alan bir metin alanı kadar yüksektir ve onun köşelerine sahiptir, 48dp; çünkü bir formun alanlarının ve bir ekranın arama kutusunun yanında durur. Verilen genişliği `maxWidth`'e kadar doldurur; bu, an olarak yazılmış iki uca yetecek yerdir: Elastic UI'ın "restricted" genişliği. Açtıkları bir popover'ın, bir sheet'in, bir takvimin ve sekmelerin stilleriyle çizilir.
+> The field is as tall as a text field and has its corners, 48dp, since it stands beside a form's fields and a screen's search box. It fills the width it is given up to `maxWidth`, room for both ends of a range written as moments: Elastic UI's restricted width, unless `fillsWidth` says otherwise. What it opens is drawn with the styles of a popover, a sheet, a calendar and tabs.
+Alan bir metin alanı kadar yüksektir ve onun köşelerine sahiptir, 48dp; çünkü bir formun alanlarının ve bir ekranın arama kutusunun yanında durur. `fillsWidth` başka bir şey söylemedikçe, verilen genişliği `maxWidth`'e kadar doldurur; bu, an olarak yazılmış iki uca yetecek yerdir: Elastic UI'ın "restricted" genişliği. Açtıkları bir popover'ın, bir sheet'in, bir takvimin ve sekmelerin stilleriyle çizilir.
 
 > The height, the room and the gap follow the density, as a text field's do; the corners and the width do not.
 Yükseklik, boşluk ve ara, bir metin alanınınkiler gibi yoğunluğa uyar; köşeler ve genişlik uymaz.
@@ -23,6 +23,9 @@ Alan ile yanındaki düğme arasındaki ve alanın içindeki parçalar arasında
 
 > The widest the field and its button get; `Dp.Infinity` for as wide as they are given.
 Alanın ve düğmesinin en geniş hâli; verildiği kadar geniş olması için `Dp.Infinity`.
+
+> Whether the field fills the width it is given, up to `maxWidth`: yes unless given. Set to false, the field is as wide as what it shows, the quick menu's button and the range's name or its two ends, and grows and shrinks with them: a pill among a filter bar's others, where a field of a fixed width would leave room after a short name and cut a long one.
+Alanın verilen genişliği `maxWidth`'e kadar doldurup doldurmadığı: verilmedikçe evet. false verilince alan gösterdiği kadar geniştir, hızlı menünün düğmesi ve aralığın adı ya da iki ucu kadar, ve onlarla büyüyüp küçülür: bir süzgeç çubuğunun öteki hapları arasında bir hap; orada sabit genişlikte bir alan kısa bir addan sonra boşluk bırakır, uzun birini keserdi.
 
 > What a `PantrixElasticDatePicker`'s field is painted with, in place of the theme's colours: a colour that is set is used, and one that is left out stays the theme's. What the field opens is painted with the colours of a popover, a sheet, a calendar and tabs.
 Bir `PantrixElasticDatePicker`'ın alanının temanın renkleri yerine boyandığı renkler: verilen renk kullanılır, verilmeyen temanın kalır. Alanın açtıkları bir popover'ın, bir sheet'in, bir takvimin ve sekmelerin renkleriyle boyanır.

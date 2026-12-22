@@ -53,6 +53,7 @@ import com.pantrixui.android.components.elements.button.colors
 import com.pantrixui.android.components.elements.button.forSize
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
+import com.pantrixui.android.components.elements.iconbutton.asIconButtonStyle
 import com.pantrixui.android.components.elements.selection.fairWidths
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
 import com.pantrixui.android.foundation.a11y.minTouchTarget
@@ -60,6 +61,7 @@ import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -389,7 +391,15 @@ private fun GroupedButton(
             enabled = enabled && button.enabled,
             loading = button.loading,
             fullWidth = false,
-            leadingIcon = icon?.let { { PantrixIcon(imageVector = it, contentDescription = null, size = iconSize) } },
+            leadingIcon = icon?.let {
+                {
+                    PantrixIcon(
+                        imageVector = it,
+                        contentDescription = null,
+                        size = iconSize.toDp()
+                    )
+                }
+            },
             trailingIcon = null,
             style = style,
             shape = shape,
@@ -415,7 +425,7 @@ private fun GroupedButton(
             touchTarget = touchTarget,
             interactionSource = source,
             insetRing = false,
-            style = style
+            style = style.asIconButtonStyle()
         )
     }
 }

@@ -22,6 +22,18 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_badgecompact"
+      CODE: "CodeBlock_copy_badgecompact"
+# A count written short: the described badge is read by what it says.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Badge_requests"
+- assertVisible:
+    id: "Badge_requests"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_badgetones"
       CODE: "CodeBlock_copy_badgetones"
 - runFlow:
@@ -75,3 +87,8 @@ tags:
     env:
       VIEW: "SegmentButton_view_badgebesidetext"
       CODE: "CodeBlock_copy_badgebesidetext"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_badgelive"
+      CODE: "CodeBlock_copy_badgelive"

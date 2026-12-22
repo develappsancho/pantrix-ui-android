@@ -25,10 +25,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.avatar.AvatarTone
 import com.pantrixui.android.components.elements.avatar.PantrixAvatar
+import com.pantrixui.android.components.elements.badge.BadgeTone
+import com.pantrixui.android.components.elements.badge.PantrixBadge
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.divider.PantrixDivider
@@ -36,6 +39,7 @@ import com.pantrixui.android.components.elements.form.Rules
 import com.pantrixui.android.components.elements.form.field
 import com.pantrixui.android.components.elements.form.rememberFormState
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.inputs.textfield.PantrixTextField
 import com.pantrixui.android.components.inputs.textfield.TextFieldColors
@@ -57,6 +61,7 @@ import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.shape.ShapeRole
+import com.pantrixui.android.foundation.token.typography.TypeRole
 import kotlinx.coroutines.launch
 
 /**
@@ -81,6 +86,9 @@ import kotlinx.coroutines.launch
  *   kadar kısalır.
  * - **Seçenekler.** Bir `SelectOption` bir değer, bir etiket ve istenirse bir ikon taşır. `enabled = false` olan
  *   seçenek listede kalır ve okunur, ama seçilemez.
+ * - **Gruplar ve not.** `SelectOption.group` seçenekleri gruplarının adı altında, listede kaç tane kaldığıyla birlikte
+ *   toplar; grubun başı bir başlık olarak okunur ve klavye onu atlar. `footer` listenin altına sessiz renkte bir not
+ *   koyar.
  * - **Klavye.** Takılı bir klavyede Enter ya da boşluk listeyi açar ve odak seçili satıra gelir. Oklar satırlar
  *   arasında gezer ve sondan başa döner, Home ve End ilk ve son satıra gider, Enter ve boşluk seçer. Liste kapanınca
  *   odak yine kutudadır.
@@ -154,6 +162,104 @@ internal fun SelectSearchable() {
         searchPlaceholder = "Dil ara…",
         tagKey = "language"
     )
+}
+
+/**
+ * Bir adımın olayı: özel olaylar ve ekranlar, her biri kendi grubunda (`SelectOption.group`). Bir grubun seçenekleri
+ * art arda verilir ve grubun adının altında durur; başlığın sonunda listede o gruptan kaç seçenek olduğu yazar, arama
+ * daralttıkça o da azalır. Başlık bir başlık olarak okunur, klavye onu atlar ve aramada bakılmaz.
+ *
+ * `footer` listenin altına, aramadan bağımsız, sessiz renkte bir not koyar: burada listenin neyi tuttuğu. Grup
+ * başlıkları stilin yazısıyla, kalın yazılır (`SelectStyle.groupRole`, `groupWeight`).
+ */
+@DemoExample(DemoComponent.Select, "Gruplar ve not")
+@Composable
+internal fun SelectGroups() {
+    var event by rememberSaveable { mutableStateOf<String?>("checkout_started") }
+    val events = listOf(
+        SelectOption("app_open", "app_open", group = "ÖZEL OLAYLAR", tagKey = "app_open"),
+        SelectOption("checkout_started", "checkout_started", group = "ÖZEL OLAYLAR", tagKey = "checkout"),
+        SelectOption("payment_failed", "payment_failed", group = "ÖZEL OLAYLAR", tagKey = "payment"),
+        SelectOption("home", "Ana sayfa", group = "EKRANLAR", tagKey = "home"),
+        SelectOption("cart", "Sepet", group = "EKRANLAR", tagKey = "cart")
+    )
+    PantrixSelect(
+        options = events,
+        selected = event,
+        onSelect = { event = it },
+        modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
+        label = "Adımın olayı",
+        searchable = true,
+        searchPlaceholder = "Olay ara…",
+        style = SelectStyle(groupRole = TypeRole.Caption, groupWeight = FontWeight.Bold),
+        footer = { PantrixText(text = "Son 30 günde en az bir kez gönderilen olaylar") },
+        tagKey = "step_event"
+    )
+}
+
+/**
+ * Bir davetin rolü. Her seçeneğin önünde kendi işareti (`SelectOption.leading`), burada rolün renginde bir nokta,
+ * adının altında da ne yapabileceği (`supportingText`) durur. Kutu seçilenin işaretini gösterir; `trailing` onun
+ * ardına sessiz bir not koyar.
+ *
+ * Kutu dar, liste ondan geniştir (`SelectStyle.minListWidth`): rollerin altındaki satırlar sığar. İşaret adın
+ * satırında durur.
+ *
+ * Aramada hiçbir şey kalmazsa `empty` aranan sözcükle kendi sözlerini yazar. "Yükleniyor" açıkken (`loading`) listenin
+ * sonunda yer tutucu satırlar durur. Dar pencerede liste bir sayfa olarak açılır (`OverlayPresentation.Adaptive`) ve
+ * başlığı alanın etiketi değil `sheetTitle` olur.
+ */
+@DemoExample(DemoComponent.Select, "İşaret, not ve durumlar")
+@Composable
+internal fun SelectMarksAndStates() {
+    var role by rememberSaveable { mutableStateOf<String?>("member") }
+    var loading by rememberSaveable { mutableStateOf(false) }
+    val roles = listOf(
+        SelectOption(
+            value = "admin",
+            label = "Yönetici",
+            supportingText = "Üyeleri ve faturayı yönetir",
+            leading = { PantrixBadge(tone = BadgeTone.Danger) },
+            tagKey = "admin"
+        ),
+        SelectOption(
+            value = "member",
+            label = "Üye",
+            supportingText = "Projeleri açar ve düzenler",
+            leading = { PantrixBadge(tone = BadgeTone.Primary) },
+            tagKey = "member"
+        ),
+        SelectOption(
+            value = "viewer",
+            label = "İzleyici",
+            supportingText = "Yalnızca okur",
+            leading = { PantrixBadge(tone = BadgeTone.Neutral) },
+            tagKey = "viewer"
+        )
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.md)) {
+        PantrixSwitchButton(
+            checked = loading,
+            onCheckedChange = { loading = it },
+            label = "Yükleniyor",
+            tagKey = "role_loading"
+        )
+        PantrixSelect(
+            options = roles,
+            selected = role,
+            onSelect = { role = it },
+            modifier = Modifier.width(180.dp),
+            label = "Rol",
+            style = SelectStyle(minListWidth = 280.dp),
+            searchable = true,
+            presentation = OverlayPresentation.Adaptive,
+            trailing = { PantrixText(text = if (role == "admin") "Tam yetki" else "Sınırlı") },
+            empty = { query -> PantrixText(text = "“$query” ile eşleşen rol yok") },
+            loading = loading,
+            sheetTitle = "Davetin rolünü seç",
+            tagKey = "invite_role"
+        )
+    }
 }
 
 /**

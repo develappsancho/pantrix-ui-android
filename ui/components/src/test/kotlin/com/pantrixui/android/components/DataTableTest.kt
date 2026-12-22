@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -66,6 +67,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
@@ -90,7 +92,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -99,6 +101,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.width
 import com.pantrixui.android.components.data.datatable.ColumnAsk
 import com.pantrixui.android.components.data.datatable.DataTableCell
+import com.pantrixui.android.components.data.datatable.DataTableColors
 import com.pantrixui.android.components.data.datatable.DataTableColumn
 import com.pantrixui.android.components.data.datatable.DataTableExpander
 import com.pantrixui.android.components.data.datatable.DataTableExpansion
@@ -114,9 +117,11 @@ import com.pantrixui.android.components.data.datatable.rememberDataTableState
 import com.pantrixui.android.components.data.datatable.rowKeys
 import com.pantrixui.android.components.data.datatable.tableGeometry
 import com.pantrixui.android.components.elements.button.PantrixButton
+import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.platform.PantrixPointerIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.testing.advanceTimeBy
 import com.pantrixui.android.testing.advanceTimeByFrame
 import kotlinx.coroutines.CoroutineScope
@@ -172,6 +177,91 @@ class DataTableTest {
                 assertClose(head.width, value.width, "${person.id} as wide as ${column.key}")
             }
         }
+    }
+
+    /**
+     * A style's room at the sides stands between the table's edges and its first and last cells, in place of those
+     * cells' own room there: the columns share what it leaves, and the header still runs to the edges.
+     */
+    @Test
+    fun the_room_at_the_sides_is_the_style_s_and_the_columns_share_what_it_leaves() = runComposeUiTest {
+        setContent { TestTheme { People(style = DataTableStyle(cellPadding = 6.dp, edgePadding = 16.dp)) } }
+        val inset = 16.dp - 6.dp
+        val share = (TABLE_WIDTH - inset * 2) / COLUMNS.size
+        COLUMNS.forEachIndexed { index, column ->
+            val head = onNodeWithTag(header(column.key)).getUnclippedBoundsInRoot()
+            assertClose(inset + share * index, head.left, "where ${column.key} starts")
+            assertClose(share, head.width, "how wide ${column.key} is")
+        }
+        assertClose(TABLE_WIDTH, onNodeWithTag(row("ada")).getUnclippedBoundsInRoot().width, "a row to the edges")
+    }
+
+    /** Less room at the sides than the cells' own draws the first and the last cell's words at the table's edges. */
+    @Test
+    fun less_room_at_the_sides_than_a_cell_s_own_draws_the_words_at_the_edges() = runComposeUiTest {
+        setContent { TestTheme { People(style = DataTableStyle(cellPadding = 4.dp, edgePadding = 0.dp)) } }
+        val words = onNodeWithText("Ada", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertClose(0.dp, words.left, "the first cell's words at the table's start")
+        val share = (TABLE_WIDTH + 4.dp * 2) / COLUMNS.size
+        assertClose(share, onNodeWithTag(header("city")).getUnclippedBoundsInRoot().width, "the columns share the rest")
+    }
+
+    /** A quiet row is still a button that a press opens: it is drawn fainter alone (`DataTableColorsTest`). */
+    @Test
+    fun a_quiet_row_still_opens() = runComposeUiTest {
+        val pressed = mutableListOf<String>()
+        setContent { TestTheme { People(rowQuiet = { it.id == "grace" }, onRowClick = { pressed += it.id }) } }
+        onNodeWithTag(row("grace")).assert(isA(Role.Button)).assertIsEnabled().performClick()
+        assertEquals(listOf("grace"), pressed)
+    }
+
+    /**
+     * A cell that spans stands across the columns after it in its row, which draws no cell for them; every other row
+     * keeps its columns. The list a narrow table becomes has no line for them in that record.
+     */
+    @Test
+    fun a_cell_that_spans_stands_across_the_columns_after_it_in_its_row() = runComposeUiTest {
+        var layout by mutableStateOf(DataTableLayout.Table)
+        val spanning = listOf(
+            COLUMNS[0],
+            DataTableColumn<Person>(key = "city", header = "City", span = { if (it.id == "grace") 2 else 1 }) {
+                PantrixText(text = if (it.id == "grace") "Moved away" else it.city)
+            }
+        ) + COLUMNS.drop(2)
+        setContent { TestTheme { People(columns = spanning, layout = layout) } }
+        val quarter = TABLE_WIDTH / COLUMNS.size
+        assertClose(quarter * 2, onNodeWithTag(cell("grace", "city")).getUnclippedBoundsInRoot().width, "two columns")
+        onNodeWithTag(cell("grace", "age")).assertDoesNotExist()
+        assertClose(quarter, onNodeWithTag(cell("ada", "city")).getUnclippedBoundsInRoot().width, "another row's")
+        onNodeWithTag(cell("ada", "age")).assertExists()
+        onNodeWithTag(cell("grace", "note")).assertExists()
+        layout = DataTableLayout.List
+        waitForIdle()
+        onNodeWithTag(cell("grace", "city")).assertExists()
+        onNodeWithTag(cell("grace", "age")).assertDoesNotExist()
+        onNodeWithTag(cell("ada", "age")).assertExists()
+    }
+
+    /** A style's dash breaks the lines between the rows, and leaves the header's line solid. */
+    @Test
+    fun the_lines_between_the_rows_are_dashed_where_the_style_says() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                People(
+                    style = DataTableStyle(borderWidth = 2.dp, rowDash = DividerDash(dash = 8.dp)),
+                    colors = DataTableColors(divider = Color.Red)
+                )
+            }
+        }
+        val table = onNodeWithTag(TABLE).getUnclippedBoundsInRoot()
+        val between = onNodeWithTag(row("grace")).getUnclippedBoundsInRoot().top - table.top
+        val under = onNodeWithTag(row("ada")).getUnclippedBoundsInRoot().top - table.top
+        val pixels = onNodeWithTag(TABLE).captureToImage().toPixelMap()
+
+        fun at(x: Dp, y: Dp): Color = with(density) { pixels[x.roundToPx(), (y + 1.dp).roundToPx()] }
+        assertTrue(at(4.dp, between).isCloseTo(Color.Red), "a dash between two rows")
+        assertFalse(at(12.dp, between).isCloseTo(Color.Red), "a gap between two rows")
+        assertTrue(at(12.dp, under - 2.dp).isCloseTo(Color.Red), "the header's line, solid")
     }
 
     /** A column given a width has it, and what it leaves is shared by the weights of the others. */
@@ -1202,12 +1292,12 @@ class DataTableTest {
         end.assertContentDescriptionEquals("Width of Name")
         end.assert(says("200"))
         end.assertRangeInfoEquals(ProgressBarRangeInfo(200f, 96f..640f))
-        end.performSemanticsAction(SemanticsActions.SetProgress) { it(320f) }
+        end.performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(320f)) }
         waitForIdle()
         assertClose(320.dp, onNodeWithTag(header("name")).getUnclippedBoundsInRoot().width, "set to 320")
         onNodeWithTag(resize("name")).assert(says("320"))
         onNodeWithTag(resize("name")).assertRangeInfoEquals(ProgressBarRangeInfo(320f, 96f..640f))
-        onNodeWithTag(resize("name")).performSemanticsAction(SemanticsActions.SetProgress) { it(10f) }
+        onNodeWithTag(resize("name")).performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(10f)) }
         waitForIdle()
         assertClose(96.dp, onNodeWithTag(header("name")).getUnclippedBoundsInRoot().width, "no narrower than its least")
     }
@@ -1829,6 +1919,69 @@ class DataTableTest {
     }
 
     /**
+     * The name of the column the rows are in the order of is written in the sorting header's type laid over the
+     * headers' own: only what it sets changes, and the other names stay as they are.
+     */
+    @Test
+    fun the_sorting_header_is_written_in_its_type_over_the_headers() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                PantrixDataTable(
+                    rows = PEOPLE,
+                    columns = COLUMNS,
+                    sort = listOf(DataTableSort("city")),
+                    onSortChange = {},
+                    sortedHeaderTextStyle = TextStyle(fontWeight = FontWeight.ExtraBold),
+                    tagKey = "people"
+                )
+            }
+        }
+
+        fun type(name: String): TextStyle = onNodeWithText(name, useUnmergedTree = true).textLayout().layoutInput.style
+        assertEquals(FontWeight.ExtraBold, type("City").fontWeight)
+        assertEquals(type("Name").fontSize, type("City").fontSize, "the size, the headers'")
+        assertEquals(FontWeight.SemiBold, type("Name").fontWeight, "a header the rows are not in the order of")
+    }
+
+    /**
+     * A column that fits its content is as wide as its widest cell, with the cell's room at its sides, where its cells
+     * are wider than its header, and as its header, with the place of its order's arrow, where the header is wider; the
+     * column that shares takes the rest. The cells measured for it are hidden from what a screen reader reads: each
+     * name is found once there.
+     */
+    @Test
+    fun a_column_that_fits_its_content_is_as_wide_as_its_widest_cell_or_its_header() = runComposeUiTest {
+        var widest = 0.dp
+        var heading = 0.dp
+        setContent {
+            TestTheme {
+                val measurer = rememberTextMeasurer()
+                val density = LocalDensity.current
+
+                fun width(words: String, style: TextStyle): Dp =
+                    with(density) { measurer.measure(words, style).size.width.toDp() }
+                widest = listOf("Ada", "Grace", "Alan").maxOf { width(it, PantrixTheme.typography.label) }
+                heading = width(LONG_HEADER, PantrixTheme.typography.label.copy(fontWeight = FontWeight.SemiBold))
+                Fitting(least = Dp.Unspecified)
+            }
+        }
+
+        fun width(column: String): Dp = onNodeWithTag(header(column)).getUnclippedBoundsInRoot().width
+        assertClose(widest + FIT_PADDING * 2, width("name"), "the names' column")
+        assertClose(heading + FIT_ARROW + FIT_PADDING * 2, width("city"), "the city's column")
+        assertClose(FIT_TABLE - width("name") - width("city"), width("note"), "the column that shares")
+        assertEquals(1, onAllNodesWithText("Grace").fetchSemanticsNodes().size, "Grace, as a screen reader reads")
+    }
+
+    /** A column that fits its content is no narrower than the least width it names. */
+    @Test
+    fun a_column_that_fits_its_content_keeps_its_least_width() = runComposeUiTest {
+        setContent { TestTheme { Fitting(least = FIT_LEAST) } }
+
+        assertClose(FIT_LEAST, onNodeWithTag(header("name")).getUnclippedBoundsInRoot().width, "the names' column")
+    }
+
+    /**
      * The widths the columns were set to are the state's, where a screen reads them, writes its own and gives every
      * column its width back.
      */
@@ -2258,8 +2411,9 @@ class DataTableTest {
         assertClose(name("city").right, name("age").left, "the names stand side by side")
         sort = listOf(DataTableSort("age"))
         waitForIdle()
-        // A gap of 4dp and an arrow of 18dp, after the name of a column that ends at its end as after any other.
-        assertClose(bare + 22.dp, name("age").width, "the name with its arrow")
+        // A gap of 4dp and an arrow of 16dp, the scale's md, after the name of a column that ends at its end as after
+        // any other.
+        assertClose(bare + 20.dp, name("age").width, "the name with its arrow")
         assertClose(name("age").left + 16.dp, written("age", "Age").left, "the arrow stands after the name")
         sort = listOf(DataTableSort("name"))
         waitForIdle()
@@ -2611,7 +2765,7 @@ class DataTableTest {
     }
 
     private fun ComposeUiTest.scrollBy(distance: Dp) {
-        onNode(SCROLLS).performSemanticsAction(SemanticsActions.ScrollBy) { it(px(distance), 0f) }
+        onNode(SCROLLS).performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(px(distance), 0f)) }
         waitForIdle()
     }
 
@@ -2705,6 +2859,8 @@ private fun People(
     style: DataTableStyle? = null,
     rowEnabled: ((Person) -> Boolean)? = null,
     state: DataTableState? = null,
+    rowQuiet: ((Person) -> Boolean)? = null,
+    colors: DataTableColors? = null,
     rowDetail: (@Composable (Person) -> Unit)? = null
 ) {
     PantrixDataTable(
@@ -2734,6 +2890,8 @@ private fun People(
         layout = layout,
         state = state ?: rememberDataTableState(),
         style = style,
+        colors = colors,
+        rowQuiet = rowQuiet,
         tagKey = "people"
     )
 }
@@ -2843,6 +3001,33 @@ private const val EMPTY = "$TABLE.State_empty"
 private const val WINDOW = "$TABLE.Rows_window"
 
 private fun header(column: String): String = "$TABLE.Header_$column"
+
+/**
+ * A table [FIT_TABLE] wide of people whose names' column and city's column fit their content, the city's under a
+ * header longer than anything it holds and with an arrow of [FIT_ARROW]'s room, and a column that shares the rest.
+ */
+@Composable
+private fun Fitting(least: Dp) {
+    PantrixDataTable(
+        rows = PEOPLE,
+        columns = listOf(
+            DataTableColumn.text<Person>(key = "name", header = "N", minWidth = least, fitsContent = true) { it.name },
+            DataTableColumn.text(key = "city", header = LONG_HEADER, sortable = true, fitsContent = true) { "x" },
+            DataTableColumn.text(key = "note", header = "Note") { "" }
+        ),
+        modifier = Modifier.width(FIT_TABLE),
+        style = DataTableStyle(cellPadding = FIT_PADDING, sortIconSize = IconSizeSpec.Fixed(12.dp)),
+        tagKey = "people"
+    )
+}
+
+private const val LONG_HEADER = "The city a person lives in"
+private val FIT_TABLE = 600.dp
+private val FIT_PADDING = 8.dp
+private val FIT_LEAST = 200.dp
+
+/** The room of a header's arrow: the gap before it and the arrow itself. */
+private val FIT_ARROW = 4.dp + 12.dp
 
 private fun resize(column: String): String = "$TABLE.Resize_$column"
 

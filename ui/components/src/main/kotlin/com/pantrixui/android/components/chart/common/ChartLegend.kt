@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -189,6 +191,10 @@ internal fun ChartLegendEntries(
  * An entry is as tall as it looks, and takes no more of the chart's room than that. A finger is given more to hit:
  * Compose takes a touch that lands near a switch, within Android's touch target around it, for a touch on it,
  * and on the nearest of two (`PantrixTheme` sets the target, `PantrixViewConfiguration`).
+ *
+ * An entry is never narrower than its name, which stands on one line, and says so when it is asked how narrow it
+ * can be. A row of entries asked how tall it is before it is laid out sets each entry as narrow as it can be
+ * (Compose's `FlowRow`), and breaks its lines where it breaks them as it is laid out only so.
  */
 @Composable
 private fun Entry(
@@ -218,6 +224,7 @@ private fun Entry(
     }
     Row(
         modifier = Modifier
+            .width(IntrinsicSize.Max)
             .pantrixTestTag(look.tag?.let { "$it.Legend_${entry.key}" })
             .then(switch)
             .padding(ENTRY_INSET),

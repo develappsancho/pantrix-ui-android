@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import com.pantrixui.android.components.elements.text.PantrixText
@@ -33,6 +34,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * @param enabled false writes the label and the supporting text in the disabled text colour: they stand beside the
  *   control, on whatever it is put on.
  * @param error true writes the supporting text in the danger role's colour.
+ * @param supportingStyle the type the supporting text is set in. A colour in it writes the help of a control that is
+ *   enabled and not in error; the theme's secondary text colour does otherwise.
  * @param labelStyle the type the label is set in, and with it the blank line that sets the control on its baseline.
  * @param controlPosition where the control stands: before the text, or after it, at the end of the width the row is
  *   given or right after the text where it is given none. The text then wraps in what the control leaves.
@@ -46,6 +49,7 @@ internal fun SelectionRow(
     enabled: Boolean,
     error: Boolean,
     labelStyle: TextStyle = PantrixTheme.typography.label,
+    supportingStyle: TextStyle = PantrixTheme.typography.footnote,
     controlPosition: ControlPosition = ControlPosition.Start,
     control: @Composable () -> Unit
 ) {
@@ -60,7 +64,7 @@ internal fun SelectionRow(
             control()
         } else {
             val mark = @Composable {
-                OnTheFirstLine(if (label != null) labelStyle else PantrixTheme.typography.footnote, control)
+                OnTheFirstLine(if (label != null) labelStyle else supportingStyle, control)
             }
             if (controlPosition == ControlPosition.Start) mark()
             SelectionText(
@@ -69,6 +73,7 @@ internal fun SelectionRow(
                 enabled = enabled,
                 error = error,
                 labelStyle = labelStyle,
+                supportingStyle = supportingStyle,
                 // Measured after the control, in what it leaves: a long text wraps there and never pushes it on.
                 modifier = if (end) Modifier.weight(1f, fill = false).padding(end = gap) else Modifier
             )
@@ -106,6 +111,7 @@ private fun RowScope.SelectionText(
     enabled: Boolean,
     error: Boolean,
     labelStyle: TextStyle,
+    supportingStyle: TextStyle,
     modifier: Modifier
 ) {
     val colors = PantrixTheme.colors
@@ -126,9 +132,9 @@ private fun RowScope.SelectionText(
             val color = when {
                 !enabled -> colors.textDisabled
                 error -> colors.danger.color
-                else -> colors.textSecondary
+                else -> supportingStyle.color.takeOrElse { colors.textSecondary }
             }
-            PantrixText(text = text, style = PantrixTheme.typography.footnote, color = color)
+            PantrixText(text = text, style = supportingStyle, color = color)
         }
     }
 }

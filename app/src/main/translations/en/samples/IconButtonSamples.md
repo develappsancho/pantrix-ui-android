@@ -87,8 +87,8 @@ Shape and style
 > İkon düğmesi tam yuvarlaktır. `shape` onu değiştirir: ikinci düğme temanın orta yuvarlaklığında (`shapes.md`), üçüncüsü köşeli (`shapes.none`).
 An icon button is fully round. `shape` changes that: the second button has the theme's medium roundness (`shapes.md`), and the third has square corners (`shapes.none`).
 
-> `style` düğmenin ölçülerini değiştirir: ikon düğmesi `ButtonStyle`'ın yalnızca boyutlarını okur. Son düğme yine `Medium`'dur, ama ikonu 24dp yerine 16dp çizildi. Yalnızca verilen alan değişir, gerisi temanın stilinden gelir.
-`style` changes the button's dimensions: an icon button reads only the sizes of `ButtonStyle`. The last button is still `Medium`, but its icon is drawn at 16dp instead of 24dp. Only the field that is set changes, and the rest comes from the theme's style.
+> `style` düğmenin ölçülerini değiştirir: ikon düğmesinin kendi stili `IconButtonStyle`'dır, metin düğmelerinin `ButtonStyle`'ından ayrı. Son düğme yine `Medium`'dur, ama ikonu ölçeğin `xl`'i (24dp) yerine `md`'si (16dp) çizildi. Yalnızca verilen alan değişir, gerisi temanın stilinden gelir.
+`style` changes the button's dimensions: an icon button's own style is `IconButtonStyle`, apart from the text buttons' `ButtonStyle`. The last button is still `Medium`, but its icon is drawn at the scale's `md` (16dp) instead of its `xl` (24dp). Only the field that is set changes, and the rest comes from the theme's style.
 
 > Devre dışı
 Disabled

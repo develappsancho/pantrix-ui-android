@@ -20,35 +20,41 @@ internal fun PantrixStrings.writeDecimal(
     return signed(value, digits, written(digits, grouped))
 }
 
-/** [value] counted in the thousands it is nearest under a thousand of, with at most [places] digits after the mark. */
+/**
+ * [value] counted in the thousands it is nearest under a thousand of, with between [places]`.first` and
+ * [places]`.last` digits after the mark.
+ */
 internal fun PantrixStrings.writeCompact(
     value: Double,
-    places: Int
+    places: IntRange
 ): String {
-    requireDigits(0..places)
+    requireDigits(places)
     if (!value.isFinite()) return notFinite(value)
     val magnitude = abs(value)
     val templates = listOf(thousandsTemplate, millionsTemplate, billionsTemplate, trillionsTemplate)
     // The first kind of which the quantity, rounded, is under a thousand: 999,950 is a million, and not a thousand
     // thousands. The last kind takes whatever is left.
     var kind = 0
-    while (kind < templates.size && digitsOf(magnitude / THOUSANDS[kind], 0..places).whole.length > UNDER_A_THOUSAND) {
+    while (kind < templates.size && digitsOf(magnitude / THOUSANDS[kind], places).whole.length > UNDER_A_THOUSAND) {
         kind++
     }
-    val digits = digitsOf(magnitude / THOUSANDS[kind], 0..places)
+    val digits = digitsOf(magnitude / THOUSANDS[kind], places)
     val number = written(digits, grouped = true)
     val short = if (kind == 0) number else templates[kind - 1].replace(NUMBER_PLACEHOLDER, number)
     return signed(value, digits, short)
 }
 
-/** [share] of a whole as a share of a hundred, with at most [places] digits after the mark. */
+/**
+ * [share] of a whole as a share of a hundred, with between [places]`.first` and [places]`.last` digits after the
+ * mark.
+ */
 internal fun PantrixStrings.writePercent(
     share: Double,
-    places: Int
+    places: IntRange
 ): String {
-    requireDigits(0..places)
+    requireDigits(places)
     if (!share.isFinite()) return notFinite(share)
-    val digits = digitsOf(abs(share) * HUNDRED, 0..places)
+    val digits = digitsOf(abs(share) * HUNDRED, places)
     return signed(share, digits, percentTemplate.replace(NUMBER_PLACEHOLDER, written(digits, grouped = true)))
 }
 

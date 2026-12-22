@@ -38,9 +38,24 @@ public class ChartState(hidden: Set<String> = emptySet()) {
 
     /**
      * The place that is pointed at, and the tooltip is shown for: null while none is. A pointer over the chart, a
-     * finger on it and the arrow keys set it; a pointer that leaves, and Escape, clear it.
+     * finger on it and the arrow keys set it; a pointer that leaves, and Escape, clear it. Where the chart's tooltip
+     * pins (`ChartTooltip.pin`), a place pressed, gone to by the keys or set here by the screen stays, its tooltip
+     * open, until the reader closes it or presses another.
      */
     public var selection: ChartSelection? by mutableStateOf(null)
+
+    /**
+     * What a mouse over the chart last pointed at by being over it, and nothing where a press, a finger, the keys or
+     * the screen set [selection] since: a selection that is not this one is held where the chart's tooltip pins.
+     */
+    internal var hovered: ChartSelection? by mutableStateOf(null)
+
+    /**
+     * Whether the selection is held where the tooltip [pin]s: a place was pressed, gone to by the keys or set by the
+     * screen, and not only passed over. A held selection is kept while a mouse moves and when it leaves, and its
+     * tooltip has a close.
+     */
+    internal fun holds(pin: Boolean): Boolean = pin && selection != null && selection != hovered
 
     /**
      * The part of the chart's places that is in view, from a share of the way along them to another: `0f..1f`, the

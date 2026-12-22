@@ -50,7 +50,8 @@ class DialogColorsTest {
             title = TOLD_APART.textPrimary,
             message = TOLD_APART.textSecondary,
             icon = TOLD_APART.primary.color,
-            scrim = TOLD_APART.scrim
+            scrim = TOLD_APART.scrim,
+            iconContainer = TOLD_APART.primary.container
         )
         assertEquals(theme, none)
         assertEquals(CHANGES.map { change -> change(theme) }, changed)
@@ -165,7 +166,8 @@ private val OWN = DialogColors(
     title = OWN_AMBER,
     message = OWN_TEAL,
     icon = OWN_ORANGE,
-    scrim = OWN_BROWN
+    scrim = OWN_BROWN,
+    iconContainer = OWN_PINK
 )
 
 /** One colour set at a time, each to a colour of the tests' own. */
@@ -174,7 +176,8 @@ private val CHANGES: List<(DialogColors) -> DialogColors> = listOf(
     { it.copy(title = OWN_AMBER) },
     { it.copy(message = OWN_TEAL) },
     { it.copy(icon = OWN_ORANGE) },
-    { it.copy(scrim = OWN_BROWN) }
+    { it.copy(scrim = OWN_BROWN) },
+    { it.copy(iconContainer = OWN_PINK) }
 )
 
 private const val TITLE = "Delete this file?"

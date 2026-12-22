@@ -10,6 +10,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
@@ -17,9 +20,9 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
 
 /**
  * [PantrixBreadcrumb]'s geometry: the room between a page and the mark beside it, how large that mark is, and how
- * large a page's own icon is. A trail of pages is a line of text, with 16dp marks and icons 4dp from the words. The
- * room follows the density; the mark and the icon do not. The pages above the one on screen are underlined, as every
- * link on Android is.
+ * large a page's own icon is. A trail of pages is a line of text, with 16dp marks, icons of the icon size scale's `md`,
+ * 4dp from the words. The room follows the density; the mark and the icon do not. The pages above the one on screen are
+ * underlined, as every link on Android is.
  *
  * @property itemGap Between a page's name and the mark that parts it from the next, and between a page's icon and
  *   its name.
@@ -29,13 +32,17 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  *   nothing else lies under a touch beside a page. A lower one fits a trail to a line of text over a page's title; a
  *   touch beside a page still reaches it, as the theme gives a small target its room for a touch without room in the
  *   layout.
+ * @property separator The mark between two pages: an arrow, [BreadcrumbSeparator.Chevron], where it is not set, or a
+ *   slash written in the trail's type, [BreadcrumbSeparator.Slash], as a path is written. Either takes
+ *   [separatorSize]'s room, the slash in its middle.
  */
 @Immutable
 public class BreadcrumbStyle(
     public val itemGap: Dp = Dp.Unspecified,
     public val separatorSize: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
-    public val minHeight: Dp = Dp.Unspecified
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
+    public val minHeight: Dp = Dp.Unspecified,
+    public val separator: BreadcrumbSeparator? = null
 ) : PantrixStyle<BreadcrumbStyle> {
     override fun merge(other: BreadcrumbStyle?): BreadcrumbStyle = if (other == null) {
         this
@@ -44,7 +51,8 @@ public class BreadcrumbStyle(
             itemGap = other.itemGap.takeOrElse { itemGap },
             separatorSize = other.separatorSize.takeOrElse { separatorSize },
             iconSize = other.iconSize.takeOrElse { iconSize },
-            minHeight = other.minHeight.takeOrElse { minHeight }
+            minHeight = other.minHeight.takeOrElse { minHeight },
+            separator = other.separator ?: separator
         )
     }
 
@@ -55,31 +63,37 @@ public class BreadcrumbStyle(
             itemGap = itemGap.scaledForDensity(scale),
             separatorSize = separatorSize,
             iconSize = iconSize,
-            minHeight = minHeight.scaledForDensity(scale)
+            minHeight = minHeight.scaledForDensity(scale),
+            separator = separator
         )
     }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         return other is BreadcrumbStyle && itemGap == other.itemGap && separatorSize == other.separatorSize &&
-            iconSize == other.iconSize && minHeight == other.minHeight
+            iconSize == other.iconSize && minHeight == other.minHeight && separator == other.separator
     }
 
-    override fun hashCode(): Int = arrayOf(itemGap, separatorSize, iconSize, minHeight).contentHashCode()
+    override fun hashCode(): Int = arrayOf(itemGap, separatorSize, iconSize, minHeight, separator).contentHashCode()
 
     override fun toString(): String = "BreadcrumbStyle(itemGap=$itemGap, separatorSize=$separatorSize, " +
-        "iconSize=$iconSize, minHeight=$minHeight)"
+        "iconSize=$iconSize, minHeight=$minHeight, separator=$separator)"
 
     /** The breadcrumb's style key: `PantrixTheme.style(BreadcrumbStyle)`. */
     public companion object : PantrixStyleKey<BreadcrumbStyle>("breadcrumb") {
-        override val preset: BreadcrumbStyle = BreadcrumbStyle(itemGap = 4.dp, separatorSize = 16.dp, iconSize = 16.dp)
+        override val preset: BreadcrumbStyle = BreadcrumbStyle(
+            itemGap = 4.dp,
+            separatorSize = 16.dp,
+            iconSize = IconSizeRole.Medium,
+            separator = BreadcrumbSeparator.Chevron
+        )
 
         override fun brandOverride(overrides: ComponentTokenOverrides): BreadcrumbStyle? {
             return if (overrides.hasOverridesFor(name)) {
                 BreadcrumbStyle(
                     itemGap = overrides.dimension("breadcrumb.itemGap"),
                     separatorSize = overrides.dimension("breadcrumb.separatorSize"),
-                    iconSize = overrides.dimension("breadcrumb.iconSize"),
+                    iconSize = overrides.iconSize("breadcrumb.iconSize"),
                     minHeight = overrides.dimension("breadcrumb.minHeight")
                 )
             } else {
@@ -87,6 +101,18 @@ public class BreadcrumbStyle(
             }
         }
     }
+}
+
+/**
+ * The mark between two pages of a [PantrixBreadcrumb]'s trail, which [BreadcrumbStyle.separator] chooses. Either
+ * points the way the trail is read, and a screen reader passes over it.
+ */
+public enum class BreadcrumbSeparator {
+    /** An arrow towards the next page, turned round where the language is read from right to left: the theme's. */
+    Chevron,
+
+    /** A slash, as a path is written, in the trail's type: the same in every language. */
+    Slash
 }
 
 /**

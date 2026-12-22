@@ -1,7 +1,9 @@
 package com.pantrixui.android.components.overlay.dialog
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.container.surface.PantrixSurface
@@ -37,6 +42,11 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
+import com.pantrixui.android.foundation.token.shadow.ShadowSpec
+import com.pantrixui.android.foundation.token.shadow.toShadow
+import com.pantrixui.android.foundation.token.shape.ShapeRole
+import com.pantrixui.android.foundation.token.shape.takeOrElse
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -230,7 +240,9 @@ internal fun PantrixDialog(
                     ContrastPair("message on container", paint.message, paint.container, ContrastNeed.Text)
                         .takeIf { message != null },
                     ContrastPair("icon on container", paint.icon, paint.container, ContrastNeed.Mark)
-                        .takeIf { icon != null }
+                        .takeIf { icon != null && !resolved.iconContainerSize.isSpecified },
+                    ContrastPair("icon on its tile", paint.icon, paint.iconContainer, ContrastNeed.Mark)
+                        .takeIf { icon != null && resolved.iconContainerSize.isSpecified }
                 )
             }
     ) {
@@ -271,29 +283,26 @@ internal fun DialogCard(
     val typography = PantrixTheme.typography
     val wide = content != null
     val named = title?.takeIf { it.isNotBlank() }
-    PantrixSurface(color = colors.container, shape = style.shape.toShape(), elevation = style.elevation) {
+    PantrixSurface(
+        color = colors.container,
+        shape = style.shape.toShape(),
+        elevation = if (style.shadow == ShadowSpec.Unspecified) style.elevation else 0.dp,
+        shadow = style.shadow.toShadow()
+    ) {
         Column(Modifier.widthIn(min = style.minWidth, max = style.maxWidth).padding(padding)) {
+            // In the middle under an icon unless the style sets the head at the start.
+            val middle = icon != null && style.headerAlignment != Alignment.Start
             if (icon != null) {
-                PantrixIcon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = spacing.lg),
-                    size = style.iconSize,
-                    tint = colors.icon
+                DialogIcon(
+                    icon = icon,
+                    style = style,
+                    colors = colors,
+                    modifier = Modifier
+                        .align(if (middle) Alignment.CenterHorizontally else Alignment.Start)
+                        .padding(bottom = spacing.lg)
                 )
             }
-            if (named != null) {
-                PantrixText(
-                    text = named,
-                    // Under an icon the title stands in the middle: a line of it as the column places it, and the
-                    // lines of a title that wraps as the text aligns them.
-                    modifier = if (icon != null) Modifier.align(Alignment.CenterHorizontally) else Modifier,
-                    style = typography.title,
-                    color = colors.title,
-                    textAlign = if (icon != null) TextAlign.Center else null,
-                    role = TextRole.Heading(level = TITLE_HEADING_LEVEL)
-                )
-            }
+            if (named != null) DialogTitle(named, middle, colors)
             if (message != null || content != null) {
                 Column(
                     modifier = Modifier
@@ -320,6 +329,49 @@ internal fun DialogCard(
                 }
             }
         }
+    }
+}
+
+/**
+ * The dialog's title, in the [middle] where it stands there: a line of it as the column places it, and the lines of a
+ * title that wraps as the text aligns them.
+ */
+@Composable
+private fun ColumnScope.DialogTitle(
+    title: String,
+    middle: Boolean,
+    colors: DialogColors
+) {
+    PantrixText(
+        text = title,
+        modifier = if (middle) Modifier.align(Alignment.CenterHorizontally) else Modifier,
+        style = PantrixTheme.typography.title,
+        color = colors.title,
+        textAlign = if (middle) TextAlign.Center else null,
+        role = TextRole.Heading(level = TITLE_HEADING_LEVEL)
+    )
+}
+
+/** The dialog's icon: bare, or in the middle of a tile of its own where the style gives one. */
+@Composable
+private fun DialogIcon(
+    icon: ImageVector,
+    style: DialogStyle,
+    colors: DialogColors,
+    modifier: Modifier
+) {
+    val drawn = @Composable {
+        PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize.toDp(), tint = colors.icon)
+    }
+    if (style.iconContainerSize.isSpecified) {
+        Box(
+            modifier = modifier
+                .size(style.iconContainerSize)
+                .background(colors.iconContainer, style.iconShape.takeOrElse { ShapeRole.Medium }.toShape()),
+            contentAlignment = Alignment.Center
+        ) { drawn() }
+    } else {
+        Box(modifier = modifier) { drawn() }
     }
 }
 

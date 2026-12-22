@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.max
 import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.container.surface.PantrixSurface
+import com.pantrixui.android.components.elements.badge.PantrixBadgedBox
 import com.pantrixui.android.components.elements.divider.PantrixDivider
 import com.pantrixui.android.components.elements.divider.PantrixVerticalDivider
 import com.pantrixui.android.components.elements.icon.PantrixIcon
@@ -91,6 +92,7 @@ import com.pantrixui.android.foundation.overlay.PantrixTransient
 import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithColor
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 import kotlinx.coroutines.delay
 
@@ -406,21 +408,24 @@ private fun RailRow(
             contentAlignment = Alignment.Center
         ) {
             // The name is not written on the rail: the icon carries it for TalkBack.
-            PantrixIcon(
-                imageVector = item.icon ?: PantrixIcons.ChevronForward,
-                contentDescription = item.label,
-                size = style.collapsedIconSize,
-                tint = marks.ink
-            )
+            PantrixBadgedBox(badge = { SidebarBadge(item.badge) }) {
+                PantrixIcon(
+                    imageVector = item.icon ?: PantrixIcons.ChevronForward,
+                    contentDescription = item.label,
+                    size = style.collapsedIconSize.toDp(),
+                    tint = marks.ink
+                )
+            }
         }
     }
 }
 
 /**
- * The bar on the rail's leading edge beside the row the app is at: outside the row's fill, which would cover a mark
- * inside it, and shorter than the row by half the style's padding at each end.
+ * The bar on the sidebar's leading edge beside the row the app is at, the rail's and, where its style asks, the
+ * column's: outside the row's fill, which would cover a mark inside it, and shorter than the row by half the style's
+ * padding at each end.
  */
-private fun Modifier.marker(
+internal fun Modifier.marker(
     color: Color,
     style: SidebarStyle
 ): Modifier = drawBehind {

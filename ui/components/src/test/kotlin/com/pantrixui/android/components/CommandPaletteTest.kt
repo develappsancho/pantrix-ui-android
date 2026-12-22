@@ -1,5 +1,8 @@
 package com.pantrixui.android.components
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -193,6 +196,80 @@ class CommandPaletteTest {
         assertEquals("", onNodeWithTag(FIELD).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
         assertEquals("new", highlighted())
         assertEquals(2, analytics.events.count { it.action == "open" })
+    }
+
+    /**
+     * A query the app gives holds what is typed, and is emptied as the palette closes; what the app puts in it before
+     * the palette opens is what the field opens with.
+     */
+    @Test
+    fun a_query_given_holds_what_is_typed_and_is_emptied_as_the_palette_closes() = runComposeUiTest {
+        var visible by mutableStateOf(true)
+        val query = TextFieldState()
+        setContent { Palette(visible = visible, query = query) }
+        untilShown()
+        onNodeWithTag(FIELD).performTextInput("zoom")
+        waitForIdle()
+        assertEquals("zoom", query.text.toString())
+        visible = false
+        waitForIdle()
+        assertEquals("", query.text.toString())
+        query.setTextAndPlaceCursorAtEnd("ren")
+        visible = true
+        untilShown()
+        assertEquals("ren", onNodeWithTag(FIELD).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+        assertEquals(listOf("rename"), listed())
+    }
+
+    /**
+     * A command the app found itself is listed whatever is typed, first in its group and in the order it was given,
+     * and the commands that change under the same text leave the highlight where it was moved to.
+     */
+    @Test
+    fun what_the_app_found_is_listed_whatever_is_typed_and_leaves_the_highlight_where_it_was() = runComposeUiTest {
+        var found by mutableStateOf(emptyList<PantrixCommand>())
+        setContent { Palette(commands = COMMANDS + found) }
+        untilShown()
+        onNodeWithTag(FIELD).performTextInput("zoom")
+        waitForIdle()
+        press(Key.DirectionDown)
+        assertEquals("zoom_out", highlighted())
+        found = listOf(
+            PantrixCommand(key = "issue_1", label = "Token in a log line", group = "Issues", alwaysListed = true),
+            PantrixCommand(key = "issue_2", label = "A zoom that leaks", group = "Issues", alwaysListed = true)
+        )
+        waitForIdle()
+        assertEquals(listOf("zoom_in", "zoom_out", "issue_1", "issue_2"), listed())
+        assertEquals("zoom_out", highlighted(), "the answer of a search moves no highlight")
+        onNodeWithTag(FIELD).performTextReplacement("zzz")
+        waitForIdle()
+        assertEquals(listOf("issue_1", "issue_2"), listed())
+        assertEquals("issue_1", highlighted(), "typing starts it again")
+        press(Key.DirectionDown)
+        found = found.take(1)
+        waitForIdle()
+        assertEquals("issue_1", highlighted(), "a command that goes takes the highlight back to the first")
+    }
+
+    /**
+     * While the app searches a spinner stands at the field's end, and a list with nothing in it says that it is being
+     * searched, to the eye and to a screen reader, where it would say that nothing matches.
+     */
+    @Test
+    fun while_the_app_searches_an_empty_list_says_so_and_a_spinner_stands_in_the_field() = runComposeUiTest {
+        var searching by mutableStateOf(true)
+        setContent { Palette(searching = searching, emptyText = "Nothing here") }
+        untilShown()
+        onNodeWithTag(FIELD).performTextInput("zzz")
+        waitForIdle()
+        onNodeWithText("Searching").assertIsDisplayed()
+        assertEquals("Searching", liveWords(), "the list says it, and the spinner is for the eye")
+        onNodeWithTag(SPINNER, useUnmergedTree = true).assertIsDisplayed()
+        searching = false
+        waitForIdle()
+        onNodeWithText("Nothing here").assertIsDisplayed()
+        assertEquals("Nothing here", liveWords())
+        onNodeWithTag(SPINNER, useUnmergedTree = true).assertDoesNotExist()
     }
 
     /** What is typed is in no event: a run carries the command's key and the way it was run, and nothing else. */
@@ -501,6 +578,8 @@ class CommandPaletteTest {
         onDismiss: () -> Unit = {},
         emptyText: String? = null,
         placeholder: String? = null,
+        query: TextFieldState? = null,
+        searching: Boolean = false,
         analytics: PantrixAnalytics = PantrixAnalytics.NoOp,
         direction: LayoutDirection = LayoutDirection.Ltr
     ) {
@@ -513,6 +592,8 @@ class CommandPaletteTest {
                     onRun = onRun,
                     placeholder = placeholder,
                     emptyText = emptyText,
+                    query = query ?: rememberTextFieldState(),
+                    searching = searching,
                     tagKey = KEY
                 )
             }
@@ -556,6 +637,7 @@ class CommandPaletteTest {
 private const val KEY = "c"
 private const val PALETTE = "CommandPalette_c"
 private const val FIELD = "$PALETTE.TextField_query"
+private const val SPINNER = "$PALETTE.Spinner_searching"
 private const val PAGES = 20
 private const val STEPS = 25
 

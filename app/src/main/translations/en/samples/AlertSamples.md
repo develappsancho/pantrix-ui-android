@@ -78,6 +78,18 @@ The least it takes is `message` alone: the tone is then `Info` and the variant `
 > "Uyarıyı yeniden göster"
 "Show the warning again"
 
+> "Cevap uzun olduğu için yarıda kesildi. Kalanını ayrı bir soruyla isteyebilirsiniz."
+"The answer was cut short because it was long. You can ask for the rest in a question of its own."
+
+> "Cevap kesildi"
+"The answer was cut"
+
+> "Kalanını iste"
+"Ask for the rest"
+
+> "Kalanı istendi"
+"The rest was asked for"
+
 > "Adresi denetleyip birkaç dakika sonra yeniden deneyin"
 "Check the address and try again in a few minutes"
 
@@ -116,6 +128,9 @@ The least it takes is `message` alone: the tone is then `Info` and the variant `
 
 > "Kenar dolgudan ve ikondan ayrı bir renkte; iç boşluk yatayda 14, dikeyde 10dp; yazı etiket boyunda"
 "An edge in a colour apart from the fill and the icon; padding of 14 across and 10dp up and down; text the size of a label"
+
+> "Küçük bir yazıda ikon da küçük: ölçeğin orta adımı"
+"In a small type the icon is small too: the scale's middle step"
 
 > // Kullanıcı geldiğinde zaten buradaydı: ekran okuyucu ona sırası gelince ulaşır.
 // It was already here when the user came: a screen reader gets to it in its own time.
@@ -159,6 +174,12 @@ A warning with two actions and a close button. `action` puts the buttons under t
 > `onDismiss` verildiği için bir kapatma düğmesi var. Çarpıya ya da "Sonra"ya bas: alert'i kaldıran alert değil, ekranın durumudur; yerine onu geri getiren düğme gelir. Ekran okuyucu kullanan biri alert'i düğmeyi aramadan, kapatma eylemiyle de kapatır.
 There is a close button because `onDismiss` is given. Press the cross or "Later": it is the screen's state that takes the alert away, not the alert; the button that brings it back takes its place. Someone using a screen reader can also close the alert with the dismiss action, without finding the button.
 
+> Eylem sonda
+The action at the end
+
+> `actionPlacement = AlertActionPlacement.End` eylemi mesajın altına değil, alert'in sonuna, metnin yanına koyar; düğme alert'in yüksekliğinin ortasında, kapatma düğmesinden önce durur. Metin, düğmenin bıraktığı yerde satır atlar. Bir iki satırlık bir alert geniş bir pencerede böylece metni kadar yüksek kalır; dar bir pencerede eylem altta daha iyi durur, bu yüzden yerini ekran pencereye göre seçer.
+`actionPlacement = AlertActionPlacement.End` puts the action not under the message but at the alert's end, beside the text; the button stands in the middle of the alert's height, before the close button. The text breaks its lines in the room the button leaves. An alert of a line or two in a wide window stays as tall as its text this way; in a narrow window the action is better under it, so a screen chooses its place by the window.
+
 > Form hatası
 Form error
 
@@ -186,6 +207,9 @@ In its own style
 > Üçüncüsü bir not: dolgusu ve ikonu tonun, kenarı onlardan ayrı bir renkte (`AlertColors(border = …)`), iç boşluğu yatayda ve dikeyde ayrı (`horizontalPadding`, `verticalPadding`), yazısı temanın `label`'ı (`textStyle`): ikon ve kapatma düğmesi o yazının ilk satırında durur, rengi yine alert'indir.
 The third is a note: its fill and its icon are the tone's, its edge a colour apart from them (`AlertColors(border = …)`), its padding one across and another up and down (`horizontalPadding`, `verticalPadding`), and its text the theme's `label` (`textStyle`): the icon and the close button stand on that text's first line, and its colour is still the alert's.
 
+> Dördüncüsü küçük bir yazının alert'i: `iconSize` ikonu ve metnin ilk satırını ikon ölçeğinin bir adımına indirir, böylece ikon küçük yazının yanında büyük durmaz.
+The fourth is an alert in a small type: `iconSize` brings the icon and the text's first line down to a step of the icon scale, so that the icon does not stand large beside the small type.
+
 > Kullanıcının o an yaptığı işle ilgili bir mesaj, ilgili olduğu şeyin yanında: az önce gönderilen form, silinmek üzere olan satır, bir kez daha bakılması gereken alan.
 A message about what the user is doing, beside the thing it is about: the form that was just sent, the row about to be deleted, the field that needs a second look.
 
@@ -204,8 +228,8 @@ The alert stands in the content, is as wide as what holds it, and stays until th
 > **Başlık ve ikon.** `title` mesajın üstünde, daha kalın bir satırdır. `icon` tonun kendi ikonunun yerine başka bir ikon koyar ya da null ile ikonu kaldırır.
 **Title and icon.** `title` is a line above the message, in a heavier type. `icon` puts another icon in place of the tone's own, or takes the icon away with null.
 
-> **Eylem.** `action` mesajın altına, bitiş kenarına bir ya da iki küçük düğme koyar.
-**Action.** `action` puts one or two small buttons under the message, at the trailing edge.
+> **Eylem.** `action` mesajın altına, bitiş kenarına bir ya da iki küçük düğme koyar. `actionPlacement = AlertActionPlacement.End` onları metnin yanına, alert'in sonuna alır: geniş bir pencerede alert metni kadar yüksek kalır.
+**Action.** `action` puts one or two small buttons under the message, at its end. `actionPlacement = AlertActionPlacement.End` takes them beside the text, to the alert's end: in a wide window the alert stays as tall as its text.
 
 > **Kapatma.** `onDismiss` verilince bir kapatma düğmesi çıkar. Alert kendiliğinden kaybolmaz: çağıran onu göstermeyi bırakana kadar durur.
 **Dismissal.** With `onDismiss` the alert has a close button. An alert does not go away by itself: it stays until the caller stops showing it.

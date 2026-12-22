@@ -56,6 +56,10 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Öneri: metin alanlarının görünüşünü `OutputTransformation`'a, şifreyi `BasicSecureTextField`'a taşımak (bugünkü
         kütüphane Compose'u yükseltince aynı işi yapacak); `toUpperCase`'i bir `Locale` alan `uppercase`'le, panoyu
         `android.content.ClipboardManager`'la yazmak.
+    *   Kısmen kapandı (2026-12-22, 0.4.0'a geçiş): `visualTransformation` alan aşırı yüklemeler yazılmıyor, alanlar
+        `outputTransformation` alıyor, şifre alanının noktaları da onunla çiziliyor. Kalanlar: tek satırlı bir alanın
+        satır sonlarını boşluk olarak çizen `OnOneLine` (`inputs/textfield/TextField.kt`), `Sidebar.kt`'nin
+        `toUpperCase(LocaleList)`'i ve `TestClipboard.kt`'nin `NativeClipboard`'ı.
 
 *   [ ] **Değişiklik günlüğünde detekt kuralları yok (2026-11-27).**
     *   Nerede: `CHANGELOG.md` ve `CHANGELOG.tr.md`'nin `Unreleased`'ı.

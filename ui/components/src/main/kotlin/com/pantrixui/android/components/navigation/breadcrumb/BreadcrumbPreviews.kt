@@ -18,8 +18,8 @@ private fun BreadcrumbDarkPreview() {
 }
 
 /**
- * Three pages, the last the one on screen; a deep trail told to show three, its middle behind a button; and one with
- * icons, the first page shown by its icon alone.
+ * Three pages, the last the one on screen; a deep trail told to show three, its middle behind a button; one with
+ * icons, the first page shown by its icon alone; and two pages marked by a slash.
  */
 @Composable
 private fun BreadcrumbSample(dark: Boolean) {
@@ -46,6 +46,14 @@ private fun BreadcrumbSample(dark: Boolean) {
                 BreadcrumbItem(key = "schedule", label = "Schedule", icon = PantrixIcons.Calendar)
             ),
             onSelect = {}
+        )
+        PantrixBreadcrumb(
+            items = listOf(
+                BreadcrumbItem(key = "projects", label = "Projects"),
+                BreadcrumbItem(key = "new", label = "New project")
+            ),
+            onSelect = {},
+            style = BreadcrumbStyle(separator = BreadcrumbSeparator.Slash)
         )
     }
 }

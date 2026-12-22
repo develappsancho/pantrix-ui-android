@@ -8,8 +8,10 @@ import androidx.compose.runtime.setValue
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLegend
 import com.pantrixui.android.components.chart.common.ChartLegendPosition
+import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.ChartExportFile
+import com.pantrixui.android.components.chart.heatmap.HeatmapBand
 import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.components.chart.heatmap.PantrixHeatmap
 import com.pantrixui.android.demo.catalog.DemoExample
@@ -33,6 +35,10 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   Tek renkte ton, rengin grafiğin durduğu zeminin üstündeki payıdır: açık temada da koyu temada da okunur. `low`
  *   verilirse ölçek en küçüğün rengi `low`'dan `color`'a gider; aradaki tonlar iki rengin Oklab'da karışımıdır, her
  *   adım bir öncekiyle aynı ölçüde değişir.
+ * - **Bantlar.** `HeatmapScale(bands)` ölçeği adı ve rengi olan bantlara böler (`HeatmapBand`): bir değer,
+ *   eriştiği son bandın rengini alır; açıklama her bandın adını renginin yanına yazar.
+ * - **Gölgesiz sütun.** `plainColumns`'taki sütunların hücreleri gölgelenmez: zeminde durur, değeri yazılır ve
+ *   ölçeğe katılmaz; bir elde tutma ızgarasında kohortun büyüklüğü gibi.
  * - **Hücredeki değer.** `labels` ile her hücreye değeri yazılır, tonunun üstünde daha iyi okunan siyah ya da
  *   beyazla; sığmadığı hücrede yazılmaz.
  * - **Ölçek çubuğu.** `legend`, ton ölçeğinin nerede duracağını söyler: uçlarında en küçük ve en büyük değer yazar.
@@ -54,7 +60,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  */
 @DemoPage(
     DemoComponent.Heatmap,
-    api = ["PantrixHeatmap", "HeatmapScale", "ChartDataLabels", "ChartAxis", "ChartLegend"]
+    api = ["PantrixHeatmap", "HeatmapScale", "HeatmapBand", "ChartDataLabels", "ChartAxis", "ChartLegend"]
 )
 internal object HeatmapDemo
 
@@ -161,6 +167,57 @@ internal fun HeatmapExported() {
     )
     ExportedFile(file, tagKey = "exported")
 }
+
+/**
+ * Bir elde tutma ızgarası: her satır bir aylık kohort, ilk sütun kohortun büyüklüğü, sonrakiler haftalar sonra geri
+ * dönenlerin payı. `HeatmapScale(bands)` payları üç banda böler, her bandın kendi rengi ve adı var: hedefte, izle,
+ * aşım; açıklama bantları adlarıyla yazar. `plainColumns` büyüklük sütununu gölgelemez: hücreleri grafiğin zemininde
+ * durur, sayıları yazılır ve ölçeğin en küçüğüne ve en büyüğüne katılmaz.
+ */
+@DemoExample(DemoComponent.Heatmap, "Eşik bantları ve gölgesiz sütun", uses = ["cohortRetention", "CohortWeek"])
+@Composable
+internal fun HeatmapBands() {
+    val colors = PantrixTheme.colors
+    val strings = PantrixTheme.strings
+    PantrixHeatmap(
+        data = cohortRetention(),
+        x = { it.week },
+        y = { it.cohort },
+        value = { it.value },
+        scale = HeatmapScale(
+            bands = listOf(
+                HeatmapBand(from = 0.0, color = colors.danger.container, name = "Aşım"),
+                HeatmapBand(from = 0.3, color = colors.warning.container, name = "İzle"),
+                HeatmapBand(from = 0.5, color = colors.success.container, name = "Hedefte")
+            )
+        ),
+        labels = ChartDataLabels(format = { if (it > 1.0) strings.compact(it) else strings.percent(it) }),
+        tooltip = ChartTooltip(format = { if (it > 1.0) strings.decimal(it) else strings.percent(it) }),
+        description = "Aylık kohortların haftalar sonra geri dönen payı",
+        plainColumns = setOf(COHORT_SIZE),
+        tagKey = "bands"
+    )
+}
+
+/** Bir kohortun bir hücresi: kohortun ayı, hafta (ya da büyüklük sütunu) ve değeri. */
+internal class CohortWeek(
+    val cohort: String,
+    val week: String,
+    val value: Double
+)
+
+/** Dört aylık kohort: büyüklükleri ve dört hafta boyunca geri dönenlerin payı. */
+internal fun cohortRetention(): List<CohortWeek> = listOf(
+    "Oca" to listOf(1840.0, 0.62, 0.48, 0.41, 0.36),
+    "Şub" to listOf(2210.0, 0.58, 0.44, 0.33, 0.27),
+    "Mar" to listOf(1975.0, 0.66, 0.52, 0.45, 0.39),
+    "Nis" to listOf(2430.0, 0.51, 0.36, 0.28, 0.22)
+).flatMap { (cohort, values) ->
+    values.mapIndexed { week, value -> CohortWeek(cohort, if (week == 0) COHORT_SIZE else "H$week", value) }
+}
+
+/** Kohortun büyüklüğünün sütunu. */
+private const val COHORT_SIZE = "Kişi"
 
 /** Bir günün bir dilimi: gün, saat ve o saatteki ziyaret. */
 internal class SlotVisits(

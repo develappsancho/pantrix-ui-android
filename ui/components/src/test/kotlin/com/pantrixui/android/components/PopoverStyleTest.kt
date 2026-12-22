@@ -92,7 +92,7 @@ class PopoverStyleTest {
         assertNotEquals<Any>(STYLE, ShapeRole.Medium)
         assertEquals(
             "PopoverStyle(shape=Medium, minWidth=${112.dp}, maxWidth=${320.dp}, maxHeight=${320.dp}, " +
-                "elevation=${3.dp}, gap=${8.dp}, margin=${8.dp})",
+                "elevation=${3.dp}, gap=${8.dp}, margin=${8.dp}, padding=${Dp.Unspecified}, shadow=Unspecified)",
             STYLE.toString()
         )
     }

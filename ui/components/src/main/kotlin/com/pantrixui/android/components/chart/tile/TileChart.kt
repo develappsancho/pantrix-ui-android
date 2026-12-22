@@ -62,6 +62,8 @@ import com.pantrixui.android.foundation.a11y.focusRing
 import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
 
 /**
  * What stands about a chart of rectangles, and what the chart is.
@@ -77,6 +79,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * @property pictured What stands under the rectangles in the chart's file, made with what it is written with:
  *   the scale of a heatmap's colours, where it shows one.
  * @property zoom What lets the reader look closer at a part of the chart, where it can be: a Gantt chart's time.
+ * @property ends What the caller has at the rectangles' ends, outside the plot: a funnel's stage's head and foot.
  */
 @Stable
 @Suppress("LongParameterList") // What stands about the chart, what it is, and the parts it may have.
@@ -89,7 +92,8 @@ internal class TileFrame(
     val empty: (@Composable () -> Unit)? = null,
     val export: ChartExport? = null,
     val pictured: ((ChartWriting) -> PicturePart)? = null,
-    val zoom: ChartZoom? = null
+    val zoom: ChartZoom? = null,
+    val ends: TileEnds? = null
 )
 
 /**
@@ -130,7 +134,8 @@ internal fun TileBox(
     val writing = rememberChartWriting()
     val density = LocalDensity.current
     val legend = frame.legend.takeIf { frame.side != null }
-    val policy = remember(parts, legend, holder, state, writing, density) {
+    val ends = frame.ends
+    val policy = remember(parts, legend, holder, state, writing, density, ends) {
         val gap = with(density) { look.style.sliceGap.toPx() }
         val labelGap = with(density) { look.style.labelGap.toPx() }
         val pad = with(density) { TILE_PAD.toPx() }
@@ -139,7 +144,8 @@ internal fun TileBox(
             style = look.style,
             holder = holder,
             plot = { size, rtl -> parts.lay(size, TileRoom(writing::size, gap, labelGap, pad, rtl)) },
-            pointed = { parts.indexOf(state.selection) }
+            pointed = { parts.indexOf(state.selection) },
+            ends = ends
         )
     }
     // A screen reader goes through the chart's parts in the order they are built, as the keys go through them in
@@ -159,8 +165,10 @@ internal fun TileBox(
                 val noData = PantrixTheme.strings.noData.takeIf { parts.indexes.isEmpty() && frame.empty == null }
                 val told = listOfNotNull(description, noData).joinToString(". ")
                 val scene = TileScene(holder, writing, moving, noData)
-                TileCanvas(parts, scene, TilePointing(state, onSelect, report), told, empty, frame.zoom)
-                TileBoxes(parts, frame.part, TilePointing(state, onSelect, report))
+                val pin = frame.tooltip?.pin ?: false
+                TileCanvas(parts, scene, TilePointing(state, onSelect, report, pin), told, empty, frame.zoom)
+                TileBoxes(parts, frame.part, TilePointing(state, onSelect, report, pin))
+                ends?.let { TileEndsOf(parts, it) }
                 if (!sideFirst) side()
                 frame.tooltip?.let { TileTooltip(parts, state, it) }
             },
@@ -329,6 +337,28 @@ private fun TileBoxes(
     }
 }
 
+/**
+ * What the caller has at each rectangle's two ends, each in a part of the layout of its own: given the chart's label
+ * colour and the caption type, which it may set otherwise.
+ */
+@Composable
+private fun TileEndsOf(
+    parts: TileParts,
+    ends: TileEnds
+) {
+    val type = PantrixTheme.typography.caption
+    ProvidePantrixContentColor(parts.look.paint.label) {
+        ProvidePantrixTextStyle(type) {
+            parts.indexes.forEach { index ->
+                key(index) {
+                    ends.head?.let { head -> Box(Modifier.layoutId(TileEnd(index, head = true))) { head(index) } }
+                    ends.foot?.let { foot -> Box(Modifier.layoutId(TileEnd(index, head = false))) { foot(index) } }
+                }
+            }
+        }
+    }
+}
+
 /** The tooltip of the rectangle that is pointed at, while one is. */
 @Composable
 private fun TileTooltip(
@@ -345,7 +375,8 @@ private fun TileTooltip(
         swatches = rows.mapIndexed { place, row -> parts.swatchOf(row, place) },
         content = tooltip.content,
         look = parts.look,
-        modifier = Modifier.layoutId(ChartSlot.Tooltip)
+        modifier = Modifier.layoutId(ChartSlot.Tooltip),
+        onClose = { state.selection = null }.takeIf { state.holds(tooltip.pin) }
     )
 }
 

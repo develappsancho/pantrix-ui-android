@@ -1,11 +1,14 @@
 package com.pantrixui.android.components
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
 import com.pantrixui.android.components.inputs.textfield.forLines
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -41,7 +44,7 @@ class TextFieldStyleTest {
                 horizontalPadding = 14.dp,
                 verticalPadding = 11.dp,
                 iconPadding = 10.dp,
-                iconSize = 24.dp,
+                iconSize = IconSizeRole.ExtraLarge,
                 borderWidth = 1.dp,
                 focusedBorderWidth = 2.dp,
                 textRole = TypeRole.Body
@@ -70,7 +73,7 @@ class TextFieldStyleTest {
     @Test
     fun an_icon_s_slot_fits_inside_the_box() {
         val style = TextFieldStyle.preset
-        val slot = style.iconSize + style.iconPadding * 2
+        val slot = style.iconSize.onOwnScale + style.iconPadding * 2
         assertTrue(slot <= style.height, "a slot of $slot in a box ${style.height} high")
         assertTrue(style.horizontalPadding >= style.iconPadding, "the text beside a slot")
         assertTrue(style.focusedBorderWidth > style.borderWidth, "the focus is a thicker border")
@@ -96,10 +99,13 @@ class TextFieldStyleTest {
         assertEquals(20.dp, BOX.merge(TextFieldStyle(horizontalPadding = 20.dp)).horizontalPadding)
         assertEquals(16.dp, BOX.merge(TextFieldStyle(verticalPadding = 16.dp)).verticalPadding)
         assertEquals(6.dp, BOX.merge(TextFieldStyle(iconPadding = 6.dp)).iconPadding)
-        assertEquals(20.dp, BOX.merge(TextFieldStyle(iconSize = 20.dp)).iconSize)
+        assertEquals(20.dp, BOX.merge(TextFieldStyle(iconSize = IconSizeSpec.Fixed(20.dp))).iconSize.onOwnScale)
         assertEquals(2.dp, BOX.merge(TextFieldStyle(borderWidth = 2.dp)).borderWidth)
         assertEquals(3.dp, BOX.merge(TextFieldStyle(focusedBorderWidth = 3.dp)).focusedBorderWidth)
         assertEquals(TypeRole.Callout, BOX.merge(TextFieldStyle(textRole = TypeRole.Callout)).textRole)
+        assertEquals(TypeRole.Footnote, BOX.merge(TextFieldStyle(labelRole = TypeRole.Footnote)).labelRole)
+        assertEquals(FontWeight.Bold, BOX.merge(TextFieldStyle(labelWeight = FontWeight.Bold)).labelWeight)
+        assertEquals(8.dp, BOX.merge(TextFieldStyle(labelGap = 8.dp)).labelGap)
         // One field at a time: the rest stay the base's.
         assertEquals(
             TextFieldStyle(
@@ -109,7 +115,7 @@ class TextFieldStyleTest {
                 horizontalPadding = 16.dp,
                 verticalPadding = 12.dp,
                 iconPadding = 12.dp,
-                iconSize = 24.dp,
+                iconSize = IconSizeRole.ExtraLarge,
                 borderWidth = 1.dp,
                 focusedBorderWidth = 2.dp,
                 textRole = TypeRole.Body
@@ -138,7 +144,7 @@ class TextFieldStyleTest {
                     horizontalPadding = 16.dp * scale,
                     verticalPadding = 12.dp + (48.dp * scale - 48.dp) / 2,
                     iconPadding = 12.dp * scale,
-                    iconSize = 24.dp,
+                    iconSize = IconSizeRole.ExtraLarge,
                     borderWidth = 1.dp,
                     focusedBorderWidth = 2.dp,
                     textRole = TypeRole.Body
@@ -170,10 +176,14 @@ class TextFieldStyleTest {
             TextFieldStyle(horizontalPadding = 20.dp),
             TextFieldStyle(verticalPadding = 16.dp),
             TextFieldStyle(iconPadding = 6.dp),
-            TextFieldStyle(iconSize = 20.dp),
+            TextFieldStyle(iconSize = IconSizeRole.Large),
             TextFieldStyle(borderWidth = 2.dp),
             TextFieldStyle(focusedBorderWidth = 3.dp),
-            TextFieldStyle(textRole = TypeRole.Callout)
+            TextFieldStyle(textRole = TypeRole.Callout),
+            TextFieldStyle(labelRole = TypeRole.Footnote),
+            TextFieldStyle(labelWeight = FontWeight.Bold),
+            TextFieldStyle(labelGap = 8.dp),
+            TextFieldStyle(textWeight = FontWeight.SemiBold)
         ).forEach { change ->
             assertNotEquals(BOX, BOX.merge(change), "after $change")
             assertNotEquals(BOX.hashCode(), BOX.merge(change).hashCode(), "the hash after $change")
@@ -181,8 +191,10 @@ class TextFieldStyleTest {
         assertNotEquals<Any>(BOX, 48.dp)
         assertEquals(
             "TextFieldStyle(shape=Medium, height=${48.dp}, minWidth=${280.dp}, horizontalPadding=${16.dp}, " +
-                "verticalPadding=${12.dp}, iconPadding=${12.dp}, iconSize=${24.dp}, borderWidth=${1.dp}, " +
-                "focusedBorderWidth=${2.dp}, textRole=Body)",
+                "verticalPadding=${12.dp}, iconPadding=${12.dp}, iconSize=${IconSizeRole.ExtraLarge}, " +
+                "borderWidth=${1.dp}, focusedBorderWidth=${2.dp}, textRole=Body, labelRole=null, labelWeight=null, " +
+                "labelGap=${Dp.Unspecified}, supportingRole=null, errorWeight=null, textWeight=null, " +
+                "countPlacement=null, labelPlacement=null, labelWidth=${Dp.Unspecified})",
             BOX.toString()
         )
     }
@@ -210,7 +222,7 @@ class TextFieldStyleTest {
                 horizontalPadding = 14.dp,
                 verticalPadding = 12.dp,
                 iconPadding = 10.dp,
-                iconSize = 20.dp,
+                iconSize = IconSizeSpec.Fixed(20.dp),
                 borderWidth = 2.dp,
                 focusedBorderWidth = 3.dp
             ),
@@ -249,7 +261,7 @@ private val BOX = TextFieldStyle(
     horizontalPadding = 16.dp,
     verticalPadding = 12.dp,
     iconPadding = 12.dp,
-    iconSize = 24.dp,
+    iconSize = IconSizeRole.ExtraLarge,
     borderWidth = 1.dp,
     focusedBorderWidth = 2.dp,
     textRole = TypeRole.Body

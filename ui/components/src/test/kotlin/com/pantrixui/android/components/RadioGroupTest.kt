@@ -550,11 +550,11 @@ class RadioGroupTest {
             }
         }
         val down = PLANS.map { placeOf(it, scope = "Down") }
-        down.zipWithNext { above, below ->
+        down.zipWithNext().forEach { (above, below) ->
             assertTrue(below.top >= above.bottom && below.left == above.left, "$below, under $above")
         }
         val across = PLANS.map { placeOf(it, scope = "Across") }
-        across.zipWithNext { before, after ->
+        across.zipWithNext().forEach { (before, after) ->
             assertTrue(after.left >= before.right && after.top == before.top, "$after, beside $before")
         }
     }

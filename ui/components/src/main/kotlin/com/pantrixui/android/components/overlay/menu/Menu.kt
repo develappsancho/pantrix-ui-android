@@ -1,6 +1,7 @@
 package com.pantrixui.android.components.overlay.menu
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
@@ -40,6 +42,7 @@ import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
@@ -59,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixComponentPart
 import com.pantrixui.android.annotations.PantrixExample
@@ -88,7 +92,13 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
+import com.pantrixui.android.foundation.token.shadow.ShadowSpec
+import com.pantrixui.android.foundation.token.shadow.toShadow
+import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.toShape
+import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
 import kotlinx.coroutines.flow.first
 
 /**
@@ -138,6 +148,10 @@ import kotlinx.coroutines.flow.first
  * @param title what the menu's rows are for, `Copy the path of createdAt as`: a line over them in the panel, in the
  *   rows' quieter colour, which is not pressed and takes no focus, and the sheet's title in a narrow window. A screen
  *   reader hears it as the menu's name as it opens. Null for none, as the panel and the sheet have by default.
+ * @param titleTrailing what stands at the end of [title]'s line, in the title's type and colour, which it may set
+ *   otherwise for itself: how many there are of what the rows choose from, `5 domains`. It is drawn only with a
+ *   [title], on the panel's line and on the sheet's alike, and a screen reader hears it after the title. Null for
+ *   nothing there.
  * @param tagKey a locale-independent key for automation: the panel's tag is `Menu_<tagKey>`, and its rows are named
  *   inside it, `Menu_<tagKey>.MenuItem_<row's key>`. A menu shown as a sheet has the same tags, on the sheet.
  * @param content the rows: [PantrixMenuItem]s, with a `PantrixDivider` between groups of them. Given no colour, that
@@ -219,6 +233,7 @@ public fun PantrixMenu(
     colors: MenuColors? = null,
     presentation: OverlayPresentation = OverlayPresentation.Adaptive,
     title: String? = null,
+    titleTrailing: (@Composable () -> Unit)? = null,
     tagKey: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -254,18 +269,11 @@ public fun PantrixMenu(
         margin = resolved.margin,
         dismissible = true,
         paneTitle = title,
-        modifier = modifier
-            .pantrixTestTag(tag)
-            .checkContrast("Menu") {
-                listOf(
-                    ContrastPair("content on container", paint.content, paint.container, ContrastNeed.Text),
-                    ContrastPair("destructive on container", paint.destructive, paint.container, ContrastNeed.Text)
-                )
-            },
+        modifier = modifier.pantrixTestTag(tag).checkedAsAMenu(paint),
         anchor = anchor
     ) { scroll ->
         CompositionLocalProvider(LocalOpenMenu provides menu) {
-            MenuPanel(style = resolved, paint = paint, scroll = scroll, title = title, content = content)
+            MenuPanel(resolved, paint, scroll, title, titleTrailing, content)
         }
     }
     PantrixSheet(
@@ -277,7 +285,8 @@ public fun PantrixMenu(
         colors = SheetColors(container = paint.container),
         tagKey = tagKey,
         paneTitle = null,
-        component = "Menu"
+        component = "Menu",
+        titleTrailing = titleTrailing.takeIf { title != null }
     ) {
         CompositionLocalProvider(LocalOpenMenu provides menu) {
             Column(Modifier.fillMaxWidth().walkedByTheKeyboard(), content = content)
@@ -289,11 +298,11 @@ public fun PantrixMenu(
  * One action in a [PantrixMenu]: a label, an optional icon before it and an optional shortcut after it. Among rows
  * that each choose one thing, a language or an order, the one in effect is [selected], with a check at its end.
  *
- * Choosing it asks the menu to close and then calls [onClick]. It is at least as tall as the style's row and as
- * Android's touch target, and its label is cut at one line where the panel is at its widest.
+ * Choosing it asks the menu to close, where it [closes] it, and then calls [onClick]. It is at least as tall as the
+ * style's row and as Android's touch target, and its label is cut at one line where the panel is at its widest.
  *
  * @param text what the action does, in a word or two.
- * @param onClick called when the row is chosen, after the menu has been asked to close.
+ * @param onClick called when the row is chosen, after the menu has been asked to close where the row [closes] it.
  * @param modifier applied to the row.
  * @param icon drawn before the label, at the style's icon size and in the label's colour. A picture of what the label
  *   says: a screen reader is told the label alone.
@@ -314,6 +323,18 @@ public fun PantrixMenu(
  *   hears it after the label. It is set in [trailingTextStyle].
  * @param trailingTextStyle the type [trailingText] is set in: the theme's `footnote` unless given, the code's for a
  *   path.
+ * @param leading what leads the row in place of [icon]: a mark of the app's own, as a workspace's logo or its
+ *   initials on a tile. It is given the label's colour as its content colour, and is a picture to a screen reader as
+ *   the icon is, unless it says something of its own.
+ * @param trailing what stands after [trailingText] and before the shortcut and the check: a count on a badge, as the
+ *   invitations waiting for the reader. It is given the shortcut's quieter colour as its content colour.
+ * @param textStyle the type the label is set in: the style's (`MenuStyle.labelRole` and `labelWeight`) unless given,
+ *   as a chosen workspace written heavier than the others. A colour in it writes the label of a row that can be
+ *   chosen and is neither chosen nor destructive, as a quieter action under a list of choices; the row's own colour
+ *   is kept otherwise, and for its icon and its check.
+ * @param closes whether choosing the row asks the menu to close. A row that opens a part of the menu in its place,
+ *   as the roles a member may be given under a "Change role" row with a way back, keeps it open: its [onClick]
+ *   changes what the menu's content draws.
  * @param tagKey a locale-independent key for automation: the row's tag is `MenuItem_<tagKey>`, inside the tag of a
  *   menu that has a key of its own.
  */
@@ -332,6 +353,10 @@ public fun PantrixMenuItem(
     supportingTextStyle: TextStyle = PantrixTheme.typography.footnote,
     trailingText: String? = null,
     trailingTextStyle: TextStyle = PantrixTheme.typography.footnote,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    textStyle: TextStyle? = null,
+    closes: Boolean = true,
     tagKey: String? = null
 ) {
     MenuRow(
@@ -347,7 +372,11 @@ public fun PantrixMenuItem(
         supportingTextStyle = supportingTextStyle,
         tagKey = tagKey,
         trailingText = trailingText,
-        trailingTextStyle = trailingTextStyle
+        trailingTextStyle = trailingTextStyle,
+        leading = leading,
+        trailing = trailing,
+        textStyle = textStyle,
+        closes = closes
     )
 }
 
@@ -378,7 +407,10 @@ internal fun MenuRow(
     ownTag: String? = null,
     contentDescription: String? = null,
     trailingText: String? = null,
-    trailingTextStyle: TextStyle = PantrixTheme.typography.footnote
+    trailingTextStyle: TextStyle = PantrixTheme.typography.footnote,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    textStyle: TextStyle? = null
 ) {
     val menu = LocalOpenMenu.current
     // A row outside a menu is drawn as the theme draws a menu's, and has no menu to close.
@@ -393,8 +425,10 @@ internal fun MenuRow(
     val content = when {
         !enabled -> paint.disabled
         destructive -> paint.destructive
+        selected -> paint.selectedContent
         else -> paint.content
     }
+    val shape = if (style.itemShape == ShapeSpec.Unspecified) RectangleShape else style.itemShape.toShape()
 
     Row(
         modifier = modifier
@@ -403,7 +437,10 @@ internal fun MenuRow(
             .then(if (selected) Modifier.semantics { this.selected = true } else Modifier)
             .thenIf(contentDescription != null) { semantics { this.contentDescription = contentDescription.orEmpty() } }
             .heightIn(min = max(style.itemHeight, platform.minTouchTarget))
-            // Inside the row: the rows meet the panel's edges, and a ring around one would be cut by the panel.
+            // The chosen row's fill, and its fill under a pointer and pressed, end at its corners.
+            .thenIf(shape != RectangleShape) { clip(shape) }
+            .thenIf(selected && paint.selectedContainer.isSpecified) { background(paint.selectedContainer) }
+            // Inside the row: the rows may meet the panel's edges, and a ring around one would be cut by the panel.
             .then(
                 if (onClick == null) {
                     // Words alone: nothing to press, and one thing for a screen reader to read.
@@ -411,7 +448,7 @@ internal fun MenuRow(
                 } else {
                     val ring = platform.focusRingWidth
                     Modifier
-                        .focusRing(source, RectangleShape, focusRingWhereItStands(), ring, inset = true)
+                        .focusRing(source, shape, focusRingWhereItStands(), ring, inset = true)
                         .underAPointer(source, content)
                         .clickable(
                             interactionSource = source,
@@ -433,14 +470,17 @@ internal fun MenuRow(
         horizontalArrangement = Arrangement.spacedBy(style.iconGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (icon != null) {
-            PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize, tint = content)
+        if (leading != null) {
+            ProvidePantrixContentColor(content) { leading() }
+        } else if (icon != null) {
+            PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize.toDp(), tint = content)
         }
         // The label takes the room that is left, which makes the row as wide as the panel and puts a shortcut at
         // the row's end.
         RowLabel(
             text = text,
-            color = content,
+            color = textStyle?.color?.takeIf { it.isSpecified && enabled && !destructive && !selected } ?: content,
+            style = textStyle ?: style.label(),
             supportingText = supportingText,
             supportingColor = if (enabled) paint.shortcut else paint.disabled,
             supportingStyle = supportingTextStyle
@@ -453,16 +493,22 @@ internal fun MenuRow(
                 maxLines = 1
             )
         }
+        trailing?.let { end -> ProvidePantrixContentColor(if (enabled) paint.shortcut else paint.disabled) { end() } }
         // A sheet is a finger's: its rows have no keys to tell of.
         RowEnd(
             shortcut = shortcut?.takeUnless { inASheet },
             shortcutColor = if (enabled) paint.shortcut else paint.disabled,
-            selected = selected,
+            selected = selected && style.checksSelected != false,
             checkColor = content,
-            iconSize = style.iconSize
+            iconSize = style.iconSize.toDp()
         )
         if (trailingIcon != null) {
-            PantrixIcon(imageVector = trailingIcon, contentDescription = null, size = style.iconSize, tint = content)
+            PantrixIcon(
+                imageVector = trailingIcon,
+                contentDescription = null,
+                size = style.iconSize.toDp(),
+                tint = content
+            )
         }
     }
 }
@@ -516,6 +562,7 @@ internal fun MenuPanel(
     paint: MenuPaint,
     scroll: ScrollState = rememberScrollState(),
     title: String? = null,
+    titleTrailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     PantrixSurface(
@@ -525,7 +572,8 @@ internal fun MenuPanel(
         contentColor = paint.amongTheRows,
         shape = style.shape.toShape(),
         border = paint.border,
-        elevation = style.elevation
+        elevation = if (style.shadow == ShadowSpec.Unspecified) style.elevation else 0.dp,
+        shadow = style.shadow.toShadow()
     ) {
         Column(
             modifier = Modifier
@@ -533,12 +581,15 @@ internal fun MenuPanel(
                 .widthIn(min = style.minWidth, max = style.maxWidth)
                 // The rows stand inside the hairline around the panel and not under it, which is drawn over what the
                 // panel holds: a row's ring and its fill under a pointer end where the edge begins.
-                .padding(horizontal = Hairline, vertical = style.verticalPadding)
+                .padding(
+                    horizontal = Hairline + style.horizontalPadding.takeOrElse { 0.dp },
+                    vertical = style.verticalPadding
+                )
                 // As wide as the widest row asks to be, and every row as wide as that.
                 .width(IntrinsicSize.Max)
                 .verticalScroll(scroll)
         ) {
-            if (title != null) MenuTitle(title, style, paint)
+            if (title != null) MenuTitle(title, titleTrailing, style, paint)
             content()
         }
     }
@@ -692,8 +743,8 @@ private class RowWalk(
 }
 
 /**
- * The label of a row of choices, a menu's or a list's: on one line, in the room the row has left. It is a control's
- * label and says so, where a text of no style would do today: a text's own type may be another one day.
+ * The label of a row of choices, a menu's or a list's: on one line, in the room the row has left, in [style], a
+ * control's label unless the row's style or its caller says another.
  *
  * A [supportingText] stands under it, in [supportingStyle] and [supportingColor], on two lines at the most.
  */
@@ -701,6 +752,7 @@ private class RowWalk(
 internal fun RowScope.RowLabel(
     text: String,
     color: Color,
+    style: TextStyle = PantrixTheme.typography.label,
     supportingText: String? = null,
     supportingColor: Color = Color.Unspecified,
     supportingStyle: TextStyle = PantrixTheme.typography.footnote
@@ -709,13 +761,13 @@ internal fun RowScope.RowLabel(
         PantrixText(
             text = text,
             modifier = Modifier.weight(1f),
-            style = PantrixTheme.typography.label,
+            style = style,
             color = color,
             maxLines = 1
         )
     } else {
         Column(modifier = Modifier.weight(1f)) {
-            PantrixText(text = text, style = PantrixTheme.typography.label, color = color, maxLines = 1)
+            PantrixText(text = text, style = style, color = color, maxLines = 1)
             PantrixText(
                 text = supportingText,
                 style = supportingStyle,
@@ -730,22 +782,44 @@ internal fun RowScope.RowLabel(
 /**
  * A menu's [title], over its rows: their quieter colour and the footnote type, standing as far in as their words and
  * as tall as their text with the panel's room over it. It is read and not pressed: no stop for the keys.
+ *
+ * What [trailing] holds stands at the line's end, in the same type and colour, and takes its room before the title,
+ * which is cut where the panel is at its widest.
  */
 @Composable
 private fun MenuTitle(
     title: String,
+    trailing: (@Composable () -> Unit)?,
     style: MenuStyle,
     paint: MenuPaint
 ) {
-    PantrixText(
-        text = title,
+    val type = PantrixTheme.typography.footnote
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = style.itemHorizontalPadding, vertical = style.verticalPadding),
-        style = PantrixTheme.typography.footnote,
-        color = paint.shortcut,
-        maxLines = SUPPORTING_LINES,
-        overflow = TextOverflow.Ellipsis
+        horizontalArrangement = Arrangement.spacedBy(style.iconGap),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PantrixText(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = type,
+            color = paint.shortcut,
+            maxLines = SUPPORTING_LINES,
+            overflow = TextOverflow.Ellipsis
+        )
+        trailing?.let { end ->
+            ProvidePantrixContentColor(paint.shortcut) { ProvidePantrixTextStyle(type, end) }
+        }
+    }
+}
+
+/** Tells the theme's diagnostics how a menu's rows read on its panel: its labels and its destructive rows. */
+private fun Modifier.checkedAsAMenu(paint: MenuPaint): Modifier = checkContrast("Menu") {
+    listOf(
+        ContrastPair("content on container", paint.content, paint.container, ContrastNeed.Text),
+        ContrastPair("destructive on container", paint.destructive, paint.container, ContrastNeed.Text)
     )
 }
 

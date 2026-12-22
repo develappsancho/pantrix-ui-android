@@ -45,6 +45,22 @@ tags:
     env:
       VIEW: "SegmentButton_view_tabsscrollable"
       CODE: "CodeBlock_copy_tabsscrollable"
+# The log's count is written short, and choosing its tab selects it. On a phone the row is scrolled to it first.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Tabs_categories.Tab_starred"
+- swipe:
+    from:
+      id: "Tabs_categories.Tab_starred"
+    direction: LEFT
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "Tabs_categories.Tab_log"
+- assertVisible:
+    id: "Tabs_categories.Tab_log"
+    selected: true
 - runFlow:
     file: ../../subflows/example.yaml
     env:
@@ -87,3 +103,8 @@ tags:
     id: "IconButton_new_document"
 - assertVisible:
     id: "Tabs_documents.Tab_document_4"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tabsunderlinedlabels"
+      CODE: "CodeBlock_copy_tabsunderlinedlabels"

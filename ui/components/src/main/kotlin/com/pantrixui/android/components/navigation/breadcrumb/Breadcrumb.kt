@@ -2,7 +2,10 @@ package com.pantrixui.android.components.navigation.breadcrumb
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
@@ -49,10 +52,10 @@ import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
-import com.pantrixui.android.components.elements.button.ButtonSizeStyle
-import com.pantrixui.android.components.elements.button.ButtonStyle
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.iconbutton.IconButtonSizeStyle
+import com.pantrixui.android.components.elements.iconbutton.IconButtonStyle
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
 import com.pantrixui.android.components.elements.iconbutton.laidOutAsItsIcon
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
@@ -71,6 +74,8 @@ import com.pantrixui.android.foundation.testing.derivedTagKey
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.toDp
 
 /**
  * One page of a [PantrixBreadcrumb]'s trail.
@@ -110,7 +115,8 @@ public class BreadcrumbItem(
  * The pages above are links, underlined and announced as links; the last one is the page on screen, a text whose
  * state TalkBack says is the current page. A page may have an icon before its name, or in its place: a page shown by
  * its icon alone is a button named by the page. The marks between the pages point the way the trail is read, and say
- * nothing to TalkBack. The row is one group, named a breadcrumb in the theme's language.
+ * nothing to TalkBack: arrows, or slashes where the style's `separator` chooses them. The row is one group, named a
+ * breadcrumb in the theme's language.
  *
  * A trail is one line, as tall as Android's touch target at the least, and as wide as its pages: it starts where
  * the text under it starts. It never wraps. Where the row is too narrow for all of it, the pages after the first
@@ -320,11 +326,12 @@ private class TrailAsks(
     private val items: List<BreadcrumbItem>,
     private val textStyle: TextStyle,
     private val style: BreadcrumbStyle,
-    private val measurer: TextMeasurer
+    private val measurer: TextMeasurer,
+    private val iconSize: Dp
 ) {
     /** The width each page asks for, in pixels: its name's, its icon's, and the room between the two. */
     fun widths(density: Density): List<Int> {
-        val icon = with(density) { style.iconSize.roundToPx() }
+        val icon = with(density) { iconSize.roundToPx() }
         val gap = with(density) { style.itemGap.roundToPx() }
         return items.map { page ->
             when {
@@ -358,7 +365,7 @@ private class TrailAsks(
     ): Int {
         val written = items.filterNot { page -> page.icon != null && page.iconOnly }
         val line = written.maxOfOrNull { page -> written(page, density).height } ?: 0
-        val marks = with(density) { maxOf(style.separatorSize.roundToPx(), style.iconSize.roundToPx()) }
+        val marks = with(density) { maxOf(style.separatorSize.roundToPx(), iconSize.roundToPx()) }
         return maxOf(with(density) { least.roundToPx() }, line, marks)
     }
 
@@ -427,7 +434,16 @@ private fun TrailRow(
     content: @Composable (FoldedTrail) -> Unit
 ) {
     val measurer = rememberTextMeasurer(cacheSize = MEASURED_NAMES)
-    val asks = remember(items, look, measurer) { TrailAsks(items, look.textStyle, look.style, measurer) }
+    val iconSize = look.style.iconSize.toDp()
+    val asks = remember(items, look, measurer, iconSize) {
+        TrailAsks(
+            items,
+            look.textStyle,
+            look.style,
+            measurer,
+            iconSize
+        )
+    }
     val minHeight = look.style.minHeight.takeOrElse { PantrixTheme.platform.minTouchTarget }
     val over = remember { mutableStateOf(false) }
     SubcomposeLayout(modifier = modifier.then(AsksForItself(asks, maxItems, minHeight)).cutWhen(over)) { constraints ->
@@ -483,7 +499,7 @@ private fun PageLink(
             imageVector = icon,
             contentDescription = item.label,
             onClick = onFollow,
-            modifier = Modifier.laidOutAsItsIcon(look.style.iconSize),
+            modifier = Modifier.laidOutAsItsIcon(look.style.iconSize.toDp()),
             variant = ButtonVariant.Text,
             size = ButtonSize.ExtraSmall,
             enabled = true,
@@ -493,7 +509,7 @@ private fun PageLink(
             touchTarget = 0.dp,
             interactionSource = null,
             insetRing = true,
-            style = smallestButtonWith(look.style.iconSize)
+            style = smallestButtonWith(look.style.iconSize.toDp())
         )
     } else {
         NamedLink(item, look, tag, onFollow)
@@ -545,7 +561,7 @@ private fun CurrentPage(
             imageVector = icon,
             contentDescription = item.label,
             modifier = Modifier.pantrixTestTag(tag).semantics { stateDescription = current },
-            size = look.style.iconSize,
+            size = look.style.iconSize.toDp(),
             tint = look.colors.current
         )
     } else {
@@ -597,7 +613,7 @@ private fun WithItsIcon(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = pressed,
-                size = style.iconSize,
+                size = style.iconSize.toDp(),
                 tint = tint
             )
             name(Modifier)
@@ -659,20 +675,43 @@ private fun FoldedPages(
     }
 }
 
-/** The theme's button style with the smallest button's icon as large as [icon]: a mark's size, or a page's icon's. */
+/**
+ * The theme's icon button style with the smallest button's icon as large as [icon]: a mark's size, or a page's icon's.
+ */
 @Composable
-private fun smallestButtonWith(icon: Dp): ButtonStyle =
-    PantrixTheme.style(ButtonStyle, ButtonStyle(extraSmall = ButtonSizeStyle(iconSize = icon)))
+private fun smallestButtonWith(icon: Dp): IconButtonStyle = PantrixTheme.style(
+    IconButtonStyle,
+    IconButtonStyle(extraSmall = IconButtonSizeStyle(iconSize = IconSizeSpec.Fixed(icon)))
+)
 
-/** The mark between two pages: it points the way the trail is read, and TalkBack passes over it. */
+/**
+ * The mark between two pages: it points the way the trail is read, and TalkBack passes over it. An arrow is an icon of
+ * the mark's size; a slash is written in the trail's type, in the middle of a mark's room, which is what the row works
+ * out its fit by.
+ */
 @Composable
 private fun Separator(look: BreadcrumbLook) {
-    PantrixIcon(
-        imageVector = PantrixIcons.ChevronForward,
-        contentDescription = null,
-        size = look.style.separatorSize,
-        tint = look.colors.separator
-    )
+    if (look.style.separator == BreadcrumbSeparator.Slash) {
+        Box(
+            modifier = Modifier.width(look.style.separatorSize).clearAndSetSemantics { },
+            contentAlignment = Alignment.Center
+        ) {
+            PantrixText(
+                text = SLASH,
+                modifier = Modifier.wrapContentWidth(unbounded = true),
+                style = look.textStyle,
+                color = look.colors.separator,
+                maxLines = 1
+            )
+        }
+    } else {
+        PantrixIcon(
+            imageVector = PantrixIcons.ChevronForward,
+            contentDescription = null,
+            size = look.style.separatorSize,
+            tint = look.colors.separator
+        )
+    }
 }
 
 /**
@@ -709,6 +748,9 @@ private const val MEASURED_NAMES = 16
 
 /** What marks a name in the row: a page's, which gives way where the row is narrow. A mark or a button does not. */
 private const val NAME = "name"
+
+/** The mark of a trail marked by slashes, as a path is written. */
+private const val SLASH = "/"
 
 /** The link annotation's tag. It names the kind of annotation for Compose; it is never shown or announced. */
 private const val LINK_TAG = "PantrixBreadcrumb"

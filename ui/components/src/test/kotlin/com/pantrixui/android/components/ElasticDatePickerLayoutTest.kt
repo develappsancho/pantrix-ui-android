@@ -1,5 +1,7 @@
 package com.pantrixui.android.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,11 +23,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import com.pantrixui.android.components.date.common.DatePickerPresentation
 import com.pantrixui.android.components.date.elasticdatepicker.ElasticDatePicker
 import com.pantrixui.android.components.date.elasticdatepicker.ElasticDatePickerLayout
+import com.pantrixui.android.components.date.elasticdatepicker.ElasticDatePickerStyle
 import com.pantrixui.android.components.date.elasticdatepicker.ElasticDatePickerUpdateButton
 import com.pantrixui.android.components.date.elasticdatepicker.ElasticOptions
 import com.pantrixui.android.components.date.elasticdatepicker.ElasticQuickMenuScope
@@ -40,6 +44,7 @@ import com.pantrixui.android.foundation.date.PantrixTimePoint.Absolute
 import com.pantrixui.android.foundation.date.PantrixTimePoint.Now
 import com.pantrixui.android.foundation.date.PantrixTimePoint.Relative
 import com.pantrixui.android.foundation.date.PantrixTimeRange
+import com.pantrixui.android.foundation.date.PantrixTimeUnit.Days
 import com.pantrixui.android.foundation.date.PantrixTimeUnit.Minutes
 import com.pantrixui.android.foundation.l10n.PantrixStrings
 import com.pantrixui.android.foundation.theme.PantrixTheme
@@ -126,6 +131,39 @@ class ElasticDatePickerLayoutTest {
         assertTrue(onNodeWithTag(ROOT).getUnclippedBoundsInRoot().width < 200.dp, "as wide as it needs")
         part("Button_quick_menu").performClick()
         onNodeWithTag("Button_${KEY}_quick_apply").assertExists()
+    }
+
+    /**
+     * A field the style does not let fill its width is as wide as the quick menu's button and the range's name, and
+     * grows with the name; one that fills it takes its whole room, up to the style's widest.
+     */
+    @Test
+    fun a_field_that_does_not_fill_its_width_is_as_wide_as_what_it_shows() = runComposeUiTest {
+        var fills by mutableStateOf<Boolean?>(null)
+        var range by mutableStateOf(LAST_QUARTER)
+        show {
+            Box(Modifier.width(600.dp)) {
+                PantrixElasticDatePicker(
+                    range = range,
+                    onRangeChange = {},
+                    updateButton = ElasticDatePickerUpdateButton.None,
+                    style = ElasticDatePickerStyle(fillsWidth = fills),
+                    tagKey = KEY
+                )
+            }
+        }
+
+        fun width(): Dp = onNodeWithTag(ROOT).getUnclippedBoundsInRoot().width
+        assertEquals(560.dp, width(), "a field that fills its room up to the style's widest")
+        fills = false
+        waitForIdle()
+        val quarter = width()
+        assertTrue(quarter < 300.dp, "a field as wide as the quick menu's button and the range's name: $quarter")
+        val name = part("Button_name").getUnclippedBoundsInRoot()
+        assertTrue(name.right <= onNodeWithTag(ROOT).getUnclippedBoundsInRoot().right, "the name, whole in the field")
+        range = PantrixTimeRange(Relative(0, Days, Days), Relative(0, Days, Days))
+        waitForIdle()
+        assertTrue(width() != quarter, "a field that follows its name: ${width()} after $quarter")
     }
 
     /** By default ‹, zoom out and ›, in that order after the button beside the field; zoom in where asked for. */

@@ -467,7 +467,7 @@ class DemoShellTest {
         // The button can be below the window, where its bounds in the root are cut to nothing: its own are read.
         val top = with(density) { onNodeWithTag(far).getUnclippedBoundsInRoot().top.toPx() } - page.boundsInRoot.top
         onNodeWithTag("Page_examples").performSemanticsAction(SemanticsActions.ScrollBy) {
-            it(0f, top - page.size.height * FOOT)
+            assertTrue(it(0f, top - page.size.height * FOOT))
         }
         waitForIdle()
         leaveTouchModeAsAKeyDoes()
@@ -543,7 +543,7 @@ class DemoShellTest {
     /** Bu düğümün ve altındakilerin yazıları, ekrana dizildikleri hâlleriyle. */
     private fun SemanticsNode.textLayouts(): List<TextLayoutResult> {
         val own = mutableListOf<TextLayoutResult>()
-        config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(own)
+        config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.let { lay -> assertTrue(lay(own)) }
         return own + children.flatMap { it.textLayouts() }
     }
 

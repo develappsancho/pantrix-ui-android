@@ -36,7 +36,8 @@ import kotlin.math.roundToInt
  * A scale of colours, a heatmap's or a treemap's: a bar that goes from the shade of the least to the shade of the
  * most, with the two values written at its ends as [written] writes them. Above the chart and under it it lies along
  * the chart, the least where lines start; beside it it stands, the most at its top, and is no longer than the chart
- * leaves it between its two values. A scale of steps is so many blocks, and any other one run of colour.
+ * leaves it between its two values. A scale of steps is so many blocks, and any other one run of colour. A scale cut
+ * into bands writes each band's name by its colour instead.
  */
 @Composable
 internal fun HeatmapScaleBar(
@@ -45,6 +46,10 @@ internal fun HeatmapScaleBar(
     legend: ChartLegend,
     modifier: Modifier = Modifier
 ) {
+    if (shades.scale.bands.isNotEmpty()) {
+        HeatmapBandsLegend(shades, legend, modifier)
+        return
+    }
     val look = shades.look
     val style = look.style
     val type = PantrixTheme.typography.caption
@@ -136,7 +141,9 @@ internal class HeatmapScalePicture(
     override fun height(
         wide: Float,
         density: Density
-    ): Float = with(density) { shades.look.style.legendGap.toPx() + tall() }
+    ): Float = with(density) {
+        shades.look.style.legendGap.toPx() + if (shades.scale.bands.isEmpty()) tall() else bandsTall(shades, writing)
+    }
 
     /** How tall the scale's row is: as tall as the taller of its two values, and no less than the bar. */
     private fun Density.tall(): Float = maxOf(
@@ -146,6 +153,10 @@ internal class HeatmapScalePicture(
     )
 
     override fun DrawScope.draw(top: Float) {
+        if (shades.scale.bands.isNotEmpty()) {
+            drawBands(shades, writing, top)
+            return
+        }
         val style = shades.look.style
         val least = writing.layout(written(shades.least))
         val most = writing.layout(written(shades.most))

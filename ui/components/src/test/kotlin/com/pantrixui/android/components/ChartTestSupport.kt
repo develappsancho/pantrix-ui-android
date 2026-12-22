@@ -41,8 +41,6 @@ import com.pantrixui.android.components.chart.common.ChartZoom
 import com.pantrixui.android.components.chart.common.Swatch
 import com.pantrixui.android.components.chart.common.rememberChartState
 import com.pantrixui.android.components.chart.export.ChartExport
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /** The chart of the tests, and its parts. */
 internal const val CHART = "Chart_visits"

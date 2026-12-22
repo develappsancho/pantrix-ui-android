@@ -48,6 +48,9 @@ The rail is as tall as the frame (240dp): in a place that has no height of its o
 > "Acme"
 "Acme"
 
+> "18.400 yıldızlı ileti"
+"18,400 starred messages"
+
 > "Klasörler"
 "Folders"
 
@@ -59,6 +62,9 @@ The rail is as tall as the frame (240dp): in a place that has no height of its o
 
 > "128 bildirim"
 "128 notifications"
+
+> "142 okunmamış"
+"142 unread"
 
 > "Hakkında"
 "About"
@@ -81,8 +87,8 @@ The destinations scroll in a short rail
 > Yedi hedef, 220dp'lik bir rayda: bir rayın taşıdığı en çok hedef, hepsini gösteremeyecek kadar kısa bir yerde. Hedefler kendi içinde kayar; başlıktaki düğme kaymaz, yerinde kalır. Rayı yukarı kaydır: "Hakkında"ya kadar iner.
 Seven destinations in a rail of 220dp: the most a rail takes, in a place too short to show them all. The destinations scroll by themselves; the button in the header does not scroll, it stays where it is. Scroll the rail up: it goes down as far as "About".
 
-> "Klasörler"deki rozet bir noktadır, "Profil"deki 128 "99+" olur, "Takvim" basılamaz.
-The badge on "Folders" is a dot, the 128 on "Profile" becomes "99+", and "Calendar" cannot be pressed.
+> "Yıldızlı"nın rozeti `compact = true` ile sayıyı temanın dilinde binlerle kısaltır: "18.4K", Türkçede "18,4 B". "Klasörler"deki rozet bir noktadır, "Profil"deki 128 "99+" olur, "Gelen"in rozeti `maxCount = 999` ile 142'yi tam yazar, "Takvim" basılamaz.
+The badge on "Starred" writes its count short with `compact = true`, by the thousand, in the theme's language: "18.4K", "18,4 B" in Turkish. The badge on "Folders" is a dot, the 128 on "Profile" becomes "99+", the badge on "Inbox" writes 142 in full with `maxCount = 999`, and "Calendar" cannot be pressed.
 
 > Yalnızca renk ile
 By colour alone

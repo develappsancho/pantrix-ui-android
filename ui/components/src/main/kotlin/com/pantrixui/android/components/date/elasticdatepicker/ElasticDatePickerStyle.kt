@@ -27,8 +27,8 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  *
  * The field is as tall as a text field and has its corners, 48dp, since it stands beside a form's fields and a
  * screen's search box. It fills the width it is given up to [maxWidth], room for both ends of a range written as
- * moments: Elastic UI's restricted width. What it opens is drawn with the styles of a popover, a sheet, a calendar and
- * tabs.
+ * moments: Elastic UI's restricted width, unless [fillsWidth] says otherwise. What it opens is drawn with the styles of
+ * a popover, a sheet, a calendar and tabs.
  *
  * The height, the room and the gap follow the density, as a text field's do; the corners and the width do not.
  *
@@ -37,6 +37,10 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  * @property padding The room between the field's edge and what is in it, at either end.
  * @property gap Between the field and the button beside it, and between the parts in the field.
  * @property maxWidth The widest the field and its button get; [Dp.Infinity] for as wide as they are given.
+ * @property fillsWidth Whether the field fills the width it is given, up to [maxWidth]: yes unless given. Set to
+ *   false, the field is as wide as what it shows, the quick menu's button and the range's name or its two ends, and
+ *   grows and shrinks with them: a pill among a filter bar's others, where a field of a fixed width would leave room
+ *   after a short name and cut a long one.
  */
 @Immutable
 public class ElasticDatePickerStyle(
@@ -44,7 +48,8 @@ public class ElasticDatePickerStyle(
     public val shape: ShapeSpec = ShapeSpec.Unspecified,
     public val padding: Dp = Dp.Unspecified,
     public val gap: Dp = Dp.Unspecified,
-    public val maxWidth: Dp = Dp.Unspecified
+    public val maxWidth: Dp = Dp.Unspecified,
+    public val fillsWidth: Boolean? = null
 ) : PantrixStyle<ElasticDatePickerStyle> {
     override fun merge(other: ElasticDatePickerStyle?): ElasticDatePickerStyle = if (other == null) {
         this
@@ -54,7 +59,8 @@ public class ElasticDatePickerStyle(
             shape = other.shape.takeOrElse { shape },
             padding = other.padding.takeOrElse { padding },
             gap = other.gap.takeOrElse { gap },
-            maxWidth = other.maxWidth.takeOrElse { maxWidth }
+            maxWidth = other.maxWidth.takeOrElse { maxWidth },
+            fillsWidth = other.fillsWidth ?: fillsWidth
         )
     }
 
@@ -66,17 +72,19 @@ public class ElasticDatePickerStyle(
             shape = shape,
             padding = padding.scaledForDensity(scale),
             gap = gap.scaledForDensity(scale),
-            maxWidth = maxWidth
+            maxWidth = maxWidth,
+            fillsWidth = fillsWidth
         )
     }
 
     override fun equals(other: Any?): Boolean = other is ElasticDatePickerStyle && height == other.height &&
-        shape == other.shape && padding == other.padding && gap == other.gap && maxWidth == other.maxWidth
+        shape == other.shape && padding == other.padding && gap == other.gap && maxWidth == other.maxWidth &&
+        fillsWidth == other.fillsWidth
 
-    override fun hashCode(): Int = arrayOf(height, shape, padding, gap, maxWidth).contentHashCode()
+    override fun hashCode(): Int = arrayOf(height, shape, padding, gap, maxWidth, fillsWidth).contentHashCode()
 
-    override fun toString(): String =
-        "ElasticDatePickerStyle(height=$height, shape=$shape, padding=$padding, gap=$gap, maxWidth=$maxWidth)"
+    override fun toString(): String = "ElasticDatePickerStyle(height=$height, shape=$shape, padding=$padding, " +
+        "gap=$gap, maxWidth=$maxWidth, fillsWidth=$fillsWidth)"
 
     /** The elastic date picker's style key: `PantrixTheme.style(ElasticDatePickerStyle)`. */
     public companion object : PantrixStyleKey<ElasticDatePickerStyle>("elasticDatePicker") {

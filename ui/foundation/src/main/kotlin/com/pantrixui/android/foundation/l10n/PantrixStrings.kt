@@ -22,8 +22,8 @@ import kotlin.math.round
  *   reader reads it out.
  * @property invalidInput What a control in error is announced as where it has no message of its own: a checkbox, a
  *   radio button, a switch or a select.
- * @property required What a field that has to be filled in is said to be, "Required". No component of the library says
- *   it itself.
+ * @property required What a field that has to be filled in is said to be, "Required": what a text field or a text
+ *   area that is `required` writes at the end of its label, and a screen reader hears after the label's words.
  * @property close What the button that closes something is called: a dialog's, a sheet's, an alert's and a snackbar's.
  * @property clear What the button that empties a text field is called, and the one that clears a diagnostics
  *   inspector's findings.
@@ -327,6 +327,12 @@ import kotlin.math.round
  *   in `a, b, and 3 more`. [listWithMore] fills it in.
  * @property unsaved What a screen reader hears of a tab whose document has changes that are not saved, after its
  *   label.
+ * @property searching What a list that is being searched says while the search the app asked for has not answered
+ *   yet, and nothing in it matches: a command palette's.
+ * @property optional What a field that may stay empty writes at the end of its label, and a screen reader hears after
+ *   the label's words.
+ * @property cancel What the button that leaves something without doing it is called: a command palette's over the
+ *   whole of a phone's screen, beside its field.
  */
 @Immutable
 @Suppress("TooManyFunctions") // One function for each sentence a value is written into, and the sentences are many.
@@ -551,7 +557,10 @@ public data class PantrixStrings(
     public val listOrPairTemplate: String = "{first} or {second}",
     public val listOrEndTemplate: String = "{rest}, or {last}",
     public val othersTemplate: String = "{count} more",
-    public val unsaved: String = "Unsaved"
+    public val unsaved: String = "Unsaved",
+    public val searching: String = "Searching",
+    public val optional: String = "Optional",
+    public val cancel: String = "Cancel"
 ) {
     init {
         require(digits.length == DIGITS) { "Numbers are written with ten digits, nought to nine: \"$digits\"" }
@@ -625,22 +634,27 @@ public data class PantrixStrings(
      * `2,5 Mn`. What stands where there is no room for every digit: beside a chart's axis, in a badge, on a card.
      * Below a thousand it is [decimal]'s.
      *
-     * It is rounded to [fractionDigits] after the mark and written without the noughts that end a fraction; a number
-     * that rounds up to a thousand of its kind is one of the next, `999950` being `1M` and not `1000K`.
+     * It is rounded to [fractionDigits] after the mark, and the noughts that end a fraction are left out down to
+     * [minFractionDigits]: `319000` is `319K`, and `319.0K` with one of both, as a column of figures that all show a
+     * digit after the mark writes it. A number that rounds up to a thousand of its kind is one of the next, `999950`
+     * being `1M` and not `1000K`.
      */
     public fun compact(
         value: Number,
-        fractionDigits: Int = 1
-    ): String = writeCompact(value.toDouble(), fractionDigits)
+        fractionDigits: Int = 1,
+        minFractionDigits: Int = 0
+    ): String = writeCompact(value.toDouble(), minFractionDigits..fractionDigits)
 
     /**
      * [share] of a whole as a share of a hundred: `0.256` as `26%`, as `%26` in Turkish, and `1.0` as `100%`.
-     * [fractionDigits] are those of the number before the sign: `0.256` with one is `25.6%`.
+     * [fractionDigits] are those of the number before the sign: `0.256` with one is `25.6%`. The noughts that end its
+     * fraction are left out down to [minFractionDigits]: `0.05` with one is `5%`, and `5.0%` with one of both.
      */
     public fun percent(
         share: Number,
-        fractionDigits: Int = 0
-    ): String = writePercent(share.toDouble(), fractionDigits)
+        fractionDigits: Int = 0,
+        minFractionDigits: Int = 0
+    ): String = writePercent(share.toDouble(), minFractionDigits..fractionDigits)
 
     /**
      * `Characters entered: {count} of {max}` as `Characters entered: 12 of 40`: what a screen reader says for a text
@@ -1418,6 +1432,9 @@ public data class PantrixStrings(
             listOrEndTemplate = "{rest} أو {last}",
             othersTemplate = "{count} أخرى",
             unsaved = "غير محفوظ",
+            searching = "جارٍ البحث",
+            optional = "اختياري",
+            cancel = "إلغاء",
             dayMonthTemplate = "{day} {month}",
             dateTemplate = "{day} {month} {year}",
             digits = "٠١٢٣٤٥٦٧٨٩",
@@ -1653,6 +1670,9 @@ public data class PantrixStrings(
             listOrEndTemplate = "{rest} veya {last}",
             othersTemplate = "{count} tane daha",
             unsaved = "Kaydedilmedi",
+            searching = "Aranıyor",
+            optional = "İsteğe bağlı",
+            cancel = "Vazgeç",
             dayMonthTemplate = "{day} {month}",
             dateTemplate = "{day} {month} {year}",
             decimalSeparator = ",",

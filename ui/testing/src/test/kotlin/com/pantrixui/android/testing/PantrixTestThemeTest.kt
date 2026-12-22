@@ -57,7 +57,6 @@ import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.pantrixTestTagOf
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.Dark
-import com.pantrixui.android.foundation.token.color.Light
 import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.density.PantrixDensity
 import org.junit.runner.RunWith

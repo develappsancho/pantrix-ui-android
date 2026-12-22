@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
@@ -22,7 +25,6 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
@@ -41,6 +43,8 @@ import com.pantrixui.android.components.elements.badge.BadgeColors
 import com.pantrixui.android.components.elements.badge.BadgeTone
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.icons.PantrixIcons
+import com.pantrixui.android.foundation.l10n.PantrixLocale
+import com.pantrixui.android.foundation.l10n.PantrixStrings
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.Light
 import com.pantrixui.android.foundation.token.color.PantrixColors
@@ -49,6 +53,7 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
@@ -152,6 +157,40 @@ class TabBadgeTest {
         onNodeWithTag("Tabs_inbox.Tab_unread").assertTextEquals("Unread", "99+")
     }
 
+    /**
+     * A tab whose count runs into the hundreds says how many where its badge is told to write them, as a badge by
+     * itself does, and caps the count at `99+` where it is not.
+     */
+    @Test
+    fun a_tab_s_badge_writes_its_count_up_to_its_max_count_and_99_unless_told() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Strip {
+                    PantrixTabs(
+                        tabs = listOf(
+                            TabItem("Events", tagKey = "events", badge = TabBadge("186 events", 186, maxCount = 999)),
+                            TabItem("Screens", tagKey = "screens", badge = TabBadge("186 screens", count = 186)),
+                            TabItem("Logs", tagKey = "logs", badge = TabBadge("1200 logs", 1200, maxCount = 999))
+                        ),
+                        selectedIndex = 0,
+                        onSelect = {}
+                    )
+                }
+            }
+        }
+        onNodeWithTag("Tab_events").assertTextEquals("Events", "186")
+        onNodeWithTag("Tab_screens").assertTextEquals("Screens", "99+")
+        onNodeWithTag("Tab_logs").assertTextEquals("Logs", "999+")
+    }
+
+    @Test
+    fun a_tab_s_badge_takes_only_a_positive_max_count() {
+        assertFailsWith<IllegalArgumentException> { TabBadge("3 unread", count = 3, maxCount = 0) }
+        assertFailsWith<IllegalArgumentException> { TabBadge("3 unread", count = 3, maxCount = -1) }
+        assertFailsWith<IllegalArgumentException> { TabBadge(contentDescription = null, maxCount = 0) }
+        assertEquals(1, TabBadge("2 unread", count = 2, maxCount = 1).maxCount)
+    }
+
     /** Fixed tabs share the row whatever is on them: a badge that comes and goes moves no tab. */
     @Test
     fun fixed_tabs_share_the_row_s_width_whatever_their_badges() = runComposeUiTest {
@@ -251,8 +290,96 @@ class TabBadgeTest {
         assertNotEquals<Any>(badge, "3 unread")
         val own = BadgeColors(container = Color.Black)
         assertNotEquals(badge, TabBadge("3 unread", count = 3, tone = BadgeTone.Info, colors = own))
-        val named = "TabBadge(contentDescription=null, count=null, tone=Danger, colors=null)"
+        assertEquals(badge, TabBadge("3 unread", count = 3, tone = BadgeTone.Info, maxCount = 99))
+        assertNotEquals(badge, TabBadge("3 unread", count = 3, tone = BadgeTone.Info, maxCount = 999))
+        assertNotEquals(badge, TabBadge("3 unread", count = 3, tone = BadgeTone.Info, compact = true))
+        assertEquals(badge, TabBadge("3 unread", count = 3L, tone = BadgeTone.Info), "a count as a Long")
+        val named = "TabBadge(contentDescription=null, count=null, tone=Danger, colors=null, maxCount=99, " +
+            "compact=false)"
         assertEquals(named, TabBadge(null).toString())
+    }
+
+    /**
+     * A compact badge writes its count short by the thousand, as a card writes its figure, and whole below a thousand;
+     * its largest number does not cut it, and a count past what an Int holds is written as well. A screen reader
+     * still hears what the badge says.
+     */
+    @Test
+    fun a_compact_badge_writes_its_count_short_by_the_thousand() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Strip {
+                    PantrixTabs(
+                        tabs = listOf(
+                            TabItem("Logs", tagKey = "logs", badge = TabBadge("884,400 logs", 884_400, compact = true)),
+                            TabItem(
+                                "Few",
+                                tagKey = "few",
+                                badge = TabBadge("999 logs", 999, maxCount = 9, compact = true)
+                            ),
+                            TabItem("All", tagKey = "all", badge = TabBadge("All logs", 3_200_000_000L, compact = true))
+                        ),
+                        selectedIndex = 0,
+                        onSelect = {}
+                    )
+                }
+            }
+        }
+        onNodeWithTag("Tab_logs").assertTextEquals("Logs", "884.4K")
+        onNodeWithTag("Tab_few").assertTextEquals("Few", "999")
+        onNodeWithTag("Tab_all").assertTextEquals("All", "3.2B")
+        onNodeWithTag("Tab_logs").assertContentDescriptionEquals("884,400 logs")
+    }
+
+    /** In Turkish the count is written as Turkish writes a quantity short, and in Arabic in Arabic's digits. */
+    @Test
+    fun a_compact_badge_writes_its_count_in_the_theme_s_language() = runComposeUiTest {
+        var locale by mutableStateOf(PantrixLocale.Turkish)
+        setContent {
+            TestTheme(locale = locale) {
+                Strip {
+                    PantrixTabs(
+                        tabs = listOf(
+                            TabItem("Logs", tagKey = "logs", badge = TabBadge("logs", 884_400, compact = true)),
+                            TabItem("Few", tagKey = "few", badge = TabBadge("few", 12, compact = true)),
+                            TabItem("Many", tagKey = "many", badge = TabBadge("many", 186, maxCount = 99))
+                        ),
+                        selectedIndex = 0,
+                        onSelect = {}
+                    )
+                }
+            }
+        }
+        onNodeWithTag("Tab_logs").assertTextEquals("Logs", "884,4\u00A0B")
+        onNodeWithTag("Tab_few").assertTextEquals("Few", "12")
+        locale = PantrixLocale.Arabic
+        waitForIdle()
+        val arabic = PantrixStrings.Arabic
+        onNodeWithTag("Tab_logs").assertTextEquals("Logs", arabic.compact(884_400))
+        onNodeWithTag("Tab_few").assertTextEquals("Few", "\u0661\u0662")
+        onNodeWithTag("Tab_many").assertTextEquals("Many", "\u0669\u0669+")
+        assertTrue(arabic.compact(884_400).none { it in '0'..'9' }, "Arabic's digits")
+    }
+
+    /** A count below nought is drawn as nought, written short or whole. */
+    @Test
+    fun a_count_below_nought_is_nought() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Strip {
+                    PantrixTabs(
+                        tabs = listOf(
+                            TabItem("Short", tagKey = "short", badge = TabBadge("short", -4, compact = true)),
+                            TabItem("Whole", tagKey = "whole", badge = TabBadge("whole", -4L))
+                        ),
+                        selectedIndex = 0,
+                        onSelect = {}
+                    )
+                }
+            }
+        }
+        onNodeWithTag("Tab_short").assertTextEquals("Short", "0")
+        onNodeWithTag("Tab_whole").assertTextEquals("Whole", "0")
     }
 
     @Test

@@ -194,6 +194,16 @@ class PantrixNumbersTest {
         assertEquals("0", english.compact(-0.04))
     }
 
+    /** A short quantity keeps the noughts that end its fraction down to the least it is asked, as a column does. */
+    @Test
+    fun a_short_quantity_keeps_its_noughts_down_to_the_least_it_is_asked() {
+        assertEquals("319K", english.compact(319_000))
+        assertEquals("319.0K", english.compact(319_000, minFractionDigits = 1))
+        assertEquals("1.50M", english.compact(1_500_000, fractionDigits = 2, minFractionDigits = 2))
+        assertEquals("1.0M", english.compact(999_950, minFractionDigits = 1))
+        assertEquals("319,0\u00A0B", turkish.compact(319_000, minFractionDigits = 1))
+    }
+
     /**
      * Each language counts in its own short words, after a space no line breaks at: Turkish in `B`, `Mn`, `Mr` and
      * `Tn`, Arabic in its words and its digits.
@@ -232,6 +242,16 @@ class PantrixNumbersTest {
         assertEquals("٥٠\u066A\u061C", arabic.percent(0.5))
     }
 
+    /** A share keeps the noughts that end its fraction down to the least it is asked, as a change by a figure does. */
+    @Test
+    fun a_share_keeps_its_noughts_down_to_the_least_it_is_asked() {
+        assertEquals("5%", english.percent(0.05, fractionDigits = 1))
+        assertEquals("5.0%", english.percent(0.05, fractionDigits = 1, minFractionDigits = 1))
+        assertEquals("-5.0%", english.percent(-0.05, fractionDigits = 1, minFractionDigits = 1))
+        assertEquals("0.0%", english.percent(-0.0001, fractionDigits = 1, minFractionDigits = 1))
+        assertEquals("%5,0", turkish.percent(0.05, fractionDigits = 1, minFractionDigits = 1))
+    }
+
     /** A pack of an app's own writes with the marks, the digits and the words it is given. */
     @Test
     fun a_pack_writes_with_the_marks_and_the_words_it_is_given() {
@@ -263,7 +283,13 @@ class PantrixNumbersTest {
             },
             assertFailsWith<IllegalArgumentException> { english.decimal(1.5, minFractionDigits = -1) },
             assertFailsWith<IllegalArgumentException> { english.compact(1500, fractionDigits = -1) },
-            assertFailsWith<IllegalArgumentException> { english.percent(0.5, fractionDigits = -2) }
+            assertFailsWith<IllegalArgumentException> { english.percent(0.5, fractionDigits = -2) },
+            assertFailsWith<IllegalArgumentException> {
+                english.compact(1500, fractionDigits = 1, minFractionDigits = 2)
+            },
+            assertFailsWith<IllegalArgumentException> {
+                english.percent(0.5, fractionDigits = 0, minFractionDigits = 1)
+            }
         )
         refusals.forEach { refused ->
             assertTrue(" to " in refused.message.orEmpty(), "the refusal names the digits: ${refused.message}")

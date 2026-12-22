@@ -1,6 +1,7 @@
 package com.pantrixui.android.components
 
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.checkbox.CheckboxStyle
@@ -9,6 +10,7 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.pantrixStyles
+import com.pantrixui.android.foundation.token.typography.TypeRole
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -47,6 +49,25 @@ class CheckboxStyleTest {
             CheckboxStyle(size = 18.dp, shape = ShapeRole.ExtraSmall, strokeWidth = 1.dp),
             base.merge(CheckboxStyle(strokeWidth = 1.dp))
         )
+        val words = CheckboxStyle(
+            checkStrokeWidth = 1.5.dp,
+            labelRole = TypeRole.Footnote,
+            labelWeight = FontWeight.Bold,
+            supportingRole = TypeRole.Caption
+        )
+        assertEquals(
+            CheckboxStyle(
+                size = 18.dp,
+                shape = ShapeRole.ExtraSmall,
+                strokeWidth = 2.dp,
+                checkStrokeWidth = 1.5.dp,
+                labelRole = TypeRole.Footnote,
+                labelWeight = FontWeight.Bold,
+                supportingRole = TypeRole.Caption
+            ),
+            base.merge(words)
+        )
+        assertEquals(base.merge(words), base.merge(words).merge(CheckboxStyle()))
         assertEquals(base, base.merge(CheckboxStyle()))
         assertSame(base, base.merge(null))
         assertEquals(Dp.Unspecified to ShapeSpec.Unspecified, CheckboxStyle().size to CheckboxStyle().shape)
@@ -72,8 +93,21 @@ class CheckboxStyleTest {
         assertNotEquals(style, CheckboxStyle(size = 20.dp, shape = ShapeRole.ExtraSmall, strokeWidth = 2.dp))
         assertNotEquals(style, CheckboxStyle(size = 18.dp, shape = ShapeRole.Small, strokeWidth = 2.dp))
         assertNotEquals(style, CheckboxStyle(size = 18.dp, shape = ShapeRole.ExtraSmall, strokeWidth = 1.dp))
+        listOf(
+            CheckboxStyle(checkStrokeWidth = 1.5.dp),
+            CheckboxStyle(labelRole = TypeRole.Footnote),
+            CheckboxStyle(labelWeight = FontWeight.Bold),
+            CheckboxStyle(supportingRole = TypeRole.Caption)
+        ).forEach { change ->
+            assertNotEquals(style, style.merge(change), "after $change")
+            assertNotEquals(style.hashCode(), style.merge(change).hashCode(), "the hash after $change")
+        }
         assertNotEquals<Any>(style, ShapeRole.ExtraSmall)
-        assertEquals("CheckboxStyle(size=${18.dp}, shape=ExtraSmall, strokeWidth=${2.dp})", style.toString())
+        assertEquals(
+            "CheckboxStyle(size=${18.dp}, shape=ExtraSmall, strokeWidth=${2.dp}, checkStrokeWidth=${Dp.Unspecified}, " +
+                "labelRole=null, labelWeight=null, supportingRole=null)",
+            style.toString()
+        )
     }
 
     @Test

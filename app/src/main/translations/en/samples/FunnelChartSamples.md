@@ -15,6 +15,9 @@ Touch a stage or move the pointer over its row: the stage is ringed and the tool
 > "Yatay"
 "Horizontal"
 
+> "Bir ziyaretin ödemeye varana kadar geçtiği adımlar ve her adımda düşenler"
+"The steps a visit goes through on its way to a payment, and those who dropped at each"
+
 > "Bir ziyaretin ödemeye varana kadar geçtiği aşamalar, dönüşüm oranlarıyla"
 "The stages of a visit up to a payment, with conversion rates"
 
@@ -66,6 +69,9 @@ Touch a stage or move the pointer over its row: the stage is ringed and the tool
 > "Çubuk"
 "Bars"
 
+> "Adım"
+"Step"
+
 > "İlkine göre"
 "Of the first"
 
@@ -93,8 +99,17 @@ Touch a stage or move the pointer over its row: the stage is ringed and the tool
 > Biçim ve yön
 Shape and direction
 
-> Aşamaların biçimi ve yönü. "Çubuk" her aşamayı değeri kadar geniş bir çubuk olarak çizer (`shape = FunnelShape.Bars`); anahtarı çevir: aşamalar yan yana durur (`horizontal = true`), her biri değeri kadar yüksek. Klavyede oklar o zaman sağa ve sola gider.
-The stages' shape and direction. "Bars" draws each stage as a bar as wide as its value (`shape = FunnelShape.Bars`); turn the switch: the stages stand side by side (`horizontal = true`), each as tall as its value. The arrows on the keyboard then go right and left.
+> Aşamaların biçimi ve yönü. "Çubuk" her aşamayı değeri kadar geniş bir çubuk olarak çizer (`shape = FunnelShape.Bars`), "Adım" bu çubukları grafiğin bir kenarına oturtur (`FunnelShape.Steps`); anahtarı çevir: aşamalar yan yana durur (`horizontal = true`), her biri değeri kadar yüksek. Klavyede oklar o zaman sağa ve sola gider.
+The stages' shape and direction. "Bar" draws each stage as a bar as wide as its value (`shape = FunnelShape.Bars`), and "Step" stands those bars on one edge of the chart (`FunnelShape.Steps`); turn the switch: the stages stand side by side (`horizontal = true`), each as tall as its value. The arrow keys then go right and left.
+
+> Adımlar ve kayıplar
+Steps and their losses
+
+> Bir ürünün hunisi böyle okunur: adımlar yan yana, grafiğin altına oturmuş çubuklar (`FunnelShape.Steps`), her biri girenlerin ne kadarının oraya ulaştığı kadar yüksek. `loss` her adımın bir öncekine göre kaybettiğini çubuğun üstüne, kesikli kenarlı soluk bir kutu olarak koyar ve sığıyorsa kaç kişinin düştüğünü kutunun tepesine yazar: burada kısa ve işaretli (`format`), tehlike renginde (`countColor`) ve kalın (`countWeight`). Çubukların yalnızca üst ucu yuvarlak, ve hepsi eksen renginde bir çizginin üstünde durur.
+A product's funnel is read so: the steps side by side, bars standing on the chart's bottom (`FunnelShape.Steps`), each as tall as the share of those who entered that reached it. `loss` puts what each step lost against the one before it over its bar, as a faint box with a dashed edge, and writes how many dropped at the box's top where it fits: here short and signed (`format`), in the danger's colour (`countColor`) and bold (`countWeight`). Only the bars' top ends are rounded, and all of them stand on a line in the axis' colour.
+
+> `stageHead` her adımın sütununun üstüne o adıma ulaşanların sayısını ve payını, `stageFoot` altına adımın numarasını ve adını yazar: ikisi de grafiğin etiket rengini ve yazısını alır, isteyen kendi rengini seçer. Grafik onlara yer açar.
+`stageHead` writes over each step's column how many reached it and their share, and `stageFoot` under it the step's number and name: both take the chart's label colour and type, and either may choose its own colour. The chart makes room for them.
 
 > Dönüşüm oranları
 Conversion rates
@@ -141,8 +156,14 @@ The file has the stages, their values and their rates.
 > Gittikçe daha azının geçtiği bir yolun aşamalarını gösteren grafik: aşamalar alt alta durur ve her biri, ona ulaşanların sayısı kadar geniştir. Ötekilerin nerede kaybedildiğini gösterir: ziyaret edenlerden üye olanlar, üye olanlardan deneyenler, deneyenlerden ödeyenler.
 A chart that shows the stages of a way that fewer and fewer get through: the stages stand one under another, each as wide as the number that reached it. It shows where the others were lost: of those who visited, those who signed up; of those, the ones who tried; of those, the ones who paid.
 
-> **Biçim.** En büyük aşama grafik kadar geniştir; her aşama, kendinden sonrakinin genişliğine doğru daralır ve aşamalar tek bir huni oluşturur. Sonuncu genişliğini korur. Kendinden öncekinden büyük olan aşama daralmaz, genişler: grafik kendisine verileni çizer. `shape = FunnelShape.Bars` her aşamayı değeri kadar geniş bir çubuk olarak çizer; `horizontal` aşamaları satırların başladığı yandan yan yana dizer, her biri değeri kadar yüksektir.
-**Shape.** The largest stage is as wide as the chart; each stage narrows to the width of the one after it, and the stages make one funnel. The last keeps its width. A stage larger than the one before it does not narrow but widens: the chart draws what it is given. `shape = FunnelShape.Bars` draws each stage as a bar as wide as its value; `horizontal` lays the stages side by side from where lines start, each as tall as its value.
+> **Biçim.** En büyük aşama grafik kadar geniştir; her aşama, kendinden sonrakinin genişliğine doğru daralır ve aşamalar tek bir huni oluşturur. Sonuncu genişliğini korur. Kendinden öncekinden büyük olan aşama daralmaz, genişler: grafik kendisine verileni çizer. `shape = FunnelShape.Bars` her aşamayı değeri kadar geniş bir çubuk olarak çizer; `horizontal` aşamaları satırların başladığı yandan yan yana dizer, her biri değeri kadar yüksektir. `FunnelShape.Steps` çubukları grafiğin bir kenarına oturtur: yan yanayken altına, alt alta dururken satırların başladığı kenara.
+**Shape.** The largest stage is as wide as the chart; each stage narrows to the width of the one after it, and the stages make one funnel. The last keeps its width. A stage larger than the one before it does not narrow but widens: the chart draws what it is given. `shape = FunnelShape.Bars` draws each stage as a bar as wide as its value; `horizontal` lays the stages side by side from where lines start, each as tall as its value. `FunnelShape.Steps` stands the bars on one edge of the chart: on its bottom side by side, and at the edge where lines start when they go down.
+
+> **Kayıp.** Çubuklarla çizilen bir huni `loss` (`FunnelLoss`) ile her aşamanın bir öncekine göre kaybettiğini gösterir: aşamanın çubuğunun arkasında bir önceki aşama kadar bir kutu, verilmezse tehlike rolünün soluk dolgusunda, kaç kişinin kaybedildiği sığıyorsa içinde: oturan bir çubuğun üstünde kutunun tepesine. Sayıyı `format` kendi biçimiyle, `countColor` ve `countWeight` kendi rengi ve kalınlığıyla yazar. Oturan çubukların yalnızca boşta kalan ucu yuvarlanır ve çubuklar eksenin renginde bir çizginin üstünde durur.
+**Loss.** A funnel drawn as bars shows with `loss` (`FunnelLoss`) what each stage lost against the one before it: a box as large as that stage behind the stage's bar, in the danger role's faint fill unless given, with how many were lost in it where that fits: at the box's top over a standing bar. `format` writes the count its own way, `countColor` and `countWeight` in a colour and a weight of its own. Standing bars are rounded at their free end alone, and stand on a line in the axis' colour.
+
+> **Aşamanın başı ve ayağı.** `stageHead` ve `stageFoot` uygulamanın kendi parçasını bir aşamanın iki ucuna, grafiğin dışına koyar: yan yanayken sütunun üstüne ve altına, alt alta dururken satırın önüne ve arkasına. Dışa aktarılan dosyada yer almazlar.
+**A stage's head and foot.** `stageHead` and `stageFoot` put a piece of the app's own at a stage's two ends, outside the chart: over and under its column side by side, and before and after its row when the stages go down. They are not in the exported file.
 
 > **Yazılar.** Aşamanın adı ve değeri içine yazılır; değerin yanında payı durur: ilk aşamaya göre, bir öncekine göre ya da ikisi (`rate`). Yazısına dar gelen aşamanın adı ve değeri yanına, yatay hunide altına yazılır; ikisine de yer yoksa yalnızca adı kalır. `labels = null` hiçbir şey yazmaz.
 **Words.** A stage's name and value are written in it; beside the value stands its share: of the first stage, of the one before, or both (`rate`). A stage too narrow for its words has its name and value beside it, under it in a horizontal funnel; where there is room for neither, only the name is left. `labels = null` writes nothing.

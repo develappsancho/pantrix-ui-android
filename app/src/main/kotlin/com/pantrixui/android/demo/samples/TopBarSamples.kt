@@ -3,6 +3,7 @@ package com.pantrixui.android.demo.samples
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,8 +17,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.scaffold.PantrixScaffold
 import com.pantrixui.android.components.container.surface.PantrixSurface
@@ -33,6 +36,7 @@ import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
+import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.demo.catalog.DemoExample
@@ -65,6 +69,8 @@ import kotlinx.coroutines.launch
  *   içindedir; belirip kaybolurken hiçbir şey yerinden oynamaz.
  * - **Çöken başlık.** `state` verilen bar açıkken başlığı, satırın altındaki bir bantta büyük yazar; içerik yukarı
  *   kaydıkça bant kapanır ve başlık satıra geçer. İçerik kaydırmasını bar'a `Modifier.topBarScroll(state)` ile verir.
+ * - **Başlığın yerinde.** `title` bir metin yerine bir slot da alır: bir logo, bir arama, bir seçici başlığın yerinde
+ *   durur; bar yüksekliğini, payını ve çizgisini korur.
  * - **Paylar.** `insets` bar'ın kenarlarında açık bıraktığı yerdir: durum çubuğunun ve kamera kesiğinin payı. Bar'ın
  *   dolgusu onların arkasına uzanır.
  * - **Renk.** Bar temanın `surface`'ındadır, başlık `textPrimary`, alt başlık `textSecondary` ile yazılır.
@@ -442,6 +448,43 @@ internal fun TopBarOwnColors() {
             },
             colors = TopBarColors(container = own.color, content = own.onColor),
             tagKey = "own"
+        )
+    }
+}
+
+/**
+ * Başlığın yerinde uygulamanın kendi içeriği: bir logo, bir komut paletini açan arama ya da bir çalışma alanı seçicisi.
+ * `title` bir metin yerine bir slot alır; içerik başlığın durduğu yerde, gezinme ikonuyla eylemlerin arasında durur ve
+ * bar yüksekliğini, payını ve çizgisini korur. Kendi rengini vermeyen içerik başlığın rengini alır. TalkBack'e
+ * kendini içerik söyler: burada ikon bir süs, adı yanındaki yazı.
+ */
+@DemoExample(DemoComponent.TopBar, "Başlığın yerinde kendi içeriği")
+@Composable
+internal fun TopBarOwnTitle() {
+    PantrixSurface(modifier = Modifier.fillMaxWidth(), border = PantrixTheme.colors.divider) {
+        PantrixTopBar(
+            title = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)
+                ) {
+                    PantrixIcon(imageVector = PantrixIcons.Star, contentDescription = null)
+                    PantrixText(
+                        text = "Pantrix",
+                        style = PantrixTheme.typography.title.copy(fontWeight = FontWeight.Bold)
+                    )
+                }
+            },
+            actions = {
+                PantrixIconButton(
+                    imageVector = PantrixIcons.Search,
+                    contentDescription = "Ara",
+                    onClick = {},
+                    tagKey = "brand_search"
+                )
+            },
+            scrolled = true,
+            tagKey = "brand"
         )
     }
 }

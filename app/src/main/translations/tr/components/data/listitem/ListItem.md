@@ -66,6 +66,12 @@ açıklamanın yazı stili: verilmezse stilin `supportingRole`'ü.
 > the type `trailingText` is set in: `supportingTextStyle` unless given, as a time beside a message's title is written in the message's own small type.
 `trailingText`'in yazı stili: verilmezse `supportingTextStyle`; bir mesajın başlığının yanındaki saat, mesajın kendi küçük yazısıyla yazıldığı gibi.
 
+> how tall the row is at the least: a step of the style's family, Material 3's own row unless told; a row of two or three lines is the step's own taller one.
+Satırın en az ne kadar yüksek olduğu: stilin ailesinin bir adımı, başka söylenmedikçe Material 3'ün kendi satırı; iki ya da üç satırlık bir satır, adımın kendi daha uzun satırıdır.
+
+> how many lines the title runs to before it is cut with an ellipsis: as many as it needs unless told, and one for a row that stands as tall as the rows beside it whatever its title.
+başlığın üç noktayla kesilmeden önce kaç satıra uzandığı: söylenmedikçe gerektiği kadar; başlığı ne olursa olsun yanındaki satırlar kadar yüksek duran bir satır için bir.
+
 > the row's automation key: the row is `ListItem_<tagKey>`.
 satırın otomasyon anahtarı: satır `ListItem_<tagKey>`'dir.
 

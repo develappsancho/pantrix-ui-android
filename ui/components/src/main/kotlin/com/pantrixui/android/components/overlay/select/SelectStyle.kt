@@ -6,12 +6,16 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -19,13 +23,14 @@ import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
 import com.pantrixui.android.foundation.token.style.scaledForDensity
+import com.pantrixui.android.foundation.token.typography.TypeRole
 
 /**
  * The list a [PantrixSelect] opens: the panel it is drawn in, how far that sits from the box it belongs to and from
  * the edges of the window, and its rows.
  *
  * The box is no part of it: a select's box is a text field's box, and is drawn by `TextFieldStyle`. The list is as
- * wide as the box, whatever this style says, and has the box's corners unless a product gives it its own.
+ * wide as the box, or [minListWidth] where that is more, and has the box's corners unless a product gives it its own.
  *
  * The air follows density: the gap, the margin, the padding above the first row and below the last, a row's height
  * and the padding and the gap inside it. The tallest height, the corners, the shadow and the icon do not. A row is
@@ -57,9 +62,19 @@ public class SelectStyle(
      */
     public val horizontalPadding: Dp = Dp.Unspecified,
     /** An option's icon, and the tick beside the chosen one. */
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     /** Between a row's parts: its check box, its icon, its label and its tick. */
-    public val iconGap: Dp = Dp.Unspecified
+    public val iconGap: Dp = Dp.Unspecified,
+    /**
+     * The least the list is wide, where its box is narrower: a role's list with a line under each name, under a box as
+     * wide as a role's name. It lines up with the box's start, and is no wider than the window leaves it. Unspecified,
+     * the list is as wide as its box.
+     */
+    public val minListWidth: Dp = Dp.Unspecified,
+    /** The role of the type scale a group's head is set in: the theme's `footnote` unless given, as its `caption`. */
+    public val groupRole: TypeRole? = null,
+    /** The weight of a group's head: its role's own unless given, as a design that writes its groups in bold. */
+    public val groupWeight: FontWeight? = null
 ) : PantrixStyle<SelectStyle> {
     override fun merge(other: SelectStyle?): SelectStyle = if (other == null) {
         this
@@ -74,7 +89,10 @@ public class SelectStyle(
             itemHeight = other.itemHeight.takeOrElse { itemHeight },
             horizontalPadding = other.horizontalPadding.takeOrElse { horizontalPadding },
             iconSize = other.iconSize.takeOrElse { iconSize },
-            iconGap = other.iconGap.takeOrElse { iconGap }
+            iconGap = other.iconGap.takeOrElse { iconGap },
+            minListWidth = other.minListWidth.takeOrElse { minListWidth },
+            groupRole = other.groupRole ?: groupRole,
+            groupWeight = other.groupWeight ?: groupWeight
         )
     }
 
@@ -91,20 +109,20 @@ public class SelectStyle(
             itemHeight = itemHeight.scaledForDensity(scale),
             horizontalPadding = horizontalPadding.scaledForDensity(scale),
             iconSize = iconSize,
-            iconGap = iconGap.scaledForDensity(scale)
+            iconGap = iconGap.scaledForDensity(scale),
+            minListWidth = minListWidth.scaledForDensity(scale),
+            groupRole = groupRole,
+            groupWeight = groupWeight
         )
     }
 
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        return other is SelectStyle &&
-            shape == other.shape && maxHeight == other.maxHeight && elevation == other.elevation &&
-            gap == other.gap && margin == other.margin && verticalPadding == other.verticalPadding &&
-            itemHeight == other.itemHeight && horizontalPadding == other.horizontalPadding &&
-            iconSize == other.iconSize && iconGap == other.iconGap
-    }
+    override fun equals(other: Any?): Boolean =
+        this === other || (other is SelectStyle && fields().contentEquals(other.fields()))
 
-    override fun hashCode(): Int = arrayOf(
+    override fun hashCode(): Int = fields().contentHashCode()
+
+    /** Every field of the style, in their order: what two styles are compared and hashed by. */
+    private fun fields(): Array<Any?> = arrayOf(
         shape,
         maxHeight,
         elevation,
@@ -114,12 +132,16 @@ public class SelectStyle(
         itemHeight,
         horizontalPadding,
         iconSize,
-        iconGap
-    ).contentHashCode()
+        iconGap,
+        minListWidth,
+        groupRole,
+        groupWeight
+    )
 
     override fun toString(): String = "SelectStyle(shape=$shape, maxHeight=$maxHeight, elevation=$elevation, " +
         "gap=$gap, margin=$margin, verticalPadding=$verticalPadding, itemHeight=$itemHeight, " +
-        "horizontalPadding=$horizontalPadding, iconSize=$iconSize, iconGap=$iconGap)"
+        "horizontalPadding=$horizontalPadding, iconSize=$iconSize, iconGap=$iconGap, minListWidth=$minListWidth, " +
+        "groupRole=$groupRole, groupWeight=$groupWeight)"
 
     /** The list's style key: `PantrixTheme.style(SelectStyle)`. */
     public companion object : PantrixStyleKey<SelectStyle>("select") {
@@ -134,7 +156,7 @@ public class SelectStyle(
             verticalPadding = 8.dp,
             itemHeight = 48.dp,
             horizontalPadding = 14.dp,
-            iconSize = 24.dp,
+            iconSize = IconSizeRole.ExtraLarge,
             iconGap = 12.dp
         )
 
@@ -150,8 +172,9 @@ public class SelectStyle(
                 verticalPadding = overrides.dimension("select.verticalPadding"),
                 itemHeight = overrides.dimension("select.itemHeight"),
                 horizontalPadding = overrides.dimension("select.horizontalPadding"),
-                iconSize = overrides.dimension("select.iconSize"),
-                iconGap = overrides.dimension("select.iconGap")
+                iconSize = overrides.iconSize("select.iconSize"),
+                iconGap = overrides.dimension("select.iconGap"),
+                minListWidth = overrides.dimension("select.minListWidth")
             )
         } else {
             null

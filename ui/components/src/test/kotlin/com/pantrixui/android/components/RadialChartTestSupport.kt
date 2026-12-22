@@ -26,8 +26,6 @@ import com.pantrixui.android.components.chart.polar.PolarSeries
 import com.pantrixui.android.components.chart.radar.PantrixRadarChart
 import com.pantrixui.android.components.chart.radar.RadarGrid
 import com.pantrixui.android.components.chart.radar.RadarSeries
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /** The radar chart of the tests, and its parts. */
 internal const val RADAR = "RadarChart_winds"

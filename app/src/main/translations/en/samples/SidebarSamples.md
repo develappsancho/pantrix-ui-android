@@ -123,6 +123,15 @@ At its plainest: the rows in groups (`groups`), the key of the current destinati
 > "Yardım"
 "Help"
 
+> "87 yeni çökme"
+"87 new crashes"
+
+> "Ağ"
+"Network"
+
+> "12 yeni hata"
+"12 new errors"
+
 > // Durum çubuğunun yerinde bir şerit: sidebar'ın dolgusu arkasında sürer.
 // A strip in place of the status bar: the sidebar's fill runs on behind it.
 
@@ -236,6 +245,12 @@ Behind the system bars
 
 > Burada scaffold yok: üstteki 24dp'lik şerit durum çubuğunun yerini tutuyor. Sidebar'ın dolgusu şeridin arkasında sürer, başlığı şeridin altında başlar.
 There is no scaffold here: the 24dp strip at the top stands in for the status bar. The sidebar's fill runs on behind the strip, and its header starts below the strip.
+
+> Satırın sayısı
+A row's count
+
+> Bir satırın sayısı (`SidebarItem.badge`, bir `NavigationBadge`): sütunda satırın sonunda, rayda ikonunun köşesinde. Ekran okuyucu onu satırla birlikte, açıklamasıyla duyar.
+A row's count (`SidebarItem.badge`, a `NavigationBadge`): at the row's end in the column, on its icon's corner on the rail. A screen reader hears it with the row, by its description.
 
 > Bir uygulamanın yanındaki hedefler sütunu: gruplar, içinde hedefleri olan bölümler ve yer daraldığında indiği ikon rayı. Geniş bir pencerenin gezinmesidir: bu uygulamanın 600dp'den geniş bir penceredeki yan menüsü de bir `PantrixSidebar`'dır.
 The column of destinations down the side of an app: groups, sections with destinations inside them, and the rail of icons it takes when room runs short. It is the navigation of a wide window: this app's own side menu, in a window wider than 600dp, is a `PantrixSidebar` too.

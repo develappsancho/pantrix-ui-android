@@ -3,8 +3,8 @@
 > `PantrixNavigationRail`'s geometry, and how it marks the destination the app is at.
 `PantrixNavigationRail`'in geometrisi ve uygulamanın bulunduğu hedefi nasıl işaretlediği.
 
-> The rail's destinations are a navigation bar's: the rail is 80dp wide beside a hairline, with a pill of 56dp by 28dp behind the current destination's icon, a 20dp icon and 4dp over the label. The destinations stand one under another from the top, 56dp tall each and 4dp apart, under a header 8dp over them.
-Rayın hedefleri bir navigation bar'ın hedefleridir: ray 80dp genişliğindedir ve yanında ince bir çizgi vardır. Bulunulan hedefin ikonunun arkasında 56dp'ye 28dp'lik bir hap, 20dp'lik bir ikon ve etiketin üstünde 4dp boşluk bulunur. Hedefler üstten başlayarak alt alta durur: her biri 56dp yüksekliğinde, 4dp arayla, 8dp üstlerindeki bir başlığın altında.
+> The rail's destinations are a navigation bar's: the rail is 80dp wide beside a hairline, with a pill of 56dp by 28dp behind the current destination's icon, an icon of the icon size scale's `lg` and 4dp over the label. The destinations stand one under another from the top, 56dp tall each and 4dp apart, under a header 8dp over them.
+Rayın hedefleri bir navigation bar'ın hedefleridir: ray 80dp genişliğindedir ve yanında ince bir çizgi vardır. Bulunulan hedefin ikonunun arkasında 56dp'ye 28dp'lik bir hap, ikon boyutu ölçeğinin `lg`'sinde bir ikon ve etiketin üstünde 4dp boşluk bulunur. Hedefler üstten başlayarak alt alta durur: her biri 56dp yüksekliğinde, 4dp arayla, 8dp üstlerindeki bir başlığın altında.
 
 > The pill's room takes the press and the focus ring, where a pill is drawn and where none is. The width, the heights and the gaps follow the density; the pill and the icon do not.
 Basış ve odak halkası, hap çizilen yerde de çizilmeyen yerde de hapın yerinde çizilir. Genişlik, yükseklikler ve aralıklar yoğunlukla ölçeklenir, hap ve ikon ölçeklenmez.

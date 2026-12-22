@@ -36,6 +36,7 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -124,7 +125,7 @@ public fun PantrixFileItem(
         PantrixIcon(
             imageVector = icon,
             contentDescription = null,
-            size = resolved.iconSize,
+            size = resolved.iconSize.toDp(),
             tint = faint ?: if (wrong) theme.danger.color else theme.textSecondary
         )
         Column(

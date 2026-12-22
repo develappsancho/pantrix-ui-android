@@ -37,6 +37,11 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_commandpalettesearched"
+      CODE: "CodeBlock_copy_commandpalettesearched"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_commandpaletteownwords"
       CODE: "CodeBlock_copy_commandpaletteownwords"
 - runFlow:
@@ -44,3 +49,8 @@ tags:
     env:
       VIEW: "SegmentButton_view_commandpaletteownstyle"
       CODE: "CodeBlock_copy_commandpaletteownstyle"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_commandpaletteconsole"
+      CODE: "CodeBlock_copy_commandpaletteconsole"

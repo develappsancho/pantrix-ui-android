@@ -1,6 +1,7 @@
 package com.pantrixui.android.components.chart.heatmap
 
 import androidx.compose.runtime.Stable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntSize
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
 import com.pantrixui.android.components.chart.common.ChartDataLabels
@@ -69,17 +70,33 @@ internal class HeatmapParts(
     val model: HeatmapModel,
     val scale: HeatmapScale,
     override val look: ChartLook,
-    val words: HeatmapWords
+    val words: HeatmapWords,
+    val plain: Set<Any> = emptySet()
 ) : TileParts {
-    /** How a value becomes a shade, between the scale's ends or the least and the most of the values. */
-    val shades: HeatmapShades = HeatmapShades(scale, model.least, model.most, look)
+    /** The data whose cells are shaded: those of the columns that are not plain. */
+    private val shaded: List<Int> = model.filled.filterNot(::isPlain)
+
+    /** How a value becomes a shade, between the scale's ends or the least and the most of the shaded values. */
+    val shades: HeatmapShades = HeatmapShades(
+        scale,
+        shaded.minOfOrNull { model.values[it] },
+        shaded.maxOfOrNull { model.values[it] },
+        look
+    )
 
     override val indexes: List<Int> get() = model.filled
+
+    /** Whether the datum [index] is in one of the [plain] columns, whose cells are not shaded. */
+    fun isPlain(index: Int): Boolean =
+        plain.isNotEmpty() && model.cellOf(index)?.let { model.columns[it.first] in plain } == true
+
+    /** What the cell of the datum [index] is filled with: its shade, or the chart's ground in a plain column. */
+    fun colorOf(index: Int): Color = if (isPlain(index)) look.paint.ground else shades.shadeOf(model.values[index])
 
     override fun pointAt(index: Int): ChartPoint? = model.cellOf(index)?.let { (column, row) ->
         val value = model.values[index]
         val (across, down) = words.column(model, column) to words.row(model, row)
-        ChartPoint("", down, index, across, value, words.value(value), shades.shadeOf(value))
+        ChartPoint("", down, index, across, value, words.value(value), colorOf(index))
     }
 
     override fun headingOf(index: Int): String? = model.cellOf(index)?.let { words.column(model, it.first) }

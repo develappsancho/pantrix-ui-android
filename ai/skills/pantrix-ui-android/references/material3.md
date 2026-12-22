@@ -10,7 +10,7 @@ dependencies {
 }
 ```
 
-It is built against Material 3 1.5.0, the one the Compose bill of materials `2026.11.01` names: an app with a newer
+It is built against Material 3 1.5.0, the one the Compose bill of materials `2026.12.00` names: an app with a newer
 Material 3 keeps its own, which Gradle picks over it.
 
 ## Pantrix's components in a Material app

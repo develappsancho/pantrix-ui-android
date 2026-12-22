@@ -51,7 +51,7 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
 | `ai` | The documents for coding assistants and their MCP server: `ai/schema` holds the JSON Schema of `pantrix-ui-android.json` and `ai/skills/pantrix-ui-android` the skill, both written by hand; `ai/mcp` writes the documents into `ai/generated`, which git ignores, from the library's and the demo's sources at every build (`generateAiDocs`, the `pantrix.ai` plugin), reads the skill and the guides against the library, and is the MCP server that answers from them (`com.pantrixui.android.mcp`; `allJar` makes the jar that runs by itself, with the licences of what it bundles from `ai/mcp/licenses`) |
 | `docs` | `JETPACK_COMPOSE_LIBRARY.md`, the design; `OPEN_ITEMS.md`; `guide/<key>/`: each guide in a folder of its own, in Turkish, with the English of those for apps beside it (`*.en.md`) |
 
-Android: minSdk 24, compileSdk 37.1, targetSdk 36. Versions in `gradle/libs.versions.toml`.
+Android: minSdk 24, compileSdk 37.2, targetSdk 36. Versions in `gradle/libs.versions.toml`.
 
 ## Checks
 

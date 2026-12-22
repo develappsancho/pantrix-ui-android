@@ -3,6 +3,7 @@ package com.pantrixui.android.components.overlay.dialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
@@ -11,6 +12,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentColorFor
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
+import com.pantrixui.android.foundation.token.shadow.ShadowSpec
+import com.pantrixui.android.foundation.token.shadow.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -43,7 +49,22 @@ public class DialogStyle(
     /** How high the dialog floats over the scrim, which is how large its shadow is. */
     public val elevation: Dp = Dp.Unspecified,
     /** The size of the icon above the title. */
-    public val iconSize: Dp = Dp.Unspecified
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
+    /** The dialog's shadow, drawn as a page draws one, in place of [elevation]. Unspecified keeps the elevation. */
+    public val shadow: ShadowSpec = ShadowSpec.Unspecified,
+    /**
+     * The tile the icon stands in the middle of, its width and its height, in [DialogColors.iconContainer]: unspecified
+     * in the preset, which is none, the icon standing bare.
+     */
+    public val iconContainerSize: Dp = Dp.Unspecified,
+    /** The corners of that tile: unspecified, the medium step of the shape scale. */
+    public val iconShape: ShapeSpec = ShapeSpec.Unspecified,
+    /**
+     * Where the icon, the title and the message stand across the dialog: unspecified, the title in the middle under an
+     * icon and at the start without one; `Alignment.Start` sets the three at the start, as a design that reads a
+     * question from its edge does.
+     */
+    public val headerAlignment: Alignment.Horizontal? = null
 ) : PantrixStyle<DialogStyle> {
     override fun merge(other: DialogStyle?): DialogStyle = if (other == null) {
         this
@@ -54,7 +75,11 @@ public class DialogStyle(
             maxWidth = other.maxWidth.takeOrElse { maxWidth },
             margin = other.margin.takeOrElse { margin },
             elevation = other.elevation.takeOrElse { elevation },
-            iconSize = other.iconSize.takeOrElse { iconSize }
+            iconSize = other.iconSize.takeOrElse { iconSize },
+            shadow = other.shadow.takeOrElse { shadow },
+            iconContainerSize = other.iconContainerSize.takeOrElse { iconContainerSize },
+            iconShape = other.iconShape.takeOrElse { iconShape },
+            headerAlignment = other.headerAlignment ?: headerAlignment
         )
     }
 
@@ -67,21 +92,38 @@ public class DialogStyle(
             maxWidth = maxWidth,
             margin = margin.scaledForDensity(scale),
             elevation = elevation,
-            iconSize = iconSize
+            iconSize = iconSize,
+            shadow = shadow,
+            iconContainerSize = iconContainerSize,
+            iconShape = iconShape,
+            headerAlignment = headerAlignment
         )
     }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        return other is DialogStyle &&
-            shape == other.shape && minWidth == other.minWidth && maxWidth == other.maxWidth &&
-            margin == other.margin && elevation == other.elevation && iconSize == other.iconSize
+        return other is DialogStyle && fields().contentEquals(other.fields())
     }
 
-    override fun hashCode(): Int = arrayOf(shape, minWidth, maxWidth, margin, elevation, iconSize).contentHashCode()
+    override fun hashCode(): Int = fields().contentHashCode()
+
+    /** Every field of the style, in their order: what two styles are compared and hashed by. */
+    private fun fields(): Array<Any?> = arrayOf(
+        shape,
+        minWidth,
+        maxWidth,
+        margin,
+        elevation,
+        iconSize,
+        shadow,
+        iconContainerSize,
+        iconShape,
+        headerAlignment
+    )
 
     override fun toString(): String = "DialogStyle(shape=$shape, minWidth=$minWidth, maxWidth=$maxWidth, " +
-        "margin=$margin, elevation=$elevation, iconSize=$iconSize)"
+        "margin=$margin, elevation=$elevation, iconSize=$iconSize, shadow=$shadow, " +
+        "iconContainerSize=$iconContainerSize, iconShape=$iconShape, headerAlignment=$headerAlignment)"
 
     /** The dialog's style key: `PantrixTheme.style(DialogStyle)`. */
     public companion object : PantrixStyleKey<DialogStyle>("dialog") {
@@ -92,7 +134,7 @@ public class DialogStyle(
             maxWidth = 560.dp,
             margin = 24.dp,
             elevation = 6.dp,
-            iconSize = 24.dp
+            iconSize = IconSizeRole.ExtraLarge
         )
 
         override fun brandOverride(
@@ -104,7 +146,7 @@ public class DialogStyle(
                 maxWidth = overrides.dimension("dialog.maxWidth"),
                 margin = overrides.dimension("dialog.margin"),
                 elevation = overrides.dimension("dialog.elevation"),
-                iconSize = overrides.dimension("dialog.iconSize")
+                iconSize = overrides.iconSize("dialog.iconSize")
             )
         } else {
             null
@@ -129,6 +171,8 @@ public class DialogStyle(
  * @property message The message under the title. The theme's `textSecondary`.
  * @property icon The icon above the title. The primary role's `color`.
  * @property scrim The dimming laid over the app behind the dialog, with its own alpha. The theme's `scrim`.
+ * @property iconContainer The tile under the icon, where the style gives one. The primary role's `container`: a
+ *   question of another tone gives that tone's, with its colour as [icon].
  */
 @Immutable
 public data class DialogColors(
@@ -136,7 +180,8 @@ public data class DialogColors(
     public val title: Color = Color.Unspecified,
     public val message: Color = Color.Unspecified,
     public val icon: Color = Color.Unspecified,
-    public val scrim: Color = Color.Unspecified
+    public val scrim: Color = Color.Unspecified,
+    public val iconContainer: Color = Color.Unspecified
 )
 
 /** These colours with the theme's where one is not set: what a dialog is drawn in. */
@@ -153,6 +198,7 @@ internal fun DialogColors?.orTheme(): DialogColors {
         title = own.title.takeOrElse { onGiven.takeOrElse { theme.textPrimary } },
         message = own.message.takeOrElse { onGiven.takeOrElse { theme.textSecondary } },
         icon = own.icon.takeOrElse { onGiven.takeOrElse { theme.primary.color } },
-        scrim = own.scrim.takeOrElse { theme.scrim }
+        scrim = own.scrim.takeOrElse { theme.scrim },
+        iconContainer = own.iconContainer.takeOrElse { theme.primary.container }
     )
 }

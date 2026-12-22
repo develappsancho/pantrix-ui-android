@@ -21,7 +21,6 @@ import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
 import com.pantrixui.android.foundation.theme.PantrixTheme
-import com.pantrixui.android.foundation.token.color.Light
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test

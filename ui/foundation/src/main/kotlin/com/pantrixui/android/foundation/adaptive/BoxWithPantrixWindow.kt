@@ -2,9 +2,12 @@ package com.pantrixui.android.foundation.adaptive
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonSkippableComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -47,6 +50,7 @@ import androidx.compose.ui.unit.DpSize
  * @param content The box's content, given the room as a window.
  */
 @Composable
+@NonSkippableComposable
 public fun BoxWithPantrixWindow(
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.TopStart,
@@ -54,6 +58,12 @@ public fun BoxWithPantrixWindow(
     breakpoints: PantrixBreakpoints = LocalPantrixWindow.current.breakpoints,
     content: @Composable (box: PantrixWindow) -> Unit
 ) {
+    // The content as its caller last composed it, written each time the caller is composed: never skipped, since a
+    // caller composed again hands the same lambda with a new body. A lambda's new body is not sure to reach a scope
+    // of the box's own composition by itself: a sidebar composed again while its scaffold was measured, as the room
+    // changed, went on drawing the row it was first told. A state read there is.
+    val latest = remember { mutableStateOf(content, neverEqualPolicy()) }
+    latest.value = content
     BoxWithConstraints(
         modifier = modifier,
         contentAlignment = contentAlignment,
@@ -63,22 +73,23 @@ public fun BoxWithPantrixWindow(
         // whose classes are state derived from the room, and is composed again when what it read of it changes.
         val room = rememberUpdatedState(DpSize(maxWidth, maxHeight))
         val box = remember(breakpoints) { BoxWindow(room, breakpoints) }
-        RoomContent(box, content)
+        RoomContent(box, latest)
     }
 }
 
 /**
- * The content of the box, behind a call that is skipped while the box and the content are the same. Called straight
- * from the block above, a content that read a class would be composed again at every size: the block has just
- * written the room, and a scope composed by the call of its parent is not asked whether the derived value it read
- * has changed. Behind a skipped call it is asked, and is left alone while the class stands.
+ * The content of the box, behind a call that is skipped while the box is the same. Called straight from the block
+ * above, a content that read a class would be composed again at every size: the block has just written the room, and
+ * a scope composed by the call of its parent is not asked whether the derived value it read has changed. Behind a
+ * skipped call it is asked, and is left alone while the class stands. The [content] is read here, so that each new
+ * one its caller writes composes it again.
  */
 @Composable
 private fun RoomContent(
     box: PantrixWindow,
-    content: @Composable (box: PantrixWindow) -> Unit
+    content: State<@Composable (box: PantrixWindow) -> Unit>
 ) {
-    content(box)
+    content.value(box)
 }
 
 /**

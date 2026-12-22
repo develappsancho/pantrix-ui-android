@@ -30,6 +30,7 @@ import com.pantrixui.android.demo.page.LocalExampleEvents
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 
 /**
@@ -428,7 +429,7 @@ internal fun DialogOwnStyle() {
         title = "Klasör paylaşılsın mı?",
         message = "Bağlantıyı bilen herkes Raporlar klasöründeki dosyaları görebilir.",
         icon = PantrixIcons.Folder,
-        style = DialogStyle(shape = ShapeRole.ExtraSmall, maxWidth = 360.dp, iconSize = 40.dp),
+        style = DialogStyle(shape = ShapeRole.ExtraSmall, maxWidth = 360.dp, iconSize = IconSizeSpec.Fixed(40.dp)),
         actions = {
             PantrixButton(
                 text = "Vazgeç",

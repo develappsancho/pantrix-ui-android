@@ -60,6 +60,12 @@ Radyo düğmesinin dışarı taşınan etkileşimleri. Null ise düğme kendi ka
 > where the ring stands: before the label, as a list of choices has it, or after it. After it, the ring is at the end of the width the row is given, `Modifier.fillMaxWidth()` lining it up with the others, or right after the label where the row is given none; the label wraps in what the ring leaves.
 halkanın durduğu yer: bir seçenek listesindeki gibi etiketin önü ya da arkası. Arkasındaysa halka satıra verilen genişliğin sonunda durur, `Modifier.fillMaxWidth()` onu ötekilerle hizalar; satıra genişlik verilmemişse etiketin hemen ardındadır. Etiket halkanın bıraktığı yerde sarar.
 
+> the type the label is set in: the theme's `label` unless given, as a name in the code's type for an option that is code. The ring stands on its first line at any size. A colour in it is the label's while the radio button is enabled; a disabled one writes it in the disabled colour.
+Etiketin yazısı: verilmezse temanın `label`'ı; kod olan bir seçenek için kodun yazısıyla bir ad gibi. Halka, boyu ne olursa olsun onun ilk satırında durur. İçindeki bir renk, radyo düğmesi etkinken etiketin rengidir; devre dışı biri onu devre dışı renkte yazar.
+
+> the type `supportingText` is set in: the theme's `footnote` unless given. A colour in it is the help's while the radio button is enabled and not in error, as a warning's colour for an option that needs something more; a disabled one writes it in the disabled colour, and one in error in the danger role's.
+`supportingText`'in yazıldığı yazı: verilmezse temanın `footnote`'u. İçindeki bir renk, radyo düğmesi etkinken ve hatada değilken yardımın rengidir; daha fazlasını isteyen bir seçenek için uyarının rengi gibi. Devre dışı olan onu devre dışı renkte, hatada olan tehlike rolününkinde yazar.
+
 > the radio button's automation key: the row is `RadioButton_<tagKey>`. A press is reported as a `RadioButton` event, and never by its label.
 Radyo düğmesinin otomasyon anahtarı: satır `RadioButton_<tagKey>`'dir. Bir basış `RadioButton` olayı olarak bildirilir, etiketiyle hiçbir zaman bildirilmez.
 

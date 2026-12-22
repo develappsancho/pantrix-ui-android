@@ -27,6 +27,9 @@ Alert'in baş ve son kenarlarıyla içindekiler arasındaki boşluk, `padding` d
 > The room between the alert's top and bottom edges and what it holds, where it is not `padding`: unspecified in the preset, which takes `padding`.
 Alert'in üst ve alt kenarlarıyla içindekiler arasındaki boşluk, `padding` değilse: hazır ayarda belirtilmemiştir, bu da `padding`'i alır.
 
+> How large the icon is, and how tall the text's first line, which the icon and the close button stand on: unspecified in the preset, which takes an icon's own size (`IconStyle`), the icon size scale's largest step. An alert in a small type takes a smaller step. It is a mark and not air: the density leaves it as it is.
+İkonun ne kadar büyük olduğu ve ikonla kapatma düğmesinin üzerinde durduğu, metnin ilk satırının ne kadar yüksek olduğu: hazır stilde belirsiz; bu da bir ikonun kendi boyutunu (`IconStyle`), ikon boyutu ölçeğinin en büyük adımını alır. Küçük bir yazıdaki alert daha küçük bir adım alır. Boşluk değil bir işarettir: yoğunluk onu olduğu gibi bırakır.
+
 > What `PantrixAlert` is painted with, for an alert that does not take its tone's colours: a colour that is set is used, and one that is left out stays the tone's.
 Tonunun renklerini almayan bir `PantrixAlert`'in boyandığı renkler: verilen renk kullanılır, verilmeyen tonunki kalır.
 
@@ -47,3 +50,6 @@ Tonu işaretleyen: ikon, `border` verilmedikçe `AlertVariant.Outline`'ın kenar
 
 > The edge all the way round the alert, at the style's `borderWidth`, where it is not the icon's colour: an alert of any variant given one draws it, over its fill and beside the bar of `AlertVariant.Accent`. Left out, `AlertVariant.Outline`'s edge is `accent` and the other two variants draw none.
 Alert'in çevresini saran kenar, stilin `borderWidth` kalınlığında, ikonun renginde değilse: bir renk verilen her biçimdeki alert onu çizer, dolgusunun üstünde ve `AlertVariant.Accent`'in çubuğunun yanında. Verilmezse `AlertVariant.Outline`'ın kenarı `accent`'tir, öteki iki biçim kenar çizmez.
+
+> The title, where it is written in a colour of its own: `content` unless given. A design that sets its titles in the page's darkest text over a quieter message gives that colour.
+Kendi renginde yazıldığı yerde başlık: verilmezse `content`. Başlıklarını daha sessiz bir mesajın üstünde sayfanın en koyu metninde yazan bir tasarım o rengi verir.

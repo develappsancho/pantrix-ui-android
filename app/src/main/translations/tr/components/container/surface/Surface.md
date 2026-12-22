@@ -30,5 +30,8 @@ dolgunun boyandığı ve içeriğin kırpıldığı şekil.
 > how high the surface stands: the height its shadow is drawn from.
 yüzeyin ne kadar yüksekte durduğu: gölgesinin çizildiği yükseklik.
 
+> a shadow drawn as a page draws one, offset, blurred and coloured, under the surface: none unless given. It goes with `elevation` or in its place, as the design writes its shadows.
+yüzeyin altına, bir sayfanın çizdiği gibi kaydırılmış, bulanıklaştırılmış ve renklendirilmiş çizilen bir gölge: verilmezse yok. Tasarımın gölgelerini yazdığı gibi `elevation` ile birlikte ya da onun yerine gelir.
+
 > what the surface holds, drawn in its content colour and clipped to `shape`.
 yüzeyin taşıdığı içerik; içerik renginde çizilir ve `shape`'e kırpılır.

@@ -150,8 +150,8 @@ class CarouselAutoAdvanceTest {
 
         fun held(
             what: String,
-            take: () -> Any?,
-            letGo: () -> Any?
+            take: () -> Unit,
+            letGo: () -> Unit
         ) = Triple(what, take, letGo)
         val holds = listOf(
             held(

@@ -30,8 +30,6 @@ import com.pantrixui.android.components.chart.pie.PieOthers
 import com.pantrixui.android.components.chart.pie.PieSlice
 import com.pantrixui.android.components.chart.pie.PieSort
 import com.pantrixui.android.components.chart.pie.PieTurn
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /** The pie of the tests, and its parts. */
 internal const val PIE = "PieChart_sources"

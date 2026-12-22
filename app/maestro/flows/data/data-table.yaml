@@ -120,6 +120,21 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_datatableedgequietspan"
+      CODE: "CodeBlock_copy_datatableedgequietspan"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatablereport"
+      CODE: "CodeBlock_copy_datatablereport"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatableaccents"
+      CODE: "CodeBlock_copy_datatableaccents"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_datatableprojects"
       CODE: "CodeBlock_copy_datatableprojects"
 - runFlow:

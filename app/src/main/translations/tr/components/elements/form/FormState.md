@@ -6,8 +6,8 @@ Yeniden kurulmalar boyunca korunan bir `FormState`. Kaydedilen bir durum değild
 > Declares a field.
 Bir alan tanımlar.
 
-> Remembered by `id`, so the value survives recomposition but a genuinely different field — a different row of a dynamic list — gets its own state.
-`id` ile hatırlanır: değer yeniden kurulmada korunur, ama gerçekten farklı bir alan, örneğin dinamik bir listenin başka bir satırı, kendi durumunu alır.
+> Remembered by `id`, so the value survives recomposition but a genuinely different field — a different row of a dynamic list — gets its own state. Its `rules` are taken again at each composition, its value and whether it was touched kept: a message a screen builds from the theme's language follows the language, and one the field shows is written again in the new words.
+`id` ile hatırlanır; böylece değer yeniden çizimde kalır ama gerçekten başka bir alan, dinamik bir listenin başka bir satırı, kendi durumunu alır. `rules`'u her çizimde yeniden alınır, değeri ve dokunulup dokunulmadığı korunur: bir ekranın temanın dilinden kurduğu mesaj dili izler, alanın gösterdiği mesaj da yeni kelimelerle yeniden yazılır.
 
 > the field's name in the form, and the automation tag of the component bound to it.
 alanın formdaki adı ve ona bağlı bileşenin otomasyon etiketi.

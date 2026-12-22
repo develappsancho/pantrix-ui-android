@@ -42,8 +42,8 @@ Kutunun altındaki yardım metni, daha küçük bir yazıyla. `error` ile birlik
 > whether the text is wrong: the border, the label, the supporting text and the caret turn to the danger role, and a screen reader is told.
 Metnin yanlış olup olmadığı: kenarlık, etiket, yardım metni ve imleç danger rolüne döner ve ekran okuyucuya bildirilir.
 
-> what stands before the text, in the secondary text colour. A slot does not size what is put in it: `PantrixIcon(size = PantrixTheme.style(TextFieldStyle).iconSize)` is the style's size.
-Metnin önünde durur ve ikincil yazı rengindedir. Yuva içine konanı boyutlandırmaz: `PantrixIcon(size = PantrixTheme.style(TextFieldStyle).iconSize)` stilin boyutundadır.
+> what stands before the text, in the secondary text colour. A slot does not size what is put in it: `PantrixIcon(size = PantrixTheme.style(TextFieldStyle).iconSize.toDp())` is the style's size.
+Metnin önünde durur ve ikincil yazı rengindedir. Yuva içine konanı boyutlandırmaz: `PantrixIcon(size = PantrixTheme.style(TextFieldStyle).iconSize.toDp())` stilin boyutundadır.
 
 > what stands after the text, after the clear button and the button that shows the text.
 Metnin arkasında durur: temizleme düğmesinin ve metni gösteren düğmenin de arkasında.
@@ -89,6 +89,12 @@ Ekran okuyucunun alan için söylediği: `label` verilmeyen alanın adıdır. Ay
 
 > the field's interactions, hoisted: its focus, its hover and its presses. It keeps a source of its own when this is null.
 Alanın dışarı taşınan etkileşimleri: odağı, üstündeki fare ve basışları. Null verilirse alan kendi kaynağını tutar.
+
+> whether the field may stay empty: the theme's word for it, `Optional`, stands at the end of the `label`, and a screen reader hears it after the label's words.
+Alanın boş kalabilip kalamayacağı: temanın bunun için kelimesi, `Optional`, `label`'ın sonunda durur ve ekran okuyucu onu etiketin kelimelerinden sonra duyar.
+
+> whether the field has to be filled: the theme's word for it, `Required`, stands at the end of the `label` in the place of the word for one that may stay empty, and a screen reader hears it after the label's words. It says so and checks nothing: a form's rule holds the field to it.
+alanın doldurulması gerekip gerekmediği: temanın bunun için sözü, `Required`, boş kalabilen bir alanın sözünün yerinde `label`'ın sonunda durur ve ekran okuyucu onu etiketin sözlerinden sonra duyar. Yalnızca söyler, hiçbir şeyi denetlemez: alanı ona bir formun kuralı bağlar.
 
 > the field's automation key: the field is `SecureTextField_<tagKey>`, its clear button `SecureTextFieldClear_<tagKey>` and the button that shows its text `SecureTextFieldReveal_<tagKey>`. The field reports that it took the focus, that it was cleared and that its text was shown or hidden, and never its text.
 Alanın otomasyon anahtarı: alan `SecureTextField_<tagKey>`, temizleme düğmesi `SecureTextFieldClear_<tagKey>`, metnini gösteren düğme `SecureTextFieldReveal_<tagKey>` diye etiketlenir. Alan odağı aldığını, temizlendiğini ve metninin gösterildiğini ya da gizlendiğini bildirir, metnini asla.

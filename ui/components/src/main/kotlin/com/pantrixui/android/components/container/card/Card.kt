@@ -51,6 +51,10 @@ import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.shadow.PantrixShadow
+import com.pantrixui.android.foundation.token.shadow.ShadowSpec
+import com.pantrixui.android.foundation.token.shadow.pantrixShadow
+import com.pantrixui.android.foundation.token.shadow.toShadow
 import com.pantrixui.android.foundation.token.style.toShape
 
 /** How a [PantrixCard] stands off what it sits on. */
@@ -217,7 +221,8 @@ public fun PantrixCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val theme = PantrixTheme.colors
-    val own = colors.orTheme(variant)
+    val look = PantrixTheme.style(CardStyle, style)
+    val own = colors.orTheme(variant, hairline = look.hairline == true)
     val platform = PantrixTheme.platform
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val tag = rememberPantrixTestTag("Card", tagKey = tagKey)
@@ -243,7 +248,7 @@ public fun PantrixCard(
 
     CardParts(
         modifier = ringed
-            .cardContainer(variant, PantrixTheme.style(CardStyle, style), shape, own)
+            .cardContainer(variant, look, shape, own)
             .thenIf(click != null) { underAPointer(source, pressColor) }
             .cardClick(click, enabled, source, pantrixPressIndicationWithColor(pressColor))
             .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
@@ -344,18 +349,22 @@ internal fun CardParts(
 }
 
 /**
- * The card's own surface: the shadow of an elevated card, the clip to [shape], the fill, and the hairline of a card
- * that has one, which an outlined card does. The shadow's layer comes first, so the clip under it cannot cut the
- * shadow off. [colors] are the resolved ones.
+ * The card's own surface: the shadow of an elevated card, or the style's page shadow under an elevated or an outlined
+ * one, the clip to [shape], the fill, and the hairline of a card that has one, which an outlined card does. The
+ * shadow comes first, so the clip under it cannot cut the shadow off. [colors] are the resolved ones.
  */
+@Composable
 internal fun Modifier.cardContainer(
     variant: CardVariant,
     style: CardStyle,
     shape: Shape,
     colors: CardColors
 ): Modifier {
-    val elevation = if (variant == CardVariant.Elevated) style.elevation else 0.dp
+    val pageShadow = style.shadow != ShadowSpec.Unspecified && variant != CardVariant.Filled
+    val elevation = if (variant == CardVariant.Elevated && !pageShadow) style.elevation else 0.dp
+    val shadow = if (pageShadow) style.shadow.toShadow() else PantrixShadow.None
     return this
+        .pantrixShadow(shadow, shape)
         .shadow(elevation, shape, clip = false)
         .clip(shape)
         .background(colors.container, shape)

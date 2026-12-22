@@ -51,6 +51,18 @@ Write something in the comment field and change the window: what you wrote stays
 > "Denetimler"
 "Controls"
 
+> "Konuşmalar"
+"Conversations"
+
+> "Bu haftanın çökmesi"
+"This week's crash"
+
+> "Ödeme istekleri"
+"Payment requests"
+
+> "2.3.0 sürümü"
+"Release 2.3.0"
+
 > "Yorumları gizle"
 "Hide comments"
 
@@ -231,11 +243,17 @@ Choose "Book": the window is 841dp wide with an upright fold; the main content a
 > İskele kat yerini kendi yerinde arar. "Masa"da kat yeri 841dp'lik pencerenin ortasındadır: örnek orada pencere kadar uzundur ki kat yeri onu kessin. Bir ekranda iskele zaten `Modifier.fillMaxSize()` ile bütün pencereyi alır.
 The scaffold looks for the fold in its own room. In "Table" the fold is in the middle of the 841dp window: there the example is as tall as the window, so that the fold crosses it. On a screen the scaffold takes the whole window anyway, with `Modifier.fillMaxSize()`.
 
+> Başta duran konuşmalar
+Conversations at the start
+
+> Başta duran bir destek paneli: bir sohbetin konuşmaları gibi, ana içeriğin gösterdiklerinin listesi onun başında, solda durur (`side = SupportingPaneSide.Start`). `besideFrom = WindowWidthClass.Medium` onu bir tabletin Medium penceresinde de yanda tutar; "Dar"da konuşmalar bir sheet'te açılır, geniş bir yerde baştan, yandan gelen sheet'te.
+A supporting pane at the start: as a chat's conversations, the list of what the main content shows stands before it, at the left (`side = SupportingPaneSide.Start`). `besideFrom = WindowWidthClass.Medium` keeps it beside in a tablet's Medium window too; in "Narrow" the conversations open in a sheet, and in a wide room from the start, in a side sheet.
+
 > Ekranın asıl içeriği ve onu destekleyen bir panel: belge ve yorumları, grafik ve filtreleri, harita ve sonuçları. Yer varsa yan yana durur; yoksa destek paneli ana içeriğin üstünde bir sheet'te ya da onun yerinde açılır.
 A screen's main content and a pane that supports it: a document and its comments, a chart and its filters, a map and its results. Side by side where there is room; where there is not, the supporting pane opens in a sheet over the main content, or in its place.
 
-> `PantrixSupportingPaneScaffold` kendi yerine bakar, pencereye değil. `Expanded`'dan itibaren, ana içerik stilin `minMainWidth`'inin altına inmeyecekse destek paneli sonda, 360dp genişliğinde durur; ana içerik kalanı alır. Daha dar bir yerde destek paneli kapalıdır, `show()` onu açar.
-`PantrixSupportingPaneScaffold` looks at its own room, not the window. From `Expanded` on, where the main content does not go under the style's `minMainWidth`, the supporting pane stands at the end, 360dp wide, and the main content takes the rest. In a narrower room the supporting pane is closed, and `show()` opens it.
+> `PantrixSupportingPaneScaffold` kendi yerine bakar, pencereye değil. Stilin `besideFrom`'u, söylenmedikçe `Expanded`'dan itibaren, ana içerik stilin `minMainWidth`'inin altına inmeyecekse destek paneli stilin `side`'ında, söylenmedikçe sonda, 360dp genişliğinde durur; ana içerik kalanı alır. Daha dar bir yerde destek paneli kapalıdır, `show()` onu açar.
+`PantrixSupportingPaneScaffold` looks at its own room, not at the window. From the style's `besideFrom` on, `Expanded` unless told, and where the main content does not fall below the style's `minMainWidth`, the supporting pane stands at the style's `side`, the end unless told, 360dp wide; the main content takes the rest. In a narrower room the supporting pane is closed, and `show()` opens it.
 
 > Ne gösterildiğini `SupportingPaneState` tutar: `rememberSupportingPaneState()` ile hatırlanır, döndürmede ve işlem yeniden başlatılınca da kaybolmaz. `show()` ve `hide()` paneli o anki yerine göre açar ve kapatır.
 What is shown is kept in a `SupportingPaneState`: remembered with `rememberSupportingPaneState()`, and not lost on a rotation or when the process starts again. `show()` and `hide()` open and close the pane for the room it is in.
@@ -267,5 +285,8 @@ What is shown is kept in a `SupportingPaneState`: remembered with `rememberSuppo
 > **Durum korunur.** Destek paneli gizliyken ve bir yerden ötekine geçerken kompozisyonda kalır: yazılan yorum, seçilen filtre kaybolmaz.
 **State is kept.** The supporting pane stays in the composition while it is hidden and as it moves from one place to another: a comment being written and a chosen filter are not lost.
 
-> **Okuma yönü.** Sağdan sola bir dilde destek paneli soldadır.
-**Reading direction.** In a language read from right to left the supporting pane is on the left.
+> **Başta.** `side = SupportingPaneSide.Start` destek panelini ana içeriğin başına koyar: bir sohbetin konuşmaları gibi. Yan sheet'i ve yerine kayması da o yandan gelir.
+**At the start.** `side = SupportingPaneSide.Start` puts the supporting pane before the main content: as a chat's conversations. Its side sheet, and its slide into the main content's place, come from that side too.
+
+> **Okuma yönü.** Sağdan sola bir dilde sondaki destek paneli soldadır, baştaki sağdadır.
+**Reading direction.** In a language read from right to left, a supporting pane at the end is at the left, and one at the start at the right.

@@ -1,24 +1,19 @@
 package com.pantrixui.android.components.data.codeblock
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -31,7 +26,6 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
@@ -46,13 +40,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.data.common.AsTallAsItsLines
+import com.pantrixui.android.components.data.common.CodeNote
 import com.pantrixui.android.components.data.common.CodeWidth
 import com.pantrixui.android.components.data.common.MANY_LINES
+import com.pantrixui.android.components.data.common.NotePlace
 import com.pantrixui.android.components.data.common.SidewaysScroll
 import com.pantrixui.android.components.data.common.TALLEST
 import com.pantrixui.android.components.data.common.scrollsSideways
 import com.pantrixui.android.components.data.common.windowRoom
-import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.scrollbar.ScrollBar
 import com.pantrixui.android.components.elements.scrollbar.scrollBar
 import com.pantrixui.android.components.elements.scrollbar.scrollBars
@@ -64,6 +59,7 @@ import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -346,7 +342,8 @@ private fun Sign(
 
 /**
  * The message of a mark, under its line: the tone's icon, the message, and what said so at its end. It starts
- * where the code starts, on the mark's band, and is written in what the theme pairs with that band.
+ * where the code starts, on the mark's band, and is written in what the theme pairs with that band. A code block
+ * draws no actions.
  *
  * It is one thing to a screen reader, which comes to it after the line. A selection leaves it out: it is said
  * about the code, and is no part of it.
@@ -361,43 +358,16 @@ private fun Note(
     reading: LayoutDirection
 ) {
     val style = look.style
-    DisableSelection {
-        Row(
-            modifier = Modifier
-                .pantrixTestTag(look.tagOf("Note", number.toString()))
-                .semantics(mergeDescendants = true) {}
-                // Close under the line it is about, and further from the line after it.
-                .padding(
-                    start = look.codeStart,
-                    top = style.verticalPadding / 2,
-                    end = style.horizontalPadding,
-                    bottom = style.verticalPadding
-                ),
-            horizontalArrangement = Arrangement.spacedBy(NOTE_GAP),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            mark.tone.icon()?.let { icon ->
-                PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize, tint = role.color)
-            }
-            // The message is the app's own words, and is read in the app's direction: only its place is the code's.
-            CompositionLocalProvider(LocalLayoutDirection provides reading) {
-                PantrixText(
-                    text = message,
-                    modifier = Modifier.weight(1f),
-                    style = PantrixTheme.typography.footnote,
-                    color = role.onContainer
-                )
-            }
-            mark.source?.let { source ->
-                PantrixText(
-                    text = source,
-                    style = PantrixTheme.typography.caption,
-                    color = role.onContainer,
-                    maxLines = 1
-                )
-            }
-        }
-    }
+    CodeNote(
+        mark = mark,
+        message = message,
+        role = role,
+        place = NotePlace(look.codeStart, style.horizontalPadding, style.verticalPadding, style.iconSize.toDp()),
+        reading = reading,
+        tag = look.tagOf("Note", number.toString()),
+        actions = emptyList(),
+        actionTag = { null }
+    )
 }
 
 /**
@@ -488,6 +458,3 @@ private fun Modifier.sliding(
 private const val WORDS = "words"
 private const val NUMBER = "number"
 private const val SIGN = "sign"
-
-/** Between the icon, the message and what said so, in the message under a line. */
-private val NOTE_GAP = 8.dp

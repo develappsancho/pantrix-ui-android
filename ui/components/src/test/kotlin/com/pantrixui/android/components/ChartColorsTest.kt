@@ -502,6 +502,7 @@ class ChartColorsTest {
             }
         }
         val inked = samples.indices.map { drawnAs("sample_$it").countOf(OWN_PURPLE) }
+
         @Suppress("DestructuringDeclarationWithTooManyEntries") // The five samples, by what they are.
             val (plain, dashed, dotted, marked, filled) = inked
         val counts = "plain $plain, dashed $dashed, dotted $dotted, marked $marked, filled $filled"

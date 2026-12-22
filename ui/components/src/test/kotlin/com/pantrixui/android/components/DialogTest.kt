@@ -14,9 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalView
@@ -30,6 +32,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
@@ -66,6 +69,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.Dark
 import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.RecordingAnalytics
 import org.junit.runner.RunWith
@@ -273,7 +277,14 @@ class DialogTest {
 
     @Test
     fun the_icon_is_as_large_as_the_style_says() = runComposeUiTest {
-        setContent { TestTheme { DeleteDialog(icon = PantrixIcons.Warning, style = DialogStyle(iconSize = 40.dp)) } }
+        setContent {
+            TestTheme {
+                DeleteDialog(
+                    icon = PantrixIcons.Warning,
+                    style = DialogStyle(iconSize = IconSizeSpec.Fixed(40.dp))
+                )
+            }
+        }
         untilShown()
         assertEquals(PADDING + 40.dp + GAP, titleTopInDialog())
     }
@@ -294,6 +305,34 @@ class DialogTest {
         assertEquals(sizes.first, title.textLayout().layoutInput.style.fontSize)
         assertEquals(sizes.second, message.textLayout().layoutInput.style.fontSize)
         assertEquals(title.getUnclippedBoundsInRoot().bottom + GAP, message.getUnclippedBoundsInRoot().top)
+    }
+
+    /**
+     * A style that gives the icon a tile stands it in the middle of the tile, and one that sets the head at the start
+     * stands the tile, the title and the message at the card's start, the title written from there.
+     */
+    @Test
+    fun the_icon_stands_on_its_tile_at_the_start_where_the_style_says() = runComposeUiTest {
+        var tile = Color.Unspecified
+        setContent {
+            TestTheme {
+                tile = PantrixTheme.colors.primary.container
+                DeleteDialog(
+                    icon = PantrixIcons.Warning,
+                    style = DialogStyle(iconContainerSize = 44.dp, headerAlignment = Alignment.Start)
+                )
+            }
+        }
+        untilShown()
+        assertEquals(PADDING + 44.dp + GAP, titleTopInDialog())
+        assertEquals(TextAlign.Unspecified, onNodeWithText(TITLE).textLayout().layoutInput.style.textAlign)
+        val dialog = onNodeWithTag(DIALOG).getUnclippedBoundsInRoot()
+        assertEquals(dialog.left + PADDING, onNodeWithText(TITLE).getUnclippedBoundsInRoot().left)
+        val drawn = onNodeWithTag(DIALOG).captureToImage().toPixelMap()
+        val padding = with(density) { PADDING.roundToPx() }
+        val side = with(density) { 44.dp.roundToPx() }
+        assertClose(tile, drawn[padding + 2, padding + side / 2], "the tile at the card's start")
+        assertClose(tile, drawn[padding + side - 3, padding + side / 2], "the tile's far side")
     }
 
     @Test

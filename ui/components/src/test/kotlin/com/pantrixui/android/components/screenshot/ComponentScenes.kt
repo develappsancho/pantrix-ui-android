@@ -2,38 +2,24 @@ package com.pantrixui.android.components.screenshot
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
@@ -45,29 +31,12 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.painter.BrushPainter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalInputModeManager
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withLink
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.autotext.PantrixAutoText
 import com.pantrixui.android.components.elements.avatar.AvatarStyle
@@ -78,7 +47,6 @@ import com.pantrixui.android.components.elements.badge.BadgeStyle
 import com.pantrixui.android.components.elements.badge.BadgeTone
 import com.pantrixui.android.components.elements.badge.PantrixBadge
 import com.pantrixui.android.components.elements.badge.PantrixBadgedBox
-import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
@@ -126,33 +94,13 @@ import com.pantrixui.android.components.inputs.securetextfield.PantrixSecureText
 import com.pantrixui.android.components.inputs.textarea.PantrixTextArea
 import com.pantrixui.android.components.inputs.textfield.PantrixTextField
 import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
-import com.pantrixui.android.foundation.adaptive.FoldOrientation
-import com.pantrixui.android.foundation.adaptive.PantrixBreakpoints
-import com.pantrixui.android.foundation.adaptive.PantrixWindow
-import com.pantrixui.android.foundation.adaptive.PantrixWindowFrame
-import com.pantrixui.android.foundation.adaptive.WindowFold
-import com.pantrixui.android.foundation.adaptive.WindowPosture
-import com.pantrixui.android.foundation.date.PantrixDate
-import com.pantrixui.android.foundation.date.PantrixDateRange
-import com.pantrixui.android.foundation.date.PantrixTime
-import com.pantrixui.android.foundation.date.PantrixTimePoint
-import com.pantrixui.android.foundation.date.PantrixTimeRange
-import com.pantrixui.android.foundation.date.PantrixTimeUnit
-import com.pantrixui.android.foundation.diagnostics.PantrixCheck
-import com.pantrixui.android.foundation.diagnostics.PantrixFinding
-import com.pantrixui.android.foundation.diagnostics.PantrixFindings
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.keyboard.PantrixShortcut
 import com.pantrixui.android.foundation.theme.PantrixTheme
-import com.pantrixui.android.foundation.token.motion.LocalPantrixMotion
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.foundation.token.shape.ShapeRole
-import com.pantrixui.android.foundation.token.typography.TypeRole
-import kotlin.math.roundToInt
 import kotlin.time.Clock
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Instant
 
 // The scenes of the screenshot tests, one per component, each drawn once in the light theme and once in the dark one:
 // the scenes Pantrix UI's Compose Multiplatform library draws under the same names, so that the parity check can lay
@@ -1012,12 +960,11 @@ internal fun TextFieldScene() {
         )
         TextFieldsThatAreNotTypedInto()
         PantrixTextField(
-            value = "correct horse",
-            onValueChange = {},
+            state = rememberTextFieldState("correct horse"),
             modifier = Modifier.fillMaxWidth(),
             label = "Password",
             supportingText = "Held as a String, shown as dots",
-            visualTransformation = PasswordVisualTransformation()
+            outputTransformation = { replace(0, length, "\u2022".repeat(length)) }
         )
     }
 }
@@ -1584,14 +1531,15 @@ private fun FilledTextFieldIcon(icon: ImageVector) {
     PantrixIcon(
         imageVector = icon,
         contentDescription = null,
-        size = PantrixTheme.style(FilledTextFieldStyle).iconSize
+        size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp()
     )
 }
 
 /** An icon at the size a text field's slot is made for. */
 @Composable
 private fun TextFieldIcon(icon: ImageVector) {
-    PantrixIcon(imageVector = icon, contentDescription = null, size = PantrixTheme.style(TextFieldStyle).iconSize)
+    val size = PantrixTheme.style(TextFieldStyle).iconSize.toDp()
+    PantrixIcon(imageVector = icon, contentDescription = null, size = size)
 }
 
 /** How wide a scene's frame is: a phone's screen. */

@@ -13,6 +13,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.data.codeblock.CodeMark
+import com.pantrixui.android.components.data.codeblock.CodeMarkAction
+import com.pantrixui.android.components.data.codeblock.CodeTone
 import com.pantrixui.android.components.data.diffview.DiffChange
 import com.pantrixui.android.components.data.diffview.DiffKind
 import com.pantrixui.android.components.data.diffview.DiffLayout
@@ -61,11 +64,17 @@ import kotlinx.coroutines.launch
  * - **Hesap.** Fark `diffLines` ile, Myers'ın en kısa düzenlemesiyle bulunur: birkaç bin satırlık metinler hemen,
  *   daha uzunları ana iş parçacığının dışında. Uygulama kendi farkını, örneğin bir belgenin anlamının karşılaştırmasını,
  *   `DiffLine` listesi olarak verir. `ignoreWhitespace` yalnızca boşlukları değişen satırları aynı sayar.
+ * - **İşaretler.** Bir satırın iki tarafı da kendi işaretini taşır, `DiffLine.beforeMark` ve `afterMark`: bir
+ *   incelemenin bulduğu sorun, okuyanın yönlendirildiği satır. İşaret bir kod bloğundaki gibi çizilir: tarafın başında
+ *   bir çubuk, satırın altında mesajı, kaynağı ve eylemleri; değişmeyen satır işaretin bandında durur, çıkan ve
+ *   eklenen satır kendi dolgusunu korur. İşaretli satır katlanmaz, bir değişiklik gibi `context` kadar satırla durur.
+ *   Uygulama `diffLines`'ın verdiği satırları `copy` ile işaretler.
  * - **Seçme.** Satırların yazısı seçilir ve sistemin yoluyla kopyalanır; numaralar ve işaretler seçilmez.
  * - **Ekran okuyucu.** Değişen satırın yazısından sonra hangi tarafı olduğu ve numarası söylenir: "Çıkan, satır 4".
  *   Değişmeyen satır bir kez okunur. Başlıkların özeti temanın sözleriyle okunur.
  * - **Otomasyon.** `tagKey` ile görünüm `DiffView_<tagKey>`, bir satır `Row_<sıra>`, tek sütunda bir değişen satırın
- *   iki tarafı `Row_<sıra>_before` ve `Row_<sıra>_after`, katlanan satır `Fold_<sıra>`, başlıklar `Header_titles`
+ *   iki tarafı `Row_<sıra>_before` ve `Row_<sıra>_after`, katlanan satır `Fold_<sıra>`, başlıklar `Header_titles`,
+ *   bir işaretin mesajı `Note_<sıra>_before` ya da `Note_<sıra>_after`, eylemleri `NoteAction_<sıra>_<taraf>_<n>`
  *   olur. Açılan katlanmış satır `expand`, tuşlarla gidilen değişiklik `change` olarak bildirilir.
  * - **Stil ve renk.** `DiffViewStyle` boşlukları, kenarı ve çubuğu, `DiffViewColors` dolguları, yazıları ve kod
  *   renklerini verir; verilmeyen temanınki kalır.
@@ -167,6 +176,44 @@ internal fun DiffViewOwnLines() {
         )
     }
     PantrixDiffView(lines = lines, layout = DiffLayout.SideBySide, context = null, tagKey = "meaning")
+}
+
+/**
+ * Bir incelemenin bulguları, satırlarında. `diffLines`'ın verdiği satırlar `copy` ile işaretlenir: eklenen `team`
+ * satırının başında danger çubuğu, altında mesajı, kaynağı ve bir eylemi; değişmeyen `name` satırı info bandında,
+ * mesajıyla. Eyleme bas, olay aşağıya yazılır.
+ */
+@DemoExample(DemoComponent.DiffView, "Satırlardaki bulgular")
+@Composable
+internal fun DiffViewMarks() {
+    val report = LocalExampleEvents.current
+    val lines = remember(report) {
+        diffLines(SAVED, EDITED).map { line ->
+            when {
+                line.after?.contains("name") == true -> line.copy(
+                    afterMark = CodeMark(CodeTone.Info, message = "İnceleyen buraya yönlendirildi.")
+                )
+
+                line.after?.contains("team") == true -> line.copy(
+                    afterMark = CodeMark(
+                        CodeTone.Danger,
+                        message = "Ekip, incelemeden geçmeden eklenmiş.",
+                        source = "policy",
+                        actions = listOf(CodeMarkAction("Sorunu aç") { report("Sorun açıldı: team") })
+                    )
+                )
+
+                else -> line
+            }
+        }
+    }
+    PantrixDiffView(
+        lines = lines,
+        highlighter = JsonHighlighter,
+        beforeTitle = "saved.json",
+        afterTitle = "edited.json",
+        tagKey = "marks"
+    )
 }
 
 /**

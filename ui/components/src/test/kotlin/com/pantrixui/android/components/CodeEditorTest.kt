@@ -373,7 +373,7 @@ class CodeEditorTest {
             }
         }
         val layouts = mutableListOf<TextLayoutResult>()
-        field().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        field().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
         val runs = layouts.first().layoutInput.text.spanStyles
 
         fun slantOf(start: Int, end: Int) = runs.single { it.start == start && it.end == end }.item.fontStyle

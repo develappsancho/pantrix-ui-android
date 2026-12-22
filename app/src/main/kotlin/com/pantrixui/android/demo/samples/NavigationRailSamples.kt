@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.surface.PantrixSurface
+import com.pantrixui.android.components.elements.badge.BadgeTone
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
 import com.pantrixui.android.components.elements.text.PantrixText
@@ -162,7 +163,9 @@ internal fun NavigationRailHeader() {
  * Yedi hedef, 220dp'lik bir rayda: bir rayın taşıdığı en çok hedef, hepsini gösteremeyecek kadar kısa bir yerde.
  * Hedefler kendi içinde kayar; başlıktaki düğme kaymaz, yerinde kalır. Rayı yukarı kaydır: "Hakkında"ya kadar iner.
  *
- * "Klasörler"deki rozet bir noktadır, "Profil"deki 128 "99+" olur, "Takvim" basılamaz.
+ * "Yıldızlı"nın rozeti `compact = true` ile sayıyı temanın dilinde binlerle kısaltır: "18.4K", Türkçede "18,4 B".
+ * "Klasörler"deki rozet bir noktadır, "Profil"deki 128 "99+" olur, "Gelen"in rozeti `maxCount = 999` ile 142'yi tam
+ * yazar, "Takvim" basılamaz.
  */
 @DemoExample(DemoComponent.NavigationRail, "Kısa bir rayda hedefler kayar", uses = ["SEVEN"])
 @Composable
@@ -347,9 +350,22 @@ internal fun NavigationRailInsets() {
     }
 }
 
-/** Yedi hedefli bir ray: bir nokta, yazılan en büyük sayıyı aşan bir sayı ve basılamayan bir hedef. */
+/**
+ * Yedi hedefli bir ray: kısaltılan bir sayı, bir nokta, yazılan en büyük sayıyı aşan bir sayı, sınırı yükseltilmiş bir
+ * sayı ve basılamayan bir hedef.
+ */
 private val SEVEN = listOf(
-    NavigationItem(key = "starred", label = "Yıldızlı", icon = PantrixIcons.Star),
+    NavigationItem(
+        key = "starred",
+        label = "Yıldızlı",
+        icon = PantrixIcons.Star,
+        badge = NavigationBadge(
+            contentDescription = "18.400 yıldızlı ileti",
+            count = 18_400L,
+            tone = BadgeTone.Neutral,
+            compact = true
+        )
+    ),
     NavigationItem(
         key = "folders",
         label = "Klasörler",
@@ -364,6 +380,16 @@ private val SEVEN = listOf(
         icon = PantrixIcons.Person,
         badge = NavigationBadge(contentDescription = "128 bildirim", count = 128)
     ),
-    NavigationItem(key = "inbox", label = "Gelen", icon = PantrixIcons.Inbox),
+    NavigationItem(
+        key = "inbox",
+        label = "Gelen",
+        icon = PantrixIcons.Inbox,
+        badge = NavigationBadge(
+            contentDescription = "142 okunmamış",
+            count = 142,
+            tone = BadgeTone.Info,
+            maxCount = 999
+        )
+    ),
     NavigationItem(key = "info", label = "Hakkında", icon = PantrixIcons.Info)
 )

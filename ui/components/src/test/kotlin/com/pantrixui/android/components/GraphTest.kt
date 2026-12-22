@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
@@ -322,7 +321,7 @@ class GraphTest {
             }
         }
         val before = onAllCards()
-        onNodeWithTag(GRAPH).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 300f) }
+        onNodeWithTag(GRAPH).performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(0f, 300f)) }
         waitForIdle()
         val after = onAllCards()
         assertTrue(after.any { it !in before }, "a card that was not there: $before then $after")

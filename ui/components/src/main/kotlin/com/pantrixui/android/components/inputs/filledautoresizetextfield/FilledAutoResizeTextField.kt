@@ -14,7 +14,6 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.TextUnit
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
@@ -95,7 +94,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * @param error whether the text is wrong: the box is outlined in the danger role's colour, the supporting text and
  *   the caret turn to it, and a screen reader is told.
  * @param leadingIcon what stands before the label and the text, in the secondary text colour. A slot does not size
- *   what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize)` is the style's size.
+ *   what is put in it: `PantrixIcon(size = PantrixTheme.style(FilledTextFieldStyle).iconSize.toDp())` is the style's
+ *   size.
  * @param trailingIcon what stands after the text, and after the clear button: a currency's sign after an amount.
  * @param showClearButton shows a button that empties the field, while the field can be typed into and is not empty.
  *   It leaves the caret in the field, and is no stop for Tab.
@@ -328,8 +328,6 @@ public fun PantrixFilledAutoResizeTextField(
  * @param maxLines the most lines the box grows to, in a field of several, before its text is set smaller.
  * @param keyboardOptions the keyboard's type, its capitals, its corrections and its action key.
  * @param keyboardActions what the keyboard's action key does, for the action [keyboardOptions] names.
- * @param visualTransformation how the text is shown, without changing it: an amount's separators. The text is fitted
- *   as it is shown.
  * @param contentType what the field holds, for Android's autofill to fill it in.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
  * @param colors this call's own colours, in place of the theme's roles: the ones it sets are used, and the rest stay
@@ -362,7 +360,6 @@ public fun PantrixFilledAutoResizeTextField(
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
     contentType: ContentType? = null,
     style: FilledTextFieldStyle? = null,
     colors: FilledTextFieldColors? = null,
@@ -396,7 +393,6 @@ public fun PantrixFilledAutoResizeTextField(
             maxLines = if (lines.single) 1 else Int.MAX_VALUE,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
-            visualTransformation = visualTransformation,
             contentType = contentType,
             maxLength = maxLength
         ),
@@ -598,7 +594,7 @@ private fun FilledAutoResizeValueCore(
         fit = fit
     )
     val largest = filledTextStyle(enabled, look.colors.text, fit.textStyle)
-    val fitted = rememberFittedText(fit, largest, value, input.visualTransformation)
+    val fitted = rememberFittedText(fit, largest, value)
     ValueFieldEngine(
         component = COMPONENT,
         value = value,

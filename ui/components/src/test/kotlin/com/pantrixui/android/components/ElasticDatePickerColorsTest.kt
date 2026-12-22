@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,7 +27,6 @@ import com.pantrixui.android.components.date.elasticdatepicker.PantrixQuickRange
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.adaptive.LocalPantrixWindow
 import com.pantrixui.android.foundation.adaptive.PantrixWindow
-import com.pantrixui.android.foundation.date.PantrixTimePoint.Now
 import com.pantrixui.android.foundation.date.PantrixTimePoint.Relative
 import com.pantrixui.android.foundation.date.PantrixTimeRange
 import com.pantrixui.android.foundation.date.PantrixTimeUnit.Minutes

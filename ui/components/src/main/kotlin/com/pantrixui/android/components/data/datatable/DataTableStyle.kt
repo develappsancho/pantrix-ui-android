@@ -9,12 +9,16 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixColor
 import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.color.contentOn
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -80,6 +84,39 @@ public enum class DataTableExpander {
     End
 }
 
+/** What the header of a column that sorts shows in a [PantrixDataTable] while the rows are not in its order. */
+public enum class DataTableSortMark {
+    /** Nothing until a pointer or the focus is on it, when the arrow shows faintly which way a press would order. */
+    OnHover,
+
+    /**
+     * A mark of both ways, a chevron up over a chevron down, on every header that sorts: a report whose reader is to
+     * see at a glance which of its columns order the rows.
+     */
+    Always
+}
+
+/** Where the arrow of a column's order stands by its name in a [PantrixDataTable]'s header. */
+public enum class DataTableSortArrowPlace {
+    /**
+     * On the side of the name away from the column's edge: after it, and before it in a column that ends at its end,
+     * so that the name stands over the column's values.
+     */
+    Inner,
+
+    /** After the name in every column, as the name is read: at the end of a column that ends at its end. */
+    AfterName
+}
+
+/** Which way the chevron that opens a row of a [PantrixDataTable] points. */
+public enum class DataTableChevron {
+    /** Down while the row is closed, and up once it is open, as a disclosure under a list's row points. */
+    Down,
+
+    /** Along the row, towards its end, while it is closed, and down once it is open, as a tree's branch points. */
+    Along
+}
+
 /**
  * What a row of a [PantrixDataTable] means, or the header of a column: drawn as the soft fill of one of the
  * theme's roles, written in the colour the theme pairs with it.
@@ -137,6 +174,21 @@ internal fun DataTableTone.of(theme: PantrixColors): PantrixColor = when (this) 
  * @property compactWidth Narrower than this, a table of [DataTableLayout.Auto] is drawn as a list of records.
  * @property expander Where the button that opens a row stands: at the row's end, as a list's chevron does. Null
  *   leaves it as it is.
+ * @property edgePadding How far what a row shows stands from the table's sides: the [cellPadding] of the cells
+ *   nearest them unless given. A table whose columns stand further apart or closer together than its rows stand from
+ *   its card's edges gives it, as one inside a card's own room gives none, and its header's fill and its lines still
+ *   run to the sides.
+ * @property rowDash How the lines between the rows are broken into dashes, or null for solid lines. The header's line,
+ *   the lines down the columns and the edge stay solid.
+ * @property sortMark What the header of a column that sorts shows while the rows are not in its order: nothing until
+ *   a pointer or the focus is on it unless given.
+ * @property sortArrowPlace Where the arrow of a column's order stands by its name: on the side away from the column's
+ *   edge unless given.
+ * @property expanderChevron Which way the chevron that opens a row points: down unless given.
+ * @property accentWidth How wide the mark at a row's start edge is, where the table's `rowAccent` gives the row one.
+ * @property accentInset How far that mark stands from the row's top and from its foot: nought runs it the row's
+ *   whole height.
+ * @property accentCorner How round the mark's two corners away from the edge are: nought keeps them square.
  */
 @Immutable
 public class DataTableStyle(
@@ -146,10 +198,18 @@ public class DataTableStyle(
     public val cellPadding: Dp = Dp.Unspecified,
     public val cellVerticalPadding: Dp = Dp.Unspecified,
     public val columnMinWidth: Dp = Dp.Unspecified,
-    public val sortIconSize: Dp = Dp.Unspecified,
+    public val sortIconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val borderWidth: Dp = Dp.Unspecified,
     public val compactWidth: Dp = Dp.Unspecified,
-    public val expander: DataTableExpander? = null
+    public val expander: DataTableExpander? = null,
+    public val edgePadding: Dp = Dp.Unspecified,
+    public val rowDash: DividerDash? = null,
+    public val sortMark: DataTableSortMark? = null,
+    public val sortArrowPlace: DataTableSortArrowPlace? = null,
+    public val expanderChevron: DataTableChevron? = null,
+    public val accentWidth: Dp = Dp.Unspecified,
+    public val accentInset: Dp = Dp.Unspecified,
+    public val accentCorner: Dp = Dp.Unspecified
 ) : PantrixStyle<DataTableStyle> {
     override fun merge(other: DataTableStyle?): DataTableStyle = if (other == null) {
         this
@@ -164,7 +224,15 @@ public class DataTableStyle(
             sortIconSize = other.sortIconSize.takeOrElse { sortIconSize },
             borderWidth = other.borderWidth.takeOrElse { borderWidth },
             compactWidth = other.compactWidth.takeOrElse { compactWidth },
-            expander = other.expander ?: expander
+            expander = other.expander ?: expander,
+            edgePadding = other.edgePadding.takeOrElse { edgePadding },
+            rowDash = other.rowDash ?: rowDash,
+            sortMark = other.sortMark ?: sortMark,
+            sortArrowPlace = other.sortArrowPlace ?: sortArrowPlace,
+            expanderChevron = other.expanderChevron ?: expanderChevron,
+            accentWidth = other.accentWidth.takeOrElse { accentWidth },
+            accentInset = other.accentInset.takeOrElse { accentInset },
+            accentCorner = other.accentCorner.takeOrElse { accentCorner }
         )
     }
 
@@ -181,21 +249,26 @@ public class DataTableStyle(
             sortIconSize = sortIconSize,
             borderWidth = borderWidth,
             compactWidth = compactWidth,
-            expander = expander
+            expander = expander,
+            edgePadding = edgePadding.scaledForDensity(scale),
+            rowDash = rowDash,
+            sortMark = sortMark,
+            sortArrowPlace = sortArrowPlace,
+            expanderChevron = expanderChevron,
+            accentWidth = accentWidth,
+            accentInset = accentInset,
+            accentCorner = accentCorner
         )
     }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        return other is DataTableStyle &&
-            shape == other.shape && headerMinHeight == other.headerMinHeight &&
-            rowMinHeight == other.rowMinHeight && cellPadding == other.cellPadding &&
-            cellVerticalPadding == other.cellVerticalPadding && columnMinWidth == other.columnMinWidth &&
-            sortIconSize == other.sortIconSize && borderWidth == other.borderWidth &&
-            compactWidth == other.compactWidth && expander == other.expander
+        return other is DataTableStyle && fields().contentEquals(other.fields())
     }
 
-    override fun hashCode(): Int = arrayOf(
+    override fun hashCode(): Int = fields().contentHashCode()
+
+    private fun fields(): Array<Any?> = arrayOf(
         shape,
         headerMinHeight,
         rowMinHeight,
@@ -205,13 +278,23 @@ public class DataTableStyle(
         sortIconSize,
         borderWidth,
         compactWidth,
-        expander
-    ).contentHashCode()
+        expander,
+        edgePadding,
+        rowDash,
+        sortMark,
+        sortArrowPlace,
+        expanderChevron,
+        accentWidth,
+        accentInset,
+        accentCorner
+    )
 
     override fun toString(): String = "DataTableStyle(shape=$shape, headerMinHeight=$headerMinHeight, " +
         "rowMinHeight=$rowMinHeight, cellPadding=$cellPadding, cellVerticalPadding=$cellVerticalPadding, " +
         "columnMinWidth=$columnMinWidth, sortIconSize=$sortIconSize, borderWidth=$borderWidth, " +
-        "compactWidth=$compactWidth, expander=$expander)"
+        "compactWidth=$compactWidth, expander=$expander, edgePadding=$edgePadding, rowDash=$rowDash, " +
+        "sortMark=$sortMark, sortArrowPlace=$sortArrowPlace, expanderChevron=$expanderChevron, " +
+        "accentWidth=$accentWidth, accentInset=$accentInset, accentCorner=$accentCorner)"
 
     /** The data table's style key: `PantrixTheme.style(DataTableStyle)`. */
     public companion object : PantrixStyleKey<DataTableStyle>("dataTable") {
@@ -222,10 +305,13 @@ public class DataTableStyle(
             cellPadding = 16.dp,
             cellVerticalPadding = 8.dp,
             columnMinWidth = 96.dp,
-            sortIconSize = 18.dp,
+            sortIconSize = IconSizeRole.Medium,
             borderWidth = 1.dp,
             compactWidth = 600.dp,
-            expander = DataTableExpander.End
+            expander = DataTableExpander.End,
+            accentWidth = 3.dp,
+            accentInset = 0.dp,
+            accentCorner = 0.dp
         )
 
         override fun brandOverride(overrides: ComponentTokenOverrides): DataTableStyle? {
@@ -237,9 +323,13 @@ public class DataTableStyle(
                     cellPadding = overrides.dimension("dataTable.cellPadding"),
                     cellVerticalPadding = overrides.dimension("dataTable.cellVerticalPadding"),
                     columnMinWidth = overrides.dimension("dataTable.columnMinWidth"),
-                    sortIconSize = overrides.dimension("dataTable.sortIconSize"),
+                    sortIconSize = overrides.iconSize("dataTable.sortIconSize"),
                     borderWidth = overrides.dimension("dataTable.borderWidth"),
-                    compactWidth = overrides.dimension("dataTable.compactWidth")
+                    compactWidth = overrides.dimension("dataTable.compactWidth"),
+                    edgePadding = overrides.dimension("dataTable.edgePadding"),
+                    accentWidth = overrides.dimension("dataTable.accentWidth"),
+                    accentInset = overrides.dimension("dataTable.accentInset"),
+                    accentCorner = overrides.dimension("dataTable.accentCorner")
                 )
             } else {
                 null
@@ -274,6 +364,9 @@ public class DataTableStyle(
  *   grounds, and of [content] on a fill.
  * @property divider The lines between the rows and the columns, and the edge. The theme's `divider` on the theme's
  *   own grounds. On a fill, where that line would not read, a share of [content]: the edge a subtle button has.
+ * @property sortedHeaderContent The name and the arrow of the column the rows are in the order of: [headerContent]
+ *   unless given, as a design that marks the sorting column in its brand's colour gives it. A column with a tone keeps
+ *   the colour the theme pairs with its fill.
  */
 @Immutable
 public data class DataTableColors(
@@ -283,7 +376,8 @@ public data class DataTableColors(
     public val headerContent: Color = Color.Unspecified,
     public val stripe: Color = Color.Unspecified,
     public val selected: Color = Color.Unspecified,
-    public val divider: Color = Color.Unspecified
+    public val divider: Color = Color.Unspecified,
+    public val sortedHeaderContent: Color = Color.Unspecified
 )
 
 /**
@@ -296,6 +390,7 @@ public data class DataTableColors(
  *   where a text and an icon have their own colours, and [ink] elsewhere and where the caller gave one.
  * @property header The fill behind the header, or transparent.
  * @property headerInk The headers' names and the sort arrow.
+ * @property sortedHeaderInk The name and the arrow of a column the rows are in the order of.
  * @property ring The focus ring inside a row and a header: the theme's on the theme's grounds, and what is written
  *   on a fill.
  * @property headerRing The same inside the header, which may stand on a fill of its own.
@@ -315,7 +410,8 @@ internal data class DataTablePaint(
     val divider: Color,
     val ring: Color,
     val headerRing: Color,
-    val cellFrame: Color
+    val cellFrame: Color,
+    val sortedHeaderInk: Color
 )
 
 /** These colours with the theme's where one is not set: what a table is drawn in. */
@@ -358,7 +454,8 @@ internal fun DataTableColors?.orTheme(): DataTablePaint {
         divider = own.divider.takeOrElse { if (onAGround) theme.divider else content.asLineOnAFill() },
         ring = marks.first,
         headerRing = if (headerOnAGround) theme.focusRing else headerInk,
-        cellFrame = marks.second
+        cellFrame = marks.second,
+        sortedHeaderInk = own.sortedHeaderContent.takeOrElse { headerInk }
     )
 }
 

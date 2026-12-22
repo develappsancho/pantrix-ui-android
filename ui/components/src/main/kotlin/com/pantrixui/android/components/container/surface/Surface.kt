@@ -21,6 +21,8 @@ import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentColorFor
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.shadow.PantrixShadow
+import com.pantrixui.android.foundation.token.shadow.pantrixShadow
 
 /**
  * A container that paints [color] in [shape] and clips its content to it, with an optional one-dp [border] and a
@@ -37,6 +39,8 @@ import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentCo
  * @param shape the shape the fill is painted in and the content clipped to.
  * @param border the colour of a one-dp border around [shape]; unspecified for none.
  * @param elevation how high the surface stands: the height its shadow is drawn from.
+ * @param shadow a shadow drawn as a page draws one, offset, blurred and coloured, under the surface: none unless given.
+ *   It goes with [elevation] or in its place, as the design writes its shadows.
  * @param content what the surface holds, drawn in its content colour and clipped to [shape].
  */
 @PantrixComponent(
@@ -72,6 +76,7 @@ public fun PantrixSurface(
     shape: Shape = PantrixTheme.shapes.md,
     border: Color = Color.Unspecified,
     elevation: Dp = 0.dp,
+    shadow: PantrixShadow = PantrixShadow.None,
     content: @Composable BoxScope.() -> Unit
 ) {
     // None on a ground, and it is still provided: a surface on a fill is a ground again, and what the fill gave its
@@ -79,6 +84,7 @@ public fun PantrixSurface(
     val resolvedContentColor = contentColor.takeOrElse { PantrixTheme.colors.contentColorFor(color) }
     Box(
         modifier = modifier
+            .pantrixShadow(shadow, shape)
             .shadow(elevation, shape, clip = false)
             .clip(shape)
             .background(color, shape)

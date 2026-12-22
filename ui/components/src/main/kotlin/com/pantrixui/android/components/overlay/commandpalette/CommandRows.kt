@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -42,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import com.pantrixui.android.components.elements.divider.PantrixHorizontalDivider
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
-import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.keycaps.KeycapRow
 import com.pantrixui.android.components.elements.keycaps.KeycapsColors
 import com.pantrixui.android.components.elements.keycaps.KeycapsSize
@@ -63,9 +61,19 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 private sealed class PaletteItem {
     abstract val key: String
 
-    /** The heading of [group]. */
-    class Heading(val group: String) : PaletteItem() {
+    /** The heading of [group], with the [count] at its end that the app gave the group, where it gave one. */
+    class Heading(val group: String, val count: String?) : PaletteItem() {
         override val key: String = "heading:$group"
+    }
+
+    /** The placeholders of [group]'s commands, which are still being searched. */
+    class Loading(val group: String) : PaletteItem() {
+        override val key: String = "loading:$group"
+    }
+
+    /** The [note] under [group]'s commands, with what stands before it. */
+    class Note(val group: String, val note: String, val leading: (@Composable () -> Unit)?) : PaletteItem() {
+        override val key: String = "note:$group"
     }
 
     /** The row of [listed]'s command. */
@@ -94,11 +102,12 @@ internal fun CommandRows(
     look: PaletteLook,
     onPoint: (String) -> Unit,
     onRun: (PantrixCommand) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    groups: List<CommandGroup> = emptyList()
 ) {
-    val items = remember(list) { itemsOf(list) }
+    val items = remember(list, groups) { itemsOf(list, groups) }
     // Where one command has an icon, the labels of all of them start where its label does.
-    val iconRoom = list.listed.any { it.command.icon != null }
+    val iconRoom = list.listed.any { it.command.icon != null || it.command.leading != null }
     LaunchedEffect(highlighted, items) {
         val at = items.indexOfFirst { it is PaletteItem.Row && it.listed.command.key == highlighted }
         val heading = items.getOrNull(at - 1).let { it is PaletteItem.Heading || it is PaletteItem.Parting }
@@ -112,7 +121,11 @@ internal fun CommandRows(
     ) {
         items(items, key = { it.key }) { item ->
             when (item) {
-                is PaletteItem.Heading -> Heading(item.group, look)
+                is PaletteItem.Heading -> Heading(item.group, item.count, look)
+
+                is PaletteItem.Loading -> LoadingCommands(look)
+
+                is PaletteItem.Note -> GroupNote(item.note, item.leading, look)
 
                 is PaletteItem.Parting -> PantrixHorizontalDivider(
                     modifier = Modifier.padding(vertical = PantrixTheme.spacing.xs),
@@ -155,15 +168,39 @@ private fun Modifier.followingTheMouse(
     }
 }
 
-/** The lines of [list]: each group's heading, or a line before a group of none after another, and its commands. */
-private fun itemsOf(list: CommandList): List<PaletteItem> = list.sections.flatMapIndexed { index, section ->
-    val head = when {
-        section.group != null -> PaletteItem.Heading(section.group)
-        index > 0 -> PaletteItem.Parting(index)
-        else -> null
+/**
+ * The lines of [list]: each group's heading, or a line before a group of none after another, its commands, the
+ * placeholders of a group still [CommandGroup.loading] and its note; and after them the groups still loading that have
+ * no commands yet, in the order of [groups].
+ */
+private fun itemsOf(
+    list: CommandList,
+    groups: List<CommandGroup>
+): List<PaletteItem> {
+    val told = groups.associateBy { it.name }
+    val listed = list.sections.flatMapIndexed { index, section ->
+        val group = section.group?.let { told[it] }
+        val head = when {
+            section.group != null -> PaletteItem.Heading(section.group, group?.count)
+            index > 0 -> PaletteItem.Parting(index)
+            else -> null
+        }
+        listOfNotNull(head) + section.commands.map { PaletteItem.Row(it) } + endOf(group)
     }
-    listOfNotNull(head) + section.commands.map { PaletteItem.Row(it) }
+    val shown = list.sections.mapNotNull { it.group }.toSet()
+    // Only where something else is listed: a list of nothing but notes would hide the palette's empty place.
+    val alone = if (list.listed.isEmpty() && groups.none { it.loading }) emptyList() else groups
+    val waiting = alone.filter { (it.loading || it.note != null) && it.name !in shown }.flatMap { group ->
+        listOf(PaletteItem.Heading(group.name, group.count)) + endOf(group)
+    }
+    return listed + waiting
 }
+
+/** What stands under a group's commands: its placeholders while it is loading, and its note. */
+private fun endOf(group: CommandGroup?): List<PaletteItem> = listOfNotNull(
+    group?.takeIf { it.loading }?.let { PaletteItem.Loading(it.name) },
+    group?.note?.let { PaletteItem.Note(group.name, it, group.noteLeading) }
+)
 
 /** The key of the command that can be run whose row is at [y] in the list's own place, among [items], or null. */
 private fun LazyListState.commandAt(
@@ -202,28 +239,39 @@ private suspend fun LazyListState.bringIntoView(
     }
 }
 
-/** A group's heading: a heading for a screen reader, which can go from one to the next. */
+/**
+ * A group's heading: a heading for a screen reader, which can go from one to the next, with the [count] the app gave
+ * the group at its end, which a screen reader hears with it.
+ */
 @Composable
 private fun Heading(
     group: String,
+    count: String?,
     look: PaletteLook
 ) {
     val spacing = PantrixTheme.spacing
-    PantrixText(
-        text = group,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
             .padding(
                 start = look.style.itemHorizontalPadding,
                 top = spacing.sm,
                 end = look.style.itemHorizontalPadding,
                 bottom = spacing.xs
             ),
-        style = PantrixTheme.typography.footnote,
-        color = look.paint.heading,
-        maxLines = 1,
-        role = TextRole.Heading(level = HEADING_LEVEL)
-    )
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm)
+    ) {
+        PantrixText(
+            text = group,
+            modifier = Modifier.weight(1f),
+            style = PantrixTheme.typography.footnote,
+            color = look.paint.heading,
+            maxLines = 1,
+            role = TextRole.Heading(level = HEADING_LEVEL)
+        )
+        count?.let { PantrixText(text = it, style = PantrixTheme.typography.footnote, color = look.paint.heading) }
+    }
 }
 
 /**
@@ -278,17 +326,9 @@ private fun CommandRow(
         horizontalArrangement = Arrangement.spacedBy(style.iconGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val icon = command.icon
-        when {
-            icon != null -> {
-                PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize, tint = ink)
-            }
-
-            iconRoom -> {
-                Spacer(Modifier.size(style.iconSize))
-            }
-        }
+        CommandStart(command, iconRoom, ink, style)
         CommandLabel(listed, ink, quiet, Modifier.weight(1f))
+        command.trailing?.let { trailing -> CommandEnd(quiet, trailing) }
         // On the highlight's fill the theme's line would not show: the keycaps' edges are a share of what is written.
         val edge = if (highlighted) paint.highlightedContent.asLineOnAFill() else paint.line
         // The keys on caps, told to no screen reader: the row says the shortcut as a whole.
@@ -314,7 +354,7 @@ private fun CommandLabel(
     Column(modifier.padding(vertical = if (twoLines) PantrixTheme.spacing.xs else 0.dp)) {
         PantrixText(
             text = marked(listed.command.label, listed.found),
-            style = PantrixTheme.typography.body,
+            style = if (listed.command.monospace) PantrixTheme.typography.code else PantrixTheme.typography.body,
             color = ink,
             maxLines = 1,
             role = TextRole.Label

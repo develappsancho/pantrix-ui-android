@@ -19,12 +19,12 @@ import com.pantrixui.android.components.elements.badge.PantrixBadge
 import com.pantrixui.android.components.elements.badge.PantrixBadgedBox
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
-import com.pantrixui.android.components.elements.button.ButtonSizeStyle
-import com.pantrixui.android.components.elements.button.ButtonStyle
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.button.buttonColors
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.iconbutton.IconButtonSizeStyle
+import com.pantrixui.android.components.elements.iconbutton.IconButtonStyle
 import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.demo.catalog.DemoExample
@@ -33,6 +33,7 @@ import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
 
 /**
  * Yalnızca bir ikondan oluşan düğme: kapat, yenile, ara. Karedir, aynı boyuttaki bir `PantrixButton` kadar yüksektir
@@ -65,8 +66,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
         "ButtonColors",
         "ButtonVariant.colors",
         "PantrixColor.buttonColors",
-        "ButtonStyle",
-        "ButtonSizeStyle"
+        "IconButtonStyle",
+        "IconButtonSizeStyle"
     ]
 )
 internal object IconButtonDemo
@@ -152,8 +153,9 @@ internal fun IconButtonSizes() {
  * İkon düğmesi tam yuvarlaktır. `shape` onu değiştirir: ikinci düğme temanın orta yuvarlaklığında (`shapes.md`),
  * üçüncüsü köşeli (`shapes.none`).
  *
- * `style` düğmenin ölçülerini değiştirir: ikon düğmesi `ButtonStyle`'ın yalnızca boyutlarını okur. Son düğme yine
- * `Medium`'dur, ama ikonu 24dp yerine 16dp çizildi. Yalnızca verilen alan değişir, gerisi temanın stilinden gelir.
+ * `style` düğmenin ölçülerini değiştirir: ikon düğmesinin kendi stili `IconButtonStyle`'dır, metin düğmelerinin
+ * `ButtonStyle`'ından ayrı. Son düğme yine `Medium`'dur, ama ikonu ölçeğin `xl`'i (24dp) yerine `md`'si (16dp)
+ * çizildi. Yalnızca verilen alan değişir, gerisi temanın stilinden gelir.
  */
 @DemoExample(DemoComponent.IconButton, "Şekil ve stil")
 @Composable
@@ -190,7 +192,7 @@ internal fun IconButtonShapeAndStyle() {
             contentDescription = "Küçük ikonlu düğme",
             onClick = {},
             variant = ButtonVariant.Soft,
-            style = ButtonStyle(medium = ButtonSizeStyle(iconSize = 16.dp)),
+            style = IconButtonStyle(medium = IconButtonSizeStyle(iconSize = IconSizeRole.Medium)),
             tagKey = "small_icon"
         )
     }

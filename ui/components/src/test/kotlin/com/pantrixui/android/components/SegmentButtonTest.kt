@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertAny
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -48,6 +50,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onChildren
@@ -63,7 +66,6 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
@@ -75,6 +77,8 @@ import com.pantrixui.android.components.elements.segmentbutton.InsetShape
 import com.pantrixui.android.components.elements.segmentbutton.PantrixSegmentButton
 import com.pantrixui.android.components.elements.segmentbutton.SegmentButtonStyle
 import com.pantrixui.android.components.elements.segmentbutton.SegmentOption
+import com.pantrixui.android.components.elements.segmentbutton.labelled
+import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.platform.HapticType
@@ -84,9 +88,11 @@ import com.pantrixui.android.foundation.token.color.Dark
 import com.pantrixui.android.foundation.token.color.Light
 import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.color.contrastRatio
+import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
+import com.pantrixui.android.foundation.token.typography.LocalPantrixTextStyle
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.RecordingHaptics
 import com.pantrixui.android.testing.advanceTimeBy
@@ -616,16 +622,118 @@ class SegmentButtonTest {
     fun options_with_the_same_values_are_equal_and_name_their_fields() {
         val option = SegmentOption("map", "Map", PantrixIcons.Search, enabled = false, tagKey = "map")
         assertEquals(option, SegmentOption("map", "Map", PantrixIcons.Search, enabled = false, tagKey = "map"))
-        assertEquals(option.hashCode(), SegmentOption("map", "Map", PantrixIcons.Search, false, "map").hashCode())
-        assertTrue(option != SegmentOption("list", "Map", PantrixIcons.Search, false, "map"))
-        assertTrue(option != SegmentOption("map", "Maps", PantrixIcons.Search, false, "map"))
-        assertTrue(option != SegmentOption("map", "Map", null, false, "map"))
-        assertTrue(option != SegmentOption("map", "Map", PantrixIcons.Search, true, "map"))
-        assertTrue(option != SegmentOption("map", "Map", PantrixIcons.Search, false, "maps"))
+        val same = SegmentOption("map", "Map", PantrixIcons.Search, false, tagKey = "map")
+        assertEquals(option.hashCode(), same.hashCode())
+        assertTrue(option != SegmentOption("list", "Map", PantrixIcons.Search, false, tagKey = "map"))
+        assertTrue(option != SegmentOption("map", "Maps", PantrixIcons.Search, false, tagKey = "map"))
+        assertTrue(option != SegmentOption("map", "Map", null, false, tagKey = "map"))
+        assertTrue(option != SegmentOption("map", "Map", PantrixIcons.Search, true, tagKey = "map"))
+        assertTrue(option != SegmentOption("map", "Map", PantrixIcons.Search, false, tagKey = "maps"))
         assertEquals(
-            "SegmentOption(value=map, label=Map, icon=${PantrixIcons.Search}, enabled=false, tagKey=map)",
+            "SegmentOption(value=map, label=Map, icon=${PantrixIcons.Search}, enabled=false, leading=null, " +
+                "trailing=null, tagKey=map)",
             option.toString()
         )
+    }
+
+    /** Slots are equal by the lambdas themselves: the same lambda makes an equal option, another one another. */
+    @Test
+    fun options_with_slots_are_equal_by_the_same_slots() {
+        val dot: @Composable () -> Unit = {}
+        val count: @Composable () -> Unit = {}
+        val option = SegmentOption("4xx", "4xx", leading = dot, trailing = count, tagKey = "4xx")
+        val same = SegmentOption("4xx", "4xx", leading = dot, trailing = count, tagKey = "4xx")
+        assertEquals(option, same)
+        assertEquals(option.hashCode(), same.hashCode())
+        assertTrue(option != SegmentOption("4xx", "4xx", leading = dot, tagKey = "4xx"), "without the count")
+        assertTrue(option != SegmentOption("4xx", "4xx", trailing = count, tagKey = "4xx"), "without the dot")
+        assertTrue(option != SegmentOption("4xx", "4xx", leading = count, trailing = dot, tagKey = "4xx"), "swapped")
+    }
+
+    /**
+     * What leads a segment stands before its label in place of its icon, no larger than an icon, and what ends it
+     * after the label at the icon's gap. Both are given the label's colour of the segment's state, chosen, not chosen
+     * and disabled, and its type; a slot may set a colour of its own. The segment stays one radio button named by its
+     * label, and a screen reader hears the slot's words after it.
+     */
+    @Test
+    fun the_slots_stand_before_and_after_the_label_in_its_colour_and_type() = runComposeUiTest {
+        val inks = mutableMapOf<String, Color>()
+        var type = TextStyle.Default
+        var label = TextStyle.Default
+
+        fun slots(key: String) = SegmentOption(
+            key,
+            key.replaceFirstChar { it.uppercase() },
+            icon = PantrixIcons.Menu,
+            enabled = key != "off",
+            leading = {
+                inks["$key leading"] = LocalPantrixContentColor.current
+                Box(Modifier.size(LARGE_MARK).background(OWN_DOT).testTag("dot_$key"))
+            },
+            trailing = {
+                inks["$key trailing"] = LocalPantrixContentColor.current
+                type = LocalPantrixTextStyle.current
+                PantrixText(COUNTS.getValue(key))
+            },
+            tagKey = key
+        )
+        setContent {
+            TestTheme(colors = TOLD_APART) {
+                label = PantrixTheme.style(SegmentButtonStyle).labelled()
+                PantrixSegmentButton(listOf("on", "idle", "off").map(::slots), "on", {}, tagKey = "sort")
+            }
+        }
+        assertEquals(TOLD_APART.primary.color, inks["on leading"], "the chosen segment's slot before")
+        assertEquals(TOLD_APART.primary.color, inks["on trailing"], "the chosen segment's slot after")
+        assertEquals(TOLD_APART.textSecondary, inks["idle leading"], "a segment not chosen")
+        assertEquals(TOLD_APART.textSecondary, inks["idle trailing"], "a segment not chosen")
+        assertEquals(TOLD_APART.disabledContent, inks["off leading"], "a segment that cannot be chosen")
+        assertEquals(TOLD_APART.disabledContent, inks["off trailing"], "a segment that cannot be chosen")
+        assertEquals(label.fontSize to label.fontWeight, type.fontSize to type.fontWeight, "the label's type")
+
+        val dot = bounds(onNodeWithTag("dot_on", useUnmergedTree = true))
+        val name = bounds(onNodeWithText("On", useUnmergedTree = true))
+        val count = bounds(onNodeWithText("214", useUnmergedTree = true))
+        assertEquals(ICON to ICON, dot.width to dot.height, "a mark no larger than an icon")
+        assertEquals(ICON_GAP, name.left - dot.right, "between the mark and the label")
+        assertEquals(ICON_GAP, count.left - name.right, "between the label and the count")
+        val parts = onNodeWithTag(segmentTag("on", "sort"), useUnmergedTree = true).onChildren()
+        parts.filter(hiddenFromScreenReaders).assertCountEquals(0)
+        val dotColour = onNodeWithTag("dot_on", useUnmergedTree = true).captureToImage().toPixelMap()
+        assertEquals(OWN_DOT, dotColour[dotColour.width / 2, dotColour.height / 2], "the slot's own colour")
+
+        segment("on").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+        segment("on").assertTextEquals("On", "214")
+        segment("idle").assertTextEquals("Idle", "36")
+    }
+
+    /** A label too long for its share gives way to the count after it, which stays whole. */
+    @Test
+    fun a_long_label_gives_way_to_the_count_after_it() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Box(Modifier.width(NARROW)) {
+                    PantrixSegmentButton(
+                        listOf(
+                            SegmentOption(1, LONG_LABEL, trailing = { PantrixText("884") }, tagKey = "long"),
+                            SegmentOption(2, "B", tagKey = "short")
+                        ),
+                        selected = 1,
+                        onSelect = {},
+                        tagKey = "sort"
+                    )
+                }
+            }
+        }
+        val segment = bounds(segment("long"))
+        val count = bounds(onNodeWithText("884", useUnmergedTree = true))
+        assertTrue(count.right <= segment.right && count.left >= segment.left, "the count is $count in $segment")
+        val whole = onNodeWithText("884", useUnmergedTree = true).textLayout().multiParagraph.intrinsics
+        val wide = with(density) { whole.maxIntrinsicWidth.toDp() }
+        assertTrue(count.width >= wide, "the count is ${count.width} wide of $wide")
+        val label = onNodeWithText(LONG_LABEL, useUnmergedTree = true).textLayout()
+        assertTrue(label.isLineEllipsized(0), "the label gives way")
     }
 
     /** The icon stands before its label at the style's size and gap, in the label's colour. */
@@ -1052,6 +1160,18 @@ private val TALL = 56.dp
 /** The icon, and the gap between it and its label. */
 private val ICON = 20.dp
 private val ICON_GAP = 8.dp
+
+/** A mark larger than an icon, which a segment draws no larger than one. */
+private val LARGE_MARK = 40.dp
+
+/** A colour of a slot's own, which no theme has. */
+private val OWN_DOT = Color(0xFFFF6D00)
+
+/** What each segment of the slots' test counts. */
+private val COUNTS = mapOf("on" to "214", "idle" to "36", "off" to "0")
+
+/** A label far longer than a segment's share of a narrow control. */
+private const val LONG_LABEL = "A label that is far too long for its share of the control"
 
 /** How many dp below a segment's top a press is looked for: clear of its focus ring, and above its label. */
 private const val PROBE_DEPTH = 3

@@ -11,6 +11,9 @@ import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.iconsize.takeOrElse
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -52,7 +55,7 @@ public class CommandPaletteStyle(
     public val topSpace: Dp = Dp.Unspecified,
     public val itemHeight: Dp = Dp.Unspecified,
     public val itemHorizontalPadding: Dp = Dp.Unspecified,
-    public val iconSize: Dp = Dp.Unspecified,
+    public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val iconGap: Dp = Dp.Unspecified
 ) : PantrixStyle<CommandPaletteStyle> {
     override fun merge(other: CommandPaletteStyle?): CommandPaletteStyle = if (other == null) {
@@ -128,7 +131,7 @@ public class CommandPaletteStyle(
             topSpace = 0.dp,
             itemHeight = 48.dp,
             itemHorizontalPadding = 16.dp,
-            iconSize = 24.dp,
+            iconSize = IconSizeRole.ExtraLarge,
             iconGap = 12.dp
         )
 
@@ -143,7 +146,7 @@ public class CommandPaletteStyle(
                     topSpace = overrides.dimension("commandPalette.topSpace"),
                     itemHeight = overrides.dimension("commandPalette.itemHeight"),
                     itemHorizontalPadding = overrides.dimension("commandPalette.itemHorizontalPadding"),
-                    iconSize = overrides.dimension("commandPalette.iconSize"),
+                    iconSize = overrides.iconSize("commandPalette.iconSize"),
                     iconGap = overrides.dimension("commandPalette.iconGap")
                 )
             } else {

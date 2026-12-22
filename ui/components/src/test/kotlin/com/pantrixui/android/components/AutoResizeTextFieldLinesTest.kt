@@ -61,6 +61,7 @@ import com.pantrixui.android.components.inputs.textfield.TextFieldColors
 import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.testing.advanceTimeByFrame
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -753,7 +754,7 @@ private fun SlotIcon() {
     PantrixIcon(
         imageVector = PantrixIcons.Search,
         contentDescription = null,
-        size = PantrixTheme.style(TextFieldStyle).iconSize
+        size = PantrixTheme.style(TextFieldStyle).iconSize.toDp()
     )
 }
 

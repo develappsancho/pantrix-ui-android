@@ -15,6 +15,7 @@ import com.pantrixui.android.components.overlay.select.SelectField
 import com.pantrixui.android.components.overlay.select.SelectKind
 import com.pantrixui.android.components.overlay.select.SelectLooks
 import com.pantrixui.android.components.overlay.select.SelectOption
+import com.pantrixui.android.components.overlay.select.SelectSlots
 import com.pantrixui.android.components.overlay.select.SelectStyle
 import com.pantrixui.android.components.overlay.select.SelectWords
 
@@ -73,6 +74,13 @@ import com.pantrixui.android.components.overlay.select.SelectWords
  * @param presentation how the list is shown: under the field, by default; as a sheet from the bottom of the window,
  *   its title the field's label; or the one in a narrow window and the other in a wider one. Chosen as the list
  *   opens, it stays until the list has closed.
+ * @param footer what stands under the list's options, whatever is searched: a note on what the list holds. It is
+ *   given the list's quieter colour and the footnote type. Null for nothing there.
+ * @param empty what the list says where it has no rows to show, given what is searched (empty where nothing is): a
+ *   line of the app's own, or a control, as a Try again for options that could not be read. The theme's words where
+ *   it is null.
+ * @param loading whether the options are still being read: rows of placeholders stand after those there are.
+ * @param sheetTitle the title of the list shown as a sheet, where it is to be other than [label].
  * @param tagKey the field's automation key: the field is `MultiSelect_<tagKey>`, its list
  *   `MultiSelectList_<tagKey>`, the list's search field `MultiSelectSearch_<tagKey>`, and its options are named
  *   inside it, `MultiSelect_<tagKey>.MultiSelectOption_<option's key>`. It reports that its list opened and that an
@@ -153,6 +161,10 @@ public fun <T> PantrixMultiSelect(
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
     presentation: OverlayPresentation = OverlayPresentation.Popover,
+    footer: (@Composable () -> Unit)? = null,
+    empty: (@Composable (query: String) -> Unit)? = null,
+    loading: Boolean = false,
+    sheetTitle: String? = null,
     tagKey: String? = null
 ) {
     val chosen = options.indices.filter { options[it].value in selected }
@@ -169,11 +181,12 @@ public fun <T> PantrixMultiSelect(
         modifier = modifier,
         enabled = enabled,
         error = error,
-        words = SelectWords(label, placeholder, supportingText, contentDescription),
+        words = SelectWords(label, placeholder, supportingText, contentDescription, sheetTitle),
         looks = SelectLooks(style, fieldStyle, colors, fieldColors),
         tagKey = tagKey,
         interactionSource = interactionSource,
-        presentation = presentation
+        presentation = presentation,
+        slots = SelectSlots(empty = empty, loading = loading, footer = footer)
     )
 }
 
@@ -206,6 +219,10 @@ public fun <T> PantrixMultiSelect(
  * @param contentDescription what a screen reader says for the field where it has no [label].
  * @param interactionSource the field's interactions, hoisted. It keeps a source of its own when this is null.
  * @param presentation how the list is shown: under the field, as a sheet, or by the window's width.
+ * @param footer what stands under the list's options: a note on what the list holds.
+ * @param empty what the list says where it has no rows to show, given what is searched.
+ * @param loading whether the options are still being read: rows of placeholders stand after those there are.
+ * @param sheetTitle the title of the list shown as a sheet, where it is to be other than [label].
  */
 @Composable
 public fun <T> PantrixMultiSelect(
@@ -225,7 +242,11 @@ public fun <T> PantrixMultiSelect(
     fieldColors: TextFieldColors? = null,
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
-    presentation: OverlayPresentation = OverlayPresentation.Popover
+    presentation: OverlayPresentation = OverlayPresentation.Popover,
+    footer: (@Composable () -> Unit)? = null,
+    empty: (@Composable (query: String) -> Unit)? = null,
+    loading: Boolean = false,
+    sheetTitle: String? = null
 ) {
     PantrixMultiSelect(
         options = options,
@@ -251,7 +272,11 @@ public fun <T> PantrixMultiSelect(
         contentDescription = contentDescription,
         tagKey = field.id,
         interactionSource = interactionSource,
-        presentation = presentation
+        presentation = presentation,
+        footer = footer,
+        empty = empty,
+        loading = loading,
+        sheetTitle = sheetTitle
     )
 }
 

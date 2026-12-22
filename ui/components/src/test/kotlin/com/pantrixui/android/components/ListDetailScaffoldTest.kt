@@ -468,7 +468,7 @@ class ListDetailScaffoldTest {
         onNodeWithTag(HANDLE).performKeyInput { pressKey(Key.MoveHome) }
         waitForIdle()
         assertClose(240.dp, width(LIST), "as narrow as it may be")
-        onNodeWithTag(HANDLE).performSemanticsAction(SemanticsActions.SetProgress) { it(300f) }
+        onNodeWithTag(HANDLE).performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(300f)) }
         waitForIdle()
         assertClose(300.dp, width(LIST), "set by TalkBack")
         val info = onNodeWithTag(HANDLE).fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]

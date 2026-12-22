@@ -1,6 +1,7 @@
 package com.pantrixui.android.components
 
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.avatar.AvatarStyle
@@ -19,39 +20,49 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /**
- * An avatar's style: its size, its corners and the shares its initials and its icon take of it, which density leaves
- * alone, and which a brand, a theme or a call can change one at a time.
+ * An avatar's style: its size, its corners, the shares its initials and its icon take of it, its edge and its
+ * initials' weight, which density leaves alone, and which a brand, a theme or a call can change one at a time.
  */
 @RunWith(RobolectricTestRunner::class)
 class AvatarStyleTest {
-    /** A circle 40dp across, as a list's row a finger tall has it. */
+    /** A circle 40dp across, as a list's row a finger tall has it. An edge given is 1dp. */
     @Test
     fun an_avatar_is_a_circle_as_wide_as_a_row_has_it() {
         assertEquals(
-            AvatarStyle(size = 40.dp, shape = ShapeRole.Full, initialsScale = 0.4f, iconScale = 0.6f),
+            AvatarStyle(
+                size = 40.dp,
+                shape = ShapeRole.Full,
+                initialsScale = 0.4f,
+                iconScale = 0.6f,
+                borderWidth = 1.dp
+            ),
             AvatarStyle.preset
         )
     }
 
     @Test
     fun a_merged_style_takes_what_the_other_sets_and_keeps_the_rest() {
-        val base = AvatarStyle(size = 40.dp, shape = ShapeRole.Full, initialsScale = 0.4f, iconScale = 0.6f)
+        val base = avatar(size = 40.dp, shape = ShapeRole.Full, initialsScale = 0.4f, iconScale = 0.6f)
         assertEquals(
-            AvatarStyle(size = 64.dp, shape = ShapeRole.Full, initialsScale = 0.4f, iconScale = 0.6f),
+            avatar(size = 64.dp, shape = ShapeRole.Full, initialsScale = 0.4f, iconScale = 0.6f),
             base.merge(AvatarStyle(size = 64.dp))
         )
         assertEquals(
-            AvatarStyle(size = 40.dp, shape = ShapeRole.Medium, initialsScale = 0.4f, iconScale = 0.6f),
+            avatar(size = 40.dp, shape = ShapeRole.Medium, initialsScale = 0.4f, iconScale = 0.6f),
             base.merge(AvatarStyle(shape = ShapeRole.Medium))
         )
         assertEquals(
-            AvatarStyle(size = 40.dp, shape = ShapeRole.Full, initialsScale = 0.5f, iconScale = 0.6f),
+            avatar(size = 40.dp, shape = ShapeRole.Full, initialsScale = 0.5f, iconScale = 0.6f),
             base.merge(AvatarStyle(initialsScale = 0.5f))
         )
         assertEquals(
-            AvatarStyle(size = 40.dp, shape = ShapeRole.Full, initialsScale = 0.4f, iconScale = 0.7f),
+            avatar(size = 40.dp, shape = ShapeRole.Full, initialsScale = 0.4f, iconScale = 0.7f),
             base.merge(AvatarStyle(iconScale = 0.7f))
         )
+        assertEquals(2.dp, base.merge(AvatarStyle(borderWidth = 2.dp)).borderWidth)
+        val heavy = base.merge(AvatarStyle(initialsWeight = FontWeight.ExtraBold))
+        assertEquals(FontWeight.ExtraBold, heavy.initialsWeight)
+        assertEquals(heavy, heavy.merge(AvatarStyle()), "a style that sets no weight keeps the base's")
         assertEquals(base, base.merge(AvatarStyle()))
         assertSame(base, base.merge(null))
     }
@@ -61,6 +72,8 @@ class AvatarStyleTest {
         val unset = AvatarStyle()
         assertEquals(Dp.Unspecified to ShapeSpec.Unspecified, unset.size to unset.shape)
         assertTrue(unset.initialsScale.isNaN() && unset.iconScale.isNaN(), "a share is set in an empty style")
+        assertEquals(Dp.Unspecified, unset.borderWidth)
+        assertNull(unset.initialsWeight)
     }
 
     /** An avatar is a row's identity, and not the room around it: a denser row has the same avatar. */
@@ -76,16 +89,23 @@ class AvatarStyleTest {
 
     @Test
     fun styles_with_the_same_values_are_equal_and_name_their_fields() {
-        val style = AvatarStyle(size = 40.dp, shape = ShapeRole.Full, initialsScale = 0.4f, iconScale = 0.6f)
-        val same = AvatarStyle(size = 40.dp, shape = ShapeRole.Full, initialsScale = 0.4f, iconScale = 0.6f)
+        val style = avatar(size = 40.dp, shape = ShapeRole.Full, initialsScale = 0.4f, iconScale = 0.6f)
+        val same = avatar(size = 40.dp, shape = ShapeRole.Full, initialsScale = 0.4f, iconScale = 0.6f)
         assertEquals(style, same)
         assertEquals(style.hashCode(), same.hashCode())
         assertNotEquals(style, style.merge(AvatarStyle(size = 32.dp)))
         assertNotEquals(style, style.merge(AvatarStyle(shape = ShapeRole.Medium)))
         assertNotEquals(style, style.merge(AvatarStyle(initialsScale = 0.5f)))
         assertNotEquals(style, style.merge(AvatarStyle(iconScale = 0.5f)))
+        assertNotEquals(style, style.merge(AvatarStyle(borderWidth = 2.dp)))
+        assertNotEquals(style, style.merge(AvatarStyle(initialsWeight = FontWeight.Bold)))
+        assertNotEquals(style.hashCode(), style.merge(AvatarStyle(initialsWeight = FontWeight.Bold)).hashCode())
         assertNotEquals<Any>(style, ShapeRole.Full)
-        assertEquals("AvatarStyle(size=${40.dp}, shape=Full, initialsScale=0.4, iconScale=0.6)", style.toString())
+        assertEquals(
+            "AvatarStyle(size=${40.dp}, shape=Full, initialsScale=0.4, iconScale=0.6, borderWidth=${1.dp}, " +
+                "initialsWeight=null)",
+            style.toString()
+        )
     }
 
     /** An unset share is not a number, which is equal to nothing by `==`: two empty styles are still the same style. */
@@ -102,9 +122,12 @@ class AvatarStyleTest {
     fun a_brand_s_tokens_become_a_style_and_without_any_there_is_none() {
         val brand = ComponentTokenOverrides(
             shapes = mapOf("avatar.shape" to ShapeRole.Large),
-            dimensions = mapOf("avatar.size" to 48.dp)
+            dimensions = mapOf("avatar.size" to 48.dp, "avatar.borderWidth" to 2.dp)
         )
-        assertEquals(AvatarStyle(size = 48.dp, shape = ShapeRole.Large), AvatarStyle.brandOverride(brand))
+        assertEquals(
+            AvatarStyle(size = 48.dp, shape = ShapeRole.Large, borderWidth = 2.dp),
+            AvatarStyle.brandOverride(brand)
+        )
         // One token is enough: the other fields stay unset, and the preset keeps them.
         val sizeOnly = ComponentTokenOverrides(dimensions = mapOf("avatar.size" to 48.dp))
         assertEquals(AvatarStyle(size = 48.dp), AvatarStyle.brandOverride(sizeOnly))
@@ -116,18 +139,26 @@ class AvatarStyleTest {
         val brand = ComponentTokenOverrides(shapes = mapOf("avatar.shape" to ShapeRole.Large))
         val square = ShapeSpec.Fixed(RectangleShape)
         assertEquals(
-            AvatarStyle(size = 40.dp, shape = ShapeRole.Large, initialsScale = 0.4f, iconScale = 0.6f),
+            avatar(size = 40.dp, shape = ShapeRole.Large, initialsScale = 0.4f, iconScale = 0.6f),
             AvatarStyle.resolve(brand)
         )
         val shares = pantrixStyles(AvatarStyle.override(AvatarStyle(initialsScale = 0.5f)))
         assertEquals(
-            AvatarStyle(size = 40.dp, shape = ShapeRole.Large, initialsScale = 0.5f, iconScale = 0.6f),
+            avatar(size = 40.dp, shape = ShapeRole.Large, initialsScale = 0.5f, iconScale = 0.6f),
             AvatarStyle.resolve(brand, shares)
         )
         val squared = pantrixStyles(AvatarStyle.override(AvatarStyle(initialsScale = 0.5f, shape = square)))
         assertEquals(
-            AvatarStyle(size = 40.dp, shape = square, initialsScale = 0.5f, iconScale = 0.6f),
+            avatar(size = 40.dp, shape = square, initialsScale = 0.5f, iconScale = 0.6f),
             AvatarStyle.resolve(brand, squared)
         )
     }
 }
+
+/** A style of an avatar's own measures, with the preset's edge. */
+private fun avatar(
+    size: Dp,
+    shape: ShapeSpec,
+    initialsScale: Float,
+    iconScale: Float
+) = AvatarStyle(size, shape, initialsScale, iconScale, borderWidth = 1.dp)

@@ -78,7 +78,8 @@ class MenuColorsTest {
                 surface = MenuColors(container = TOLD_APART.surface).orTheme()
             }
         }
-        assertEquals(THEME.copy(content = OWN_AMBER), content)
+        // A chosen row with no fill of its own is written as the others are.
+        assertEquals(THEME.copy(content = OWN_AMBER, selectedContent = OWN_AMBER), content)
         assertEquals(THEME.copy(destructive = OWN_ORANGE), destructive)
         assertEquals(THEME.copy(border = OWN_TEAL), border)
         assertEquals(THEME, surface)
@@ -122,6 +123,29 @@ class MenuColorsTest {
         assertEquals(OWN_AMBER, onRoleWithItsOwnRows.shortcut)
         assertEquals(OWN_AMBER.asALine(), onRoleWithItsOwnRows.border)
         assertEquals(OWN_AMBER, onRoleWithItsOwnRows.amongTheRows)
+    }
+
+    /**
+     * A chosen row is filled only where it is told to be. A fill that is a role's colour brings the colour the theme
+     * pairs with it, one no role has keeps the rows' own, and a colour given for the chosen row goes over both.
+     */
+    @Test
+    fun a_chosen_row_s_fill_takes_what_the_theme_pairs_with_it() = runComposeUiTest {
+        lateinit var onRole: MenuPaint
+        lateinit var onOwn: MenuPaint
+        lateinit var told: MenuPaint
+        setContent {
+            TestTheme {
+                onRole = MenuColors(selectedContainer = LIGHT_THEME.primary.container).orTheme()
+                onOwn = MenuColors(content = OWN_AMBER, selectedContainer = OWN_PURPLE).orTheme()
+                told = MenuColors(selectedContainer = LIGHT_THEME.primary.container, selectedContent = OWN_TEAL)
+                    .orTheme()
+            }
+        }
+        assertEquals(LIGHT_THEME.primary.container, onRole.selectedContainer)
+        assertEquals(LIGHT_THEME.primary.onContainer, onRole.selectedContent)
+        assertEquals(OWN_AMBER, onOwn.selectedContent)
+        assertEquals(OWN_TEAL, told.selectedContent)
     }
 
     /** On a fill no role has, the theme's first text colour is all there is to go by, unless the rows' is given. */
@@ -434,7 +458,10 @@ private val THEME = MenuPaint(
     // The line between sections, and not the edge of a control.
     border = TOLD_APART.divider,
     // On the theme's surface a line and a text among the rows have their own colours.
-    amongTheRows = Color.Unspecified
+    amongTheRows = Color.Unspecified,
+    // A chosen row has no fill of its own, and is written as the others are.
+    selectedContainer = Color.Unspecified,
+    selectedContent = TOLD_APART.textPrimary
 )
 
 /** Every colour a menu takes, each one no theme has. */

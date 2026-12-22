@@ -225,6 +225,33 @@ The rest comes by itself: the axis of the months under the chart and of round va
 > "Aylara göre cihazların ziyaretleri, sırayla kesik çizgilerle"
 "Visits by device and month, in lines dashed in turn"
 
+> "Hafta içi"
+"Weekdays"
+
+> "days"
+"days"
+
+> "Hafta sonu"
+"Weekends"
+
+> "İki haftanın günlük siparişleri, hafta içi ve hafta sonu"
+"Two weeks of daily orders, on weekdays and at weekends"
+
+> "SAL"
+"TUE"
+
+> "ÇAR"
+"WED"
+
+> "PER"
+"THU"
+
+> "CUM"
+"FRI"
+
+> "PZT"
+"MON"
+
 > "Oca"
 "Jan"
 
@@ -522,6 +549,18 @@ A chart's own colours and sizes. `ChartColors.series` are the colours handed out
 > `ChartStyle` ölçüleri verir: çizgi daha kalın, işaretler daha büyük. Verilmeyen alan temanınki kalır. Bütün grafikler için aynı şey temaya verilir: renkler `PantrixColors.chart` ile, ölçüler temanın `styles`'ı ile.
 `ChartStyle` gives the sizes: the line is thicker, the marks larger. A field that is not given stays the theme's. The same for all charts is given to the theme: the colours with `PantrixColors.chart`, the sizes with the theme's `styles`.
 
+> Günler ve haftanın günü
+Days and their weekdays
+
+> İki haftanın günlük siparişleri: hafta içi ve hafta sonu, üst üste. Her günün numarasının altında haftanın günü daha küçük yazılır, hafta sonunun günleri çubuklarının renginde (`placeLabel`, `ChartPlaceLabel`). İki satırlı ad tek bir yer sayılır: grafik daraldığında günler her ikinci, her üçüncü yazılır ya da eğik, tek satırda yazılır. Bir güne dokun: tooltip günü haftanın günüyle birlikte yazar.
+Two weeks of daily orders: on weekdays and at weekends, one on the other. Under each day's number its weekday is written smaller, and the weekend's days in the colour of their bars (`placeLabel`, `ChartPlaceLabel`). A name of two lines is one place: as the chart narrows, every second or third day is written, or the days are turned and written on one line. Touch a day: the tooltip writes the day with its weekday.
+
+> Basılınca açık kalan tooltip
+A tooltip a press keeps open
+
+> Basılan yerin kartı açık kalır (`ChartTooltip(pin = true)`). Başka bir aya dokununca kart oraya geçer; başındaki kapatma düğmesi ya da ikinci bir dokunuş onu kapatır. Bir fare bağlıyken imleci başka bir aya götürmek ya da grafikten çıkarmak kartı yerinden oynatmaz. Grafik mart ayı açık başlar: ekran `ChartState.selection`'ı kendisi seçti.
+The card of the place pressed stays open (`ChartTooltip(pin = true)`). A touch on another month moves it there; the close at its head, or a second touch, closes it. With a mouse connected, taking the pointer to another month or off the chart does not move the card. The chart opens with March open: the screen set `ChartState.selection` itself.
+
 > Bir dizi yer boyunca değerler: her serinin her yerdeki değerinden geçen çizgiler ve dolgulu alanlar, altlarında yerlerin, yanlarında değerlerin ekseniyle. Bir ölçümün aylar içindeki seyri, iki şeyin yan yana gidişi böyle gösterilir.
 Values along a run of places: lines and filled areas through the value each series has at each place, with the axis of the places under them and the axis of the values beside them. This is how the course of a measurement over the months, or two things going side by side, is shown.
 
@@ -543,6 +582,9 @@ The chart takes its series, and each series carries its own rows: what it is dra
 > **Eksenler.** `xAxis` yerlerin, `yAxis` değerlerin eksenidir. Bir `ChartAxis` başlığını, yazılıp yazılmayacağını, çizgisini ve kılavuz çizgilerini söyler; değerlerin ekseni ayrıca en azını, en çoğunu, sıfırdan başlayıp başlamayacağını ve kaç değerin işaretleneceğini. Değerler yuvarlak sayılara işaretlenir.
 **Axes.** `xAxis` is the axis of the places, `yAxis` of the values. A `ChartAxis` says its title, whether it is written, its line and its grid lines; the axis of values also its least, its most, whether it starts at zero and how many values are marked. Values are marked at round numbers.
 
+> **Bir yerin kendi yazısı.** `xAxis`'in `placeLabel`'ı her yer için bir `ChartPlaceLabel` verir: adını, altında daha küçük ikinci bir satırı, kendi rengini ve kalınlığını. İki satırlı ad tek bir yer sayılır; eğik yazılınca ya da yatay grafiğin yanında iki satır tek satıra iner. Tooltip ve ekran okuyucu iki satırı birlikte söyler.
+**A place's own writing.** `xAxis`' `placeLabel` gives a `ChartPlaceLabel` for each place: its name, a smaller second line under it, its own colour and its weight. A name of two lines is one place; turned, or beside a horizontal chart, its two lines go onto one. The tooltip and a screen reader say both lines together.
+
 > **İkinci eksen.** İki türden değeri olan grafikte (bir sayı ve bir oran) `axis = ChartYAxis.Second` diyen seri kendi ölçeğiyle çizilir; o ölçeğin ekseni (`secondYAxis`) grafiğin öbür yanında yazılır ve işaretleri ilk eksenin kılavuz çizgilerinin üstünde durur. Her değer kendi ekseninin yazımıyla yazılır. Bir yığın tek bir eksenin serilerinden oluşur.
 **A second axis.** In a chart with two kinds of value (a count and a rate), a series that says `axis = ChartYAxis.Second` is drawn by a scale of its own; that scale's axis (`secondYAxis`) is written at the chart's other side, and its marks stand on the first axis' grid lines. Each value is written the way its own axis writes. A stack is made of the series of one axis.
 
@@ -558,8 +600,8 @@ The chart takes its series, and each series carries its own rows: what it is dra
 > **Lejant.** Serilerin adları, her biri serinin nasıl çizildiğini gösteren bir örneğin yanında. Tek serili grafiğin lejantı yoktur. Bir kayda basmak seriyi grafikten çıkarır, yeniden basmak geri getirir; eksen kalan serilere göre yeniden kurulur. Lejant grafiğin dört yanından birinde durur.
 **Legend.** The names of the series, each beside a sample that shows how the series is drawn. A chart of one series has no legend. Pressing an entry takes the series out of the chart, pressing it again brings it back; the axis is set again for the series that stay. The legend stands on one of the chart's four sides.
 
-> **Tooltip.** Gösterilen yerdeki değerler, yerin yanında küçük bir kartta. `shared` ile o yerdeki bütün serilerin değerleri birlikte, kapalıyken yalnızca imlece en yakın serinin değeri gösterilir. `format` kartın değerleri nasıl yazacağını söyler; verilmezse eksenin `format`'ı yazar. `content` kartın içini ekrana bırakır. Yanında yeri olmayan dar bir grafikte kart yerin üstünde, değerlerin olmadığı uçta durur.
-**Tooltip.** The values at the place pointed at, in a small card beside the place. With `shared` the values of all the series there are shown together, and with it off only the value of the series nearest the pointer. `format` says how the card writes its values; left out, the axis' `format` writes them. `content` leaves the inside of the card to the screen. In a narrow chart with no room beside the place the card stands over the place, at the end the values are not at.
+> **Tooltip.** Gösterilen yerdeki değerler, yerin yanında küçük bir kartta. `shared` ile o yerdeki bütün serilerin değerleri birlikte, kapalıyken yalnızca imlece en yakın serinin değeri gösterilir. `format` kartın değerleri nasıl yazacağını söyler; verilmezse eksenin `format`'ı yazar. `content` kartın içini ekrana bırakır. Yanında yeri olmayan dar bir grafikte kart yerin üstünde, değerlerin olmadığı uçta durur. `pin` ile basılan yerin kartı açık kalır: başka bir yere dokununca oraya geçer, başındaki kapatma düğmesi onu kapatır; bir fare gidince de kaybolmaz. Ekranın `ChartState.selection` ile seçtiği yer de böyle açık durur.
+**Tooltip.** The values at the place shown, on a small card beside it. With `shared` the values of every series there come together; off, only the value of the series nearest the pointer. `format` says how the card writes its values; left out, the axis' `format` writes them. `content` leaves what is in the card to the screen. In a narrow chart with no room beside the place, the card stands over it, at the end with no values. With `pin` the card of a place pressed stays open: a touch on another place moves it there, the close at its head closes it, and it does not go with a mouse that leaves. A place the screen sets with `ChartState.selection` stays open so too.
 
 > **Bir yeri göstermek.** Parmak dokunarak ya da grafik boyunca sürüklenerek en yakın yeri gösterir; gösterdiği yere yeniden dokununca bırakır. Bir fare bağlıyken imleç grafiğin üstündeyken gösterir. Yer bir çizgiyle işaretlenir; çubuğu olan grafikte yerin bandı gölgelenir.
 **Pointing at a place.** A finger points at the nearest place by touching, or drawn along the chart; a second touch on the place it points at lets go of it. With a mouse plugged in, the pointer over the chart points at it. The place is marked by a line; in a chart that has bars its band is shaded.

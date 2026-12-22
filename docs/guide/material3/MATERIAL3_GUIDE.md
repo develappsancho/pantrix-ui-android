@@ -21,7 +21,7 @@ dependencies {
 }
 ```
 
-Modül, Compose'un malzeme listesi 2026.11.01'in verdiği ve Material 3'ün son kararlı sürümü olan Material 3 1.5.0'a göre derlenir. Bu bir alt sınırdır: uygulamada daha yeni bir Material 3 varsa Gradle onu seçer. 1.5.0'ın tema API'si: 48 renk; 15 yazı stili ve her birinin vurgulusu; 5 şekil ve 3 tane daha (`largeIncreased`, `extraLargeIncreased`, `extraExtraLarge`).
+Modül, Compose'un malzeme listesi 2026.12.00'ın verdiği ve Material 3'ün son kararlı sürümü olan Material 3 1.5.0'a göre derlenir. Bu bir alt sınırdır: uygulamada daha yeni bir Material 3 varsa Gradle onu seçer. 1.5.0'ın tema API'si: 48 renk; 15 yazı stili ve her birinin vurgulusu; 5 şekil ve 3 tane daha (`largeIncreased`, `extraLargeIncreased`, `extraExtraLarge`).
 
 ## 3. İki Yön
 
@@ -227,7 +227,7 @@ fun pantrix_s_screen_takes_the_app_s_colours() = runComposeUiTest {
 ### Doğrulananlar
 
 *   Material 3 1.5.0'ın `ColorScheme`'i, `Typography`'si, `Shapes`'i ve dış çizgili düğmenin, filtre çipinin ve dış çizgili kartın çizgi token'ları Gradle önbelleğindeki kaynaklarından okundu. On beş stilli kurucusunun vurgulu stillere düz olanlarını verdiği orada görüldü.
-*   Köprü, Compose'un malzeme listesi 2026.11.01 ile Material 3 1.5.0'a göre derleniyor. Testleri ve örnek uygulamanınkiler 2026-11-27'de Robolectric altında geçti.
+*   Köprü, Compose'un malzeme listesi 2026.12.00 ile Material 3 1.5.0'a göre derleniyor. Testleri ve örnek uygulamanınkiler 2026-12-22'de Robolectric altında geçti.
 *   **Örnek uygulama:** Android emülatörüne (API 34) kuruldu ve açıldı.
 *   detekt'in `NoMaterialImport` kuralı `ui/material3/src`'yi dışarıda bırakır (`config/detekt/detekt.yml`) ve öteki her kütüphane modülünü yine tutar.
 

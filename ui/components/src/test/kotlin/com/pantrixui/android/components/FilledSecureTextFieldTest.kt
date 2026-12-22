@@ -244,7 +244,7 @@ class FilledSecureTextFieldTest {
         val top = (ANDROID.height - BUTTON) / 2
         val end = field("password").getUnclippedBoundsInRoot().right
         onNodeWithTag("Icon_why", useUnmergedTree = true)
-            .assertLeftPositionInRootIsEqualTo(end - ANDROID.iconPadding - ANDROID.iconSize)
+            .assertLeftPositionInRootIsEqualTo(end - ANDROID.iconPadding - ANDROID.iconSize.onOwnScale)
         reveal("password")
             .assertWidthIsEqualTo(BUTTON)
             .assertLeftPositionInRootIsEqualTo(end - SLOT - slot + (slot - BUTTON) / 2)
@@ -411,8 +411,8 @@ private fun Page(content: @Composable () -> Unit) {
 private val ANDROID = FilledTextFieldStyle.preset
 
 /** An icon's slot, the circle of a button in one, and the room a finger needs on the platform the tests draw. */
-private val SLOT = ANDROID.iconSize + ANDROID.iconPadding * 2
-private val BUTTON = ANDROID.iconSize + ANDROID.iconPadding
+private val SLOT = ANDROID.iconSize.onOwnScale + ANDROID.iconPadding * 2
+private val BUTTON = ANDROID.iconSize.onOwnScale + ANDROID.iconPadding
 private val TOUCH_TARGET = PantrixPlatform.of().minTouchTarget
 
 /** A box taller than any preset's. */

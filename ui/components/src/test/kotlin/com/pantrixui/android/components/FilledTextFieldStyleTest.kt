@@ -6,6 +6,8 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.inputs.filledtextfield.FilledTextFieldStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
+import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
@@ -42,7 +44,7 @@ class FilledTextFieldStyleTest {
                 horizontalPadding = 16.dp,
                 verticalPadding = 8.dp,
                 iconPadding = 12.dp,
-                iconSize = 24.dp,
+                iconSize = IconSizeRole.ExtraLarge,
                 borderWidth = 1.dp,
                 textRole = TypeRole.Body
             ),
@@ -71,7 +73,7 @@ class FilledTextFieldStyleTest {
     @Test
     fun an_icon_s_slot_fits_inside_the_box() {
         val style = FilledTextFieldStyle.preset
-        val slot = style.iconSize + style.iconPadding * 2
+        val slot = style.iconSize.onOwnScale + style.iconPadding * 2
         assertTrue(slot <= style.height, "a slot of $slot in a box ${style.height} high")
         assertTrue(style.horizontalPadding >= style.iconPadding, "the text beside a slot")
         assertTrue(style.borderWidth > 0.dp, "the outline that shows the focus and the error")
@@ -85,7 +87,7 @@ class FilledTextFieldStyleTest {
         assertEquals(20.dp, BOX.merge(FilledTextFieldStyle(horizontalPadding = 20.dp)).horizontalPadding)
         assertEquals(12.dp, BOX.merge(FilledTextFieldStyle(verticalPadding = 12.dp)).verticalPadding)
         assertEquals(6.dp, BOX.merge(FilledTextFieldStyle(iconPadding = 6.dp)).iconPadding)
-        assertEquals(20.dp, BOX.merge(FilledTextFieldStyle(iconSize = 20.dp)).iconSize)
+        assertEquals(20.dp, BOX.merge(FilledTextFieldStyle(iconSize = IconSizeSpec.Fixed(20.dp))).iconSize.onOwnScale)
         assertEquals(2.dp, BOX.merge(FilledTextFieldStyle(borderWidth = 2.dp)).borderWidth)
         assertEquals(TypeRole.Callout, BOX.merge(FilledTextFieldStyle(textRole = TypeRole.Callout)).textRole)
         // One field at a time: the rest stay the base's.
@@ -97,7 +99,7 @@ class FilledTextFieldStyleTest {
                 horizontalPadding = 16.dp,
                 verticalPadding = 8.dp,
                 iconPadding = 12.dp,
-                iconSize = 24.dp,
+                iconSize = IconSizeRole.ExtraLarge,
                 borderWidth = 1.dp,
                 textRole = TypeRole.Body
             ),
@@ -126,7 +128,7 @@ class FilledTextFieldStyleTest {
                     horizontalPadding = 16.dp * scale,
                     verticalPadding = (8.dp + (56.dp * scale - 56.dp) / 2).coerceAtLeast(0.dp),
                     iconPadding = 12.dp * scale,
-                    iconSize = 24.dp,
+                    iconSize = IconSizeRole.ExtraLarge,
                     borderWidth = 1.dp,
                     textRole = TypeRole.Body
                 ),
@@ -157,7 +159,7 @@ class FilledTextFieldStyleTest {
             FilledTextFieldStyle(horizontalPadding = 20.dp),
             FilledTextFieldStyle(verticalPadding = 12.dp),
             FilledTextFieldStyle(iconPadding = 6.dp),
-            FilledTextFieldStyle(iconSize = 20.dp),
+            FilledTextFieldStyle(iconSize = IconSizeRole.Large),
             FilledTextFieldStyle(borderWidth = 2.dp),
             FilledTextFieldStyle(textRole = TypeRole.Callout)
         ).forEach { change ->
@@ -167,8 +169,8 @@ class FilledTextFieldStyleTest {
         assertNotEquals<Any>(BOX, 56.dp)
         assertEquals(
             "FilledTextFieldStyle(shape=Large, height=${56.dp}, minWidth=${280.dp}, horizontalPadding=${16.dp}, " +
-                "verticalPadding=${8.dp}, iconPadding=${12.dp}, iconSize=${24.dp}, borderWidth=${1.dp}, " +
-                "textRole=Body)",
+                "verticalPadding=${8.dp}, iconPadding=${12.dp}, iconSize=${IconSizeRole.ExtraLarge}, " +
+                "borderWidth=${1.dp}, textRole=Body)",
             BOX.toString()
         )
     }
@@ -195,7 +197,7 @@ class FilledTextFieldStyleTest {
                 horizontalPadding = 20.dp,
                 verticalPadding = 12.dp,
                 iconPadding = 10.dp,
-                iconSize = 20.dp,
+                iconSize = IconSizeSpec.Fixed(20.dp),
                 borderWidth = 2.dp
             ),
             FilledTextFieldStyle.brandOverride(brand)
@@ -236,7 +238,7 @@ private val BOX = FilledTextFieldStyle(
     horizontalPadding = 16.dp,
     verticalPadding = 8.dp,
     iconPadding = 12.dp,
-    iconSize = 24.dp,
+    iconSize = IconSizeRole.ExtraLarge,
     borderWidth = 1.dp,
     textRole = TypeRole.Body
 )

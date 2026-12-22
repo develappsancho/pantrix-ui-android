@@ -99,7 +99,8 @@ class SheetStyleTest {
         assertNotEquals<Any>(STYLE, ShapeRole.Large)
         assertEquals(
             "SheetStyle(shape=Large, maxWidth=${640.dp}, sideWidth=${400.dp}, margin=${48.dp}, " +
-                "elevation=${1.dp}, handleWidth=${32.dp}, handleHeight=${4.dp}, handlePadding=${10.dp})",
+                "elevation=${1.dp}, handleWidth=${32.dp}, handleHeight=${4.dp}, handlePadding=${10.dp}, " +
+                "shadow=Unspecified)",
             STYLE.toString()
         )
     }

@@ -62,6 +62,7 @@ import com.pantrixui.android.components.overlay.sheet.SheetStyle
 import com.pantrixui.android.components.overlay.sheet.orTheme
 import com.pantrixui.android.components.overlay.sheet.withSquareBottom
 import com.pantrixui.android.components.overlay.sheet.withSquareEnd
+import com.pantrixui.android.components.overlay.sheet.withSquareStart
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
@@ -198,8 +199,8 @@ internal class SheetRoom(
 /**
  * Measures a scaffold's sheet over its panes and returns how it is placed: the [scrim] as large as the room, and the
  * sheet's [pane] along its edge, in from it as far as the sheet is shown. Along the end edge the pane is [sideWidth]
- * wide and no wider than leaves the margin of scrim at the start; along the bottom edge it is as wide as the room and
- * as tall as leaves the margin at the top.
+ * wide and no wider than leaves the margin of scrim at the start, and along the start edge the same at the other
+ * side; along the bottom edge it is as wide as the room and as tall as leaves the margin at the top.
  */
 internal fun MeasureScope.sheetOver(
     room: SheetRoom,
@@ -220,10 +221,10 @@ internal fun MeasureScope.sheetOver(
         if (shown > 0f) {
             scrims.forEach { it.place(0, 0, zIndex = SCRIM_LAYER) }
             panes.forEach {
-                if (bottom) {
-                    it.place(0, height - (tall * shown).roundToInt(), zIndex = SHEET_LAYER)
-                } else {
-                    it.placeRelative(width - (wide * shown).roundToInt(), 0, zIndex = SHEET_LAYER)
+                when (room.edge) {
+                    SheetEdge.Bottom -> it.place(0, height - (tall * shown).roundToInt(), zIndex = SHEET_LAYER)
+                    SheetEdge.Start -> it.placeRelative((wide * shown).roundToInt() - wide, 0, zIndex = SHEET_LAYER)
+                    else -> it.placeRelative(width - (wide * shown).roundToInt(), 0, zIndex = SHEET_LAYER)
                 }
             }
         }
@@ -282,6 +283,7 @@ internal fun SheetPane(
         shape = when {
             !inSheet -> RectangleShape
             bottom -> shape.withSquareBottom()
+            edge == SheetEdge.Start -> shape.withSquareStart()
             else -> shape.withSquareEnd()
         },
         elevation = if (inSheet) style.elevation else 0.dp

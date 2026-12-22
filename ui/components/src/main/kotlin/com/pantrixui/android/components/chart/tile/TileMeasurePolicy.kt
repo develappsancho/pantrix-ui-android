@@ -1,5 +1,6 @@
 package com.pantrixui.android.components.chart.tile
 
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Measurable
@@ -18,6 +19,7 @@ import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.LegendSide
 import com.pantrixui.android.components.chart.common.UNBOUNDED_CHART_WIDTH
 import com.pantrixui.android.components.chart.common.chartHeightIn
+import com.pantrixui.android.components.chart.common.chartIntrinsicHeight
 import com.pantrixui.android.components.chart.common.chartWidthIn
 import kotlin.math.roundToInt
 
@@ -27,7 +29,9 @@ import kotlin.math.roundToInt
  * beside a rectangle that is drawn in a narrower shape of its own. Its parts go by the
  * slots of a chart with axes.
  *
- * The chart is as wide as it is let be, and as tall as it is told or as its style says, as a chart with axes is.
+ * The chart is as wide as it is let be, and as tall as it is told or as its style says with what stands above or
+ * under it, as a chart with axes is. Asked how tall it is before it is laid out, by a row as tall as its tallest
+ * child, it answers that height, what stands above or under it at the width it is asked for.
  *
  * @property legend Where what stands at the chart's side stands, where anything does.
  * @property style The chart's style.
@@ -35,13 +39,15 @@ import kotlin.math.roundToInt
  * @property plot Lays the rectangles out in a box of a size, from the left or with `rtl` from the right.
  * @property pointed The value that is pointed at, or -1: read as the tooltip is placed, so that a pointer going
  *   over the chart moves the tooltip and lays nothing out again.
+ * @property ends What stands at the rectangles' ends outside the plot, where anything does: the plot gives it room.
  */
 internal class TileMeasurePolicy(
     private val legend: ChartLegend?,
     private val style: ChartStyle,
     private val holder: TileHolder,
     private val plot: (size: IntSize, rtl: Boolean) -> TileGeometry,
-    private val pointed: () -> Int
+    private val pointed: () -> Int,
+    private val ends: TileEnds? = null
 ) : MeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<Measurable>,
@@ -55,11 +61,13 @@ internal class TileMeasurePolicy(
         val entries = measurables.firstOrNull { it.layoutId == ChartSlot.Legend }?.measure(side.room(width, tallest))
         val taken = entries?.let { (if (side.beside) it.width else it.height) + style.legendGap.roundToPx() } ?: 0
         val height = chartHeightIn(constraints, style, over = if (side.beside) 0 else taken)
-        val canvas = side.plotIn(IntSize(width, height), taken)
+        val whole = side.plotIn(IntSize(width, height), taken)
+        val laidEnds = ends.lay(measurables, whole, style.labelGap.roundToPx(), rtl) { plot(whole, rtl) }
+        val canvas = laidEnds.canvas
         val geometry = plot(canvas, rtl)
         holder.geometry = geometry
         holder.box = canvas
-        val origin = side.plotAt(taken)
+        val origin = side.plotAt(taken) + laidEnds.offset
         val drawn = measurables.first { it.layoutId == ChartSlot.Plot }
             .measure(Constraints.fixed(canvas.width, canvas.height))
         val boxes = boxesOn(geometry, measurables)
@@ -73,12 +81,26 @@ internal class TileMeasurePolicy(
             // The keys go through a layout's children in the order they are placed in: what stands before the
             // plot where it stands above it or where lines start, and after it otherwise.
             if (legendAt != null && side.leads) entries.place(legendAt)
+            placeEnds(laidEnds, geometry, origin, head = true)
             drawn.place(origin)
             boxes.forEach { (at, placed) -> placed.place(origin + at) }
+            placeEnds(laidEnds, geometry, origin, head = false)
             if (legendAt != null && !side.leads) entries.place(legendAt)
             geometry.anchorOf(pointed())?.let { by ->
                 tooltip?.place(origin + tooltipBy(IntSize(tooltip.width, tooltip.height), by, gap, canvas, rtl))
             }
+        }
+    }
+
+    /** Places the heads, or the feet, at their rectangles' ends: before the plot, or after it, for the keys. */
+    private fun Placeable.PlacementScope.placeEnds(
+        laid: EndsLaid,
+        geometry: TileGeometry,
+        origin: IntOffset,
+        head: Boolean
+    ) {
+        (if (head) laid.heads else laid.feet).forEach { (index, end) ->
+            geometry.of(index)?.rect?.let { rect -> end.place(laid.placeOf(end, head, rect, origin)) }
         }
     }
 
@@ -110,10 +132,10 @@ internal class TileMeasurePolicy(
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = style.height.roundToPx()
+    ): Int = chartIntrinsicHeight(measurables, width, legend, ChartSlot.Legend, style, IntrinsicSize.Min)
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = style.height.roundToPx()
+    ): Int = chartIntrinsicHeight(measurables, width, legend, ChartSlot.Legend, style, IntrinsicSize.Max)
 }

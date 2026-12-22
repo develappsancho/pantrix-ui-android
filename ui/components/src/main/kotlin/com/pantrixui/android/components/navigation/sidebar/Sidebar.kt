@@ -52,7 +52,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.Dp
@@ -82,6 +81,7 @@ import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
+import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 
 /**
@@ -590,7 +590,7 @@ private fun GroupTitle(
 ) {
     val spacing = PantrixTheme.spacing
     val language = PantrixTheme.locale.languageTag
-    val shown = remember(title, language) { title.toUpperCase(LocaleList(Locale(language))) }
+    val shown = remember(title, language) { title.toUpperCase(Locale(language)) }
     PantrixText(
         text = shown,
         style = look.title,
@@ -665,12 +665,13 @@ private fun Section(
         .disclosure(open = open, enabled = item.enabled, onExpand = onToggle)
     RowFrame(look.tagOf("Section", item), look, source, ink, pressed) {
         Label(item, ink, look, heavier = holds)
+        SidebarBadge(item.badge)
         // Decorative: the row says whether it is open.
         PantrixIcon(
             imageVector = PantrixIcons.ChevronDown,
             contentDescription = null,
             modifier = Modifier.rotate(turn),
-            size = look.style.iconSize,
+            size = look.style.iconSize.toDp(),
             tint = if (item.enabled) paint.quiet else paint.disabled
         )
     }
@@ -696,7 +697,14 @@ private fun SectionsDestinations(
         enter = expandVertically(tween(millis, easing = easing)) + fadeIn(tween(millis, easing = easing)),
         exit = shrinkVertically(tween(millis, easing = easing)) + fadeOut(tween(millis, easing = easing))
     ) {
-        Column(modifier = Modifier.fillMaxWidth().guide(look.style, look.paint.divider, ticks = false)) {
+        Column(
+            modifier = Modifier.fillMaxWidth().guide(
+                look.style,
+                look.paint.divider,
+                ticks = false,
+                icon = look.style.iconSize.toDp()
+            )
+        ) {
             section.children.forEach { child ->
                 Destination(child, child.key == selected, look, onSelect, inside = true)
             }
@@ -728,10 +736,29 @@ internal fun Destination(
         role = Role.Tab,
         onClick = { onSelect(item.key) }
     )
-    val tick = if (inside) Modifier.guide(look.style, look.paint.divider, ticks = true) else Modifier
-    RowFrame(look.tagOf("Item", item), look, source, ink, pressed, tick, fill, inside) {
+    val tick = if (inside) {
+        Modifier.guide(
+            look.style,
+            look.paint.divider,
+            ticks = true,
+            icon = look.style.iconSize.toDp()
+        )
+    } else {
+        Modifier
+    }
+    // The column's bar on its edge, where the style asks for it, as the rail draws its own.
+    val marked = current && look.style.columnMarker == true
+    val bar = if (marked) {
+        Modifier.marker(look.paint.marker, look.style).checkContrast("Sidebar") {
+            listOf(ContrastPair("marker on container", look.paint.marker, look.paint.container, ContrastNeed.Mark))
+        }
+    } else {
+        Modifier
+    }
+    RowFrame(look.tagOf("Item", item), look, source, ink, pressed, tick.then(bar), fill, inside) {
         Label(item, ink, look, heavier = current)
         if (detail) Detail(item.detail, ink)
+        SidebarBadge(item.badge)
     }
 }
 
@@ -807,7 +834,14 @@ private fun RowScope.Label(
     heavier: Boolean = false
 ) {
     val style = look.style
-    item.icon?.let { PantrixIcon(imageVector = it, contentDescription = null, size = style.iconSize, tint = ink) }
+    item.icon?.let {
+        PantrixIcon(
+            imageVector = it,
+            contentDescription = null,
+            size = style.iconSize.toDp(),
+            tint = ink
+        )
+    }
     val type = look.text
     PantrixText(
         text = item.label,
@@ -837,9 +871,10 @@ private fun SidebarStyle.indentOf(inside: Boolean): Dp = if (inside) childIndent
 private fun Modifier.guide(
     style: SidebarStyle,
     color: Color,
-    ticks: Boolean
+    ticks: Boolean,
+    icon: Dp
 ): Modifier = drawBehind {
-    val fromStart = (style.horizontalPadding * 2 + style.iconSize / 2).toPx()
+    val fromStart = (style.horizontalPadding * 2 + icon / 2).toPx()
     val rtl = layoutDirection == LayoutDirection.Rtl
     val x = if (rtl) size.width - fromStart else fromStart
     val width = style.guideWidth.toPx()
