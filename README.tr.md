@@ -61,7 +61,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.pantrixui.android:components:0.1.0-SNAPSHOT")
+    implementation("com.pantrixui.android:components:1.0.0-SNAPSHOT")
 }
 ```
 
@@ -173,7 +173,7 @@ Kütüphanenin kendi numaraları vardır. Her sürüm Compose Multiplatform küt
 
 | Pantrix UI Android | Pantrix UI (Compose Multiplatform) |
 | :--- | :--- |
-| 0.1.0 (gelecek) | sabitlenen commit'inki (bugün `59c25b16`, `0.4.0`) |
+| 1.0.0, ilk sürüm (gelecek) | yayımlanınca 1.0.0 (bugün izlenen commit `59c25b16`, `0.4.0`) |
 
 ## Lisans
 

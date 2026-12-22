@@ -570,7 +570,7 @@ internal class PantrixTools(
     // The rest.
 
     /**
-     * The changelog in [language], or the part of it of [version], `Unreleased` or `0.1.0`, after a line that says
+     * The changelog in [language], or the part of it of [version], `Unreleased` or `1.0.0`, after a line that says
      * which build of the server answers: what its `Unreleased` lists is what that build was made with.
      */
     fun getChangelog(

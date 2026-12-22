@@ -37,7 +37,7 @@ internal class ServerBuild(
             return if (metadata.isEmpty()) version else version + "+" + metadata.joinToString(".")
         }
 
-    /** The build in words: "Pantrix UI Android 0.1.0-SNAPSHOT, commit 7f42363d, built 2026-11-27 12:31 UTC". */
+    /** The build in words: "Pantrix UI Android 1.0.0-SNAPSHOT, commit 7f42363d, built 2026-11-27 12:31 UTC". */
     val words: String
         get() = listOfNotNull(
             "Pantrix UI Android $version",

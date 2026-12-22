@@ -176,7 +176,7 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 *   **Sahibinin kararları (2026-11-27):**
     *   Rehberler: konusu bu kütüphanede olan her uygulama rehberi, Android'in import'larıyla ve davranışıyla, Türkçe ve İngilizce, `docs/guide/<anahtar>/`'da; `web-fonts`, `web-compatibility` ve `window-title` gelmez. Depo rehberleri yalnızca Türkçedir: geliştirme akışı, genel API, eşitlik, Roborazzi, Kover, Kotlinter. İki dilin biçimini bir görev denetler; KDoc'un başvuruları bu rehberlere bağlanır.
     *   Kodlama asistanları: projenin kendi `ai/`'si. Belge üreticisi build-logic'e taşınır; `pantrix-ui-android.json` ve şeması, kendi MCP sunucusu `com.pantrixui.android:mcp` (tek başına çalışan `all` jar'ı ve paketlediklerinin lisanslarıyla) ve `pantrix-ui-android` becerisi elle yazılır. Bugünkü kütüphaneyle hiçbir şey paylaşılmaz.
-    *   Web sitesi: 12.7'de site deposunda yazılır ve test edilir: kurulumun Jetpack Compose sekmesi, yol haritasının durumu, bu kütüphanenin sunucusunun ikinci adresi. Sitenin sürümü ve yayını 12.8'de, 0.1.0 yayımlanınca ve sahibinin onayıyla.
+    *   Web sitesi: 12.7'de site deposunda yazılır ve test edilir: kurulumun Jetpack Compose sekmesi, yol haritasının durumu, bu kütüphanenin sunucusunun ikinci adresi. Sitenin sürümü ve yayını 12.8'de, 1.0.0 yayımlanınca ve sahibinin onayıyla.
     *   12.7 tek bir teslimdir; her depo için bir commit mesajı.
 *   **12.7'de yazılanlar (2026-11-27):**
     *   Rehberler: 32 rehber `docs/guide/<anahtar>/`'da. Uygulamalar için 26'sı Türkçe ve İngilizce, Android'in import'larıyla ve davranışıyla yeniden yazıldı; Doğrulama bölümleri yalnızca bu depoda ya da emülatörde görüleni söyler. Deponun kendisi için 6'sı yalnızca Türkçe: geliştirme akışı, genel API, eşitlik, Roborazzi, Kover, Kotlinter. İki dilin biçimini ve bağlantıları `generateAiDocs`'un `GuideCheck`'i denetler; kodun ve demo'nun andığı her rehber var. Adaptive kuralların görseli taşınmadı (`OPEN_ITEMS.md`).
@@ -187,12 +187,13 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 
 ## 11. Sürümler
 
-*   Yeni kütüphanenin kendi numaraları vardır; `0.1.0`'dan başlar.
+*   Yeni kütüphanenin kendi numaraları vardır. İlk yayını `1.0.0`'dır ve bugünkü kütüphanenin 1.0.0'ı yayımlandıktan sonra çıkar (sahibi, 2026-12-22); 0.x sürümü yayımlanmaz.
+*   Yayından önce sabitleme bugünkü kütüphanenin 1.0.0'ına ilerletilir ve aradaki fark kütüphaneye geçirilir.
 *   Her sürüm hangi bugünkü kütüphane sürümünün (ve commit'inin) API'sini izlediğini söyler. Eşleme tablosu `README.md`'de ve `CHANGELOG.md`'nin her sürümündedir.
 
 | pantrix-ui-android | pantrix-ui-cmp |
 | :--- | :--- |
-| 0.1.0 | izlenen commit'in sürümü (bugün `0.4.0`, `59c25b16`) |
+| 1.0.0 | 1.0.0 (bugün izlenen commit `59c25b16`, `0.4.0`) |
 
 ## 12. Yayın
 
@@ -211,7 +212,7 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 | 12.5 | Material 3 köprüsü | `:ui:material3` | ABI'si eşit; testleri |
 | 12.6 | Demo | Sayfalar, örnekler, kabuk, Maestro akışları | Her sayfa iki dilde çizilir; her sayfanın akışı emülatörde |
 | 12.7 | Belgeler | README, rehberler, web sitesi, MCP ve beceri | İki dil; sitenin ve MCP'nin kendi testleri |
-| 12.8 | Yayın | Sürüm, eşleme tablosu, paket deposu, yayın betiği | mavenLocal'den ve GitHub Packages'tan çeken bir deneme uygulaması |
+| 12.8 | Yayın, bugünkü kütüphanenin 1.0.0'ından sonra | Sabitlemenin 1.0.0'a ilerletilmesi, sürüm, eşleme tablosu, paket deposu, yayın betiği | mavenLocal'den ve GitHub Packages'tan çeken bir deneme uygulaması |
 
 12.4'ün aşamaları:
 
@@ -237,4 +238,4 @@ Kurgunun açık soruları kapandı (sahibi, 2026-11-05):
 *   **Paket deposu:** `develappsancho/pantrix-ui-android-package`.
 *   **Bugünkü kütüphanedeki değişiklikler:** her aşamanın sonunda geçirilir (6. bölüm).
 
-Proje `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android`'de açıldı (2026-11-05). 12.2 ve 12.3 tamamlandı; 12.4'ün 1. aşaması 2026-11-05'te, 2. aşaması, sabitlemenin 0.2.1'e ilerletilmesiyle birlikte, 2026-11-25'te, 3. aşaması (32 bileşen, 108'in 66'sı yazıldı), 4. aşaması (`date`'in 7 bileşeni, 108'in 73'ü yazıldı), 5. aşaması (`data`'nın 14 bileşeni, 108'in 87'si yazıldı) ve 6. aşaması (`chart`'ın 21 bileşeni, 108'in hepsi yazıldı) 2026-11-26'da tamamlandı; 12.4 bitti. Aynı gün 12.5 de tamamlandı: Material 3 köprüsü `:ui:material3`, Compose'un malzeme listesindeki Material 3 1.5.0'a göre derlenir. 12.6, demo, iki örnek uygulamasıyla 2026-11-27'de tamamlandı (9. bölüm). 12.7, belgeler, aynı gün yazıldı (10. bölüm); sitenin bu kütüphane için ikinci MCP adresi, yayımlanmış paketi istediğinden 12.8'e kaldı. 2026-12-22'de sabitleme 0.2.1'den 0.4.0'a (`59c25b16`) ilerletildi ve aradaki fark, kodu, testleri, görüntüleri, demo'su ve belgeleriyle, kütüphaneye geçirildi (6. bölüm). Sırada 12.8 var.
+Proje `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android`'de açıldı (2026-11-05). 12.2 ve 12.3 tamamlandı; 12.4'ün 1. aşaması 2026-11-05'te, 2. aşaması, sabitlemenin 0.2.1'e ilerletilmesiyle birlikte, 2026-11-25'te, 3. aşaması (32 bileşen, 108'in 66'sı yazıldı), 4. aşaması (`date`'in 7 bileşeni, 108'in 73'ü yazıldı), 5. aşaması (`data`'nın 14 bileşeni, 108'in 87'si yazıldı) ve 6. aşaması (`chart`'ın 21 bileşeni, 108'in hepsi yazıldı) 2026-11-26'da tamamlandı; 12.4 bitti. Aynı gün 12.5 de tamamlandı: Material 3 köprüsü `:ui:material3`, Compose'un malzeme listesindeki Material 3 1.5.0'a göre derlenir. 12.6, demo, iki örnek uygulamasıyla 2026-11-27'de tamamlandı (9. bölüm). 12.7, belgeler, aynı gün yazıldı (10. bölüm); sitenin bu kütüphane için ikinci MCP adresi, yayımlanmış paketi istediğinden 12.8'e kaldı. 2026-12-22'de sabitleme 0.2.1'den 0.4.0'a (`59c25b16`) ilerletildi ve aradaki fark, kodu, testleri, görüntüleri, demo'su ve belgeleriyle, kütüphaneye geçirildi (6. bölüm). Sırada 12.8 var; bugünkü kütüphanenin 1.0.0'ını bekler (11. bölüm).

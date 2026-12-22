@@ -48,7 +48,7 @@ The test module `ui/testing` is published as `com.pantrixui.android:testing`; it
 
 ```kotlin
 dependencies {
-    testImplementation("com.pantrixui.android:testing:0.1.0-SNAPSHOT")
+    testImplementation("com.pantrixui.android:testing:1.0.0-SNAPSHOT")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation(kotlin("test-junit"))

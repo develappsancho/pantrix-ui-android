@@ -62,7 +62,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.pantrixui.android:components:0.1.0-SNAPSHOT")
+    implementation("com.pantrixui.android:components:1.0.0-SNAPSHOT")
 }
 ```
 
@@ -175,7 +175,7 @@ The library has numbers of its own. Each release follows the API of a release of
 
 | Pantrix UI Android | Pantrix UI (Compose Multiplatform) |
 | :--- | :--- |
-| 0.1.0 (to come) | the pinned commit's (today `59c25b16`, `0.4.0`) |
+| 1.0.0, the first (to come) | 1.0.0, once it is out (the commit followed today is `59c25b16`, `0.4.0`) |
 
 ## Licence
 

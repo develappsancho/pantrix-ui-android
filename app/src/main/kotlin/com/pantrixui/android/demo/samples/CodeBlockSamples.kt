@@ -421,15 +421,15 @@ private val COMMAND =
 private val DEPENDENCIES =
     """
     dependencies {
-        implementation("com.pantrixui.android:foundation:0.1.0")
-        implementation("com.pantrixui.android:components:0.1.0")
+        implementation("com.pantrixui.android:foundation:1.0.0")
+        implementation("com.pantrixui.android:components:1.0.0")
     }
     """.trimIndent()
 
 /** "Başlıkta sekmeler" örneğinin aynı satırı, iki derleme dilinde: sekmenin adı ve satır. */
 private val FORMS = listOf(
-    "Kotlin" to """implementation("com.pantrixui.android:components:0.1.0")""",
-    "Groovy" to """implementation 'com.pantrixui.android:components:0.1.0'"""
+    "Kotlin" to """implementation("com.pantrixui.android:components:1.0.0")""",
+    "Groovy" to """implementation 'com.pantrixui.android:components:1.0.0'"""
 )
 
 /** Bir kabuk oturumu, satırları ve parçaları elle: bir yorum, sonra komut, görevi ve seçeneği. */

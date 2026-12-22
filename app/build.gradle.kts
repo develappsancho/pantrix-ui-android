@@ -16,7 +16,7 @@ android {
     defaultConfig {
         applicationId = "com.pantrixui.android.demo"
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         // The scheme of the link that opens a page: pantrixui-android://page/<key> (DemoLinks, the manifest).
         manifestPlaceholders["demoLinkScheme"] = "pantrixui-android"
     }

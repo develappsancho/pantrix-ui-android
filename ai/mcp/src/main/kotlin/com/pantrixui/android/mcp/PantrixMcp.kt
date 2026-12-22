@@ -473,7 +473,7 @@ public object PantrixMcp {
             title = "Get the changelog",
             description = "Gives the changelog of the library, or the part of it of one version.",
             schema = schema(
-                "version" to text("A version as the changelog writes it: Unreleased, 0.1.0."),
+                "version" to text("A version as the changelog writes it: Unreleased, 1.0.0."),
                 "language" to LANGUAGE
             ),
             answer = { tools, args -> tools.getChangelog(args.text("version"), args.language()) }
