@@ -23,10 +23,18 @@ import org.gradle.process.CommandLineArgumentProvider
  * The token check of the module that holds the tokens (docs/JETPACK_COMPOSE_LIBRARY.md, 6): the design system of
  * Pantrix UI's Compose Multiplatform library, its `tokens.json` at the pinned commit ([cmpCommit]), is written into
  * the build by `cmpDesignTokens`, and the module's unit tests are told where (`pantrix.cmp.tokens`). A test of the
- * module compares the library's values with it.
+ * module compares the library's values with it. Where that library is not checked out the tests are told of no file,
+ * and the build says once that nothing is compared with it.
  */
 class TokenParityPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
+        if (cmpCheckout == null) {
+            logger.warn(
+                "Pantrix UI's Compose Multiplatform library is not checked out beside this one (CONTRIBUTING.md, " +
+                    "Setting up): the parity checks are skipped, and everything else runs as it does."
+            )
+            return
+        }
         val tokens = tasks.register<CmpFileTask>("cmpDesignTokens") {
             group = "verification"
             description = "Writes the design system's tokens of Pantrix UI's Compose Multiplatform library at $cmpCommit"

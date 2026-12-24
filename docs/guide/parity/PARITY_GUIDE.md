@@ -16,7 +16,7 @@ Bu belge, Pantrix UI Android'in ölçüsü olan Compose Multiplatform kütüphan
 
 *   Karşılaştırma sürüm kataloğunun sabitlediği commit'e karşı yapılır: `gradle/libs.versions.toml`'daki `pantrix-cmpCommit`.
 *   Öbür kütüphane, `gradle.properties`'teki `pantrix.cmp.dir`'in gösterdiği çıkışta, yalnızca `git show <commit>:<yol>` ile okunur: ne çalışma ağacı ne orada taşınan bir dal okunanı değiştirir, yalnızca yeni bir sabitleme değiştirir.
-*   Dizin verilmemişse ya da bir git çıkışı değilse derleme yapılandırılırken düşer.
+*   Orada bir git çıkışı yoksa denetimler atlanır ve derleme bunu bir kez söyler: kütüphane öbürü olmadan da derlenir ve sınanır. Karşılaştırmanın yapılması gereken bir derleme, bir sürümünki, `-Ppantrix.cmp.required=true` verir ve çıkış yoksa yapılandırılırken düşer.
 
 ## 3. API'nin Karşılaştırılması
 

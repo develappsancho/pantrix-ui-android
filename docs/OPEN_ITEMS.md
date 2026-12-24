@@ -19,6 +19,9 @@ yarım kalan ya da doğrulanamayan bir şey.
         aynıdır.
     *   Öneri: Kotlin her yükseltildiğinde `abiValidation()` yeniden denenir; yerleşik Kotlin'i gördüğü gün kendi görevler
         bırakılır, görev adları (`checkKotlinAbi`, `updateKotlinAbi`) aynı kaldığı için komutlar değişmez.
+    *   Yeniden denendi (2026-12-24, Kotlin 2.5.0 ve 2.5.20-Beta1, projenin ayrı bir kopyasında, `ui/annotations`):
+        ikisi de modülü görmüyor. Görev artık düşmüyor, hiçbir şey söylemeden boş bir döküm yazıyor: olduğu gibi
+        kullanılsaydı bozulan bir API'yi geçirirdi. Kendi görevlerimiz kalıyor; sıradaki deneme 2.5.20 çıkınca.
 *   [x] **Kapsamanın alt sınırı yok (2026-11-05).** Kover modüllerde ve kökte kurulu, ama ölçülecek kod yok: alt sınır
     (bugünkü kütüphanede %95) 12.3'te, ilk kodla birlikte kurulur. Sınırın kaç olacağı sahibinin kararı.
     *   12.3'te ölçülen (2026-11-05): `:ui:foundation` satırların %94,2'si (3957/4201), dalların %78,8'i. En düşükleri
@@ -38,12 +41,16 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Tamamlandı (2026-11-05, 12.3): `build-logic/.../abi/CheckParameterOrderTask.kt` ve `DumpedFunction.kt`;
         `updateKotlinAbi` önce onu koşturuyor, istenen kırılma `-Ppantrix.abi.acceptBreakingSignatures=true` ile.
         Testleri `ParameterOrderTest`.
-*   [ ] **Bileşenler `navigationevent` 1.2.0'ı istiyor, etkinlik 1.1.0 getiriyor (2026-11-26, 3. aşama).**
+*   [x] **Bileşenler `navigationevent` 1.2.0'ı istiyor, etkinlik 1.1.0 getiriyor (2026-11-26, 3. aşama).**
     *   Nerede: `gradle/libs.versions.toml` (`navigationevent-compose`), `ui/components/build.gradle.kts`.
     *   Ne: bölmelerin ve sayfaların geri hareketi (`NavigationBackHandler`, `LocalNavigationEventDispatcherOwner`)
         1.2.0'ın API'si; `activity-compose` 1.1.0'ı getiriyor. Kütüphaneyi alan bir uygulamanın `navigationevent`'i
         böylece 1.2.0'a çıkıyor. Bugünkü kütüphane de aynı sürümü istiyor.
     *   Öneri: değişiklik günlüğü bunu söylüyor; etkinlik 1.2.0'ı getirdiğinde bağımlılık sürümü onunla eşitlenir.
+    *   Kapandı (2026-12-24): 1.2.0 kalıyor. Beklenecek bir şey yok: etkinliğin 1.14.0-alpha03'ü bile 1.0.0 istiyor,
+        1.1.0'ı Compose UI getiriyor. Kütüphane 1.1.1 ile de derleniyor ve geri hareketinin 206 testi geçiyor, ama 1.2.0
+        kararlı (Ekim 2026), en düşük Android'i bizimkiyle aynı (API 24) ve kaldırılmış bir girdiye gelen olayı yok
+        sayıyor; 1.1 orada `IllegalStateException` atar.
 
 *   [x] **Compose 1.13'ün kullanımdan kaldırdığı API'ler sürüm derlemesinde uyarı veriyor (2026-11-26, 12.5'te
     görüldü).**
@@ -300,13 +307,17 @@ yarım kalan ya da doğrulanamayan bir şey.
         düzeltmeyle 20'de. İlk karede sütunun sıçraması da kalktı.
     *   Öneri: aynı düzeltmeyi bugünkü kütüphaneye almak; ekran görüntüleri değişmez.
     *   Kapandı (2026-12-24, 1.0.0'a eşitleme): bugünkü kütüphane düzeltmeyi 1.0.0'da aldı.
-*   [ ] **Dokunuşla açılan aranabilir listenin "alan dokunuşu bekler" testi Robolectric'te tutmuyor (2026-11-26).**
+*   [x] **Dokunuşla açılan aranabilir listenin "alan dokunuşu bekler" testi Robolectric'te tutmuyor (2026-11-26).**
     *   Nerede: `SelectSearchTest` (test bırakıldı); bugünkü kütüphanenin `SelectOnAndroidTest`'i aynı notu taşır.
     *   Ne: Robolectric yeni bir pencereyi ilk yerleşiminde dokunma kipinde saymıyor; Android ona varsayılan odağı
         veriyor ve arama alanı, dokunma kipinde de odak alabildiği için onu alıyor. Cihazda pencere dokunma kipinde
         başlar ve alan bir dokunuşu bekler (bugünkü kütüphanenin cihaz denemesi).
     *   Öneri: aşamanın cihaz adımında emülatörde görmek; Robolectric bir pencereyi dokunma kipinde başlatabilirse testi
         geri almak.
+    *   Kapandı (2026-12-24): nedeni Robolectric'in sahte pencere yöneticisi. Android 13'ten beri yeni bir pencere
+        dokunma kipini ona sorar (`IWindowManager.isInTouchMode`) ve o hep hayır der; 12L'de soru pencerenin oturumuna
+        gider ve doğru yanıtlanır. Test 12L'de koşuyor:
+        `SelectSearchTest.opened_by_a_finger_the_field_waits_for_a_press`.
 *   [x] **Dokunma kipinde bir seçimin kutusu odak almıyor (2026-11-26).**
     *   Nerede: `PantrixSelect` ve `PantrixMultiSelect`'in form alanına bağlı aşırı yüklemeleri; bugünkü kütüphanede de
         aynı.
@@ -480,6 +491,17 @@ yarım kalan ya da doğrulanamayan bir şey.
         yardımcılar genel API olmadıkça madde açık kalır.
     *   Kapandı (2026-12-24, 1.0.0'a eşitleme): beş yardımcı `ui/testing`'in genel API'si oldu (`Windows.kt`; sahibi,
         2026-12-23), demo'nun ve kütüphanenin kopyaları kalktı, test rehberine ve beceriye yazıldı. `WindowsTest`.
+
+*   [ ] **33 sayfanın Maestro akışı 1.0.0'dan önce koşmadı (2026-12-24).**
+    *   Nerede: `app/maestro/flows`: `elements`'in 12'si (auto-text, avatar, badge, button-group, button, chip, icon-button,
+        icon, image, keycaps, skeleton, spinner), `form`'un 9'u (auto-resize-text-field, checkbox,
+        filled-auto-resize-text-field, filled-secure-text-field, filled-text-area, filled-text-field, multi-select,
+        radio-button, segment-button), `foundations`'ın 5'i (motion, shapes, spacing, theme-inside-another, typography),
+        `navigation`'ın breadcrumb'ı, `overlays`'in 6'sı (command-palette, diagnostics-inspector, menu, modal, snackbar,
+        tooltip).
+    *   Ne: öteki 101 akış 1.0.0'a eşitlemeden sonra geçti; bunlar sahibinin kararıyla atlandı. Sayfaları Robolectric'te
+        iki dilde sınanıyor.
+    *   Öneri: 1.0.1'den ya da 1.1.0'dan önce, bilgisayar boşken bütün takımı bir kez koşturmak.
 
 ## 6. Notlar
 

@@ -3,6 +3,7 @@ package com.pantrixui.android.plugins
 import com.android.build.api.dsl.LibraryExtension
 import com.pantrixui.android.plugins.utils.alias
 import com.pantrixui.android.plugins.utils.libs
+import com.pantrixui.android.plugins.utils.stopOnFindings
 import com.pantrixui.android.plugins.utils.testImplementation
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
@@ -38,8 +39,7 @@ class AndroidSampleLibraryPlugin : Plugin<Project> {
                 unitTests.isIncludeAndroidResources = true
             }
             lint {
-                abortOnError = true
-                warningsAsErrors = true
+                stopOnFindings()
                 checkDependencies = false
                 // As in the library: lifecycle's own checks are built against an older lint.
                 disable += "ObsoleteLintCustomCheck"

@@ -10,7 +10,7 @@ Bu belge, kütüphane modüllerinin genel API'sinin nasıl izlendiğini anlatır
 
 ## 2. Neden Kendi Görevleri
 
-Kotlin'in kendi ABI doğrulaması (`kotlin { abiValidation() }`) bir modülün sınıflarını Kotlin'in derlemelerinden bulur. AGP 9'un yerleşik Kotlin'i bir Android kütüphanesi için o derlemeleri yapmaz: döküm boş kalır ve görevler değeri olmayan bir girdide düşer (Kotlin 2.4.21). Bu yüzden build-logic'teki görevler sınıfları AGP'nin kendisinden alır ve aynı dökümü Kotlin'in ABI araçlarıyla yazar (`build-logic/src/main/kotlin/com/pantrixui/android/plugins/abi/`).
+Kotlin'in kendi ABI doğrulaması (`kotlin { abiValidation() }`) bir modülün sınıflarını Kotlin'in derlemelerinden bulur. AGP 9'un yerleşik Kotlin'i bir Android kütüphanesi için o derlemeleri yapmaz: döküm boş kalır. Kotlin 2.4.21'de görevler değeri olmayan bir girdide düşüyordu; 2.5.0'da ve 2.5.20-Beta1'de hiçbir şey söylemeden boş döküm yazıyorlar (2026-12-24'te denendi). Bu yüzden build-logic'teki görevler sınıfları AGP'nin kendisinden alır ve aynı dökümü Kotlin'in ABI araçlarıyla yazar (`build-logic/src/main/kotlin/com/pantrixui/android/plugins/abi/`).
 
 ## 3. Görevler
 

@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.pantrix.android.compose)
     alias(libs.plugins.pantrix.codequality)
     alias(libs.plugins.pantrix.parity)
+    alias(libs.plugins.pantrix.publish)
     alias(libs.plugins.pantrix.parity.tokens)
 }
 

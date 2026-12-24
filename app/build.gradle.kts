@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.pantrix.android.app)
     alias(libs.plugins.kotlinSerialization)
@@ -10,13 +12,29 @@ plugins {
     alias(libs.plugins.pantrix.demo.maestro)
 }
 
+// The key a release's demo is signed with: its place and its words are in local.properties, which git ignores. A build
+// without them makes the release APK unsigned, and a release does not go out with one.
+val signingKeys = Properties().apply {
+    val local = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.orNull
+    if (local != null) load(local.reader())
+}
+
 android {
     namespace = "com.pantrixui.android.demo"
 
+    signingConfigs {
+        if (signingKeys.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = rootProject.file(signingKeys.getProperty("storeFile"))
+                storePassword = signingKeys.getProperty("storePassword")
+                keyAlias = signingKeys.getProperty("keyAlias")
+                keyPassword = signingKeys.getProperty("keyPassword")
+            }
+        }
+    }
+
     defaultConfig {
         applicationId = "com.pantrixui.android.demo"
-        versionCode = 1
-        versionName = "1.0.0"
         // The scheme of the link that opens a page: pantrixui-android://page/<key> (DemoLinks, the manifest).
         manifestPlaceholders["demoLinkScheme"] = "pantrixui-android"
     }
@@ -30,6 +48,7 @@ android {
             manifestPlaceholders["demoLinkScheme"] = "pantrixui-android-debug"
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
             }

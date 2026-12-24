@@ -42,6 +42,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.test.platform.app.InstrumentationRegistry
 import com.pantrixui.android.components.overlay.select.MarkedRow
 import com.pantrixui.android.components.overlay.select.PantrixSelect
 import com.pantrixui.android.components.overlay.select.SelectOption
@@ -53,6 +54,7 @@ import com.pantrixui.android.testing.leaveTouchModeAsAKeyDoes
 import com.pantrixui.android.testing.pressAsTheWindowDoes
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -421,6 +423,26 @@ class SelectSearchTest {
         search(Key.Tab)
         onNodeWithTag(SEARCH).assertIsFocused()
         listOf(KOTLIN, JAVA, SWIFT).forEach { onNodeWithTag(it).assertIsNotFocused() }
+    }
+
+    /**
+     * Opened by a finger the field waits for a press of its own: the focus would bring the keyboard up over a list that
+     * may be short enough to choose from as it is.
+     *
+     * On Android 12L: from 13 on a new window asks the window manager for touch mode, and Robolectric's says there is
+     * none, so that Android gives the window's first control the focus as it does for a keyboard.
+     */
+    @Test
+    @Config(sdk = [32])
+    fun opened_by_a_finger_the_field_waits_for_a_press() = runComposeUiTest {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+        setContent { TestTheme { OnThePage { LanguageSelect() } } }
+        onNodeWithTag(SELECT).performClick()
+        waitForIdle()
+        onNodeWithTag(SEARCH).assertIsNotFocused()
+        onNodeWithTag(SEARCH).performClick()
+        waitForIdle()
+        onNodeWithTag(SEARCH).assertIsFocused()
     }
 
     /** Opened by the keyboard, the list puts the focus in its field: the keyboard is in use. */

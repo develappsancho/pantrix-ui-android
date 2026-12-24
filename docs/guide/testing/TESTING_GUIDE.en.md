@@ -48,7 +48,9 @@ The test module `ui/testing` is published as `com.pantrixui.android:testing`; it
 
 ```kotlin
 dependencies {
-    testImplementation("com.pantrixui.android:testing:1.0.0-SNAPSHOT")
+    testImplementation("com.pantrixui.android:testing:1.0.0")
+    // The activity a test draws in: an app takes manifests from what its debug build has, and not from its tests.
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation(kotlin("test-junit"))
@@ -62,7 +64,8 @@ android {
 }
 ```
 
-*   **Only to the test source set.** The module brings `ui-test-manifest`, which declares `androidx.activity.ComponentActivity`; once it is depended on, the activity merges into the test's manifest, and the test needs no manifest of its own.
+*   **Only to the test source set.** The module goes into no build of the app.
+*   **The activity a test draws in.** `ui-test-manifest` declares `androidx.activity.ComponentActivity`, and the test needs no manifest of its own. The module brings it with it, which is enough for a library module: Android merges the manifests of a library's test dependencies into its tests' manifest. An app module's tests run on the app's own manifest, which test dependencies do not enter: there it is named in `debugImplementation`, and the debug build alone has the activity (seen in an app of its own that took the packages from a Maven repository, 2026-12-24).
 *   **The API level and the window.** The module's `src/test/resources/robolectric.properties` gives them: `sdk=34`, and `qualifiers=w1024dp-h768dp-mdpi` for a room wider than Robolectric's own 320 by 470dp, where every control a test presses is inside it.
 *   **An experimental API.** `ComposeUiTest` and `runComposeUiTest` are `@ExperimentalTestApi` in Compose's ui-test. The helpers that take it (`assertNoFindings`, `advanceTimeBy`, `advanceTimeByFrame`) are too; the finding helpers are not.
 *   **The test's runner is v2's.** `runComposeUiTest` is imported from `androidx.compose.ui.test.v2`, which runs the screen's coroutines on a `StandardTestDispatcher`. Pantrix's helpers take the `ComposeUiTest` of either runner; Pantrix's own tests use v2.
@@ -421,11 +424,11 @@ The test module's 40 tests passed under Robolectric on 2026-12-24.
 ### Seen on the Emulator
 
 *   **Android emulator (API 34, a phone of 411dp, 2026-11-27):** the flows of the Analytics Connector, Clipboard and Files pages passed with Maestro's CLI, given the debug build's `APP_ID` and `LINK_SCHEME`. In `uiautomator dump` the tags show as `resource-id`, those in a page's scope too (`clipboard.Button_language`).
+*   **A real phone (a Galaxy S10e, Android 12, 360dp, 2026-12-24):** the flows of 32 pages passed with Maestro's CLI. One failed first, on a screen shorter than the emulator's: the option it looked for was below the foot of an open list, which the flow now scrolls. A press on a list that still slides only stops it: `waitForAnimationToEnd` goes before the press.
 
 ### Not Verified
 
-*   `./gradlew :app:maestroTest` and the whole suite were not run while this guide was written; real devices and Maestro Cloud were not tried.
-*   A separate project that takes the module from Maven.
+*   Maestro Cloud.
 *   The screenshot setup of 3.6 and the Maestro tasks of 3.7 as written for an app: they restate this repository's setup and were not run in an app's build.
 *   A text field's menu or selection toolbar opened with the test's clipboard.
 

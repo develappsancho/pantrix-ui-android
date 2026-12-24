@@ -21,8 +21,9 @@ androidx-window = "1.5.1"
 # androidx.core: the icons a modal window shows in the system bars. Compose UI brings it already, so the library adds
 # no library to an app.
 androidx-core = "1.20.0"
-# androidx.navigationevent: the back a scaffold's pane and sheet take, with the system's back gesture as it goes. The
-# activity brings 1.1, and the library asks for 1.2.0, the version its design names (docs/JETPACK_COMPOSE_LIBRARY.md, 3).
+# androidx.navigationevent: the back a scaffold's pane and sheet take, with the system's back gesture as it goes. Compose
+# UI brings 1.1.0. The library asks for 1.2.0, which lets an event pass that comes to an input taken away, where 1.1
+# throws.
 androidx-navigationevent = "1.2.0"
 # Navigation 3, which the demo's pages are shown with: the Google library the JetBrains copy of Pantrix UI's Compose
 # Multiplatform demo stands on, at the version that demo's Android build gets. The library itself does not use it.
@@ -116,4 +117,6 @@ pantrix-demo-detekt = { id = "pantrix.demo.detekt" }
 pantrix-demo-maestro = { id = "pantrix.demo.maestro" }
 pantrix-lint = { id = "pantrix.lint" }
 pantrix-parity = { id = "pantrix.parity" }
+pantrix-publish = { id = "pantrix.publish" }
+pantrix-release = { id = "pantrix.release" }
 pantrix-parity-tokens = { id = "pantrix.parity.tokens" }

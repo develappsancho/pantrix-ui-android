@@ -138,7 +138,7 @@ java -jar mcp-all.jar skill <folder>
 
 ### In another project, from start to end
 
-1.  **The library:** the app takes the packages from the local Maven repository (`mavenLocal()`, after `./gradlew publishToMavenLocal` in this repository); the lines are in the skill's `references/setup.md`.
+1.  **The library:** the app takes the packages from the library's Maven repository or from the local Maven repository (`mavenLocal()`, after `./gradlew publishToMavenLocal` in this repository); the lines are in the skill's `references/setup.md`.
 2.  **The jar:** `./gradlew :ai:mcp:allJar` in this repository; each machine keeps where it is in an environment variable of its own: `export PANTRIX_ANDROID_MCP_JAR=…/ai/mcp/build/libs/mcp-all.jar`.
 3.  **The skill:** `java -jar "$PANTRIX_ANDROID_MCP_JAR" skill .claude/skills` at the app's root. `.claude/skills/pantrix-ui-android/` goes into git.
 4.  **The server:** a `.mcp.json` at the app's root:

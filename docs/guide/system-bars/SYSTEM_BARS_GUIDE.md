@@ -135,6 +135,7 @@ fun the_bars_icons_follow_the_theme_as_it_changes() = runComposeUiTest {
 ### Emülatörde Görülenler
 
 *   Android emülatöründe (API 34, 411dp'lik bir telefon, sistem açık, 2026-11-27), demo'da: açık temasında durum çubuğunun saati ve simgeleri koyuydu; kendi düğmesiyle koyu temaya geçilince koyu zeminde beyaz oldular. Bir alanın klavyesi sistemin modunda, açık kaldı.
+*   Gerçek bir telefonda (Galaxy S10e, Android 12, üç düğmeli gezinme çubuğu, sistem açık, 2026-12-24), demo'da: açık temada düğmeler açık zeminde koyuydu, uygulamanın kendi düğmesiyle koyu temaya geçilince koyu zeminde açık renkte oldular ve geri dönünce yine koyulaştılar. Düğmelerin arkasında Android'in kendi perdesi durur (`enableEdgeToEdge`): koyu temada uygulamanın barından biraz koyudur.
 
 ### Elle Bozulan Davranışlar
 
@@ -142,7 +143,6 @@ fun the_bars_icons_follow_the_theme_as_it_changes() = runComposeUiTest {
 
 ### Doğrulanmayanlar
 
-*   Üç düğmeli gezinme çubuğu: emülatörünkinde hareketin tutamacı var.
 *   Bir cihazda tersi: sistem koyu, uygulamanın düğmesi açık.
 
 ## 8. Bu Depoda Nerede

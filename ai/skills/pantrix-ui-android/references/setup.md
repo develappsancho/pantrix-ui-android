@@ -7,21 +7,27 @@ Contents: Repository · Dependencies · The theme in the activity · Edge to edg
 
 ## Repository
 
-Pantrix UI Android is published to the local Maven repository, after `./gradlew publishToMavenLocal` in the library's
-own repository, and the app's `settings.gradle.kts` names it beside Google's and Maven Central:
+Pantrix UI Android is in a Maven repository of its own, and the app's `settings.gradle.kts` names it beside Google's and
+Maven Central. It asks for no account and no token:
 
 ```kotlin
 dependencyResolutionManagement {
     repositories {
-        mavenLocal()
+        maven("https://develappsancho.github.io/pantrix-ui-android/maven") {
+            content { includeGroup("com.pantrixui.android") }
+        }
         google()
         mavenCentral()
     }
 }
 ```
 
-The library's own GitHub Packages repository comes with its first release; an app then names it as it names any
-package of GitHub, with a token of `read:packages` in `~/.gradle/gradle.properties` and never in the project.
+The same packages are on GitHub Packages (`https://maven.pkg.github.com/develappsancho/pantrix-ui-android`) for a team
+that reads its libraries from there. GitHub asks for a token to read them, which stands in `~/.gradle/gradle.properties`
+and never in the project: an assistant asks the person to put it there, and does not write it itself.
+
+A version being built is put into the local Maven repository by `./gradlew publishToMavenLocal` in the library's
+repository, and the app names `mavenLocal()` for it.
 
 ## Dependencies
 
@@ -29,8 +35,10 @@ The app module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.pantrixui.android:components:1.0.0-SNAPSHOT")
-    testImplementation("com.pantrixui.android:testing:1.0.0-SNAPSHOT")
+    implementation("com.pantrixui.android:components:1.0.0")
+    testImplementation("com.pantrixui.android:testing:1.0.0")
+    // The activity a test draws in: an app takes manifests from what its debug build has, and not from its tests.
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     // The tests draw on Robolectric's Android, with Google's Compose test rule and kotlin.test's JUnit 4 annotations.
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
@@ -47,8 +55,9 @@ android {
 
 - `components` brings `foundation` and `annotations` with it: `PantrixTheme`, the tokens and the system's services
   need no line of their own.
-- `testing` goes into the test source set alone: it brings Google's Compose test API with it, and declares the
-  activity a Compose test starts.
+- `testing` goes into the test source set alone and brings Google's Compose test API with it. The activity a Compose
+  test starts is declared by `ui-test-manifest`: a library module's tests get it from `testing`, and an app module
+  names it in `debugImplementation`. Without it a test stops with "Unable to resolve activity for Intent".
 - The library is built with Kotlin 2.5.0 and Google's Compose 1.13 (the bill of materials `2026.12.00`), against
   Android 37.2, and runs on Android 7.0 (API 24) and newer: an app uses these versions or newer ones.
 - No Material dependency is needed. An app that keeps Material 3 adds `com.pantrixui.android:material3`
@@ -102,7 +111,7 @@ The rules of [SKILL.md](../SKILL.md) that a machine can check are published as d
 
 ```kotlin
 dependencies {
-    detektPlugins("com.pantrixui.android:detekt-rules:1.0.0-SNAPSHOT")
+    detektPlugins("com.pantrixui.android:detekt-rules:1.0.0")
 }
 ```
 

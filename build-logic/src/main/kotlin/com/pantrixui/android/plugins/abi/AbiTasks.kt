@@ -14,8 +14,8 @@ import org.gradle.kotlin.dsl.register
  * module's `api/`, which `checkKotlinAbi` (part of `check`) holds the code to, and `updateKotlinAbi` rewrites.
  *
  * Kotlin's own ABI validation (`kotlin { abiValidation() }`) finds a module's classes through Kotlin's compilations,
- * which AGP 9's built-in Kotlin does not make for an Android library: its dump stays empty, and its tasks fail on an
- * input with no value (Kotlin 2.4.21). These tasks take the classes from AGP itself and write the same dump with
+ * which AGP 9's built-in Kotlin does not make for an Android library: its dump stays empty, and from Kotlin 2.5.0 on
+ * nothing says so, up to 2.5.20-Beta1. These tasks take the classes from AGP itself and write the same dump with
  * Kotlin's ABI tools.
  */
 internal object AbiTasks {

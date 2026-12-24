@@ -2,24 +2,24 @@
 
 Türkçesi: [README.tr.md](./README.tr.md)
 
-Pantrix UI for Android alone: a design system on Google's Compose (`androidx.compose.*`), with no Material dependency and
-nothing of JetBrains' Compose. The components, their names, the tokens, the presets and the automation tags are those of
-Pantrix UI's Compose Multiplatform library; this one is written for Android, with Android's resources and Android 7.0
-(API 24) at the least.
+Pantrix UI for Android alone: a design system on Google's Compose (`androidx.compose.*`), with no Material dependency
+and nothing of JetBrains' Compose. The components, their names, the tokens, the presets and the automation tags are
+those of Pantrix UI's Compose Multiplatform library; this one is written for Android, with Android's resources and
+Android 7.0 (API 24) at the least.
 
 Which library to take depends on the project:
 
 | Project | Library |
 | :--- | :--- |
-| Compose Multiplatform | Pantrix UI, `com.pantrixui:…` |
+| Compose Multiplatform | [Pantrix UI](https://github.com/develappsancho/pantrix-ui-cmp-package), `com.pantrixui:…` |
 | Android alone, with Jetpack Compose | Pantrix UI Android, `com.pantrixui.android:…` |
-| iOS alone, with SwiftUI | Pantrix UI's SwiftUI library (planned) |
+| iOS alone, with SwiftUI | Pantrix UI's SwiftUI library (being written) |
 
-**Status:** being written, and not published yet. `ui/annotations`, `ui/foundation`, `ui/testing` and the bridge to
-Material 3, `ui/material3`, are written, `ui/components` holds all 108 components, and the demo has a page for each of
-them and for the foundations, 127 in all, with the two sample apps beside it, and the guides and the documents for
-coding assistants are written. The release comes in the last stage of [the design](./docs/JETPACK_COMPOSE_LIBRARY.md),
-13.
+**Status:** 1.0.0 is the first release. It holds 108 components, the theme with its tokens and presets, the bridge to
+Material 3, helpers for an app's tests, detekt rules and the documents for coding assistants with their MCP server. The
+demo has a page for each component and foundation, 127 in all: its APK is on
+[the release's page](https://github.com/develappsancho/pantrix-ui-android/releases). [The changelog](./CHANGELOG.md)
+says what each release holds, and [CONTRIBUTING.md](./CONTRIBUTING.md#compatibility) what an app is promised within 1.x.
 
 ## Getting started
 
@@ -47,14 +47,16 @@ class MainActivity : ComponentActivity() {
 }
 ```
 
-The library is published to the local Maven repository with `./gradlew publishToMavenLocal`, and an app names it beside
-Google's and Maven Central:
+The packages are in a Maven repository of the library's own, which an app names beside Google's and Maven Central. It
+asks for no account and no token:
 
 ```kotlin
 // settings.gradle.kts
 dependencyResolutionManagement {
     repositories {
-        mavenLocal()
+        maven("https://develappsancho.github.io/pantrix-ui-android/maven") {
+            content { includeGroup("com.pantrixui.android") }
+        }
         google()
         mavenCentral()
     }
@@ -62,9 +64,13 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.pantrixui.android:components:1.0.0-SNAPSHOT")
+    implementation("com.pantrixui.android:components:1.0.0")
 }
 ```
+
+The same packages are on [GitHub Packages](https://github.com/develappsancho/pantrix-ui-android/packages) too, for a
+team that reads its libraries from there; GitHub asks for a token to read them. A version being built is put into the
+local Maven repository by `./gradlew publishToMavenLocal`, and an app names `mavenLocal()` for it.
 
 The skill's [setup](./ai/skills/pantrix-ui-android/references/setup.md) has the test dependencies and the rules an app's
 own detekt keeps.
@@ -153,6 +159,7 @@ The guides about this repository's own building, in Turkish:
 - [Roborazzi Rehberi](./docs/guide/roborazzi/ROBORAZZI_GUIDE.md)
 - [Kover Rehberi](./docs/guide/kover/KOVER_GUIDE.md)
 - [Kotlinter Rehberi](./docs/guide/kotlinter/KOTLINTER_GUIDE.md)
+- [Yayın Rehberi](./docs/guide/publishing/PUBLISHING_GUIDE.md)
 
 ## Coding assistants
 
@@ -168,7 +175,7 @@ each module's public API with the other library's module of the same name, at a 
 `gradle/libs.versions.toml` (`pantrix-cmpCommit`): what is still to write is listed in the module's
 `build/reports/parity/parity.txt`, and what differs fails the build unless `parity/known-differences.txt` says why. The
 other library is read from its checkout beside this one (`pantrix.cmp.dir` in `gradle.properties`); nothing of it is a
-dependency.
+dependency, and where it is not checked out the comparison is skipped and the library builds as it does.
 
 ## Versions
 
@@ -176,7 +183,7 @@ The library has numbers of its own. Each release follows the API of a release of
 
 | Pantrix UI Android | Pantrix UI (Compose Multiplatform) |
 | :--- | :--- |
-| 1.0.0, the first (to come) | 1.0.0 (`v1.0.0`, commit `3a3cef7b`) |
+| 1.0.0 | 1.0.0 (`v1.0.0`, commit `3a3cef7b`) |
 
 ## Licence
 

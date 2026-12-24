@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.kotlinJvm) apply false
     alias(libs.plugins.kotlinSerialization) apply false
     alias(libs.plugins.pantrix.coverage)
+    alias(libs.plugins.pantrix.release)
 }
 
 // build-logic is a build of its own, so a task run by name here does not reach it. These make `./gradlew lintKotlin`

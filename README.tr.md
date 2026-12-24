@@ -11,14 +11,16 @@ Hangi kütüphanenin alınacağı projeye göre değişir:
 
 | Proje | Kütüphane |
 | :--- | :--- |
-| Compose Multiplatform | Pantrix UI, `com.pantrixui:…` |
+| Compose Multiplatform | [Pantrix UI](https://github.com/develappsancho/pantrix-ui-cmp-package), `com.pantrixui:…` |
 | Yalnızca Android, Jetpack Compose'la | Pantrix UI Android, `com.pantrixui.android:…` |
-| Yalnızca iOS, SwiftUI'la | Pantrix UI'ın SwiftUI kütüphanesi (planlanıyor) |
+| Yalnızca iOS, SwiftUI'la | Pantrix UI'ın SwiftUI kütüphanesi (yazılıyor) |
 
-**Durum:** yazılıyor, henüz yayımlanmadı. `ui/annotations`, `ui/foundation`, `ui/testing` ve Material 3 köprüsü
-`ui/material3` yazıldı; `ui/components` 108 bileşenin hepsini tutuyor; demo'da her birinin ve temellerin birer sayfası
-var, hepsi 127, yanında iki örnek uygulamayla; rehberler ve kodlama asistanlarının belgeleri yazıldı. Yayın
-[kurgunun](./docs/JETPACK_COMPOSE_LIBRARY.md) 13. bölümündeki son aşamayla gelir.
+**Durum:** 1.0.0 ilk sürümdür. İçinde 108 bileşen, token'ları ve preset'leriyle tema, Material 3 köprüsü, bir
+uygulamanın testleri için yardımcılar, detekt kuralları ve MCP sunucusuyla kodlama asistanlarının belgeleri var.
+Demo'da her bileşenin ve temelin birer sayfası bulunur, hepsi 127: APK'sı [sürümün
+sayfasındadır](https://github.com/develappsancho/pantrix-ui-android/releases). Her sürümün ne getirdiğini [değişiklik
+günlüğü](./CHANGELOG.tr.md), 1.x içinde bir uygulamaya ne söz verildiğini
+[CONTRIBUTING.tr.md](./CONTRIBUTING.tr.md#uyumluluk) söyler.
 
 ## Başlarken
 
@@ -46,14 +48,16 @@ class MainActivity : ComponentActivity() {
 }
 ```
 
-Kütüphane `./gradlew publishToMavenLocal` ile yerel Maven deposuna yayımlanır; bir uygulama onu Google'ınkinin ve Maven
-Central'ın yanında adlandırır:
+Paketler kütüphanenin kendi Maven deposundadır; bir uygulama onu Google'ınkinin ve Maven Central'ın yanında adlandırır.
+Ne hesap ister ne anahtar:
 
 ```kotlin
 // settings.gradle.kts
 dependencyResolutionManagement {
     repositories {
-        mavenLocal()
+        maven("https://develappsancho.github.io/pantrix-ui-android/maven") {
+            content { includeGroup("com.pantrixui.android") }
+        }
         google()
         mavenCentral()
     }
@@ -61,9 +65,13 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.pantrixui.android:components:1.0.0-SNAPSHOT")
+    implementation("com.pantrixui.android:components:1.0.0")
 }
 ```
+
+Aynı paketler [GitHub Packages](https://github.com/develappsancho/pantrix-ui-android/packages)'ta da vardır,
+kütüphanelerini oradan okuyan bir ekip için; GitHub onları okumak için anahtar ister. Yapılmakta olan bir sürümü
+`./gradlew publishToMavenLocal` yerel Maven deposuna koyar, uygulama da onun için `mavenLocal()`'ı adlandırır.
 
 Becerinin [kurulumu](./ai/skills/pantrix-ui-android/references/setup.md) test bağımlılıklarını ve bir uygulamanın kendi
 detekt'inin uyduğu kuralları verir.
@@ -152,6 +160,7 @@ Bu deponun kendi derlenmesi üstüne rehberler:
 - [Roborazzi Rehberi](./docs/guide/roborazzi/ROBORAZZI_GUIDE.md)
 - [Kover Rehberi](./docs/guide/kover/KOVER_GUIDE.md)
 - [Kotlinter Rehberi](./docs/guide/kotlinter/KOTLINTER_GUIDE.md)
+- [Yayın Rehberi](./docs/guide/publishing/PUBLISHING_GUIDE.md)
 
 ## Kodlama asistanları
 
@@ -167,6 +176,7 @@ API'sini öteki kütüphanenin aynı adlı modülününkiyle, `gradle/libs.versi
 (`pantrix-cmpCommit`) karşılaştırır: henüz yazılmamış olanlar modülün `build/reports/parity/parity.txt`'sinde listelenir,
 ayrılan her şey de `parity/known-differences.txt` nedenini söylemedikçe derlemeyi durdurur. Öteki kütüphane bunun yanındaki
 kopyasından okunur (`gradle.properties`'te `pantrix.cmp.dir`); hiçbir şeyi bir bağımlılık değildir.
+O kopya yoksa karşılaştırma atlanır, kütüphane olduğu gibi derlenir.
 
 ## Sürümler
 
@@ -174,7 +184,7 @@ Kütüphanenin kendi numaraları vardır. Her sürüm Compose Multiplatform küt
 
 | Pantrix UI Android | Pantrix UI (Compose Multiplatform) |
 | :--- | :--- |
-| 1.0.0, ilk sürüm (gelecek) | 1.0.0 (`v1.0.0`, commit `3a3cef7b`) |
+| 1.0.0 | 1.0.0 (`v1.0.0`, commit `3a3cef7b`) |
 
 ## Lisans
 

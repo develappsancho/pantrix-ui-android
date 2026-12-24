@@ -27,9 +27,11 @@ import com.pantrixui.android.foundation.token.spacing.PantrixSpacing
 import com.pantrixui.android.foundation.token.typography.buildPantrixTypography
 import org.json.JSONArray
 import org.json.JSONObject
+import org.junit.Assume.assumeTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -39,12 +41,18 @@ import kotlin.test.assertEquals
  * written from the Compose Multiplatform library's own values, so a token that differs is a value of this library
  * that has parted from that one.
  *
- * The build reads the file at the pinned commit and names it to the tests (`pantrix.cmp.tokens`). The state
- * opacities are kept by the components as constants of their own, and are not compared here.
+ * The build reads the file at the pinned commit and names it to the tests (`pantrix.cmp.tokens`). Where that library is
+ * not checked out there is no file, and nothing is compared. The state opacities are kept by the components as
+ * constants of their own, and are not compared here.
  */
 @RunWith(RobolectricTestRunner::class)
 class DesignTokensTest {
-    private val system: JSONObject = JSONObject(File(checkNotNull(System.getProperty(TOKENS_PROPERTY))).readText())
+    private val system: JSONObject by lazy { JSONObject(File(System.getProperty(TOKENS_PROPERTY)).readText()) }
+
+    @BeforeTest
+    fun the_design_system_is_there() {
+        assumeTrue("no design system to compare with", System.getProperty(TOKENS_PROPERTY) != null)
+    }
 
     /** The colour tokens by name, each with its value in the light theme and in the dark one. */
     private val colours: Map<String, Pair<String, String>> by lazy {

@@ -4,18 +4,18 @@ Türkçesi: [SECURITY.tr.md](./SECURITY.tr.md)
 
 ## Supported versions
 
-Pantrix UI Android has not had a release yet. Until 1.0.0, only the latest release gets security fixes. Before the first
-release, the main branch does.
+The latest release gets security fixes, in a new version of its own: 1.0.1 for a hole found in 1.0.0. An older release
+gets none, since an app that compiles with one version of 1.x compiles with every later one
+([CONTRIBUTING.md](./CONTRIBUTING.md#compatibility)).
 
 ## Reporting a vulnerability
 
 Do not report a vulnerability in an issue, a pull request or a discussion: everyone who can read the repository can read
 those.
 
-- **Now:** while the repository is private, report it directly to the maintainer,
-  [@developersancho](https://github.com/developersancho).
-- **Once the repository is public:** GitHub's private vulnerability reporting will be the channel (the **Security** tab,
-  then **Report a vulnerability**), and this file will say so.
+Report it through GitHub's private vulnerability reporting: the **Security** tab of
+[the repository](https://github.com/develappsancho/pantrix-ui-android), then **Report a vulnerability**. Only the
+maintainer, [@developersancho](https://github.com/developersancho), reads it.
 
 A report says:
 

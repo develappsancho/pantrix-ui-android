@@ -6,6 +6,7 @@ import com.pantrixui.android.plugins.size.BundleSizeTasks
 import com.pantrixui.android.plugins.utils.alias
 import com.pantrixui.android.plugins.utils.libraryNamespace
 import com.pantrixui.android.plugins.utils.libs
+import com.pantrixui.android.plugins.utils.stopOnFindings
 import com.pantrixui.android.plugins.utils.testImplementation
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
@@ -51,8 +52,7 @@ class AndroidLibraryPlugin : Plugin<Project> {
                 unitTests.isIncludeAndroidResources = true
             }
             lint {
-                abortOnError = true
-                warningsAsErrors = true
+                stopOnFindings()
                 checkDependencies = false
                 // The checks a dependency brings for its own API, built against an older lint: lifecycle's, which
                 // Compose and the activity bring, are skipped either way, and a library that asked for a newer

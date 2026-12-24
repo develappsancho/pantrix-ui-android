@@ -57,8 +57,25 @@ tags:
     id: "Select_step_event"
 - assertVisible:
     text: "(ÖZEL OLAYLAR|CUSTOM EVENTS).*"
-- tapOn:
-    id: "Select_step_event.SelectOption_home"
+# On a short screen the second group is under the list's foot, and a press while the list still slides only stops it.
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            notVisible:
+              id: "Select_step_event.SelectOption_home"
+          commands:
+            - swipe:
+                from:
+                  id: "Select_step_event.SelectOption_checkout"
+                direction: UP
+                duration: 600
+      - waitForAnimationToEnd
+      - tapOn:
+          id: "Select_step_event.SelectOption_home"
+      - assertNotVisible:
+          id: "Select_step_event.SelectOption_home"
 - runFlow:
     file: ../../subflows/example.yaml
     env:

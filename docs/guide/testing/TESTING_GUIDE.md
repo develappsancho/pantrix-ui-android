@@ -48,7 +48,9 @@ Test modülü `ui/testing`, `com.pantrixui.android:testing` olarak yayımlanır;
 
 ```kotlin
 dependencies {
-    testImplementation("com.pantrixui.android:testing:1.0.0-SNAPSHOT")
+    testImplementation("com.pantrixui.android:testing:1.0.0")
+    // The activity a test draws in: an app takes manifests from what its debug build has, and not from its tests.
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation(kotlin("test-junit"))
@@ -62,7 +64,8 @@ android {
 }
 ```
 
-*   **Yalnızca test kaynak kümesine.** Modül `androidx.activity.ComponentActivity`'yi bildiren `ui-test-manifest`'i getirir; ona bağlanılınca etkinlik testin manifestine katılır, testin kendi manifestine gerek kalmaz.
+*   **Yalnızca test kaynak kümesine.** Modül uygulamanın hiçbir derlemesine girmez.
+*   **Testin içinde çizdiği etkinlik.** `ui-test-manifest`, `androidx.activity.ComponentActivity`'yi bildirir ve testin kendi manifestine gerek kalmaz. Modül onu beraberinde getirir; bir kütüphane modülüne bu yeter: Android bir kütüphanenin test bağımlılıklarının manifestlerini testlerinin manifestine katar. Bir uygulama modülünün testleri uygulamanın kendi manifestiyle koşar ve test bağımlılıkları ona girmez: orada `debugImplementation`'a yazılır, etkinlik yalnızca debug derlemesinde olur (paketleri bir Maven deposundan alan ayrı bir uygulamada görüldü, 2026-12-24).
 *   **API düzeyi ve pencere.** Onları modülün `src/test/resources/robolectric.properties`'i verir: `sdk=34`, ve Robolectric'in kendi 320'ye 470dp'sinden geniş, bir testin bastığı her kontrolün içinde kaldığı bir oda için `qualifiers=w1024dp-h768dp-mdpi`.
 *   **Deneysel bir API.** `ComposeUiTest` ve `runComposeUiTest` Compose'un ui-test'inde `@ExperimentalTestApi`'dir. Onu alan yardımcılar (`assertNoFindings`, `advanceTimeBy`, `advanceTimeByFrame`) da öyledir; bulma yardımcıları değildir.
 *   **Testin koşucusu v2'ninkidir.** `runComposeUiTest`, ekranın coroutine'lerini bir `StandardTestDispatcher`'da koşturan `androidx.compose.ui.test.v2`'den import edilir. Pantrix'in yardımcıları iki koşucunun `ComposeUiTest`'ini de alır; Pantrix'in kendi testleri v2'yi kullanır.
@@ -421,11 +424,11 @@ Test modülünün 40 testi 2026-12-24'te Robolectric altında geçti.
 ### Emülatörde Görülenler
 
 *   **Android emülatörü (API 34, 411dp'lik bir telefon, 2026-11-27):** Analytics Connector, Pano ve Dosyalar sayfalarının akışları, debug derlemesinin `APP_ID`'si ve `LINK_SCHEME`'i verilerek Maestro'nun CLI'ıyla geçti. `uiautomator dump`'ta etiketler `resource-id` olarak görünür, bir sayfanın kapsamındakiler de (`clipboard.Button_language`).
+*   **Gerçek bir telefon (Galaxy S10e, Android 12, 360dp, 2026-12-24):** 32 sayfanın akışları Maestro'nun CLI'ıyla geçti. Emülatörden kısa ekranında biri düştü: aranan seçenek açık bir listenin altında kalıyordu, akış artık listeyi kaydırıyor. Kayan bir listeye basmak yalnızca kaymayı durdurur: basıştan önce `waitForAnimationToEnd` gerekir.
 
 ### Doğrulanmayanlar
 
-*   Bu rehber yazılırken `./gradlew :app:maestroTest` ve bütün takım koşturulmadı; gerçek cihazlar ve Maestro Cloud denenmedi.
-*   Modülü Maven'dan alan ayrı bir proje.
+*   Maestro Cloud.
 *   3.6'nın ekran görüntüsü kurulumu ve 3.7'nin Maestro görevleri, bir uygulama için yazıldıkları hâliyle: bu deponun kurulumunu yeniden söylerler, bir uygulamanın derlemesinde koşturulmadılar.
 *   Testin panosuyla açılan bir metin alanının menüsü ya da seçim araç çubuğu.
 

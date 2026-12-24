@@ -135,6 +135,7 @@ A preview draws no system bars: what the icons look like is seen on a device or 
 ### Seen on the Emulator
 
 *   On the Android emulator (API 34, a phone of 411dp, the system light, 2026-11-27), in the demo: in its light theme the status bar's clock and icons were dark; with its own switch turned to the dark theme they were white on the dark ground. The keyboard of a field stayed light, in the system's mode.
+*   On a real phone (a Galaxy S10e, Android 12, a navigation bar with three buttons, the system light, 2026-12-24), in the demo: in the light theme the buttons were dark on a light ground, with the app's own switch turned to the dark theme they were light on a dark ground, and back again they were dark. Android's own scrim stands behind the buttons (`enableEdgeToEdge`): in the dark theme it is a little darker than the app's bar.
 
 ### Behaviours Broken by Hand
 
@@ -142,7 +143,6 @@ A preview draws no system bars: what the icons look like is seen on a device or 
 
 ### Not Verified
 
-*   The navigation bar with three buttons: the emulator's has the gesture's handle.
 *   The other way round on a device: the system dark and the app's switch light.
 
 ## 8. Where It Is in This Repository

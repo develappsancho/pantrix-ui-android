@@ -102,7 +102,8 @@ Sonuç (2026-12-24):
 *   `checkParity`, `checkImageParity`, `checkKotlinAbi`, `verifyRoborazzi`, Android lint, detekt ve Kotlinter temiz.
 *   Boyut: foundation 800,1 KB'tan 825,1 KB'a, components 8.148,1 KB'tan 8.371,9 KB'a, testing 34,0 KB'tan 40,7 KB'a çıktı. foundation'ın ve testing'in bütçesi yükseltildi, components bütçesinin içinde.
 *   Emülatörde (Android 14, 411 dp) değişen sayfaların 45 akışı, aynı emülatör yarı açık katlanabilirken üç akış geçti. `component_page` ilk koşuda boş ekranla düştü: uygulama verisi temizlendikten bir saniye dolmadan açılıyordu; `launch_fresh.yaml` artık bekliyor ve akış geçti.
-*   ☐ Bütün akışlar yayından önce bir kez. Gerçek bir cihazda ve üstünde gezinen bir kalemle denenmedi.
+*   Eşitlemeden sonra 134 akışın 101'i geçti: 36'sı gerçek bir telefonda (Galaxy S10e, Android 12), 85'i emülatörde, 20'si ikisinde de. Kalan 33'ü koşturulmadı, sahibi beklememeyi seçti (2026-12-24). Koşmayanların sayfaları Robolectric'te iki dilde sınanıyor: düğmeler, chip, rozet, ikon, seçim kontrolleri, dolgulu alanlar, menü, modal, snackbar, tooltip, komut paleti, tanılama, breadcrumb ve temellerin beş sayfası.
+*   Üstünde gezinen bir kalemle, donanım klavyesiyle ve TalkBack'in sesiyle denenmedi.
 
 ## 7. Sahibinin kararları
 

@@ -138,7 +138,7 @@ java -jar mcp-all.jar skill <klasör>
 
 ### Başka bir projede, baştan sona
 
-1.  **Kütüphane:** uygulama paketleri yerel Maven deposundan alır (bu depoda `./gradlew publishToMavenLocal`'dan sonra `mavenLocal()`); satırlar becerinin `references/setup.md`'sindedir.
+1.  **Kütüphane:** uygulama paketleri kütüphanenin Maven deposundan ya da yerel Maven deposundan alır (bu depoda `./gradlew publishToMavenLocal`'dan sonra `mavenLocal()`); satırlar becerinin `references/setup.md`'sindedir.
 2.  **Jar:** bu depoda `./gradlew :ai:mcp:allJar`; her makine onun yerini kendi ortam değişkeninde tutar: `export PANTRIX_ANDROID_MCP_JAR=…/ai/mcp/build/libs/mcp-all.jar`.
 3.  **Beceri:** uygulamanın kökünde `java -jar "$PANTRIX_ANDROID_MCP_JAR" skill .claude/skills`. `.claude/skills/pantrix-ui-android/` git'e girer.
 4.  **Sunucu:** uygulamanın kökünde bir `.mcp.json`:

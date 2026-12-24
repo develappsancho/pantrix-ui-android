@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlinJvm)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.pantrix.lint)
+    alias(libs.plugins.pantrix.publish)
     alias(libs.plugins.pantrix.ai)
 }
 
@@ -105,6 +106,8 @@ val allJar = tasks.register<Jar>("allJar") {
 }
 
 tasks.named("assemble") { dependsOn(allJar) }
+
+publishing.publications.withType<MavenPublication>().configureEach { artifact(allJar) }
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()

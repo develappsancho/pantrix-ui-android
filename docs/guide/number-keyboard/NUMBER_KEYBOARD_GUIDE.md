@@ -41,7 +41,7 @@ public fun numberKeyboardOptions(
 ): KeyboardOptions
 ```
 
-Sayı klavyesi ve istenen eylemdir; `decimal = true`, `KeyboardType.Number` yerine klavyeye bir ondalık ayracı koyan `KeyboardType.Decimal`'ı ister.
+Sayı klavyesi ve istenen eylemdir; `decimal = true`, `KeyboardType.Number` yerine klavyeye bir ondalık ayracı koyan `KeyboardType.Decimal`'ı ister. Ayracın hangisi olacağı klavyenindir: Türkçe bir Samsung klavyesinde yalnızca nokta basılabiliyordu, virgül soluktu. Kesir alan bir alan iki ayracı da kabul edip dilin kendi ayracına çevirmelidir.
 
 ```kotlin
 val quantity = rememberTextFieldState()
@@ -107,6 +107,7 @@ Klavyenin tuşuyla gerçekten açıldığı ve tuşun işi yaptığı ancak bir 
 ### Görülenler
 
 *   Android emülatörü, API 34, Gboard (2026-11-27), `Text Field` sayfasında demo'nun "Sayı alanı ve eylem tuşu" örneği: sayı klavyesi rakamları, bir eksi, bir boşluk, bir virgül, bir nokta ve sağ altta eylemle (`ImeAction.Done` için bir onay işareti) açıldı. Donanım tuşlarından gönderilen Enter işi yaptı: snackbar adedi söyledi. Alana yazılan bir virgül, bir eksi ve bir harf geri çevrildi, bir rakam alındı.
+*   Gerçek bir telefon, Galaxy S10e, Android 12, Samsung klavyesi, Türkçe (2026-12-24), `Auto Resize Text Field` sayfasının tutar alanı: ondalık klavye (`KeyboardType.Decimal`) rakamlarla, etkin bir noktayla ve soluk bir virgülle açıldı; `12.5` yazılınca örneğin giriş dönüşümü `12,5` yaptı. Klavyenin eylem tuşuna ("Tamam") basmak klavyeyi kapattı ve yazılanı bıraktı.
 
 ### Kaynakta okunanlar
 
@@ -114,9 +115,8 @@ Klavyenin tuşuyla gerçekten açıldığı ve tuşun işi yaptığı ancak bir 
 
 ### Doğrulanmayanlar
 
-*   **Ekrandaki klavyenin eylem tuşuna basmak**: emülatöre Enter donanım tuşlarından verildi.
-*   **Başka bir giriş yöntemi**, Samsung'un klavyesi ya da SwiftKey, ve gerçek bir cihaz.
-*   **`decimal = true`'nun ondalık klavyesi**, açılıp bakılmadı.
+*   **Bir `onKeyboardAction`'ın ekrandaki klavyenin eylem tuşuyla çalışması**: emülatöre Enter donanım tuşlarından verildi, telefonda basılan alanın bir eylemi yoktu.
+*   **SwiftKey** ve başka giriş yöntemleri.
 
 ## 8. Bu Depoda Nerede
 

@@ -10,8 +10,6 @@ android {
 
     defaultConfig {
         applicationId = "com.pantrixui.android.samples.analytics"
-        versionCode = 1
-        versionName = "1.0.0"
     }
 }
 

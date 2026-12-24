@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlinJvm)
     alias(libs.plugins.pantrix.lint)
+    alias(libs.plugins.pantrix.publish)
 }
 
 description = "Pantrix UI's detekt rules for Android: the library's conventions, and the ones an app built on it keeps."

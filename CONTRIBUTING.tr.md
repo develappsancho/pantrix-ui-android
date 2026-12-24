@@ -18,8 +18,9 @@ Kuralları projenin kendisinindir; her değişiklik, kim yazarsa yazsın, onlara
 ## Kurulum
 
 - JDK 21 ya da üstü, platform 37.2'li Android SDK. Kütüphane API 24 ve üstünde çalışır.
-- Pantrix UI'ın Compose Multiplatform kütüphanesi bunun yanında, `../pantrix-ui-cmp`'de: eşitlik denetimi onun
-  dosyalarını okur (`gradle.properties`, `pantrix.cmp.dir`).
+- Yalnızca eşitlik denetimleri için, Pantrix UI'ın Compose Multiplatform kütüphanesi bunun yanında,
+  `../pantrix-ui-cmp`'de (`gradle.properties`, `pantrix.cmp.dir`): dosyalarını okurlar. O kütüphane yoksa atlanırlar,
+  derleme bunu söyler ve geri kalan her şey olduğu gibi çalışır.
 - Gradle sarmalayıcısı (`./gradlew`) kendi Gradle'ını getirir.
 
 ## Kütüphanenin ölçüsü

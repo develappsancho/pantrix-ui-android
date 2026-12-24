@@ -197,8 +197,9 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 
 ## 12. Yayın
 
-*   mavenLocal ve GitHub Packages, eşit iki kanal; Maven Central sonra.
-*   GitHub Packages yeni bir paket deposundan: `develappsancho/pantrix-ui-android-package`. Kuralları bugünkü paket deposununkiler gibidir: `main`'e zorla gönderim yok, sürüm etiketleri yerinden oynamaz. Sürümün sayfasında demo'nun APK'sı da durur.
+*   Kütüphane açık kaynaktır (sahibi, 2026-12-24): `develappsancho/pantrix-ui-android` herkese açılır.
+*   mavenLocal, GitHub Packages ve anahtar istemeyen bir Maven deposu, deponun kendi GitHub Pages'inde; Maven Central'a çıkılmaz (sahibi, 2026-12-24). Rehberi [PUBLISHING_GUIDE.md](./guide/publishing/PUBLISHING_GUIDE.md).
+*   GitHub Packages kaynağın kendi deposundan: kaynak açık olduğu için ayrı bir paket deposu gerekmez (2026-12-24'te değişti; önceki karar `develappsancho/pantrix-ui-android-package`'ti). `main`'e zorla gönderim yok, sürüm etiketleri yerinden oynamaz. Sürümün sayfasında demo'nun APK'sı da durur.
 *   Yayın betiği yeni projede, bugünkü `tooling/release/release.sh`'in (`prepare`, `publish`, `next`) yerli kütüphaneye göre yazılmışıdır.
 
 ## 13. Adımlar
@@ -234,8 +235,8 @@ Elle yazılan iki kod tabanı her derlemede karşılaştırılır. Fark, bilinen
 
 Kurgunun açık soruları kapandı (sahibi, 2026-11-05):
 
-*   **Depo:** `develappsancho/pantrix-ui-android`, ayrı ve bu kütüphanenin deposu gibi özel.
-*   **Paket deposu:** `develappsancho/pantrix-ui-android-package`.
+*   **Depo:** `develappsancho/pantrix-ui-android`, ayrı; 1.0.0'la birlikte açık kaynak (2026-12-24).
+*   **Paket deposu:** yok, paketler kaynağın deposunda (2026-12-24).
 *   **Bugünkü kütüphanedeki değişiklikler:** her aşamanın sonunda geçirilir (6. bölüm).
 
 Proje `/Users/developersancho/AndroidStudioProjects/pantrix-ui-android`'de açıldı (2026-11-05). 12.2 ve 12.3 tamamlandı; 12.4'ün 1. aşaması 2026-11-05'te, 2. aşaması, sabitlemenin 0.2.1'e ilerletilmesiyle birlikte, 2026-11-25'te, 3. aşaması (32 bileşen, 108'in 66'sı yazıldı), 4. aşaması (`date`'in 7 bileşeni, 108'in 73'ü yazıldı), 5. aşaması (`data`'nın 14 bileşeni, 108'in 87'si yazıldı) ve 6. aşaması (`chart`'ın 21 bileşeni, 108'in hepsi yazıldı) 2026-11-26'da tamamlandı; 12.4 bitti. Aynı gün 12.5 de tamamlandı: Material 3 köprüsü `:ui:material3`, Compose'un malzeme listesindeki Material 3 1.5.0'a göre derlenir. 12.6, demo, iki örnek uygulamasıyla 2026-11-27'de tamamlandı (9. bölüm). 12.7, belgeler, aynı gün yazıldı (10. bölüm); sitenin bu kütüphane için ikinci MCP adresi, yayımlanmış paketi istediğinden 12.8'e kaldı. 2026-12-22'de sabitleme 0.2.1'den 0.4.0'a (`59c25b16`) ilerletildi ve aradaki fark, kodu, testleri, görüntüleri, demo'su ve belgeleriyle, kütüphaneye geçirildi (6. bölüm). Bugünkü kütüphanenin 1.0.0'ı 2026-12-23'te yayımlandı; 12.8'in ilk adımı, sabitlemenin 1.0.0'a (`3a3cef7b`) ilerletilmesi ve farkın geçirilmesi, 2026-12-24'te yapıldı ([SYNC_1_0_0.md](./SYNC_1_0_0.md)). Sırada yayının kendisi var (11. bölüm); sahibinin başlatmasını bekler.

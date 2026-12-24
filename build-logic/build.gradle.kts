@@ -110,6 +110,16 @@ gradlePlugin {
             implementationClass = "com.pantrixui.android.plugins.parity.TokenParityPlugin"
         }
 
+        register("pantrixPublish") {
+            id = "pantrix.publish"
+            implementationClass = "com.pantrixui.android.plugins.publish.PublishPlugin"
+        }
+
+        register("pantrixRelease") {
+            id = "pantrix.release"
+            implementationClass = "com.pantrixui.android.plugins.release.ReleasePlugin"
+        }
+
         register("pantrixAi") {
             id = "pantrix.ai"
             implementationClass = "com.pantrixui.android.plugins.ai.AiDocsPlugin"

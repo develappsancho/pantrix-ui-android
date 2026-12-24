@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantrix UI Android: Maven repository</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.55 system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 48px 24px; }
+  pre { padding: 16px; border-radius: 12px; background: rgb(127 127 127 / 0.14); overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>Pantrix UI Android</h1>
+<p>This is the library's Maven repository. An app names it in its <code>settings.gradle.kts</code>, with no token:</p>
+<pre>dependencyResolutionManagement {
+    repositories {
+        maven("https://develappsancho.github.io/pantrix-ui-android/maven") {
+            content { includeGroup("com.pantrixui.android") }
+        }
+        google()
+        mavenCentral()
+    }
+}</pre>
+<p>The versions, their notes and the sources are in
+<a href="https://github.com/develappsancho/pantrix-ui-android">the library's repository</a>.</p>
+</body>
+</html>

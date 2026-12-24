@@ -16,7 +16,7 @@ The library itself stays free of Material: the bridge is the one module that use
 
 ```kotlin
 dependencies {
-    implementation("com.pantrixui.android:material3:1.0.0-SNAPSHOT")
+    implementation("com.pantrixui.android:material3:1.0.0")
     implementation("androidx.compose.material3:material3")
 }
 ```

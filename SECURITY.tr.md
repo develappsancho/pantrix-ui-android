@@ -4,16 +4,17 @@ English: [SECURITY.md](./SECURITY.md)
 
 ## Desteklenen sürümler
 
-Pantrix UI Android'in henüz bir sürümü yok. 1.0.0'a kadar güvenlik düzeltmelerini yalnızca son sürüm alır. İlk sürümden
-önce ana dal alır.
+Güvenlik düzeltmelerini son sürüm alır, kendi başına yeni bir sürümle: 1.0.0'da bulunan bir açık için 1.0.1. Eski bir
+sürüm düzeltme almaz, çünkü 1.x'in bir sürümüyle derlenen bir uygulama sonraki her sürümle derlenir
+([CONTRIBUTING.tr.md](./CONTRIBUTING.tr.md#uyumluluk)).
 
 ## Bir açığı bildirmek
 
 Bir açığı bir issue'da, bir pull request'te ya da bir tartışmada bildirmeyin: depoyu okuyabilen herkes onları da okur.
 
-- **Şimdi:** depo özelken doğrudan proje sahibine, [@developersancho](https://github.com/developersancho)'ya bildirin.
-- **Depo açılınca:** kanal GitHub'ın özel açık bildirimi olacak (**Security** sekmesi, sonra **Report a
-  vulnerability**); bu dosya da bunu söyleyecek.
+GitHub'ın özel açık bildirimiyle bildirin: [deponun](https://github.com/develappsancho/pantrix-ui-android) **Security**
+sekmesi, sonra **Report a vulnerability**. Onu yalnızca proje sahibi,
+[@developersancho](https://github.com/developersancho), okur.
 
 Bir bildirim şunları söyler:
 

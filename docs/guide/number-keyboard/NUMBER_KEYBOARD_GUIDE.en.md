@@ -41,7 +41,7 @@ public fun numberKeyboardOptions(
 ): KeyboardOptions
 ```
 
-It is the keyboard of numbers and the action asked for; `decimal = true` asks for `KeyboardType.Decimal` in place of `KeyboardType.Number`, which puts a decimal separator on the keyboard.
+It is the keyboard of numbers and the action asked for; `decimal = true` asks for `KeyboardType.Decimal` in place of `KeyboardType.Number`, which puts a decimal separator on the keyboard. Which one it is, is the keyboard's: on a Turkish Samsung keyboard only the full stop could be pressed, and the comma was greyed out. A field that takes a fraction should take both and turn them into the language's own.
 
 ```kotlin
 val quantity = rememberTextFieldState()
@@ -107,6 +107,7 @@ That the keyboard really opens with the key, and that the key does the job, is s
 ### Seen
 
 *   Android emulator, API 34, Gboard (2026-11-27), the demo's "A field of numbers and the action key" on the `Text Field` page: the keyboard of numbers opened with its digits, a minus sign, a space, a comma, a full stop and the action (a tick, for `ImeAction.Done`) at its bottom right. Enter sent from the hardware keys did the job: the snackbar said the quantity. A comma, a minus sign and a letter typed into the field were turned down, and a digit was taken.
+*   A real phone, a Galaxy S10e, Android 12, Samsung's keyboard, in Turkish (2026-12-24), the amount field of the `Auto Resize Text Field` page: the decimal keyboard (`KeyboardType.Decimal`) opened with its digits, a full stop that could be pressed and a comma greyed out; `12.5` typed became `12,5` by the example's input transformation. Pressing the keyboard's action key ("Tamam") put the keyboard away and left what was typed.
 
 ### Read in the Sources
 
@@ -114,9 +115,8 @@ That the keyboard really opens with the key, and that the key does the job, is s
 
 ### Not Verified
 
-*   **The action key pressed on the screen's keyboard**: the emulator was given Enter from the hardware keys.
-*   **Another input method**, Samsung's keyboard or SwiftKey, and a real device.
-*   **The decimal keyboard** of `decimal = true`, opened and looked at.
+*   **An `onKeyboardAction` run by the action key of the screen's keyboard**: the emulator was given Enter from the hardware keys, and the field pressed on the phone had no action of its own.
+*   **SwiftKey** and other input methods.
 
 ## 8. Where It Is in This Repository
 

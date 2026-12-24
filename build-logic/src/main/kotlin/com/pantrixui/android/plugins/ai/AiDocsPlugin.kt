@@ -122,6 +122,7 @@ class AiDocsPlugin : Plugin<Project> {
             "KOTLINTER_GUIDE",
             "KOVER_GUIDE",
             "PARITY_GUIDE",
+            "PUBLISHING_GUIDE",
             "ROBORAZZI_GUIDE"
         )
 
