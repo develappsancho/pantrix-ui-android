@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLegend
 import com.pantrixui.android.components.chart.common.ChartLegendPosition
@@ -26,7 +27,6 @@ import com.pantrixui.android.components.chart.common.ChartSelection
 import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.inkOn
-import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.advanceTimeBy
 import com.pantrixui.android.testing.advanceTimeByFrame
@@ -103,23 +103,23 @@ class HeatmapColorsTest {
      */
     @Test
     fun the_scale_says_how_a_value_becomes_a_shade() = runComposeUiTest {
-        var scale by mutableStateOf(HeatmapScale(min = 0.0, max = 200.0))
+        var scale by mutableStateOf(ChartColorScale(min = 0.0, max = 200.0))
         setContent { ColorPage(colors = TOLD_APART) { Bare(scale = scale) } }
         assertClose(shade(0.5f), plot()[670, 138], "a hundred of two hundred")
         assertClose(shade(0.25f), plot()[400, 138], "fifty of them")
-        scale = HeatmapScale(min = 50.0, max = 100.0)
+        scale = ChartColorScale(min = 50.0, max = 100.0)
         waitForIdle()
         assertClose(shade(0f), plot()[130, 138], "under the scale's least: the least")
         assertClose(shade(0f), plot()[400, 138], "at it")
-        scale = HeatmapScale(steps = 2)
+        scale = ChartColorScale(steps = 2)
         waitForIdle()
         assertClose(shade(0f), plot()[670, 422], "twenty, in the first of two ranges")
         assertClose(first, plot()[400, 138], "fifty, in the second")
-        scale = HeatmapScale(steps = 5)
+        scale = ChartColorScale(steps = 5)
         waitForIdle()
         assertClose(shade(0.25f), plot()[670, 422], "twenty, in the second of five")
         assertClose(shade(0.5f), plot()[400, 138], "fifty, in the third")
-        scale = HeatmapScale(color = TOLD_APART.success.color)
+        scale = ChartColorScale(color = TOLD_APART.success.color)
         waitForIdle()
         assertClose(TOLD_APART.success.color, plot()[670, 138], "a colour of its own")
         assertClose(shade(0.5f, of = TOLD_APART.success.color), plot()[400, 138], "and its shades")
@@ -245,7 +245,7 @@ class HeatmapColorsTest {
      */
     @Test
     fun the_scale_is_a_bar_of_its_shades() = runComposeUiTest {
-        var scale by mutableStateOf(HeatmapScale(steps = 5))
+        var scale by mutableStateOf(ChartColorScale(steps = 5))
         var legend by mutableStateOf(ChartLegend())
         var modifier by mutableStateOf(Modifier.height(180.dp))
         var style by mutableStateOf<ChartStyle?>(null)
@@ -296,7 +296,7 @@ class HeatmapColorsTest {
         assertNotNull(bar().boundsOf(TOLD_APART.textSecondary, within = foot), "the least still written under it")
         modifier = Modifier.height(180.dp)
         style = null
-        scale = HeatmapScale()
+        scale = ChartColorScale()
         legend = ChartLegend()
         waitForIdle()
         // One run of colour, a hundred and twenty dp long: the full colour at its very end, and no block of it.
@@ -329,7 +329,7 @@ class HeatmapColorsTest {
         width: Dp = 200.dp,
         xAxis: ChartAxis? = null,
         yAxis: ChartAxis? = null,
-        scale: HeatmapScale = HeatmapScale(),
+        scale: ChartColorScale = ChartColorScale(),
         labels: ChartDataLabels? = null,
         state: ChartState = ChartState(),
         style: ChartStyle? = null

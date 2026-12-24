@@ -27,6 +27,7 @@ import com.pantrixui.android.foundation.date.PantrixDate
 import com.pantrixui.android.foundation.l10n.PantrixStrings
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test

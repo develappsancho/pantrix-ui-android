@@ -14,7 +14,9 @@ internal class Documentation(
     /** What `@param` and `@property` say, by the name they say it of. */
     val named: Map<String, String>,
     /** What `@return` says a function gives back, on one line. Empty for a comment that has no such tag. */
-    val returns: String
+    val returns: String,
+    /** What each `@throws` says is thrown and when, on one line: the type as code, then the words of the tag. */
+    val throws: List<String> = emptyList()
 ) {
     val paragraphs: List<String> get() = blocks.filterNot { it.startsWith(BULLET) }
 
@@ -32,7 +34,8 @@ internal class Documentation(
             if (block.startsWith(BULLET)) BULLET + translate(block.removePrefix(BULLET)) else translate(block)
         },
         named = named.mapValues { (_, said) -> translate(said) },
-        returns = if (returns.isEmpty()) returns else translate(returns)
+        returns = if (returns.isEmpty()) returns else translate(returns),
+        throws = throws.map(translate)
     )
 
     companion object {
@@ -45,13 +48,23 @@ internal class Documentation(
         /** The tag that says what a function gives back: it names nothing, and its text starts right after it. */
         private const val RETURN = "@return"
 
+        /** The tag that says what is thrown: a type, and then when. */
+        private const val THROWS = "@throws"
+
         /** What [comment] says, or nothing for no comment. */
         fun of(comment: String?): Documentation {
             if (comment == null) return Documentation(emptyList(), emptyMap(), returns = "")
             val lines = comment.removePrefix("/**").removeSuffix("*/").lines().map(::withoutMargin)
             val firstTag = firstTagOf(lines)
             val (named, returns) = tagsOf(lines.drop(firstTag))
-            return Documentation(blocksOf(lines.take(firstTag)), named, returns)
+            // `@throws IllegalArgumentException when …` is kept with the names, by the tag and the type together.
+            val (thrown, told) = named.entries.partition { it.key.startsWith(THROWS) }
+            return Documentation(
+                blocks = blocksOf(lines.take(firstTag)),
+                named = told.associate { it.key to it.value },
+                returns = returns,
+                throws = thrown.map { (type, said) -> "`${type.removePrefix(THROWS).trim()}` $said".trim() }
+            )
         }
 
         /**
@@ -132,8 +145,8 @@ internal class Documentation(
 
         /**
          * What the tags on [lines] say: of each name a `@param` or a `@property` gives, by that name, and with them
-         * what `@return` says. A tag's text goes on in the lines under it, up to the next tag. A tag of another kind
-         * says nothing here, and neither do the lines under it.
+         * what `@return` says; of what is thrown, by `@throws` and the type. A tag's text goes on in the lines under
+         * it, up to the next tag. A tag of another kind says nothing here, and neither do the lines under it.
          */
         private fun tagsOf(lines: List<String>): Pair<Map<String, String>, String> {
             val named = linkedMapOf<String, MutableList<String>>()
@@ -144,7 +157,8 @@ internal class Documentation(
                     val words = line.split(Regex("""\s+"""), limit = 3)
                     open = when {
                         words[0] == RETURN -> returns
-                        words[0] in NAMED_TAGS && words.size > 1 -> named.getOrPut(words[1]) { mutableListOf() }
+                        words.size > 1 && words[0] in NAMED_TAGS -> named.getOrPut(words[1]) { mutableListOf() }
+                        words.size > 1 && words[0] == THROWS -> named.getOrPut("$THROWS ${words[1]}") { mutableListOf() }
                         else -> null
                     }
                     // What a tag says stands after the name it gives, and right after the tag where it gives none.

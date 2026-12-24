@@ -13,4 +13,5 @@ com/pantrixui/android/testing/PantrixAssertionsKt :: public static final fun per
 com/pantrixui/android/testing/PantrixTestThemeKt :: public static final fun onEachPlatform (* # No platform concept: a test looks at the screen on Android alone
 
 # What Android's tests need of their own.
+com/pantrixui/android/testing/WindowsKt # An overlay is a window of its own on Android: Robolectric draws none and hands none a key or a press beside it, which the other library's desktop needs no help with
 com/pantrixui/android/testing/MainClockKt # Robolectric tells a test's state changes only when its main looper is idled: the clock is moved after they are told

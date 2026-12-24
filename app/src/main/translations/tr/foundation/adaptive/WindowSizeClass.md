@@ -42,6 +42,9 @@ Her pencere sınıfının başladığı yer: Medium, Expanded, Large ve ExtraLar
 > The defaults are Android's window size classes. A product whose layouts change elsewhere gives its own to `rememberPantrixWindow`.
 Varsayılanlar Android'in pencere boyutu sınıflarıdır. Düzenleri başka yerlerde değişen bir ürün kendi sınırlarını `rememberPantrixWindow`'a verir.
 
+> `IllegalArgumentException` when the widths, or the heights, do not rise from each to the next.
+`IllegalArgumentException`, genişlikler ya da yükseklikler birinden ötekine artmıyorsa.
+
 > The least width of a `WindowWidthClass.Medium` window.
 `WindowWidthClass.Medium` bir pencerenin en küçük genişliği.
 

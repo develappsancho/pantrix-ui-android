@@ -44,16 +44,19 @@ import com.pantrixui.android.components.data.common.CodeNote
 import com.pantrixui.android.components.data.common.CodeWidth
 import com.pantrixui.android.components.data.common.MANY_LINES
 import com.pantrixui.android.components.data.common.NotePlace
+import com.pantrixui.android.components.data.common.SelectableCode
 import com.pantrixui.android.components.data.common.SidewaysScroll
 import com.pantrixui.android.components.data.common.TALLEST
+import com.pantrixui.android.components.data.common.TabRoom
+import com.pantrixui.android.components.data.common.scrolledByKeys
 import com.pantrixui.android.components.data.common.scrollsSideways
 import com.pantrixui.android.components.data.common.windowRoom
+import com.pantrixui.android.components.data.common.withTabs
 import com.pantrixui.android.components.elements.scrollbar.ScrollBar
 import com.pantrixui.android.components.elements.scrollbar.scrollBar
 import com.pantrixui.android.components.elements.scrollbar.scrollBars
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
 import com.pantrixui.android.components.elements.text.PantrixText
-import com.pantrixui.android.components.elements.text.SelectableIf
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.pantrixTestTag
@@ -70,6 +73,7 @@ import kotlin.math.roundToInt
  * @property softWrap Whether a line too long for the block goes on under itself.
  * @property digits How wide the widest line number is, or nothing where the lines carry no numbers.
  * @property first The number of the first line.
+ * @property tabs How a tab is laid out, four spaces wide ([rememberTabRoom]).
  * @property signs How wide the widest sign a mark puts before its line's number is, or nothing where no mark has one.
  */
 @Immutable
@@ -83,6 +87,7 @@ internal class CodeLook(
     val softWrap: Boolean,
     val digits: Dp,
     val first: Int,
+    val tabs: TabRoom = TabRoom.Own,
     val signs: Dp = 0.dp
 ) {
     /** Whether the lines carry their numbers. */
@@ -97,7 +102,7 @@ internal class CodeLook(
     /** How far from the block's left side the code starts: past the side's room and the line numbers. */
     val codeStart: Dp get() = style.horizontalPadding + gutter
 
-    /** The tag of a part of the block: a line and the message under it, by the line's number. */
+    /** The tag of a part of the block: a line and the message under it by the line's number, the lines' window. */
     @Composable
     fun tagOf(
         part: String,
@@ -133,15 +138,17 @@ internal fun CodeLines(
     // scrolls.
     val room = if (lines.size > MANY_LINES) windowRoom(look.style.borderWidth) else TALLEST
     val density = LocalDensity.current
+    val lineHeight = with(density) { look.type.lineHeight.toDp() } + look.style.linePadding * 2
     val asksFor = remember(lines, look, over, density) { askedHeight(lines, look, over, density) }
     Box(
         modifier = Modifier
             .scrollBars(bars.first, bars.second, look.paint.lineNumber, topRoom = 0.dp, direction = LayoutDirection.Ltr)
+            .scrolledByKeys(look.tagOf("Lines", "window"), look.paint.ring, lineHeight, state, scroll)
             // The code stops at its ends: its numbers and the bands of its marks are not pulled along with it.
             .scrollsSideways(scroll, pastItsEnds = false)
             .limiting(scroll, width, look)
     ) {
-        SelectableIf(selectable) {
+        SelectableCode(selectable) {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().then(AsTallAsItsLines(room, asksFor)),
                 state = state,
@@ -192,10 +199,11 @@ private fun rememberCodeWidth(
     look: CodeLook
 ): CodeWidth {
     val measurer = rememberTextMeasurer(cacheSize = 0)
-    return remember(lines, look.type, look.softWrap, measurer) {
+    return remember(lines, look.type, look.softWrap, look.tabs, measurer) {
         // Lines that go on under themselves are as wide as the block, and nothing scrolls sideways.
         val longest = if (look.softWrap) null else lines.maxByOrNull { it.text.length }
-        CodeWidth(least = longest?.let { measurer.measure(AnnotatedString(it.text), look.type).size.width } ?: 0)
+        val text = longest?.let { AnnotatedString(it.text).withTabs(look.tabs) }
+        CodeWidth(least = text?.let { measurer.measure(it, look.type).size.width } ?: 0)
     }
 }
 
@@ -251,7 +259,7 @@ private fun Line(
     val role = mark?.tone?.of(theme)
     val bar = if (mark?.showBar == false) null else mark?.bar?.of(theme) ?: role
     val paint = remember(look.paint, role) { if (role == null) look.paint else look.paint.on(role) }
-    val words = remember(line.text, line.tokens, paint) { line.written(paint) }
+    val words = remember(line.text, line.tokens, paint, look.tabs) { line.written(paint).withTabs(look.tabs) }
     val measure = remember(look, width) { LineMeasurePolicy(look, width) }
     Column(modifier = Modifier.fillMaxWidth().marked(role, bar, look.style.barWidth)) {
         Layout(

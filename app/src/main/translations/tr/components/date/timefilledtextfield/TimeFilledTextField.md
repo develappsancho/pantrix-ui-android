@@ -24,6 +24,9 @@ Alan, yazılan yanlış olduğunda kendi hatasını kutunun altına yazar: kulla
 > The picker opens by its button, by Alt and ↓, and in a `readOnly` field by a press on the box, by Enter or by Space too: a read-only field takes a time from the picker alone. It opens in what `presentation` says. A value pressed in it is the field's at once and leaves it open, so that the minute can be chosen after the hour; Enter on a value, Escape and a press outside close it. Opened by the keyboard, the focus goes to its chosen hour, or to the hour it is now, and comes back to the field as it closes.
 Seçici düğmesiyle, Alt ve ↓ ile, `readOnly` bir alanda kutuya basınca, Enter ya da Boşluk ile de açılır: salt okunur bir alan saati yalnız seçiciden alır. `presentation`'ın söylediğinde açılır. Ona basılan bir değer hemen alanındır ve seçiciyi açık bırakır, böylece saatten sonra dakika seçilebilir; bir değerde Enter, Escape ve dışarı basmak onu kapatır. Klavyeyle açılınca odak seçili saatine, yoksa şimdiki saate gider ve kapanınca alana döner.
 
+> `IllegalArgumentException` where `minuteStep` is not one of 1 to 60.
+`IllegalArgumentException`, `minuteStep` 1 ile 60 arasında değilse.
+
 > the time the field shows, or null.
 alanın gösterdiği saat ya da null.
 

@@ -13,6 +13,8 @@ import com.pantrixui.android.components.chart.cartesian.ChartReferenceLine
 import com.pantrixui.android.components.chart.cartesian.ChartValue
 import com.pantrixui.android.components.chart.common.ChartCurve
 import com.pantrixui.android.components.chart.common.ChartDash
+import com.pantrixui.android.components.chart.common.ChartDataLabelPriority
+import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartMarker
 import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.line.PantrixLineChart
@@ -42,15 +44,24 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   sıfır sayar.
  * - **Sayı ekseni.** Yerler sayıysa ve `xAxis = ChartAxis(numeric = true)` ise noktalar sayıları kadar aralıklı
  *   durur ve eksen yuvarlak sayılara işaretlenir; verilmezse sayılar da birer addır, eşit aralıklarla dizilir.
- * - **Değer etiketleri ve işaretler.** `labels` değerleri noktaların üstüne yazar; `marks` bir hedef çizgisini ya da
- *   bir aralığın bandını çizer.
+ * - **Değer etiketleri ve işaretler.** `labels` değerleri noktaların üstüne yazar; hepsine yer yoksa hangilerinin
+ *   önce yazılacağını `priority` söyler. `marks` bir hedef çizgisini ya da bir aralığın bandını çizer.
  * - **Ne zaman `PantrixChart`.** Serileri farklı listelerden gelen, farklı türden olan ya da ikinci bir eksenle
  *   okunan bir grafik için: her seri kendi `LineSeries`'ini alır.
  * - **Otomasyon.** Grafik, olduğu `PantrixChart` gibi etiketlenir: `Chart_<tagKey>`.
  */
 @DemoPage(
     DemoComponent.LineChart,
-    api = ["PantrixLineChart", "ChartValue", "ChartCurve", "ChartDash", "ChartMarker", "ChartMissing"]
+    api = [
+        "PantrixLineChart",
+        "ChartValue",
+        "ChartCurve",
+        "ChartDash",
+        "ChartMarker",
+        "ChartMissing",
+        "ChartDataLabels",
+        "ChartDataLabelPriority"
+    ]
 )
 internal object LineChartDemo
 
@@ -158,6 +169,36 @@ internal fun LineChartToldApart() {
 }
 
 /**
+ * İki ayın günlük siparişleri, değerleriyle. Her günün etiketine yer yok: önce yazılan yerini alır, onun üstüne
+ * gelecek olan atlanır. Hangisinin önce yazılacağını etiketlerin `priority`'si söyler.
+ *
+ * Düğmelerden birini seç: "Sırayla" ilk günden başlar ve iki zirvenin değeri komşularının arasında kaybolabilir; "En
+ * büyük" en yüksek değerden aşağı iner, zirveler hep okunur; "En son" son günden geriye gider, bugünün değeri hep
+ * oradadır.
+ */
+@DemoExample(DemoComponent.LineChart, "Hangi değer önce yazılır", uses = ["SIXTY_DAYS", "PRIORITIES"])
+@Composable
+internal fun LineChartLabelPriority() {
+    var priority by remember { mutableStateOf(ChartDataLabelPriority.Largest) }
+    PantrixSegmentButton(
+        options = PRIORITIES,
+        selected = priority,
+        onSelect = { priority = it },
+        fullWidth = false,
+        tagKey = "label_priority"
+    )
+    PantrixLineChart(
+        data = SIXTY_DAYS,
+        x = { it.first },
+        values = listOf(ChartValue("orders", "Sipariş") { it.second }),
+        labels = ChartDataLabels(priority = priority),
+        xAxis = ChartAxis(label = { "$it. gün" }),
+        description = "Son altmış günün günlük sipariş sayısı",
+        tagKey = "priority"
+    )
+}
+
+/**
  * Bir kartın köşesindeki küçük bir çizgi: eksenleri ve lejantı yok (`null`), yüksekliği altmış dp. Değerleri yine
  * yerinde durur: parmakla gösterilen günün değeri tooltip'te okunur, TalkBack günleri tek tek söyler.
  *
@@ -208,6 +249,18 @@ private val CURVES = listOf(
     SegmentOption(value = ChartCurve.StepBefore, label = "Önce", tagKey = "before"),
     SegmentOption(value = ChartCurve.StepAfter, label = "Sonra", tagKey = "after")
 )
+
+private val PRIORITIES = listOf(
+    SegmentOption(value = ChartDataLabelPriority.InOrder, label = "Sırayla", tagKey = "in_order"),
+    SegmentOption(value = ChartDataLabelPriority.Largest, label = "En büyük", tagKey = "largest"),
+    SegmentOption(value = ChartDataLabelPriority.Latest, label = "En son", tagKey = "latest")
+)
+
+/** Altmış günün siparişleri: birbirine yakın günler ve iki kampanya günü. */
+private val SIXTY_DAYS = List(60) { day ->
+    val usual = 180 + day * 37 % 23
+    day + 1 to if (day == 21 || day == 46) usual + 140 else usual
+}
 
 /** Bir yürüyüş yolunun yüksekliği, metre: yol boyunca kilometrelerde ölçülmüş. */
 private val TRAIL = listOf(

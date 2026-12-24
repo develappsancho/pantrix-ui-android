@@ -4,8 +4,8 @@ tags:
   - shell
   - smoke
 ---
-- launchApp:
-    stopApp: true
+- runFlow:
+    file: ../../subflows/launch_fresh.yaml
 - tapOn:
     id: "Button_browse"
 - tapOn:

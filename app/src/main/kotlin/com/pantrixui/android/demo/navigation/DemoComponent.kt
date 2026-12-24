@@ -166,6 +166,7 @@ enum class DemoComponent(
     Chip(title = "Chip", category = DemoCategory.Elements),
     Divider(title = "Divider", category = DemoCategory.Elements),
     Spinner(title = "Spinner", category = DemoCategory.Elements),
+    ProgressCircle(title = "Progress Circle", category = DemoCategory.Elements),
     Skeleton(title = "Skeleton", category = DemoCategory.Elements),
 
     TextField(title = "Text Field", category = DemoCategory.Form),
@@ -242,7 +243,6 @@ enum class DemoComponent(
     CandlestickChart(title = "Candlestick Chart", category = DemoCategory.Charts),
     PieChart(title = "Pie Chart", category = DemoCategory.Charts),
     Gauge(title = "Gauge", category = DemoCategory.Charts),
-    ProgressCircle(title = "Progress Circle", category = DemoCategory.Charts),
     MeterGroup(title = "Meter Group", category = DemoCategory.Charts),
     StatusTracker(title = "Status Tracker", category = DemoCategory.Charts),
     Sparkline(title = "Sparkline", category = DemoCategory.Charts),

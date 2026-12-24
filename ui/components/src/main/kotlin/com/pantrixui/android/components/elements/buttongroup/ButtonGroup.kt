@@ -51,6 +51,7 @@ import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.LabelledButton
 import com.pantrixui.android.components.elements.button.colors
 import com.pantrixui.android.components.elements.button.forSize
+import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
 import com.pantrixui.android.components.elements.iconbutton.asIconButtonStyle
@@ -301,6 +302,9 @@ public fun PantrixButtonGroup(
     val platform = PantrixTheme.platform
     val theme = PantrixTheme.colors
     val horizontal = orientation == Orientation.Horizontal
+    // Where the variant has no edge the line stands on the buttons' fill, and is told by what is written there. The
+    // border colour is for the theme's own grounds.
+    val line = if (enabled && colors.container.alpha > 0f) colors.content.asLineOnAFill() else theme.border
     val tag = rememberPantrixTestTag("ButtonGroup", tagKey = tagKey)
     val buttonStyle = buttonStyleIn(attached)
     val end = remember { EndButton() }
@@ -324,7 +328,7 @@ public fun PantrixButtonGroup(
                     colors = colors,
                     // The line before a button that touches the one before it, in the edge's colour where there is one.
                     divider = Modifier.thenIf(attached && index > 0) {
-                        dividedFromThePrevious(edge.takeOrElse { theme.border }, resolved.dividerWidth, horizontal)
+                        dividedFromThePrevious(edge.takeOrElse { line }, resolved.dividerWidth, horizontal)
                     }
                 )
             }

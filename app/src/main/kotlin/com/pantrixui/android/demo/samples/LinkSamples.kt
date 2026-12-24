@@ -8,15 +8,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withLink
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.link.PantrixLink
 import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.components.elements.text.pantrixTextLinkStyles
 import com.pantrixui.android.components.overlay.snackbar.LocalPantrixSnackbars
 import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage
@@ -51,7 +57,7 @@ import kotlinx.coroutines.launch
  * - **Otomasyon.** `tagKey` test etiketini kurar: `tagKey = "forgot_password"` verilen bağlantının etiketi
  *   `Link_forgot_password`'dır.
  */
-@DemoPage(DemoComponent.Link, api = ["PantrixLink"])
+@DemoPage(DemoComponent.Link, api = ["PantrixLink", "pantrixTextLinkStyles"])
 internal object LinkDemo
 
 /**
@@ -155,6 +161,27 @@ internal fun LinkTextStyle() {
         style = PantrixTheme.typography.footnote,
         tagKey = "terms_of_use"
     )
+}
+
+/**
+ * Bir cümlenin içindeki bağlantı Compose'un kendi bağlantısıdır (`withLink`); ona `PantrixLink`'in görünüşünü
+ * `pantrixTextLinkStyles()` verir: rengi, alt çizgisi, basınca ve takılı bir klavyenin odağındayken arkasına gelen ton.
+ * Bağlantılara temanınkinden başka bir renk `color` ile verilir.
+ */
+@DemoExample(DemoComponent.Link, "Bir cümlenin içinde")
+@Composable
+internal fun LinkInsideASentence() {
+    var opened by rememberSaveable { mutableIntStateOf(0) }
+    val styles = pantrixTextLinkStyles()
+    val sentence = buildAnnotatedString {
+        append("Devam ederek ")
+        withLink(LinkAnnotation.Clickable(tag = "privacy", styles = styles) { opened++ }) {
+            append("gizlilik ilkelerini")
+        }
+        append(" kabul etmiş olursun.")
+    }
+    PantrixText(text = sentence, style = PantrixTheme.typography.body, tagKey = "sentence")
+    PantrixText(text = "Açıldı: $opened", color = PantrixTheme.colors.textSecondary, tagKey = "sentence_opened")
 }
 
 /**

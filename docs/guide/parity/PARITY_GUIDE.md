@@ -7,7 +7,7 @@ Bu belge, Pantrix UI Android'in ölçüsü olan Compose Multiplatform kütüphan
 | Denetim | Neyi | Neyle |
 | :--- | :--- | :--- |
 | `checkParity` | Modülün ABI dökümünü (`api/<modül>.api`) | Compose Multiplatform kütüphanesinin aynı adlı modülünün dökümü |
-| `checkImageParity` | Modülün ekran görüntülerini (`screenshots/`) | O kütüphanenin aynı sahnenin Android görüntüleri, piksel piksel |
+| `checkImageParity` | Modülün ekran görüntülerini (`screenshots/`) | O kütüphanenin aynı sahnenin Android görüntüleri, piksel piksel; orada olup burada olmayan bir görüntü de bulgudur |
 | `DesignTokensTest` | Temelin token değerlerini | Tasarım sisteminin `tokens.json`'ı |
 
 `check` ilk ikisini koşturur; üçüncüsü `:ui:foundation`'ın testlerindedir.

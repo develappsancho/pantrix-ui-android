@@ -298,9 +298,31 @@ class ChartTurnTest {
         assertEquals(listOf(0, 562, 2248, 2810), geometry.xs.map { (it * 10).roundToInt() })
         // Each a line tall: the first and the last moved in a line's room from the plot's ends.
         assertEquals(
-            listOf(PlacedName("a", 6f, 5f), PlacedName("b", 6f, 140.5f), PlacedName("c", 6f, 276f)),
+            listOf(PlacedName("a", 0f, 5f), PlacedName("b", 0f, 140.5f), PlacedName("c", 0f, 276f)),
             geometry.placeLabels.map { PlacedName(it.text, it.x, it.y) }
         )
+    }
+
+    /**
+     * The column beside a turned plot of numbers is as wide as what is written at its marks, and not as the places
+     * themselves would be written: short numbers marked at long ones have those whole.
+     */
+    @Test
+    fun a_turned_plot_of_numbers_has_room_for_what_is_written_at_its_marks() {
+        val along = PlacesAlong(
+            at = listOf(0.0, 50.0),
+            marks = { _, _, fit -> listOf(AxisMark(0.0, "nought"), AxisMark(50.0, "fifty")).takeIf(fit).orEmpty() },
+            read = { (it as? Number)?.toDouble() }
+        )
+
+        fun leftOf(vararg places: String): Pair<List<String>, Float> {
+            val words = PlotWords(places.toList(), along = along)
+            val geometry = turnedPlotGeometry(IntSize(400, 300), words, METRICS, false, MEASURE, { SCALE }, WRITE)
+            return geometry.placeLabels.map { it.text } to assertNotNull(geometry.turn).screen.left
+        }
+        val short = leftOf("0", "5")
+        assertEquals(listOf("nought", "fifty"), short.first, "neither is cut short")
+        assertEquals(leftOf("0.000000000", "50.000000000"), short, "the places are not written")
     }
 
     /**

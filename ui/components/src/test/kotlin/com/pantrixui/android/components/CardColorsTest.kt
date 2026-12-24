@@ -17,6 +17,8 @@ import com.pantrixui.android.components.container.card.CardVariant
 import com.pantrixui.android.components.container.card.PantrixCard
 import com.pantrixui.android.components.container.card.PantrixCardSkeleton
 import com.pantrixui.android.components.container.card.orTheme
+import com.pantrixui.android.components.elements.divider.PantrixHorizontalDivider
+import com.pantrixui.android.components.elements.divider.lineWhereItStands
 import com.pantrixui.android.components.elements.skeleton.SkeletonColors
 import com.pantrixui.android.components.elements.text.PantrixText
 import org.junit.runner.RunWith
@@ -94,10 +96,10 @@ class CardColorsTest {
         val text = TOLD_APART.textPrimary
         val soft = primary.onContainer
         val expected = listOf(
-            CardColors(container = OWN_PURPLE, border = text.asALine()),
+            CardColors(container = OWN_PURPLE, content = text, border = text.asALine()),
             CardColors(container = OWN_PURPLE, content = OWN_AMBER, border = OWN_AMBER.asALine()),
             CardColors(container = primary.container, content = soft, border = soft.asALine()),
-            CardColors(container = OWN_PURPLE, border = OWN_TEAL),
+            CardColors(container = OWN_PURPLE, content = text, border = OWN_TEAL),
             CardColors(container = TOLD_APART.surface, border = TOLD_APART.divider),
             // On the theme's other ground what the card holds is written as a text is there.
             CardColors(container = TOLD_APART.background, content = text, border = TOLD_APART.divider)
@@ -105,10 +107,31 @@ class CardColorsTest {
         assertEquals(expected, outlined)
         // A card without an edge has none on a fill either.
         val edgeless = listOf(
-            CardColors(container = OWN_PURPLE),
+            CardColors(container = OWN_PURPLE, content = text),
             CardColors(container = OWN_PURPLE, content = TOLD_APART.neutral.onContainer)
         )
         assertEquals(edgeless, others)
+    }
+
+    /**
+     * On a fill no role has, a line in a card is drawn as the card's own edge is, a share of what is written there, and
+     * on the theme's grounds as the theme's line is.
+     */
+    @Test
+    fun a_line_in_a_card_is_drawn_as_the_card_s_edge_is() = runComposeUiTest {
+        val lines = mutableMapOf<Color, Color>()
+        val fills = listOf(OWN_PURPLE, TOLD_APART.surface, TOLD_APART.background)
+        setContent {
+            TestTheme(colors = TOLD_APART) {
+                fills.forEach { fill ->
+                    PantrixCard(variant = CardVariant.Outlined, colors = CardColors(container = fill)) {
+                        lines[fill] = lineWhereItStands()
+                    }
+                }
+            }
+        }
+        val theme = TOLD_APART.divider
+        assertEquals(listOf(TOLD_APART.textPrimary.asALine(), theme, theme), fills.map(lines::getValue))
     }
 
     /**
@@ -144,6 +167,26 @@ class CardColorsTest {
         assertEquals(OWN.container, card[2 * HAIRLINE_PX, 2 * HAIRLINE_PX], "the fill inside the edge")
         assertFalse(card.shows(LIGHT_THEME.surface) || card.shows(LIGHT_THEME.divider), "the theme's fill or edge")
         assertEquals(OWN.content, inkOf("Held"))
+    }
+
+    /**
+     * A card on the theme's background gives what it holds the theme's own ink, and is a ground still: a line in it is
+     * the theme's, and not a share of what is written there, as on a fill.
+     */
+    @Test
+    fun a_line_in_a_card_on_the_theme_s_background_is_the_theme_s() = runComposeUiTest {
+        setContent {
+            ColorPage(colors = TOLD_APART) {
+                PantrixCard(
+                    shape = RectangleShape,
+                    colors = CardColors(container = TOLD_APART.background),
+                    tagKey = "ground"
+                ) {
+                    PantrixHorizontalDivider(thickness = 4.dp)
+                }
+            }
+        }
+        assertTrue(drawnAs("Card_ground").shows(TOLD_APART.divider), "the theme's line")
     }
 
     /**

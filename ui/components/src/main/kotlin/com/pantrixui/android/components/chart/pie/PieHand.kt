@@ -1,6 +1,9 @@
 package com.pantrixui.android.components.chart.pie
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -53,7 +56,10 @@ internal class PieHand(
      * pointed at itself: a slice that another chart with the same state points at is not this pie's to let go of.
      */
     private var mine: ChartSelection? = null
-    private var byKeys: Boolean = false
+    private var byKeys: Boolean by mutableStateOf(false)
+
+    /** What the keys have gone to and still point at, which a screen reader is told: null where nothing is. */
+    val goneTo: ChartSelection? get() = state.selection?.takeIf { byKeys && it == mine }
 
     private val state: ChartState get() = pointing.state
 

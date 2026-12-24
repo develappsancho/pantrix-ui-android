@@ -1,5 +1,6 @@
 package com.pantrixui.android.components.screenshot
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,8 +21,10 @@ import com.pantrixui.android.components.chart.cartesian.BarSeries
 import com.pantrixui.android.components.chart.cartesian.CandleKind
 import com.pantrixui.android.components.chart.cartesian.CandlestickSeries
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
+import com.pantrixui.android.components.chart.cartesian.ChartOrientation
 import com.pantrixui.android.components.chart.cartesian.ChartReferenceBand
 import com.pantrixui.android.components.chart.cartesian.ChartReferenceLine
+import com.pantrixui.android.components.chart.cartesian.ChartStacking
 import com.pantrixui.android.components.chart.cartesian.ChartTime
 import com.pantrixui.android.components.chart.cartesian.ChartValue
 import com.pantrixui.android.components.chart.cartesian.ChartYAxis
@@ -29,6 +32,7 @@ import com.pantrixui.android.components.chart.cartesian.LineSeries
 import com.pantrixui.android.components.chart.cartesian.PantrixChart
 import com.pantrixui.android.components.chart.cartesian.RangeKind
 import com.pantrixui.android.components.chart.cartesian.RangeSeries
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartColors
 import com.pantrixui.android.components.chart.common.ChartCurve
 import com.pantrixui.android.components.chart.common.ChartDash
@@ -43,6 +47,7 @@ import com.pantrixui.android.components.chart.common.ChartSelection
 import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartZoom
+import com.pantrixui.android.components.chart.common.RadialGrid
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.funnel.FunnelRate
 import com.pantrixui.android.components.chart.funnel.FunnelShape
@@ -52,7 +57,6 @@ import com.pantrixui.android.components.chart.gantt.GanttTask
 import com.pantrixui.android.components.chart.gantt.PantrixGanttChart
 import com.pantrixui.android.components.chart.gauge.GaugeSegment
 import com.pantrixui.android.components.chart.gauge.PantrixGauge
-import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.components.chart.heatmap.PantrixHeatmap
 import com.pantrixui.android.components.chart.line.PantrixLineChart
 import com.pantrixui.android.components.chart.metergroup.MeterItem
@@ -63,10 +67,7 @@ import com.pantrixui.android.components.chart.pie.PieSlice
 import com.pantrixui.android.components.chart.pie.PieSort
 import com.pantrixui.android.components.chart.polar.PantrixPolarChart
 import com.pantrixui.android.components.chart.polar.PolarSeries
-import com.pantrixui.android.components.chart.progresscircle.PantrixProgressCircle
-import com.pantrixui.android.components.chart.progresscircle.ProgressCircleStyle
 import com.pantrixui.android.components.chart.radar.PantrixRadarChart
-import com.pantrixui.android.components.chart.radar.RadarGrid
 import com.pantrixui.android.components.chart.radar.RadarSeries
 import com.pantrixui.android.components.chart.range.PantrixRangeChart
 import com.pantrixui.android.components.chart.sankey.PantrixSankeyChart
@@ -74,6 +75,7 @@ import com.pantrixui.android.components.chart.sankey.SankeyAlign
 import com.pantrixui.android.components.chart.sankey.SankeyLink
 import com.pantrixui.android.components.chart.sankey.SankeyNode
 import com.pantrixui.android.components.chart.sankey.SankeyOrder
+import com.pantrixui.android.components.chart.scatter.BubbleSizes
 import com.pantrixui.android.components.chart.scatter.PantrixScatterChart
 import com.pantrixui.android.components.chart.scatter.ScatterSeries
 import com.pantrixui.android.components.chart.sparkline.PantrixSparkline
@@ -84,6 +86,8 @@ import com.pantrixui.android.components.chart.treemap.PantrixTreemap
 import com.pantrixui.android.components.chart.treemap.TreemapItem
 import com.pantrixui.android.components.chart.waterfall.PantrixWaterfallChart
 import com.pantrixui.android.components.container.surface.PantrixSurface
+import com.pantrixui.android.components.elements.progresscircle.PantrixProgressCircle
+import com.pantrixui.android.components.elements.progresscircle.ProgressCircleStyle
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import kotlin.math.roundToInt
@@ -165,7 +169,7 @@ internal fun HorizontalBarChartScene() {
             x = { it.first },
             values = listOf(ChartValue("sold", "Sold") { it.second }),
             modifier = Modifier.height(200.dp),
-            horizontal = true,
+            orientation = ChartOrientation.Horizontal,
             labels = ChartDataLabels(),
             marks = listOf(ChartReferenceLine(y = TARGET, label = "Target")),
             state = remember { ChartState().also { it.selection = ChartSelection("Portable charger") } }
@@ -178,8 +182,8 @@ internal fun HorizontalBarChartScene() {
                 ChartValue("mobile", "Mobile") { it.mobile }
             ),
             modifier = Modifier.height(180.dp),
-            stacked = true,
-            horizontal = true,
+            stacking = ChartStacking.Normal,
+            orientation = ChartOrientation.Horizontal,
             labels = ChartDataLabels(total = true)
         )
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -188,7 +192,7 @@ internal fun HorizontalBarChartScene() {
                 x = { it.name },
                 values = listOf(ChartValue("desktop", "Desktop") { it.desktop }),
                 modifier = Modifier.height(110.dp),
-                horizontal = true
+                orientation = ChartOrientation.Horizontal
             )
         }
     }
@@ -289,7 +293,7 @@ internal fun ChartMarksScene() {
                 ChartValue("mobile", "Mobile") { it.mobile }
             ),
             modifier = Modifier.height(170.dp),
-            stacked = true,
+            stacking = ChartStacking.Normal,
             labels = ChartDataLabels(),
             legend = null
         )
@@ -711,7 +715,7 @@ internal fun ScatterChartScene() {
                 )
             ),
             modifier = Modifier.height(SCATTER_SHORT),
-            sizeAxis = ChartAxis(title = "Sales")
+            sizes = BubbleSizes(title = "Sales")
         )
     }
 }
@@ -796,7 +800,7 @@ internal fun RadarChartScene() {
                 )
             ),
             modifier = Modifier.height(ROUND_SHORT),
-            grid = RadarGrid.Circle,
+            grid = RadialGrid.Circle,
             legend = null
         )
     }
@@ -893,7 +897,7 @@ internal fun HeatmapScene() {
             y = { it.row },
             value = { it.value },
             modifier = Modifier.height(HEAT_SHORT),
-            scale = HeatmapScale(min = 0.0, max = 100.0, steps = 5),
+            scale = ChartColorScale(min = 0.0, max = 100.0, steps = 5),
             labels = ChartDataLabels(),
             legend = ChartLegend(position = ChartLegendPosition.End)
         )
@@ -1011,13 +1015,13 @@ internal fun ShadeScalesScene() {
             y = { it.row },
             value = { it.value },
             modifier = Modifier.height(HEAT_TALL),
-            scale = HeatmapScale(color = colors.danger.color, low = colors.warning.container),
+            scale = ChartColorScale(color = colors.danger.color, low = colors.warning.container),
             labels = ChartDataLabels()
         )
         PantrixTreemap(
             items = TREE_BUDGET,
             modifier = Modifier.height(TREE_TALL),
-            scale = HeatmapScale(color = colors.primary.color, low = colors.primary.container)
+            scale = ChartColorScale(color = colors.primary.color, low = colors.primary.container)
         )
     }
 }
@@ -1037,7 +1041,7 @@ internal fun RadialOptionsScene() {
             ),
             modifier = Modifier.height(ROUND_TALL),
             hole = POLAR_HOLE,
-            grid = RadarGrid.Polygon
+            grid = RadialGrid.Polygon
         )
         PantrixRadarChart(
             series = listOf(
@@ -1257,7 +1261,7 @@ internal fun FunnelOptionsScene() {
         PantrixFunnelChart(
             stages = FUNNEL_STAGES,
             modifier = Modifier.height(170.dp),
-            horizontal = true,
+            orientation = Orientation.Horizontal,
             state = remember { ChartState().also { it.selection = ChartSelection("paid") } }
         )
         PantrixFunnelChart(
@@ -1282,14 +1286,14 @@ internal fun SankeyOptionsScene() {
             nodes = SANKEY_NODES,
             links = SANKEY_LINKS,
             modifier = Modifier.height(220.dp),
-            align = SankeyAlign.Left,
+            align = SankeyAlign.Start,
             state = remember { ChartState().also { it.selection = ChartSelection("free", series = "signup") } }
         )
         PantrixSankeyChart(
             nodes = SANKEY_NODES,
             links = SANKEY_LINKS,
             modifier = Modifier.height(200.dp),
-            align = SankeyAlign.Right,
+            align = SankeyAlign.End,
             order = SankeyOrder.Given,
             style = ChartStyle(nodeWidth = 20.dp, nodeGap = 16.dp)
         )

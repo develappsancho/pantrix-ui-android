@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
-import com.pantrixui.android.components.navigation.common.NavigationBadge
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.navigation.common.NavigationColors
 import com.pantrixui.android.components.navigation.common.NavigationItem
 import com.pantrixui.android.components.navigation.navigationrail.NavigationRailStyle
@@ -410,7 +410,7 @@ private val MAIL = listOf(
         key = "inbox",
         label = "Inbox",
         icon = PantrixIcons.Inbox,
-        badge = NavigationBadge(contentDescription = "3 unread", count = 3)
+        badge = ItemBadge(contentDescription = "3 unread", count = 3)
     ),
     NavigationItem(key = "profile", label = "Profile", icon = PantrixIcons.Person)
 )

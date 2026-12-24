@@ -74,6 +74,7 @@ import com.pantrixui.android.components.elements.checkbox.CheckboxMark
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.selection.disclosure
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
+import com.pantrixui.android.components.elements.selection.walkingShowsTheFocus
 import com.pantrixui.android.components.elements.spinner.PantrixSpinner
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
@@ -257,7 +258,8 @@ private fun Modifier.walkedBy(
     val current by rememberUpdatedState(tree)
     val now by rememberUpdatedState(node)
     // Shift+Enter is the row's action before the row's press sees Enter: the press would choose the row.
-    return onPreviewKeyEvent { event -> current.acted(event, now) }
+    return walkingShowsTheFocus()
+        .onPreviewKeyEvent { event -> current.acted(event, now) }
         .onKeyEvent { event -> current.keyed(event, node.key) }
         .focusRequester(requester)
         // Where the focus came by itself, Tab comes again: to this row.
@@ -280,12 +282,17 @@ private fun TreeScene.acted(
     return action != null
 }
 
-/** What [event], pressed on the row of [key], does to the tree: true where it was the tree's. */
+/**
+ * What [event], pressed on the row [at], does to the tree: true where it was the tree's. The focus follows a key a
+ * frame later, so a key that comes in the same frame is still pressed on the row before: it goes on from the row that
+ * the focus is on its way to.
+ */
 private fun TreeScene.keyed(
     event: KeyEvent,
-    key: String
+    at: String
 ): Boolean {
     if (event.type != KeyEventType.KeyDown) return false
+    val key = walk.wanted ?: at
     val typed = event.utf16CodePoint.toChar()
     // The star is a letter typed on one key or another of each keyboard, and the number pad's own key.
     val star = typed == '*' || event.key == Key.NumPadMultiply

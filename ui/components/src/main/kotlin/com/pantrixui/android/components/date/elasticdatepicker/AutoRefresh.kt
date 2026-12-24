@@ -138,7 +138,7 @@ internal fun AutoRefreshSection(
     val strings = PantrixTheme.strings
     val least = model.options.minAutoRefresh
     val refresh = model.options.autoRefresh ?: startingRefresh(least)
-    var typed by remember(refresh) { mutableStateOf(refresh.every.toString()) }
+    var typed by remember(refresh, strings.digits) { mutableStateOf(strings.number(refresh.every)) }
     var unit by remember(refresh) { mutableStateOf(refresh.unit) }
     val amount = typed.toIntOrNull()?.takeIf { it >= 1 }
     // What the amount and the unit make, where that is a refresh the picker takes.
@@ -158,7 +158,7 @@ internal fun AutoRefreshSection(
             PantrixTextField(
                 value = typed,
                 onValueChange = { text ->
-                    typed = text.filter(Char::isDigit).take(AMOUNT_DIGITS)
+                    typed = strings.amountTyped(text)
                     typed.toIntOrNull()?.takeIf { it >= 1 }?.let { PantrixAutoRefresh(it, unit, refresh.paused) }
                         ?.takeIf { it.interval >= least && it != refresh }
                         ?.let(change)
@@ -282,4 +282,3 @@ internal fun AutoRefreshBadge(
 
 private val BADGE_ICON = 16.dp
 private val AMOUNT_LEAST = 40.dp
-private const val AMOUNT_DIGITS = 4

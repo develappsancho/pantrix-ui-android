@@ -168,6 +168,9 @@ Pick "Book" in the card's window selector: the fold is in the middle and the pan
 > "Yarı yarıya"
 "Half and half"
 
+> "%30"
+"30%"
+
 > "200 dp"
 "200 dp"
 

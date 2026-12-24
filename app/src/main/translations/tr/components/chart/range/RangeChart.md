@@ -9,8 +9,8 @@ bant grafik, aralık çubuğu, en az en çok, hata bandı, yüksek düşük, yü
 > A chart of what lies between two values at each place: the coldest and the warmest of a day, the least and the most a price went to, the hours a shift starts and ends at.
 Her yerde iki değerin arasında kalanın grafiği: bir günün en soğuğu ve en sıcağı, bir fiyatın gördüğü en az ve en çok, bir vardiyanın başladığı ve bittiği saatler.
 
-> It is a `PantrixChart` with one `RangeSeries`, written shorter: it does everything a chart does. As an Area the range is a band from place to place between two lines; as a Bar it is a bar at each place, from the one value to the other. A band with a line over it, a forecast within the bounds it is trusted within, or two ranges in one chart, is a `PantrixChart` given the series for it. `horizontal`, the places go down the chart's side, one under the other, and the ranges along it: the shifts of a timetable.
-Tek bir `RangeSeries` taşıyan bir `PantrixChart`'tır, daha kısa yazılmış: bir grafiğin yaptığı her şeyi yapar. Area olarak aralık, iki çizginin arasında yerden yere giden bir banttır; Bar olarak her yerde bir değerden ötekine giden bir çubuk. Üstünde bir çizgi olan bir bant, güvenildiği sınırların içinde bir tahmin, ya da tek grafikte iki aralık, serileri verilmiş bir `PantrixChart`'tır. `horizontal` ise yerler grafiğin yanından birbirinin altında aşağı dizilir, aralıklar boyunca uzanır: bir çizelgedeki vardiyalar gibi.
+> It is a `PantrixChart` with one `RangeSeries`, written shorter: it does everything a chart does. As an Area the range is a band from place to place between two lines; as a Bar it is a bar at each place, from the one value to the other. A band with a line over it, a forecast within the bounds it is trusted within, or two ranges in one chart, is a `PantrixChart` given the series for it. Where the `orientation` is horizontal the places go down the chart's side, one under the other, and the ranges along it: the shifts of a timetable.
+Tek bir `RangeSeries` taşıyan bir `PantrixChart`'tır, daha kısa yazılmış: bir grafiğin yaptığı her şeyi yapar. Area olarak aralık, iki çizginin arasında yerden yere giden bir banttır; Bar olarak her yerde bir değerden ötekine giden bir çubuk. Üstünde bir çizgi olan bir bant, güvenildiği sınırların içinde bir tahmin, ya da tek grafikte iki aralık, serileri verilmiş bir `PantrixChart`'tır. `orientation` yataysa yerler grafiğin yanından birbirinin altında aşağı dizilir, aralıklar boyunca uzanır: bir çizelgedeki vardiyalar gibi.
 
 > Its axis of values does not start at nought unless the axis says so: nothing of a range stands on nought, and what is read is how far apart its two values are and where they lie. A row with no `low` or no `high` has neither.
 Değer ekseni, eksen öyle söylemedikçe sıfırdan başlamaz: bir aralığın hiçbir yeri sıfırın üstünde durmaz; okunan, iki değerin birbirinden ne kadar uzak olduğu ve nerede durduklarıdır. `low`'u ya da `high`'ı olmayan satırın ikisi de yoktur.
@@ -60,17 +60,17 @@ bandın ya da çubukların renklerinin yanında çizildiği desen. `null` hiçbi
 > the colour the range is drawn in. Left out, it is the first of the chart's colours.
 aralığın çizildiği renk. Verilmezse grafiğin renklerinin ilkidir.
 
-> whether the places go down the chart's side and the range along it, and not along its foot and up.
-yerlerin grafiğin altı boyunca dizilip aralığın yukarı uzanması yerine, yanından aşağı dizilip aralığın boyunca uzanıp uzanmadığı.
+> which way the places go: along the chart's foot, with the range up it, or down its side, with the range along it.
+yerlerin hangi yöne gittiği: grafiğin altı boyunca, aralık yukarı doğru; ya da yanından aşağı, aralık grafik boyunca.
 
 > the two values written at the range's ends, the higher over it and the lower under it, where they have room. `null` writes none.
 aralığın uçlarına yazılan iki değer, üsttekisi üstüne ve alttakisi altına, yerleri olduğunda. `null` hiçbirini yazmaz.
 
-> the axis of the places, under the chart, or beside it where it is `horizontal`. `null` draws nothing of it.
-yerlerin ekseni, grafiğin altında, `horizontal` ise yanında. `null` ondan hiçbir şey çizmez.
+> the axis of the places, under the chart, or beside it where the places go down its side. `null` draws nothing of it.
+yerlerin ekseni, grafiğin altında, yerler yanından aşağı gidiyorsa yanında. `null` ondan hiçbir şey çizmez.
 
-> the axis of the values, beside the chart, or under it where it is `horizontal`. `null` draws nothing of it.
-değerlerin ekseni, grafiğin yanında, `horizontal` ise altında. `null` ondan hiçbir şey çizmez.
+> the axis of the values, beside the chart, or under it where the places go down its side. `null` draws nothing of it.
+değerlerin ekseni, grafiğin yanında, yerler yanından aşağı gidiyorsa altında. `null` ondan hiçbir şey çizmez.
 
 > the lines and the bands drawn in the plot besides the range: a limit, a stretch of places.
 aralığın yanında çizim alanına çizilen çizgiler ve bantlar: bir sınır, bir dizi yer.

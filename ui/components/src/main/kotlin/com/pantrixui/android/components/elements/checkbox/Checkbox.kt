@@ -17,7 +17,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
@@ -44,6 +43,7 @@ import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.components.elements.form.FormField
+import com.pantrixui.android.components.elements.form.boundTo
 import com.pantrixui.android.components.elements.selection.ControlPosition
 import com.pantrixui.android.components.elements.selection.SelectionRow
 import com.pantrixui.android.foundation.a11y.focusRing
@@ -223,7 +223,7 @@ public fun PantrixCheckbox(
             field.onValueChange(value)
             field.onFocusLost()
         },
-        modifier = modifier.focusRequester(field.focusRequester),
+        modifier = modifier.boundTo(field),
         enabled = enabled,
         label = label,
         supportingText = field.error ?: supportingText,

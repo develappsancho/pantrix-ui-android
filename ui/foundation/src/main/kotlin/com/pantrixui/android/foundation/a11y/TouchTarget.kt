@@ -104,7 +104,9 @@ private class TouchTargetNode(var min: Dp) :
         // Read in the layout, so that diagnostics turned on or off measure the node again.
         val diagnostics = currentValueOf(LocalPantrixDiagnostics)
         val squeezed = constraints.maxWidth < minPx || constraints.maxHeight < minPx
-        if (!diagnostics.isOn || !squeezed) {
+        // No room at all is a window that has no size yet: nobody sees a control there.
+        val unseen = constraints.maxWidth == 0 || constraints.maxHeight == 0
+        if (!diagnostics.isOn || !squeezed || unseen) {
             withdraw()
             return
         }

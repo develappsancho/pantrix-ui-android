@@ -33,6 +33,9 @@ Paneller Elastic UI'ınkiler gibi sıkıdır: bir ucun popover'ı takvimi ve yan
 > The range is the caller's: a new `range` drops an edit that waits. Where the field has less room than its words and its button need, the button beside it is its icon alone.
 Aralık çağıranındır: yeni bir `range` bekleyen düzenlemeyi bırakır. Alanın yeri sözlerine ve düğmesine yetmediğinde yanındaki düğme yalnız simgesidir.
 
+> `IllegalArgumentException` where `firstDayOfWeek` is not a day of the week.
+`IllegalArgumentException`, `firstDayOfWeek` haftanın bir günü değilse.
+
 > the range on show. Its ends can be relative to now.
 gösterilen aralık. Uçları şimdiye göre olabilir.
 

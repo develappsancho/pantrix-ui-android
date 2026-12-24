@@ -38,6 +38,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -47,10 +48,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import com.pantrixui.android.components.container.topbar.PantrixTopBar
 import com.pantrixui.android.components.container.topbar.PantrixTopBarState
@@ -826,6 +830,33 @@ class TopBarCollapseTest {
         state.collapsedFraction = 0f
         waitForIdle()
         assertEquals(BAR_ROW + BAR_BAND, placeOf(BAR).height, "the bar once the app opened it")
+    }
+
+    /**
+     * The large title is set in the type it is given: the band is as tall as its line needs, its colour is the type's
+     * where it has one, and the title in the row keeps its own.
+     */
+    @Test
+    fun the_large_title_is_set_in_the_type_it_is_given() = runComposeUiTest {
+        var type by mutableStateOf<TextStyle?>(null)
+        setContent {
+            Screen {
+                val state = rememberPantrixTopBarState()
+                PantrixTopBar(
+                    title = TITLE,
+                    state = state,
+                    expandedTitleStyle = type ?: PantrixTheme.typography.headline,
+                    tagKey = KEY
+                )
+            }
+        }
+        val usual = onNodeWithTag(LARGE).getUnclippedBoundsInRoot().height
+        type = TextStyle(fontSize = 60.sp, lineHeight = 72.sp)
+        waitForIdle()
+        val large = onNodeWithTag(LARGE).getUnclippedBoundsInRoot().height
+        // The line is as tall as it is told to be, less what a browser rounds its face to.
+        assertEquals(72f, large.value, absoluteTolerance = 3f)
+        assertTrue(large > usual, "$large is not taller than $usual")
     }
 
     /** A remembered state is open, and has the theme's motion to go by, or none where motion is reduced. */

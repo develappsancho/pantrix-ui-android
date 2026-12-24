@@ -1,4 +1,4 @@
-package com.pantrixui.android.components.chart.progresscircle
+package com.pantrixui.android.components.elements.progresscircle
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp

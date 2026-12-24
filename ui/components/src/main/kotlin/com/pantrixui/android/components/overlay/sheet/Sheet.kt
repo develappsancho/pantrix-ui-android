@@ -1,7 +1,5 @@
 package com.pantrixui.android.components.overlay.sheet
 
-import android.annotation.SuppressLint
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -20,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -33,7 +30,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.WrittenOn
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
@@ -57,6 +57,7 @@ import com.pantrixui.android.components.elements.iconbutton.laidOutAsItsIcon
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.components.overlay.common.keptWhileOpen
+import com.pantrixui.android.components.overlay.common.lastWhileOpen
 import com.pantrixui.android.components.overlay.modal.LocalModalReach
 import com.pantrixui.android.components.overlay.modal.ModalHost
 import com.pantrixui.android.components.overlay.modal.ModalPlacement
@@ -106,10 +107,10 @@ import kotlinx.coroutines.launch
  * @param visible whether the sheet is shown. It enters and leaves with the theme's motion.
  * @param onDismissRequest called for back, Escape, a click on the scrim, a drag towards the edge and the side sheet's
  *   close button while [dismissible]. The sheet stays until [visible] is false.
+ * @param modifier applied to the sheet itself. The strip of scrim kept clear beside it is no part of it.
  * @param title what the sheet is for, as a short label: "Sort by". It is announced when the sheet appears and is its
  *   heading. Null or blank for none: no line is kept for it, the content starts under the handle, and a screen
  *   reader announces no name when the sheet appears. A side sheet's close button still stands at its top.
- * @param modifier applied to the sheet itself. The strip of scrim kept clear beside it is no part of it.
  * @param edge the edge of the window the sheet lies along: the bottom, the end, the start, or by the window's width
  *   ([SheetEdge.Adaptive]), full screen from the bottom in a narrow one. [halfOpen], [fullScreen], [coverStatusBar] and
  *   [overscrollMovesSheet] count for an adaptive sheet where it comes from the bottom.
@@ -213,13 +214,12 @@ PantrixSheet(
 }
 """
 )
-@SuppressLint("ModifierParameter") // The title comes before it, as in Pantrix UI's Compose Multiplatform library.
 @Composable
 public fun PantrixSheet(
     visible: Boolean,
     onDismissRequest: () -> Unit,
-    title: String? = null,
     modifier: Modifier = Modifier,
+    title: String? = null,
     edge: SheetEdge = SheetEdge.Bottom,
     dismissible: Boolean = true,
     halfOpen: Boolean = false,
@@ -286,13 +286,16 @@ internal fun PantrixSheet(
     val tag = rememberPantrixTestTag(component, tagKey = tagKey)
     val closeTag = rememberPantrixTestTag("SheetClose", tagKey = tagKey)
     val report = sheetReport(tag, visible, reported = component == COMPONENT)
+    // A sheet leaves as it was last asked for: a caller that uses one sheet for several things and forgets which it was
+    // as it closes would see it change its edge on the way out.
+    val asked = lastWhileOpen(visible, Asked(edge, halfOpen, fullScreen))
     // An adaptive sheet takes its edge as it opens, and fills the window from the bottom.
-    val shown = edge.shownAs(visible)
+    val shown = asked.edge.shownAs(visible)
     val traits = sheetTraits(
         edge = shown,
         dismissible = dismissible,
-        halfOpen = halfOpen,
-        fullScreen = fullScreen || (edge == SheetEdge.Adaptive && shown == SheetEdge.Bottom),
+        halfOpen = asked.halfOpen,
+        fullScreen = asked.fullScreen || (asked.edge == SheetEdge.Adaptive && shown == SheetEdge.Bottom),
         coverStatusBar = coverStatusBar,
         overscrollMovesSheet = overscrollMovesSheet,
         scrollContent = scrollContent
@@ -562,7 +565,7 @@ internal fun SheetSurface(
                     )
                     .thenIf(traits.underStatusBar) { statusBarClearance { statusBarOverlap(drag.offset, topInset) } }
             )
-            SheetBody(scroll = traits.scrollContent, fill = traits.fillsTheHeight, content = content)
+            SheetBody(colors, scroll = traits.scrollContent, fill = traits.fillsTheHeight, content = content)
         }
     }
 }
@@ -662,10 +665,12 @@ internal fun SheetHeader(
 /**
  * What the sheet holds, under the header: in a scroll area of the sheet's own, so that the title stays in view in a
  * short sheet, or with the height left under the title for content that scrolls itself, which a scroll area would
- * take away. Either way it is as wide as the sheet whatever its own width: a drag beside short rows reaches it.
+ * take away. Either way it is as wide as the sheet whatever its own width: a drag beside short rows reaches it. What
+ * gives no colour of its own is written in what [colors] pair with the sheet's fill.
  */
 @Composable
 private fun ColumnScope.SheetBody(
+    colors: SheetColors,
     scroll: Boolean,
     fill: Boolean,
     content: @Composable ColumnScope.() -> Unit
@@ -676,10 +681,19 @@ private fun ColumnScope.SheetBody(
             .fillMaxWidth()
             .weight(1f, fill = fill)
             .padding(top = spacing.sm)
-            .thenIf(condition = scroll) { verticalScroll(rememberScrollState()).padding(bottom = spacing.lg) },
-        content = content
-    )
+            .thenIf(condition = scroll) { verticalScroll(rememberScrollState()).padding(bottom = spacing.lg) }
+    ) {
+        WrittenOn(colors.container, colors.content) { content() }
+    }
 }
+
+/** How a sheet was asked to lie: along its [edge], half open at first, and over the whole window. */
+@Immutable
+private data class Asked(
+    val edge: SheetEdge,
+    val halfOpen: Boolean,
+    val fullScreen: Boolean
+)
 
 /**
  * A pill that says the sheet can be dragged. It is decorative: a screen reader uses the scrim and the sheet's own
@@ -694,7 +708,12 @@ private fun DragHandle(
         modifier = Modifier.fillMaxWidth().padding(vertical = style.handlePadding),
         contentAlignment = Alignment.Center
     ) {
-        Box(Modifier.size(width = style.handleWidth, height = style.handleHeight).background(color, CircleShape))
+        // Drawn, and not given a background in a shape: that would make a node of it for a screen reader to find.
+        Box(
+            Modifier.size(width = style.handleWidth, height = style.handleHeight).drawBehind {
+                drawRoundRect(color, cornerRadius = CornerRadius(size.minDimension / 2))
+            }
+        )
     }
 }
 

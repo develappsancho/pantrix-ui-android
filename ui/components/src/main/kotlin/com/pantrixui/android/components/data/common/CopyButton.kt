@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
+import com.pantrixui.android.components.overlay.tooltip.PantrixTooltip
 import com.pantrixui.android.foundation.a11y.focusRing
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.icons.PantrixIcons
@@ -109,44 +110,62 @@ internal fun CopyButton(
             copied = false
         }
     }
-    Box(
-        modifier = modifier
-            .pantrixTestTag(rememberPartTestTag(look.tag, look.tagKey, part = "Button", key = COPY))
-            .size(COPY_SIZE)
-            .focusRing(source, shape, paint.ring, PantrixTheme.platform.focusRingWidth, inset = true)
-            .clip(shape)
-            .background(paint.container)
-            .underAPointer(source, paint.ink)
-            .clickable(
-                interactionSource = source,
-                indication = pantrixPressIndicationWithColor(paint.ink),
-                role = Role.Button,
-                onClick = {
-                    scope.launch {
-                        val done = clipboard.copyText(text(), label = look.clipLabel)
-                        val told = mapOf("copied" to "$done")
-                        analytics.track(PantrixUiEvent(look.component, COPY, look.tag, screen, told))
-                        copied = done
-                        if (done) copies++
-                        onCopy?.invoke(done)
-                    }
-                }
-            )
-            .semantics {
-                contentDescription = if (copied) strings.copied else strings.copy
-                // Where the system shows every copy itself it is not said a second time.
-                if (copied && !clipboard.traits.announcedBySystem) liveRegion = LiveRegionMode.Polite
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        PantrixIcon(
-            imageVector = if (copied) PantrixIcons.Check else PantrixIcons.Copy,
-            contentDescription = null,
-            size = look.iconSize,
-            tint = paint.mark
-        )
+
+    suspend fun copy() {
+        val done = clipboard.copyText(text(), label = look.clipLabel)
+        analytics.track(PantrixUiEvent(look.component, COPY, look.tag, screen, mapOf("copied" to "$done")))
+        // Said again where it still stands as copied: TalkBack is told of a change of words.
+        if (done && copied) {
+            copied = false
+            // The first copy's moment is over: left to run, it would take the second's tick away.
+            copies++
+            delay(SAID_AGAIN_MILLIS)
+        }
+        copied = done
+        if (done) copies++
+        onCopy?.invoke(done)
+    }
+
+    // Where the button stands is the box's: a tooltip's modifier is its label's.
+    Box(modifier = modifier) {
+        PantrixTooltip(text = if (copied) strings.copied else strings.copy) {
+            Box(
+                modifier = Modifier
+                    .pantrixTestTag(rememberPartTestTag(look.tag, look.tagKey, part = "Button", key = COPY))
+                    .size(COPY_SIZE)
+                    .focusRing(source, shape, paint.ring, PantrixTheme.platform.focusRingWidth, inset = true)
+                    .clip(shape)
+                    .background(paint.container)
+                    .underAPointer(source, paint.ink)
+                    .clickable(
+                        interactionSource = source,
+                        indication = pantrixPressIndicationWithColor(paint.ink),
+                        role = Role.Button,
+                        onClick = { scope.launch { copy() } }
+                    )
+                    .semantics {
+                        contentDescription = if (copied) strings.copied else strings.copy
+                        // Where the system shows every copy itself it is not said a second time.
+                        if (copied && !clipboard.traits.announcedBySystem) liveRegion = LiveRegionMode.Polite
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                PantrixIcon(
+                    imageVector = if (copied) PantrixIcons.Check else PantrixIcons.Copy,
+                    contentDescription = null,
+                    size = look.iconSize,
+                    tint = paint.mark
+                )
+            }
+        }
     }
 }
+
+/**
+ * How long the button has its own name between two copies: longer than the tenth of a second Android gathers changes
+ * for before it tells a screen reader.
+ */
+private const val SAID_AGAIN_MILLIS = 200L
 
 /** How wide and how tall the button that copies is. */
 internal val COPY_SIZE: Dp = 28.dp

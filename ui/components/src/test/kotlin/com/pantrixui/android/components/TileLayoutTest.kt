@@ -6,12 +6,12 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.IntSize
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
 import com.pantrixui.android.components.chart.cartesian.PlacedWords
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLook
 import com.pantrixui.android.components.chart.common.ChartPaint
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.heatmap.HeatmapParts
-import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.components.chart.heatmap.HeatmapWords
 import com.pantrixui.android.components.chart.heatmap.heatmapModel
 import com.pantrixui.android.components.chart.tile.TileGeometry
@@ -62,20 +62,20 @@ class TileLayoutTest {
         data: List<Slot> = SLOTS,
         named: ChartAxis? = ChartAxis(),
         labels: ChartDataLabels? = null,
-        scale: HeatmapScale = HeatmapScale(),
+        scale: ChartColorScale = ChartColorScale(),
         look: ChartLook = this.look
     ): HeatmapParts = HeatmapParts(
         model = heatmapModel(data, x = { it.hour }, y = { it.day }, value = { it.count }),
         scale = scale,
         look = look,
-        words = HeatmapWords(PantrixStrings(), named, named, null, labels)
+        words = HeatmapWords(PantrixStrings.English, named, named, null, labels)
     )
 
     private fun treemap(
         items: List<TreemapItem>,
         labels: ChartDataLabels? = ChartDataLabels()
     ): TreemapParts =
-        TreemapParts(TreemapModel(items), look, TreemapWords(PantrixStrings(), null, labels), scale = null)
+        TreemapParts(TreemapModel(items), look, TreemapWords(PantrixStrings.English, null, labels), scale = null)
 
     private fun TileGeometry.rects(): List<Pair<Int, Rect>> = tiles.map { it.index to it.rect }
 
@@ -119,8 +119,8 @@ class TileLayoutTest {
         val uneven = listOf(Slot("Mo", "9", 1), Slot("Tuesday", "9", 2))
         val wide = heatmap(data = uneven).lay(IntSize(200, 100), room())
         assertEquals(listOf(46f, 30f, 0f), listOf(wide.tiles[0].rect.left, wide.words[1].x, wide.words[2].x))
-        val words = HeatmapWords(PantrixStrings(), ChartAxis(), null, null, null)
-        val columnsOnly = HeatmapParts(heatmap().model, HeatmapScale(), look, words).lay(IntSize(200, 100), room())
+        val words = HeatmapWords(PantrixStrings.English, ChartAxis(), null, null, null)
+        val columnsOnly = HeatmapParts(heatmap().model, ChartColorScale(), look, words).lay(IntSize(200, 100), room())
         assertEquals(Rect(0f, 0f, 65f, 42f), columnsOnly.tiles.first().rect, "no rows' names: the cells from the side")
     }
 
@@ -187,7 +187,7 @@ class TileLayoutTest {
 
         fun shade(share: Float): Color = blue.copy(alpha = 0.12f + 0.88f * share).compositeOver(Color.White)
         assertEquals(listOf(shade(0f), shade(0.5f), shade(1f), shade(1f), shade(0.2f)), shades)
-        val own = heatmap(scale = HeatmapScale(min = 0.0, max = 200.0, color = red)).lay(IntSize(200, 100), room())
+        val own = heatmap(scale = ChartColorScale(min = 0.0, max = 200.0, color = red)).lay(IntSize(200, 100), room())
         assertEquals(red.copy(alpha = 0.12f + 0.88f * 0.5f).compositeOver(Color.White), own.tiles[2].color)
         val grounded = heatmap(look = look.copy(paint = look.paint.copy(ground = Color.Black)))
         val dark = grounded.lay(IntSize(200, 100), room()).tiles.first().color

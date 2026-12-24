@@ -59,6 +59,26 @@ Kuralları projenin kendisinindir; her değişiklik, kim yazarsa yazsın, onlara
 detekt bu kuralların çoğunu projenin kendi kural takımıyla tutar, `tooling/detekt-rules`. Bir bulgu düzeltilir ya da
 durduğu yerde, aynı satırda nedeniyle bastırılır. Taban çizgisi yok.
 
+## Uyumluluk
+
+1.0.0'dan başlayarak kütüphane [Semantic Versioning](https://semver.org/spec/v2.0.0.html)'e uyar ve 1.x içinde bir
+uygulamaya, Compose Multiplatform kütüphanesi gibi, şunu söz verir:
+
+- **Kaynak.** Bir sürümle derlenen bir uygulama, sonraki her sürümle olduğu gibi derlenir. Bir çağrının dayandığı bir
+  ad, bir parametre, bir tip ya da bir varsayılan yalnızca 2.0.0'da kalkar. Kalkacak olan önce, yerini alanla birlikte,
+  kullanımdan kaldırılır.
+- **Derlenmiş hâl değil.** Bir sürüme karşı derlenmiş kodun başka bir sürümde koşacağı söz verilmez: yeni bir parametre,
+  varsayılanı olsa da, fonksiyonun derlenmiş imzasını değiştirir; yeni bir alan da sınıfın kurucusununkini. Sürümü
+  yükselten bir uygulama yeniden derlenir, Gradle bunu kendisi yapar. Pantrix üzerine yazılmış bir kütüphane, koşacağı
+  her Pantrix sürümü için kendi sürümünü yayımlar. Derlenmiş hâli değişen genel bildirimleri sürümün notları adlarıyla
+  yazar.
+- **Otomasyon etiketleri** biçimlerini korur: bir uygulamanın testleri bileşenleri onlarla bulur.
+- **Görünüş ve sözler** bir minor sürümde inceltilebilir; değişiklik günlüğü bunu söyler.
+
+Bu yüzden yalnızca derlenmiş hâl için gizli bir aşırı yükleme ya da kurucu yazılmaz. Kaynak sözünü `updateKotlinAbi`
+tutar: neyi denetlediğini ve neyi göremediğini
+[API izleme rehberi](./docs/guide/api-surface-tracking/API_SURFACE_TRACKING_GUIDE.md) anlatır.
+
 ## Yeni bir bileşen
 
 Aynı değişiklikte şunlarla gelir:
@@ -161,6 +181,8 @@ neyin değiştiğini söyler.
 - **Nasıl:** ilgili genel API'yi anar ve kullanıcı için neyin değiştiğini bir cümleyle söyler. Bir çağrıyı ya da bir
   davranışı kıran bir değişiklik **Kıran:** ile başlar.
 - **İki dosya:** aynı satır Türkçe kopyaya, kendi bölümüne gider.
+- **Henüz yayımlanmamış bir satır** güncel tutulur: `Unreleased` altındaki bir satırın saydığı değişirse, `Changed` ya da
+  `Removed` altına yeni bir satır eklenmez, o satır güncellenir.
 
 ## Commit'ler
 

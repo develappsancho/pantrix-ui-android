@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 class PantrixStringsTest {
     private companion object {
         /** How many things a pack says. A new one is added here, and to the two packs that are not English. */
-        const val FIELDS = 223
+        const val FIELDS = 227
     }
 
     @Test
@@ -339,9 +339,14 @@ class PantrixStringsTest {
         assertEquals("00:00", english.clock(0, 0))
         assertEquals("٠٩:٠٥", arabic.clock(9, 5))
         // A pack of its own months, and one with too few.
-        val own = PantrixStrings(monthNames = List(12) { "M${it + 1}" }, dateTemplate = "{year}/{month}/{day}")
+        val own = PantrixStrings.English.copy {
+            monthNames = List(12) { "M${it + 1}" }
+            dateTemplate = "{year}/{month}/{day}"
+        }
         assertEquals("2026/M10/13", own.date(13, 10, 2026))
-        val refused = assertFailsWith<IllegalArgumentException> { PantrixStrings(monthNames = listOf("Only")) }
+        val refused = assertFailsWith<IllegalArgumentException> {
+            PantrixStrings.English.copy { monthNames = listOf("Only") }
+        }
         assertTrue("Only" in refused.message.orEmpty(), "the refusal names the months: ${refused.message}")
     }
 
@@ -414,9 +419,15 @@ class PantrixStringsTest {
             assertTrue(strings.am in strings.time(1, 0, is24Hour = false), strings.time(1, 0, is24Hour = false))
             assertTrue(strings.pm in strings.time(23, 0, is24Hour = false), strings.time(23, 0, is24Hour = false))
         }
-        val own = PantrixStrings(twelveHourTemplate = "{time}{period}", am = "a", pm = "p")
+        val own = PantrixStrings.English.copy {
+            twelveHourTemplate = "{time}{period}"
+            am = "a"
+            pm = "p"
+        }
         assertEquals("7:15p", own.time(19, 15, is24Hour = false))
-        val refused = assertFailsWith<IllegalArgumentException> { PantrixStrings(twelveHourTemplate = "{time}") }
+        val refused = assertFailsWith<IllegalArgumentException> {
+            PantrixStrings.English.copy { twelveHourTemplate = "{time}" }
+        }
         assertTrue("{period}" in refused.message.orEmpty(), "the refusal names what is missing: ${refused.message}")
         assertTrue("\"{time}\"" in refused.message.orEmpty(), "and the template: ${refused.message}")
         // An hour past the day's last is taken round, as a clock goes round: twenty-four is midnight again.
@@ -546,12 +557,14 @@ class PantrixStringsTest {
     @Test
     fun a_pack_of_a_calendar_that_is_not_one_is_refused() {
         val wrongs = listOf(
-            { PantrixStrings(longMonthNames = listOf("Jan")) },
-            { PantrixStrings(weekdayNames = List(6) { "D$it" }) },
-            { PantrixStrings(shortWeekdayNames = List(8) { "D$it" }) }
+            { PantrixStrings.English.copy { longMonthNames = listOf("Jan") } },
+            { PantrixStrings.English.copy { weekdayNames = List(6) { "D$it" } } },
+            { PantrixStrings.English.copy { shortWeekdayNames = List(8) { "D$it" } } }
         )
         wrongs.forEach { assertFailsWith<IllegalArgumentException> { it() } }
-        val week = assertFailsWith<IllegalArgumentException> { PantrixStrings(weekdayNames = listOf("Only")) }
+        val week = assertFailsWith<IllegalArgumentException> {
+            PantrixStrings.English.copy { weekdayNames = listOf("Only") }
+        }
         assertTrue("Only" in week.message.orEmpty(), "the refusal names the days: ${week.message}")
     }
 
@@ -893,6 +906,42 @@ class PantrixStringsTest {
         )
     }
 
+    /** What stands before a quantity below nought, in every pack: Arabic's is kept beside its digits by a mark. */
+    @Test
+    fun a_minus_is_told_in_every_pack() {
+        assertEquals(
+            listOf("-", "-", "\u061C-"),
+            listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic).map { it.minusSign }
+        )
+        assertEquals("−5", PantrixStrings.English.copy { minusSign = "−" }.decimal(-5))
+    }
+
+    /**
+     * What joins what a chart says: a name to what it comes to, a value to the one a range goes on to, and a sentence
+     * to the next. Arabic lists its names with its own comma.
+     */
+    @Test
+    fun what_is_said_is_joined_as_each_language_joins_it() {
+        listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic).forEach { strings ->
+            assertEquals("Mar: 237", strings.named("Mar", "237"))
+            assertEquals("200 \u2013 300", strings.valueRange("200", "300"))
+            assertEquals(". ", strings.sentenceSeparator)
+        }
+        assertEquals("،\u0020", PantrixStrings.Arabic.listSeparator)
+        // French sets its colon apart from the name before it, and a range can be said in a word.
+        val french = PantrixStrings.English.copy {
+            namedTemplate = "{label}\u00A0: {value}"
+            valueRangeTemplate = "{first} à {last}"
+        }
+        assertEquals("Mars\u00A0: 200 à 300", french.named("Mars", french.valueRange("200", "300")))
+        listOf<PantrixStrings.Words.() -> Unit>(
+            { namedTemplate = "{label}:" },
+            { namedTemplate = "{value}" },
+            { valueRangeTemplate = "{first} –" },
+            { valueRangeTemplate = "– {last}" }
+        ).forEach { change -> assertFailsWith<IllegalArgumentException> { PantrixStrings.English.copy(change) } }
+    }
+
     /** What a screen reader hears of a tab whose changes are not saved, in every pack. */
     @Test
     fun an_unsaved_tab_is_told_in_every_pack() {
@@ -941,10 +990,38 @@ class PantrixStringsTest {
      */
     @Test
     fun a_field_a_pack_leaves_out_is_said_in_english() {
-        assertEquals(PantrixStrings.English, PantrixStrings())
-        val german = PantrixStrings(loading = "Laden", close = "Schließen")
-        assertEquals(PantrixStrings.English.copy(loading = "Laden", close = "Schließen"), german)
+        assertEquals(PantrixStrings.English, PantrixStrings.English.copy {})
+        val german = PantrixStrings.English.copy {
+            loading = "Laden"
+            close = "Schließen"
+        }
+        assertEquals("Laden" to "Schließen", german.loading to german.close)
         assertEquals("Items: 3", german.itemCount(3))
+        assertEquals("Öğe sayısı: 3", PantrixStrings.Turkish.copy { loading = "Bekleyin" }.itemCount(3))
+    }
+
+    /** Two packs of the same words are one, however they were made, and a copy leaves what it was made of as it is. */
+    @Test
+    fun a_pack_is_its_words() {
+        val once = PantrixStrings.English.copy { close = "Shut" }
+        val again = PantrixStrings.Turkish.copy { close = "Shut" }
+        assertEquals(once, PantrixStrings.English.copy { close = "Shut" })
+        assertEquals(once.hashCode(), PantrixStrings.English.copy { close = "Shut" }.hashCode())
+        assertNotEquals(once, again)
+        assertNotEquals(once, PantrixStrings.English)
+        assertEquals("Close", PantrixStrings.English.close)
+    }
+
+    /** The words of a pack are set in its copy alone: kept and set later, they would change a pack that is in use. */
+    @Test
+    fun a_pack_cannot_be_changed_once_it_is_made() {
+        lateinit var kept: PantrixStrings.Words
+        val pack = PantrixStrings.English.copy {
+            kept = this
+            close = "Shut"
+        }
+        assertFailsWith<IllegalStateException> { kept.close = "Open" }
+        assertEquals("Shut", pack.close)
     }
 
     /**
@@ -958,15 +1035,17 @@ class PantrixStringsTest {
         // A file's size above its bytes Turkish writes in the units English does: 1,2 KB.
         val sizes = setOf("kilobytesTemplate", "megabytesTemplate", "gigabytesTemplate")
         listOf("Turkish" to PantrixStrings.Turkish, "Arabic" to PantrixStrings.Arabic).forEach { (name, pack) ->
-            // Its digits are no words: Turkish writes its numbers in the digits English does. And a month stands
-            // before its year in all three, by either of its names.
-            val years = setOf("digits", "monthYearTemplate", "longMonthYearTemplate")
+            // Its digits and its minus are no words: Turkish writes its numbers with those English does. And a month
+            // stands before its year in all three, by either of its names.
+            val years = setOf("monthYearTemplate", "longMonthYearTemplate")
             // Arabic writes the half of the day after the time, as English does.
             val clocks = setOf("twelveHourTemplate")
+            // A colon after a name, a dash between two values and a full stop between two sentences are all three's.
+            val marks = setOf("namedTemplate", "valueRangeTemplate", "sentenceSeparator")
             // A date field's pattern writes a year as YYYY in Turkish, as English does, and a list's names stand
             // apart by the same comma.
-            val patterns = setOf("yearLetters", "listSeparator")
-            val alike = years + if (pack == PantrixStrings.Turkish) sizes + patterns else clocks
+            val patterns = setOf("yearLetters", "listSeparator", "digits", "minusSign")
+            val alike = years + marks + if (pack == PantrixStrings.Turkish) sizes + patterns else clocks
             val same = fieldsOf(pack).filter { (field, words) -> english[field] == words }.keys - alike
             assertEquals(emptySet(), same, "the fields $name says in English")
         }
@@ -984,13 +1063,13 @@ class PantrixStringsTest {
         assertEquals("٠ ٣٥٦٧٨٩", PantrixStrings.Arabic.run { "${number(0)} ${number(356789)}" })
         assertEquals("-١٢", PantrixStrings.Arabic.number(-12))
         assertEquals("-12", PantrixStrings.English.number(-12))
-        val western = PantrixStrings.Arabic.copy(digits = PantrixStrings.English.digits)
+        val western = PantrixStrings.Arabic.copy { digits = PantrixStrings.English.digits }
         assertEquals("الصفحة 3 من 10", western.pageOf(page = 3, count = 10))
-        val own = PantrixStrings(digits = "abcdefghij")
+        val own = PantrixStrings.English.copy { digits = "abcdefghij" }
         assertEquals("Page dae", own.page(304))
-        listOf("012345678", "0123456789a", "").forEach { digits ->
-            val refused = assertFailsWith<IllegalArgumentException> { PantrixStrings(digits = digits) }
-            assertTrue(digits in refused.message.orEmpty(), "the refusal names the digits: ${refused.message}")
+        listOf("012345678", "0123456789a", "").forEach { given ->
+            val refused = assertFailsWith<IllegalArgumentException> { PantrixStrings.English.copy { digits = given } }
+            assertTrue(given in refused.message.orEmpty(), "the refusal names the digits: ${refused.message}")
         }
     }
 
@@ -1007,10 +1086,12 @@ class PantrixStringsTest {
         assertEquals("Choose Oct 1 or a later day", PantrixStrings.English.dateFrom("Oct 1"))
         assertEquals("31 Eki ya da öncesinde bir gün seçin", PantrixStrings.Turkish.dateUntil("31 Eki"))
         assertEquals("اختر يومًا من ١ إلى ٢", PantrixStrings.Arabic.dateBetween("١", "٢"))
-        assertFailsWith<IllegalArgumentException> { PantrixStrings(dateFormatTemplate = "Wrong") }
-        assertFailsWith<IllegalArgumentException> { PantrixStrings(dateBetweenTemplate = "From {start}") }
-        assertFailsWith<IllegalArgumentException> { PantrixStrings(dateFromTemplate = "Later") }
-        assertFailsWith<IllegalArgumentException> { PantrixStrings(dateUntilTemplate = "Earlier") }
+        assertFailsWith<IllegalArgumentException> { PantrixStrings.English.copy { dateFormatTemplate = "Wrong" } }
+        assertFailsWith<IllegalArgumentException> {
+            PantrixStrings.English.copy { dateBetweenTemplate = "From {start}" }
+        }
+        assertFailsWith<IllegalArgumentException> { PantrixStrings.English.copy { dateFromTemplate = "Later" } }
+        assertFailsWith<IllegalArgumentException> { PantrixStrings.English.copy { dateUntilTemplate = "Earlier" } }
     }
 
     /** A time field's errors say the pattern, and the first and the last time, where each goes. */
@@ -1023,10 +1104,12 @@ class PantrixStringsTest {
         assertEquals("Choose 09:00 or a later time", PantrixStrings.English.timeFrom("09:00"))
         assertEquals("18:00 ya da öncesinde bir saat seçin", PantrixStrings.Turkish.timeUntil("18:00"))
         assertEquals("اختر وقتًا من ١ إلى ٢", PantrixStrings.Arabic.timeBetween("١", "٢"))
-        assertFailsWith<IllegalArgumentException> { PantrixStrings(timeFormatTemplate = "Wrong") }
-        assertFailsWith<IllegalArgumentException> { PantrixStrings(timeBetweenTemplate = "From {start}") }
-        assertFailsWith<IllegalArgumentException> { PantrixStrings(timeFromTemplate = "Later") }
-        assertFailsWith<IllegalArgumentException> { PantrixStrings(timeUntilTemplate = "Earlier") }
+        assertFailsWith<IllegalArgumentException> { PantrixStrings.English.copy { timeFormatTemplate = "Wrong" } }
+        assertFailsWith<IllegalArgumentException> {
+            PantrixStrings.English.copy { timeBetweenTemplate = "From {start}" }
+        }
+        assertFailsWith<IllegalArgumentException> { PantrixStrings.English.copy { timeFromTemplate = "Later" } }
+        assertFailsWith<IllegalArgumentException> { PantrixStrings.English.copy { timeUntilTemplate = "Earlier" } }
     }
 
     /** What a pack says with its digits written as English writes them: a test looks for a number by those. */
@@ -1035,7 +1118,7 @@ class PantrixStringsTest {
         if (place < 0) sign else '0' + place
     }.joinToString("")
 
-    /** A pack's fields by their names, read from what the data class prints. */
+    /** A pack's fields by their names, read from what it prints. */
     private fun fieldsOf(pack: PantrixStrings): Map<String, String> = pack.toString()
         .removePrefix("PantrixStrings(")
         .removeSuffix(")")

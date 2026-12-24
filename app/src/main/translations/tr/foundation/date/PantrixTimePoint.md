@@ -30,6 +30,9 @@ Bu noktanın düştüğü an; `now` şimdi, UTC'den farkını her an için `offs
 > Seconds, minutes and hours are time that passes; days and longer are the calendar's, on that clock: a day back from noon is noon. A point rounded to a unit is at the unit's start, or where it ends a range (`asEnd`) at its last millisecond, as a range query's `gte` and `lte` read them: from `now/d` to `now/d` is the whole of today. A week starts on `firstDayOfWeek`, as ISO 8601 numbers the days: 1 is Monday.
 Saniyeler, dakikalar ve saatler geçen zamandır; günler ve daha uzunları takvimindir, o saatte: öğleden bir gün geri öğledir. Bir birime yuvarlanan nokta birimin başındadır, bir aralığı bitiriyorsa (`asEnd`) son milisaniyesinde; bir aralık sorgusunun `gte` ve `lte`'yi okuduğu gibi: `now/d`'den `now/d`'ye bugünün tamamıdır. Bir hafta `firstDayOfWeek`'te başlar; günleri ISO 8601 sayar: 1 pazartesidir.
 
+> `IllegalArgumentException` where `firstDayOfWeek` is not a day of the week, or the point falls on no day of the calendar a `PantrixDate` can be.
+`IllegalArgumentException`, `firstDayOfWeek` haftanın bir günü değilse ya da an, bir `PantrixDate`'in olabileceği bir güne düşmüyorsa.
+
 > This point as date math: `now`, `now-15m`, `now-15m/m`, `now/d`, and a moment as ISO 8601 writes it on the clock `offsetAt` tells, `2026-10-17T14:15:00+03:00`: by default the device's.
 Bu nokta tarih matematiği olarak: `now`, `now-15m`, `now-15m/m`, `now/d`; bir an ise ISO 8601'in yazdığı gibi, `offsetAt`'in söylediği saatte, `2026-10-17T14:15:00+03:00`: varsayılan cihazınki.
 
@@ -54,6 +57,9 @@ An.
 > A moment, the same wherever it is read: a reader in another time zone sees it on their own clock.
 Bir an; nerede okunursa okunsun aynıdır: başka bir saat dilimindeki okur onu kendi saatinde görür.
 
+> tells the clock's offset from UTC at each moment, for a text that writes none: by default the device's, as `systemUtcOffset` tells it.
+farkı yazmayan bir metin için, saatin her andaki UTC'den farkını söyler: verilmedikçe cihazınki, `systemUtcOffset`'in söylediği gibi.
+
 > The point the date math `text` writes, or null where it is not date math these points hold.
 Tarih matematiği `text`'in yazdığı nokta; bu noktaların tuttuğu bir tarih matematiği değilse null.
 
@@ -65,6 +71,9 @@ Birimler `y M w d h m s`, Elasticsearch'ün yazdığı gibi saatler için `H` de
 
 > A moment as ISO 8601 writes one with its offset from UTC or a `Z`: `2026-10-17T14:15:00+03:00`.
 ISO 8601'in UTC'den farkıyla ya da bir `Z` ile yazdığı bir an: `2026-10-17T14:15:00+03:00`.
+
+> A moment with no offset, `2026-10-17T14:15:00`, which is one on the clock `offsetAt` tells, and a day alone, `2026-10-17`, which is its first moment there, where Kibana reads the browser's clock. Elasticsearch reads both in UTC: give `{ Duration.ZERO }` for a text it wrote.
+UTC'den farkı yazılmayan bir an, `2026-10-17T14:15:00`, `offsetAt`'in söylediği saatteki andır; yalnız bir gün, `2026-10-17`, o günün oradaki ilk anıdır. Kibana da böyle, tarayıcının saatiyle okur. Elasticsearch ikisini de UTC'de okur: onun yazdığı bir metin için `{ Duration.ZERO }` ver.
 
 > Date math these points do not hold, two operations, `now-1d/d+8h`, or a date before `||`, is null.
 Bu noktaların tutmadığı tarih matematiği, iki işlem (`now-1d/d+8h`) ya da `||`'den önce bir tarih, null'dır.

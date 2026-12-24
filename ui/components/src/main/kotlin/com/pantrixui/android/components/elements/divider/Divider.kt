@@ -13,7 +13,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -22,10 +21,11 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixComponentPart
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.writtenOnAFill
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.theme.PantrixTheme
-import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.opacity.PantrixOpacity
 
 /** Which way a [PantrixDivider] runs: across its container, or down it. */
 public enum class DividerOrientation {
@@ -172,7 +172,7 @@ public fun PantrixHorizontalDivider(
                 style = PantrixTheme.typography.label,
                 // The theme writes a second text for its own grounds alone. On a fill the label is what is written
                 // there.
-                color = LocalPantrixContentColor.current.takeOrElse { PantrixTheme.colors.textSecondary },
+                color = writtenOnAFill() ?: PantrixTheme.colors.textSecondary,
                 modifier = Modifier.padding(horizontal = PantrixTheme.spacing.lg)
             )
             LabelLine(weight = endWeight, color = line, thickness = thickness, dash = dash)
@@ -247,28 +247,23 @@ private fun DividerAlign.lineWeights(): Pair<Float, Float> = when (this) {
  * The line to draw on a fill that is written in this colour: a share of it, as the edge of a subtle button is. The
  * theme draws its `divider` for its own grounds, and nothing says that it shows on another fill.
  */
-internal fun Color.asLineOnAFill(): Color = copy(alpha = alpha * LINE_ON_A_FILL)
+internal fun Color.asLineOnAFill(): Color = copy(alpha = alpha * PantrixOpacity.LineOnFill)
 
 /**
- * The colour of a line that is given none, where it stands: the theme's `divider` on the theme's own grounds, which
- * give what stands on them no colour, and a share of what is written there on a fill, which does.
+ * The colour of a line that is given none, where it stands: the theme's `divider` on the theme's own grounds, and on a
+ * fill a share of what is written there.
  */
 @Composable
 @ReadOnlyComposable
-internal fun lineWhereItStands(): Color {
-    val written = LocalPantrixContentColor.current
-    return if (written.isSpecified) written.asLineOnAFill() else PantrixTheme.colors.divider
-}
+internal fun lineWhereItStands(): Color =
+    writtenOnAFill()?.asLineOnAFill() ?: PantrixTheme.colors.divider
 
 /** The line on the side of a label at the start or the end takes a tenth of the width the label leaves. */
 private const val SHORT_LINE_WEIGHT = 0.1f
 private const val LONG_LINE_WEIGHT = 1f - SHORT_LINE_WEIGHT
 
-/** How much of what is written on a fill a line there is. */
-private const val LINE_ON_A_FILL = 0.3f
-
 /** How thick a divider is unless it is told: 1dp. */
-public val DefaultThickness: Dp = 1.dp
+internal val DefaultThickness: Dp = 1.dp
 
 /** The gap before a divider unless it is told: none. */
-public val DefaultStartIndent: Dp = 0.dp
+internal val DefaultStartIndent: Dp = 0.dp

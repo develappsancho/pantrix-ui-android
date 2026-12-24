@@ -50,6 +50,19 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_textmiddleandstartellipsis"
+      CODE: "CodeBlock_copy_textmiddleandstartellipsis"
+# A text cut in its middle is found by the whole of it
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Text_middle_cut"
+- assertVisible:
+    id: "Text_middle_cut"
+    text: ".*\\.pdf"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_textminlines"
       CODE: "CodeBlock_copy_textminlines"
 - runFlow:

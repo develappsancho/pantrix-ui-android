@@ -40,6 +40,7 @@ import com.pantrixui.android.components.elements.divider.PantrixVerticalDivider
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
 import com.pantrixui.android.components.elements.iconbutton.asIconButtonStyle
+import com.pantrixui.android.components.elements.selection.walkingShowsTheFocus
 import com.pantrixui.android.components.overlay.menu.MenuRow
 import com.pantrixui.android.components.overlay.menu.PantrixMenu
 import com.pantrixui.android.components.overlay.popover.PopoverAlignment
@@ -224,6 +225,7 @@ public fun PantrixToolbar(
                 isTraversalGroup = true
                 if (contentDescription != null) this.contentDescription = contentDescription
             }
+            .walkingShowsTheFocus()
             .onPreviewKeyEvent { event -> event.type == KeyEventType.KeyDown && walk.keyed(event.key, ltr) },
         ownMenu = menuItems.isNotEmpty(),
         onPlan = { walk.plan = it }

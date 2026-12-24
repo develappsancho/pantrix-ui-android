@@ -249,8 +249,8 @@ There is no scaffold here: the 24dp strip at the top stands in for the status ba
 > Satırın sayısı
 A row's count
 
-> Bir satırın sayısı (`SidebarItem.badge`, bir `NavigationBadge`): sütunda satırın sonunda, rayda ikonunun köşesinde. Ekran okuyucu onu satırla birlikte, açıklamasıyla duyar.
-A row's count (`SidebarItem.badge`, a `NavigationBadge`): at the row's end in the column, on its icon's corner on the rail. A screen reader hears it with the row, by its description.
+> Bir satırın sayısı (`SidebarItem.badge`, bir `ItemBadge`): sütunda satırın sonunda, rayda ikonunun köşesinde. Ekran okuyucu onu satırla birlikte, açıklamasıyla duyar.
+A row's count (`SidebarItem.badge`, a `ItemBadge`): at the row's end in the column, on its icon's corner on the rail. A screen reader hears it with the row, by its description.
 
 > Bir uygulamanın yanındaki hedefler sütunu: gruplar, içinde hedefleri olan bölümler ve yer daraldığında indiği ikon rayı. Geniş bir pencerenin gezinmesidir: bu uygulamanın 600dp'den geniş bir penceredeki yan menüsü de bir `PantrixSidebar`'dır.
 The column of destinations down the side of an app: groups, sections with destinations inside them, and the rail of icons it takes when room runs short. It is the navigation of a wide window: this app's own side menu, in a window wider than 600dp, is a `PantrixSidebar` too.
@@ -267,8 +267,8 @@ A sidebar is as tall as the room it is given. On a real screen it is `PantrixSca
 > **Tek bölüm açık.** `singleExpanded` ile, ki varsayılandır, bir bölümü açmak açık olanı kapatır: altı bölümlü bir sidebar altı satır boyunda kalır. false verilince birden çok bölüm açık kalabilir.
 **One section open.** With `singleExpanded`, which is the default, opening a section closes the one that was open: a sidebar of six sections stays the height of six rows. Given false, more than one section can stay open.
 
-> **İkon rayı.** `collapsed` sidebar'ı ikonlardan bir raya indirir: bir hedefin adını ikonu taşır ve bir tooltip gösterir. Bir bölüm içindekileri rayın yanında açar (`flyout`): bir kartta ya da sayfayı yana iten bir sütunda. İkonu olmayan bir üst düzey satır rayda bir ok olarak çizilir: her birine ikon ver.
-**Icon rail.** `collapsed` reduces the sidebar to a rail of icons: a destination's icon carries its name, and shows a tooltip. A section opens what it holds beside the rail (`flyout`): in a card, or in a column that moves the page over. A top-level row without an icon is drawn as a chevron on the rail: give every one an icon.
+> **İkon rayı.** `collapsed` sidebar'ı ikonlardan bir raya indirir: bir hedefin adını ikonu taşır ve bir tooltip gösterir. Bir bölüm içindekileri rayın yanında açar (`flyout`): bir kartta ya da sayfayı yana iten bir sütunda. İkonu olmayan bir üst düzey satır rayda adının baş harfiyle durur.
+**Icon rail.** `collapsed` reduces the sidebar to a rail of icons: a destination's icon carries its name, and shows a tooltip. A section opens what it holds beside the rail (`flyout`): in a card, or in a column that moves the page over. A top-level row without an icon stands on the rail as the first letter of its name.
 
 > **Kendiliğinden daralır.** `adaptive` ile, ki varsayılandır, sidebar sütununun yanında sayfaya 840dp kalmıyorsa kendiliğinden raya iner.
 **Narrows by itself.** With `adaptive`, which is the default, the sidebar takes the rail by itself where its column would leave the page less than 840dp.

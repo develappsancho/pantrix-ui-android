@@ -1,9 +1,9 @@
 package com.pantrixui.android.testing
 
 import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
-import androidx.compose.ui.platform.NativeClipboard
 import com.pantrixui.android.foundation.platform.ClipboardTraits
 
 /**
@@ -62,7 +62,7 @@ public class TestClipboard(
      * it throws, so that nothing reads the device's clipboard through this one.
      */
     @Deprecated("Use platform-specific extension to get platform reference")
-    override val nativeClipboard: NativeClipboard
+    override val nativeClipboard: ClipboardManager
         get() = throw NotImplementedError("A test's clipboard stands for no ClipboardManager of Android's")
 }
 

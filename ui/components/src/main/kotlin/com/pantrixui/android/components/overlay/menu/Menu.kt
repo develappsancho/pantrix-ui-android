@@ -130,8 +130,8 @@ import kotlinx.coroutines.flow.first
  * a finger uses and has no keys to press. The keyboard walks the rows as in the panel.
  *
  * @param visible whether the menu is shown. It enters and leaves with the theme's motion.
- * @param onDismissRequest called for a press outside, Escape, back and a row that is chosen. The menu stays until
- *   [visible] is false.
+ * @param onDismissRequest called for a press outside, Escape, back, a row that is chosen and an anchor that is scrolled
+ *   out of view. The menu stays until [visible] is false.
  * @param anchor the control the menu belongs to, laid out where this is called and as that place asks: usually the
  *   button that opens it.
  * @param modifier applied to the panel, inside its layer. Not to the anchor.

@@ -1,6 +1,7 @@
 package com.pantrixui.android.detekt
 
 import com.pantrixui.android.detekt.rules.ColorOutsideTokens
+import com.pantrixui.android.detekt.rules.DrawnPastTheFile
 import com.pantrixui.android.detekt.rules.EmptyComposableDefault
 import com.pantrixui.android.detekt.rules.FixedSideLayout
 import com.pantrixui.android.detekt.rules.ImageWithoutDescription
@@ -48,6 +49,7 @@ class PantrixRuleSetProvider : RuleSetProvider {
             FixedSideLayout(config),
             SizeOutsideStyle(config),
             ColorOutsideTokens(config),
+            DrawnPastTheFile(config),
             ImageWithoutDescription(config),
             UntaggedControl(config)
         )

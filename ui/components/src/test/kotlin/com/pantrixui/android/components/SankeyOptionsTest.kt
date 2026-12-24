@@ -94,8 +94,8 @@ class SankeyOptionsTest {
     fun a_node_stands_in_the_column_the_alignment_says() {
         val graph = arrayOf("a>b" to 10, "b>c" to 10, "d>c" to 5, "a>e" to 5)
         assertEquals(listOf("ad", "b", "ce"), model("abcde", *graph, align = SankeyAlign.Justify).keys())
-        assertEquals(listOf("ad", "be", "c"), model("abcde", *graph, align = SankeyAlign.Left).keys())
-        assertEquals(listOf("a", "bd", "ce"), model("abcde", *graph, align = SankeyAlign.Right).keys())
+        assertEquals(listOf("ad", "be", "c"), model("abcde", *graph, align = SankeyAlign.Start).keys())
+        assertEquals(listOf("a", "bd", "ce"), model("abcde", *graph, align = SankeyAlign.End).keys())
         assertEquals(listOf("a", "bde", "c"), model("abcde", *graph, align = SankeyAlign.Center).keys())
         // Centred, a node that something flows into stands where it can first: x a column after a, though the node
         // it flows to stands three past it.
@@ -194,7 +194,7 @@ class SankeyOptionsTest {
         model: SankeyModel,
         rtl: Boolean = false
     ): SankeyParts =
-        SankeyParts(model, look, SankeyWords(PantrixStrings(), null, names = true, rtl), SankeyNodes(12f, 8f))
+        SankeyParts(model, look, SankeyWords(PantrixStrings.English, null, names = true, rtl), SankeyNodes(12f, 8f))
 }
 
 /** A sankey's flows and nodes as the chart draws them and hands them over. */

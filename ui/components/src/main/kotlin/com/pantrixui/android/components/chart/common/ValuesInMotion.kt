@@ -45,6 +45,15 @@ internal class ValuesInMotion(still: Boolean) {
         }
     }
 
+    /**
+     * How far the values under [key] are on their way to [values]: nought to one, and one once they are there. Null
+     * where they have not set out for them: the chart has been given them and not told of it yet.
+     */
+    fun shareOf(
+        key: String,
+        values: List<Double?>
+    ): Float? = arrived.value.takeIf { to[key] == values }
+
     /** Brings the chart in, once. */
     suspend fun comeIn(motion: PantrixMotion) {
         if (shown.value >= 1f) return

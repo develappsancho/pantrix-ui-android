@@ -25,7 +25,7 @@ import com.pantrixui.android.components.chart.export.ChartExport
 
 /**
  * A bar chart of rows that are given once: at each place the rows name, a bar for each of the [values] read from
- * them, side by side, or on one another where they are [stacked].
+ * them, side by side, or on one another where they are given a [stacking].
  *
  * It is a [PantrixChart] whose series are all bars read from the same rows, written shorter: it does everything a
  * chart does. Its axis of values starts at nought unless the axis says otherwise: a bar's length is read as an
@@ -34,9 +34,9 @@ import com.pantrixui.android.components.chart.export.ChartExport
  *
  * Side by side suits a few values that are compared at each place; stacked suits parts that make up a whole, where
  * the whole is read as well. A value under nought goes down from nought, and in a stack under the others that do.
- * Where the parts matter more than the whole, the [stacking] by their shares makes every bar as tall as the others.
- * [horizontal] bars go along the chart from its side, one place under the other: a ranking, or places with long
- * names, each written across in the room of a line.
+ * Where the parts matter more than the whole, stacking them by their shares makes every bar as tall as the others.
+ * Horizontal bars, as the [orientation] has them, go along the chart from its side, one place under the other: a
+ * ranking, or places with long names, each written across in the room of a line.
  *
  * ```
  * PantrixBarChart(
@@ -46,7 +46,7 @@ import com.pantrixui.android.components.chart.export.ChartExport
  *         ChartValue("online", "Online") { it.online },
  *         ChartValue("stores", "Stores") { it.stores }
  *     ),
- *     stacked = true,
+ *     stacking = ChartStacking.Normal,
  *     tagKey = "sales"
  * )
  * ```
@@ -56,19 +56,18 @@ import com.pantrixui.android.components.chart.export.ChartExport
  * @param values the series: what each reads from a row, and how it is called and coloured. A bar has neither the
  *   dashes nor the mark a value may name.
  * @param modifier the chart's modifier. A height here is the chart's, the legend's with it.
- * @param stacked whether the bars of a place stand on one another, in the order of [values], and not side by side.
- * @param stacking how the stacked bars stand on one another: as their values, or as their shares of the stack. Bars
- *   that are not [stacked] have no stack for it to go by.
- * @param horizontal whether the places go down the chart's side and the bars along it, and not along its foot and
- *   up.
+ * @param stacking how the bars of a place stand on one another, in the order of [values]: as their values, or as their
+ *   shares of the stack. `null` stands them side by side.
+ * @param orientation which way the places go: along the chart's foot, with the bars standing on it, or down its side,
+ *   with the bars along it.
  * @param labels the values written at the ends of the bars, or inside the bars of a stack, where they have room.
  *   `null` writes none.
- * @param xAxis the axis of the places, under the chart, or beside it where it is [horizontal]. `null` draws nothing of
- *   it.
- * @param yAxis the axis of the values, beside the chart, or under it where it is [horizontal]. `null` draws nothing of
- *   it.
- * @param secondYAxis the second axis of the values, at the chart's other side, or over it where it is [horizontal]:
- *   drawn where a value is read by it (`ChartValue.axis`), and not otherwise. `null` draws nothing of it.
+ * @param xAxis the axis of the places, under the chart, or beside it where the places go down its side. `null` draws
+ *   nothing of it.
+ * @param yAxis the axis of the values, beside the chart, or under it where the places go down its side. `null` draws
+ *   nothing of it.
+ * @param secondYAxis the second axis of the values, at the chart's other side, or over it where the places go down its
+ *   side: drawn where a value is read by it (`ChartValue.axis`), and not otherwise. `null` draws nothing of it.
  * @param marks the lines and the bands drawn in the plot besides the series: a target, a limit, a stretch of places.
  * @param legend where the names of the series stand. `null` shows none.
  * @param tooltip what is shown for the place that is pointed at. `null` shows none.
@@ -116,7 +115,7 @@ PantrixBarChart(
         ChartValue("online", stringResource(R.string.online)) { it.online },
         ChartValue("stores", stringResource(R.string.stores)) { it.stores }
     ),
-    stacked = true,
+    stacking = ChartStacking.Normal,
     tagKey = "sales"
 )
 """
@@ -127,9 +126,8 @@ public fun <T> PantrixBarChart(
     x: (T) -> Any,
     values: List<ChartValue<T>>,
     modifier: Modifier = Modifier,
-    stacked: Boolean = false,
-    stacking: ChartStacking = ChartStacking.Normal,
-    horizontal: Boolean = false,
+    stacking: ChartStacking? = null,
+    orientation: ChartOrientation = ChartOrientation.Vertical,
     labels: ChartDataLabels? = null,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
@@ -147,6 +145,7 @@ public fun <T> PantrixBarChart(
     colors: ChartColors? = null,
     tagKey: String? = null
 ) {
+    val stacked = stacking != null
     val series = remember(data, x, values, stacked, labels) {
         values.map { value ->
             BarSeries(
@@ -170,8 +169,8 @@ public fun <T> PantrixBarChart(
         yAxis = yAxis,
         secondYAxis = secondYAxis,
         marks = marks,
-        stacking = stacking,
-        orientation = if (horizontal) ChartOrientation.Horizontal else ChartOrientation.Vertical,
+        stacking = stacking ?: ChartStacking.Normal,
+        orientation = orientation,
         legend = legend,
         tooltip = tooltip,
         zoom = zoom,

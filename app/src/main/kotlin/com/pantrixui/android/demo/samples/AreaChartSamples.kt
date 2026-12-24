@@ -31,7 +31,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   Sıfırın altına inen değerlerde alan sıfır çizgisinden aşağı dolar.
  * - **Üst üste alanlar.** Her alan bir öncekinin üstüne ve hepsi sıfırdan çizilir: sonraki seri, daha büyük olduğu
  *   yerde öncekini örter. Solan dolgu alttakini gösterir; büyük seriyi önce ver.
- * - **Yığılı alanlar.** `stacked` ile her alan bir öncekinin üstünde durur ve en üstteki çizgi toplamdır: bir bütünün
+ * - **Yığılı alanlar.** `stacking` verilince her alan bir öncekinin üstünde durur ve en üstteki çizgi toplamdır: bir bütünün
  *   parçaları böyle gösterilir. Tooltip her serinin kendi değerini, ardından da toplamı yazar. `stacking =
  *   ChartStacking.Percent` ile her yerin toplamı yüzde yüz sayılır ve alanlar payları gösterir.
  * - **Çizgi.** `curve`, `missing` ve bir serinin `dash`'i ile `marker`'ı çizgi grafiğindeki gibidir.
@@ -126,7 +126,7 @@ internal fun AreaChartStepped() {
 }
 
 /**
- * Bir bütünün parçaları: üç kaynaktan gelen ziyaret, üst üste (`stacked`). Her alan altındakinin çizgisinden başlar
+ * Bir bütünün parçaları: üç kaynaktan gelen ziyaret, üst üste (`stacking`). Her alan altındakinin çizgisinden başlar
  * ve en üstteki çizgi toplam ziyarettir. Dolgu düz bir ton: yığında hangi alanın nerede bittiği böyle okunur.
  * Tooltip kaynakların ardından ayın toplamını yazar.
  *
@@ -154,7 +154,6 @@ internal fun AreaChartStacked() {
             ChartValue("social", "Sosyal") { it.social }
         ),
         fill = ChartFill.Solid,
-        stacked = true,
         stacking = if (shares) ChartStacking.Percent else ChartStacking.Normal,
         description = "Aylara göre üç kaynaktan gelen ziyaret, üst üste",
         tagKey = "stacked"

@@ -42,7 +42,7 @@ class NoStringsForLanguageTest {
     @Test
     fun a_language_an_app_gives_strings_of_its_own_is_no_finding() = runComposeUiTest {
         val findings = PantrixFindings()
-        val german = PantrixStrings.English.copy(close = "Schließen")
+        val german = PantrixStrings.English.copy { close = "Schließen" }
         setContent { PantrixTheme(diagnostics = findings, locale = GERMAN, strings = german) { } }
         advanceTimeBy(A_SECOND)
         assertEquals(emptyList(), findings.all)

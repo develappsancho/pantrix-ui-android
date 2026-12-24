@@ -57,14 +57,23 @@ Henüz yerleşmemiş bir editör satırları yerleşince getirir.
 > The line at `index`, counted from nought, without the line feed that ends it.
 Sıfırdan sayılarak `index` sırasındaki satır; onu bitiren satır besleme olmadan.
 
+> `IllegalArgumentException` when the text has no such line.
+`IllegalArgumentException`, metnin böyle bir satırı yoksa.
+
 > The place of the first character of the line at `index`, counted from nought: with `lineOf`, how a line and a column that a check reports become a place in the text, and back.
 Sıfırdan sayılarak `index` sırasındaki satırın ilk karakterinin yeri: `lineOf` ile birlikte, bir denetimin bildirdiği satırı ve sütunu metindeki bir yere, o yeri de yeniden satıra ve sütuna çevirmenin yolu.
 
 > The place, counted from nought, of the line that `offset` is on. The place at a line's end, before its line feed, is on that line; the one after the line feed is on the next.
 `offset`'in bulunduğu satırın sıfırdan sayılan yeri. Bir satırın sonundaki, satır beslemesinden önceki yer o satırdadır; satır beslemeden sonraki yer bir sonraki satırdadır.
 
+> `IllegalArgumentException` when `offset` is outside the text.
+`IllegalArgumentException`, `offset` metnin dışındaysa.
+
 > Takes out the characters from `start` up to `end` and puts `text` in their place, as one step of the history. The selection moves with the text around it, as `CodeEditorBuffer.replace` moves it.
 `start`'tan `end`'e kadarki karakterleri çıkarır ve yerlerine `text`'i koyar; geçmişin tek bir adımı olarak. Seçim, `CodeEditorBuffer.replace`'in kaydırdığı gibi, çevresindeki metinle birlikte kayar.
+
+> `IllegalArgumentException` when the range is outside the text.
+`IllegalArgumentException`, aralık metnin dışındaysa.
 
 > Puts `text` in place of the whole text, as one step of the history: a text that was made from this one, as a formatter makes one, is undone as the user's own changes are. The caret stays at the place it was at, or at the new text's end where that is shorter.
 Metnin tamamının yerine `text`'i koyar; geçmişin tek bir adımı olarak: bir biçimlendiricinin yaptığı gibi bundan üretilmiş bir metin, kullanıcının kendi değişiklikleri gibi geri alınır. İmleç bulunduğu yerde kalır; yeni metin daha kısaysa onun sonuna gider.

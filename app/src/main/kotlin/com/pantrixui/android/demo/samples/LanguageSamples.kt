@@ -144,9 +144,9 @@ internal fun LanguageSearch() {
 }
 
 /** İngilizce paketin Almancaya çevrilmiş birkaç sözü: verilmeyenler İngilizce kalır. */
-private val GERMAN = PantrixStrings.English.copy(
-    close = "Schließen",
-    loading = "Wird geladen",
-    perPage = "Pro Seite",
+private val GERMAN = PantrixStrings.English.copy {
+    close = "Schließen"
+    loading = "Wird geladen"
+    perPage = "Pro Seite"
     goToPage = "Gehe zu Seite"
-)
+}

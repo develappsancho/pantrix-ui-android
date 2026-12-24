@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.common.disabledOnAFill
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixColors
@@ -222,7 +223,7 @@ internal fun AccordionColors?.orTheme(variant: AccordionVariant): AccordionPaint
         title = content,
         quiet = if (themes) theme.textSecondary else content,
         // The theme writes a disabled text for its own grounds alone. On another fill it is a share of the title's.
-        disabled = if (onAGround) theme.textDisabled else content.copy(alpha = content.alpha * DISABLED_ON_A_FILL),
+        disabled = if (onAGround) theme.textDisabled else content.disabledOnAFill(),
         // The theme draws its line for its own grounds. On a fill the line is told by what is written there.
         divider = own.divider.takeOrElse { if (onAGround) theme.divider else content.asLineOnAFill() },
         slots = if (themes) Color.Unspecified else content,
@@ -238,6 +239,3 @@ private fun PantrixColors.ringWhere(
     onAGround: Boolean,
     written: Color
 ): Color = if (onAGround) focusRing else written
-
-/** How much of the title's colour a disabled header keeps on a fill, as a sidebar's and a menu's row does. */
-private const val DISABLED_ON_A_FILL = 0.38f

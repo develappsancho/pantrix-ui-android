@@ -220,7 +220,6 @@ class DemoCatalogTest {
                 "JsonHighlighter",
                 "ownColors",
                 "ExportedFile",
-                "said",
                 "DemoIcons"
             ),
             examples.flatMap { example -> example.appNames.map { it.name } }.toSet()

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
@@ -15,6 +16,7 @@ import com.pantrixui.android.components.overlay.sheet.PantrixSheet
 import com.pantrixui.android.components.overlay.sheet.SheetColors
 import com.pantrixui.android.components.overlay.sheet.SheetEdge
 import com.pantrixui.android.components.overlay.sheet.orTheme
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -51,6 +53,24 @@ class SheetColorsTest {
         )
         assertEquals(theme, none)
         assertEquals(CHANGES.map { change -> change(theme) }, changed)
+    }
+
+    /**
+     * What it holds is written in no colour of its own on the theme's grounds, in the role's pair on a role's fill, and
+     * as the title is on a fill no role has, unless it is given one.
+     */
+    @Test
+    fun what_it_holds_is_written_as_its_fill_asks() = runComposeUiTest {
+        val primary = TOLD_APART.primary
+        val given = listOf(
+            SheetColors(container = TOLD_APART.background) to Color.Unspecified,
+            SheetColors(container = primary.color) to primary.onColor,
+            SheetColors(container = OWN_PURPLE, title = OWN_AMBER) to OWN_AMBER,
+            SheetColors(container = OWN_PURPLE, content = OWN_TEAL) to OWN_TEAL
+        )
+        lateinit var written: List<Color>
+        setContent { TestTheme(colors = TOLD_APART) { written = given.map { (own) -> own.orTheme().content } } }
+        assertEquals(given.map { it.second }, written)
     }
 
     /**
@@ -167,11 +187,13 @@ private val OWN = SheetColors(
 
 /** One colour set at a time, each to a colour of the tests' own. */
 private val CHANGES: List<(SheetColors) -> SheetColors> = listOf(
-    { it.copy(container = OWN_PURPLE) },
+    // On a fill no role has, what it holds is written as its title is.
+    { it.copy(container = OWN_PURPLE, content = TOLD_APART.textPrimary) },
     { it.copy(title = OWN_AMBER) },
     { it.copy(handle = OWN_TEAL) },
     { it.copy(closeIcon = OWN_ORANGE) },
-    { it.copy(scrim = OWN_BROWN) }
+    { it.copy(scrim = OWN_BROWN) },
+    { it.copy(content = OWN_AMBER) }
 )
 
 private const val TITLE = "Sort by"

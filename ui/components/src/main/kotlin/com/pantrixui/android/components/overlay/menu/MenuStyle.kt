@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.common.disabledOnAFill
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
@@ -210,7 +211,8 @@ public class MenuStyle(
                 iconSize = overrides.iconSize("menu.iconSize"),
                 iconGap = overrides.dimension("menu.iconGap"),
                 horizontalPadding = overrides.dimension("menu.horizontalPadding"),
-                itemShape = overrides.shape("menu.itemShape")
+                itemShape = overrides.shape("menu.itemShape"),
+                checksSelected = overrides.flag("menu.checksSelected")
             )
         } else {
             null
@@ -299,7 +301,7 @@ internal fun MenuColors?.orTheme(): MenuPaint {
         content = content,
         shortcut = if (onAGround) theme.textSecondary else content,
         destructive = own.destructive.takeOrElse { theme.danger.color },
-        disabled = if (onAGround) theme.textDisabled else content.copy(alpha = content.alpha * DISABLED_ON_A_FILL),
+        disabled = if (onAGround) theme.textDisabled else content.disabledOnAFill(),
         // The divider, not the border colour: the edge is decoration around what the menu holds, not a control's.
         // The theme draws that line for its own grounds. On a fill it is told by what is written there.
         border = own.border.takeOrElse { if (onAGround) theme.divider else content.asLineOnAFill() },
@@ -310,6 +312,3 @@ internal fun MenuColors?.orTheme(): MenuPaint {
         }
     )
 }
-
-/** How much of the rows' colour a row that cannot be chosen keeps on a fill for which the theme names no such text. */
-private const val DISABLED_ON_A_FILL = 0.38f

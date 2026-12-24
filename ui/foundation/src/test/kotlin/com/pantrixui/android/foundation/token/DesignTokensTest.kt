@@ -17,8 +17,11 @@ import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.color.PantrixPalette
 import com.pantrixui.android.foundation.token.density.PantrixDensity
 import com.pantrixui.android.foundation.token.elevation.PantrixElevation
+import com.pantrixui.android.foundation.token.iconsize.PantrixIconSizes
 import com.pantrixui.android.foundation.token.motion.PantrixEasing
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
+import com.pantrixui.android.foundation.token.shadow.PantrixShadows
+import com.pantrixui.android.foundation.token.shadow.ShadowLayer
 import com.pantrixui.android.foundation.token.shape.PantrixShapes
 import com.pantrixui.android.foundation.token.spacing.PantrixSpacing
 import com.pantrixui.android.foundation.token.typography.buildPantrixTypography
@@ -141,6 +144,21 @@ class DesignTokensTest {
     }
 
     @Test
+    fun the_sizes_of_an_icon_are_the_design_system_s() {
+        val sizes = PantrixIconSizes()
+        assertEquals(
+            family("icon-size").mapValues { it.value.px() },
+            mapOf(
+                "icon-size-xs" to sizes.xs,
+                "icon-size-sm" to sizes.sm,
+                "icon-size-md" to sizes.md,
+                "icon-size-lg" to sizes.lg,
+                "icon-size-xl" to sizes.xl
+            ).mapValues { it.value.value }
+        )
+    }
+
+    @Test
     fun the_steps_of_elevation_are_the_design_system_s() {
         assertEquals(family("elevation").mapValues { it.value.px() }, elevations().mapValues { it.value.value })
     }
@@ -154,12 +172,23 @@ class DesignTokensTest {
         val steps = elevations().filterKeys { it != "elevation-none" }
             .mapKeys { (name, _) -> name.replace("elevation-", "shadow-") }
             .mapValues { (_, height) -> height.value }
-        val shadows = family("shadow").mapValues { (_, shadow) ->
+        val shadows = family("shadow").filterKeys { !it.startsWith(SHADOW_ROLE) }.mapValues { (_, shadow) ->
             val (below, round) = shadow.split(", ").map { part -> part.split(" ").map { it.removeSuffix("px") } }
             assertEquals(below[2].toFloat(), round[2].toFloat() * 2, "the shadow below is twice as soft: $shadow")
             round[2].toFloat()
         }
         assertEquals(shadows, steps)
+    }
+
+    /** The scale of shadows a style asks for a step of is drawn as the design system writes it, layer by layer. */
+    @Test
+    fun the_shadows_a_style_asks_for_are_the_design_system_s() {
+        val shadows = PantrixShadows()
+        assertEquals(
+            family("shadow").filterKeys { it.startsWith(SHADOW_ROLE) },
+            mapOf("xs" to shadows.xs, "sm" to shadows.sm, "md" to shadows.md, "lg" to shadows.lg, "xl" to shadows.xl)
+                .entries.associate { (step, shadow) -> SHADOW_ROLE + step to shadow.layers.joinToString { it.css() } }
+        )
     }
 
     @Test
@@ -199,6 +228,7 @@ class DesignTokensTest {
                 "type",
                 "spacing",
                 "radius",
+                "icon-size",
                 "elevation",
                 "shadow",
                 "opacity",
@@ -335,3 +365,14 @@ private fun Color.hex(): String {
 private const val RGB = 0xFFFFFF
 private const val BYTE = 0xFF
 private const val ALPHA_SHIFT = 24
+
+/** What the names of the shadows a style asks for start with, among the design system's shadows. */
+private const val SHADOW_ROLE = "shadow-role-"
+
+/** This layer as the design system writes one: across, down, how soft, how much larger where it is, and its colour. */
+private fun ShadowLayer.css(): String {
+    val lengths = listOfNotNull(offsetX, offsetY, blur, spread.takeIf { it.value != 0f }).map { it.value.toInt() }
+    val argb = color.toArgb()
+    val rgba = "%06x%02x".format(argb and 0xFFFFFF, argb ushr 24)
+    return lengths.joinToString(" ") { if (it == 0) "0" else "${it}px" } + " #$rgba"
+}

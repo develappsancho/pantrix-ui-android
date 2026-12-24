@@ -32,6 +32,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.stylusHoverIcon
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -79,6 +80,7 @@ internal fun PlotNavigator(
     val turned = holder.geometry?.turn != null
     val places = chart.reading.places
     var hovered by remember { mutableStateOf<Grip?>(null) }
+    val icon = navigatorIcon(hand.held ?: hovered, turned)
     val said = if (seen == null || seen.isEmpty()) "" else strings.range(places[seen.first], places[seen.last])
     Box(
         modifier = modifier
@@ -87,7 +89,8 @@ internal fun PlotNavigator(
             .focusable(interactionSource = source)
             .onKeyEvent { hand.key(it, rtl) }
             .navigatorPointer(hand, turned) { hovered = it }
-            .pointerHoverIcon(navigatorIcon(hand.held ?: hovered, turned))
+            .pointerHoverIcon(icon)
+            .stylusHoverIcon(icon)
             .semantics {
                 contentDescription = strings.rangeInView
                 stateDescription = said

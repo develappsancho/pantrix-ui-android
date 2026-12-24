@@ -123,7 +123,8 @@ public class NavigationBarStyle(
                     indicatorWidth = overrides.dimension("navigationBar.indicatorWidth"),
                     indicatorHeight = overrides.dimension("navigationBar.indicatorHeight"),
                     iconSize = overrides.iconSize("navigationBar.iconSize"),
-                    labelGap = overrides.dimension("navigationBar.labelGap")
+                    labelGap = overrides.dimension("navigationBar.labelGap"),
+                    divider = overrides.flag("navigationBar.divider")
                 )
             } else {
                 null

@@ -6,9 +6,11 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
+import com.pantrixui.android.components.common.disabledOnAFill
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.opacity.PantrixOpacity
 
 /** What marks the destination the app is at, in a navigation bar or a navigation rail. */
 public enum class NavigationIndicator {
@@ -157,7 +159,7 @@ internal fun NavigationColors?.orTheme(pill: Boolean): NavigationPaint {
         pill = if (pill) own.selectedContainer.takeOrElse { primary.container } else Color.Transparent,
         selectedIcon = if (pill) onPill else tint,
         selectedLabel = if (pill) content else tint,
-        disabled = if (onAGround) theme.textDisabled else content.copy(alpha = content.alpha * DISABLED_ON_A_FILL),
+        disabled = if (onAGround) theme.textDisabled else content.disabledOnAFill(),
         divider = own.divider.takeOrElse { if (onAGround) theme.divider else content.asLineOnAFill() },
         slots = if (themes) Color.Unspecified else content,
         disabledPill = theme.disabledContainer,
@@ -173,13 +175,5 @@ internal fun NavigationColors?.orTheme(pill: Boolean): NavigationPaint {
  * names no second text for it. A [pill] says where the app is, and the others can be written as it is. Without one
  * colour alone says it, and the others are a share of it.
  */
-private fun Color.asTheOthers(pill: Boolean): Color = if (pill) this else copy(alpha = alpha * QUIET_ON_A_FILL)
-
-/** How much of the destinations' colour one that cannot be pressed keeps on a fill, as a sidebar's row does. */
-private const val DISABLED_ON_A_FILL = 0.38f
-
-/**
- * How much of the current destination's colour the others keep where colour alone tells them apart and the theme
- * names no second text: enough to be read, and plainly the quieter of the two.
- */
-private const val QUIET_ON_A_FILL = 0.6f
+private fun Color.asTheOthers(pill: Boolean): Color =
+    if (pill) this else copy(alpha = alpha * PantrixOpacity.QuietOnFill)

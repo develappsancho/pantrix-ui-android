@@ -175,6 +175,27 @@ class GanttLanesTest {
     }
 
     /**
+     * In a box too low for a line to each row a name that would stand on another is left out: the groups' are
+     * written, and of the rows between them those that have room. A row as tall as a line has its name.
+     */
+    @Test
+    fun a_name_that_would_stand_on_another_is_left_out() {
+        val plain = List(6) { task("t$it", 1 + it, 3 + it) }
+        val each = laid(plain, IntSize(300, 74)).words.map { it.text }.filter { it.startsWith("T") }
+        assertEquals(listOf("T0", "T1", "T2", "T3", "T4", "T5"), each, "ten to a row, as tall as a line")
+        // Five to a row, and a line is ten: every other row.
+        val low = laid(plain, IntSize(300, 44)).words.map { it.text }.filter { it.startsWith("T") }
+        assertEquals(listOf("T0", "T2", "T4"), low)
+        // Four rows of a group's: its name, two of its three tasks' at the most, and the next group's name.
+        val grouped = List(6) {
+            GanttTask("t$it", "T$it", day(1 + it), day(3 + it), group = if (it < 3) "First" else "Second")
+        }
+        val rows = grouped.map { it.name } + grouped.mapNotNull { it.group }
+        val names = laid(grouped, IntSize(300, 54)).words.map { it.text }.filter { it in rows }
+        assertEquals(listOf("First", "T1", "Second", "T4"), names)
+    }
+
+    /**
      * The tasks of a lane share it in the order of their times, whatever the order they are given in: each from
      * halfway between the one before it and itself.
      */

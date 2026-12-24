@@ -1,6 +1,7 @@
 package com.pantrixui.android.components.navigation.navigationbar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -26,9 +27,11 @@ import com.pantrixui.android.components.navigation.common.NavigationColors
 import com.pantrixui.android.components.navigation.common.NavigationDestination
 import com.pantrixui.android.components.navigation.common.NavigationIndicator
 import com.pantrixui.android.components.navigation.common.NavigationItem
+import com.pantrixui.android.components.navigation.common.NavigationLabels
 import com.pantrixui.android.components.navigation.common.orTheme
 import com.pantrixui.android.components.navigation.common.reportedSelect
 import com.pantrixui.android.components.navigation.common.requireOneKeyEach
+import com.pantrixui.android.components.navigation.common.walkedByArrows
 import com.pantrixui.android.components.overlay.menu.Hairline
 import com.pantrixui.android.components.overlay.popover.PopoverSide
 import com.pantrixui.android.foundation.testing.pantrixTestTag
@@ -54,16 +57,20 @@ import com.pantrixui.android.foundation.token.iconsize.toDp
  * In a `PantrixScaffold`'s bottom bar the bar is given the scaffold's [insets]: its fill runs behind the system's
  * navigation bar, and its destinations stay clear of it.
  *
- * **Labels.** Each destination shows its label under its icon unless [showLabels] says not to. Without its label a
- * destination is named by it for TalkBack, and a tooltip shows it above the bar while a mouse rests on the icon, while
- * the keyboard's focus is on it and after a long press.
+ * **Labels.** [labels] say which destinations write their label under their icon: every one unless told otherwise.
+ * With [NavigationLabels.Selected] only the destination the app is at does. One that writes none is named by its label
+ * for TalkBack, and a tooltip shows it above the bar while a mouse rests on the icon, while the keyboard's focus is on
+ * it and after a long press.
+ *
+ * **Keyboard.** Each destination is a stop of Tab's, and the arrow keys take the focus from one to the next, along the
+ * bar, without choosing it: Enter or Space does.
  *
  * @param items the destinations, in order: three to five of them is what a bar is made for, though nothing counts
  *   them.
  * @param selected the key of the destination the app is at, or null where it is at none of them.
  * @param onSelect told the key of a destination that is pressed, the current one's too.
  * @param modifier applied to the bar.
- * @param showLabels whether each destination shows its label under its icon.
+ * @param labels which destinations write their label under their icon: every one unless told otherwise.
  * @param labelStyle the type the labels are set in: the theme's `footnote` unless given. Their colour is the bar's.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets
  *   change.
@@ -91,7 +98,7 @@ PantrixNavigationBar(
             key = "inbox",
             label = stringResource(R.string.inbox),
             icon = PantrixIcons.Inbox,
-            badge = NavigationBadge(contentDescription = stringResource(R.string.unread, unread), count = unread)
+            badge = ItemBadge(contentDescription = stringResource(R.string.unread, unread), count = unread)
         ),
         NavigationItem(key = "profile", label = stringResource(R.string.profile), icon = PantrixIcons.Person)
     ),
@@ -132,7 +139,7 @@ public fun PantrixNavigationBar(
     selected: String?,
     onSelect: (key: String) -> Unit,
     modifier: Modifier = Modifier,
-    showLabels: Boolean = true,
+    labels: NavigationLabels = NavigationLabels.Always,
     labelStyle: TextStyle = PantrixTheme.typography.footnote,
     style: NavigationBarStyle? = null,
     colors: NavigationColors? = null,
@@ -151,6 +158,7 @@ public fun PantrixNavigationBar(
             .background(paint.container)
             .lineAlongTheTop(color = if (resolved.divider == true) paint.divider else Color.Transparent)
             .padding(insets)
+            .walkedByArrows(Orientation.Horizontal)
             .selectableGroup()
             // The bar is read as one, in its own order, whatever stands around it.
             .semantics { isTraversalGroup = true }
@@ -165,7 +173,7 @@ public fun PantrixNavigationBar(
                 onSelect = { select(item.key, current) },
                 // The destinations share the bar's width.
                 modifier = Modifier.weight(1f),
-                showLabel = showLabels,
+                labels = labels,
                 tooltipSide = PopoverSide.Top
             )
         }

@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.opacity.PantrixOpacity
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
@@ -151,10 +152,7 @@ internal fun TimePickerColors?.orTheme(): TimePickerPaint {
         selectedContent = own.selectedContent.takeOrElse {
             theme.contentOn(own.selectedContainer, usual = primary.color, otherwise = primary.onColor)
         },
-        hover = own.hover.takeOrElse { content.copy(alpha = content.alpha * HOVER_ALPHA) },
+        hover = own.hover.takeOrElse { content.copy(alpha = content.alpha * PantrixOpacity.Hover) },
         disabled = own.disabled.takeOrElse { theme.textDisabled }
     )
 }
-
-/** How much of the content's colour is laid under a value while a pointer is over it, as a calendar's day is. */
-private const val HOVER_ALPHA = 0.08f

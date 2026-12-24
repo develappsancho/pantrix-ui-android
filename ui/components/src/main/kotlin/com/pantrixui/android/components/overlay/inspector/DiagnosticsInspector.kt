@@ -2,8 +2,10 @@ package com.pantrixui.android.components.overlay.inspector
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -193,22 +195,28 @@ private fun FindingList(
     onShow: (Rect?) -> Unit,
     onClear: () -> Unit
 ) {
-    findings.all.forEachIndexed { index, finding ->
-        val shown = findings.boundsOf(finding) != null
-        FindingCard(finding, shown = shown, tagKey = derivedTagKey(tagKey, "finding_${index + 1}")) {
-            onShow(findings.boundsOf(finding))
+    // The content spans a sheet's width: what stands in it keeps its own room at the sides, as the sheet's title does.
+    Column(
+        modifier = Modifier.padding(horizontal = PantrixTheme.spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)
+    ) {
+        findings.all.forEachIndexed { index, finding ->
+            val shown = findings.boundsOf(finding) != null
+            FindingCard(finding, shown = shown, tagKey = derivedTagKey(tagKey, "finding_${index + 1}")) {
+                onShow(findings.boundsOf(finding))
+            }
         }
+        PantrixButton(
+            text = PantrixTheme.strings.clear,
+            onClick = {
+                findings.clear()
+                onClear()
+            },
+            variant = ButtonVariant.Outline,
+            fullWidth = true,
+            tagKey = derivedTagKey(tagKey, "clear")
+        )
     }
-    PantrixButton(
-        text = PantrixTheme.strings.clear,
-        onClick = {
-            findings.clear()
-            onClear()
-        },
-        variant = ButtonVariant.Outline,
-        fullWidth = true,
-        tagKey = derivedTagKey(tagKey, "clear")
-    )
 }
 
 /**

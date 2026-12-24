@@ -117,6 +117,7 @@ adb shell am start -a android.intent.action.VIEW -d pantrixui-android-debug://pa
 Uygulamalar için rehberler, Türkçe, yanlarında İngilizceleriyle:
 
 - [Adaptive (Pencereye Uyum) Rehberi](./docs/guide/adaptive/ADAPTIVE_GUIDE.md)
+- [Adaptive Kurallar](./docs/guide/adaptive-rules/ADAPTIVE_RULES_GUIDE.md)
 - [Adaptive Kullanım Rehberi: Hangi Yardımcı, Ne Zaman](./docs/guide/adaptive-usage/ADAPTIVE_USAGE_GUIDE.md)
 - [Kodlama Asistanları Rehberi](./docs/guide/ai/AI_GUIDE.md)
 - [Analitik Rehberi](./docs/guide/analytics/ANALYTICS_GUIDE.md)
@@ -173,7 +174,7 @@ Kütüphanenin kendi numaraları vardır. Her sürüm Compose Multiplatform küt
 
 | Pantrix UI Android | Pantrix UI (Compose Multiplatform) |
 | :--- | :--- |
-| 1.0.0, ilk sürüm (gelecek) | yayımlanınca 1.0.0 (bugün izlenen commit `59c25b16`, `0.4.0`) |
+| 1.0.0, ilk sürüm (gelecek) | 1.0.0 (`v1.0.0`, commit `3a3cef7b`) |
 
 ## Lisans
 

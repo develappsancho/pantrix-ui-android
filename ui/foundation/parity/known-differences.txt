@@ -48,14 +48,9 @@ com/pantrixui/android/foundation/adaptive/PantrixWindowKt :: public static synth
 com/pantrixui/android/foundation/adaptive/PantrixWindowKt :: public static final fun rememberPantrixWindow (* # A window has no vertical bar
 com/pantrixui/android/foundation/adaptive/WindowFold # No clearance: Android asks for no margin around a fold, which is its bounds
 com/pantrixui/android/foundation/files/FileSaveResult :: public static final field Started * # The browser's download alone: Android's window saves or not
-com/pantrixui/android/foundation/l10n/PantrixStrings :: public final fun getDropFilesHere ()* # Android's drop zone puts the picker first: its words are chooseFiles
-com/pantrixui/android/foundation/l10n/PantrixStrings :: public final fun getOrChooseFiles ()* # Android's drop zone puts the picker first: its words are orDropHere
-com/pantrixui/android/foundation/l10n/PantrixStrings :: public final fun getSaveFile ()* # The desktop's save window alone: Android's has its own title
-com/pantrixui/android/foundation/l10n/PantrixStrings :: public fun <init> (* # Three fewer fields: dropFilesHere, orChooseFiles, saveFile
-com/pantrixui/android/foundation/l10n/PantrixStrings :: public synthetic fun <init> (* # Three fewer fields: dropFilesHere, orChooseFiles, saveFile
-com/pantrixui/android/foundation/l10n/PantrixStrings :: public final fun copy (* # Three fewer fields: dropFilesHere, orChooseFiles, saveFile
-com/pantrixui/android/foundation/l10n/PantrixStrings :: public static synthetic fun copy$default (* # Three fewer fields: dropFilesHere, orChooseFiles, saveFile
-com/pantrixui/android/foundation/l10n/PantrixStrings :: public final fun component* # Three fewer fields move the components after them
+com/pantrixui/android/foundation/l10n/PantrixStrings* :: public final fun *DropFilesHere (* # Android's drop zone puts the picker first: its words are chooseFiles
+com/pantrixui/android/foundation/l10n/PantrixStrings* :: public final fun *OrChooseFiles (* # Android's drop zone puts the picker first: its words are orDropHere
+com/pantrixui/android/foundation/l10n/PantrixStrings* :: public final fun *SaveFile (* # The desktop's save window alone: Android's has its own title
 
 # Android's own resources: a font is a resource id of R, not a Compose resource.
 com/pantrixui/android/foundation/token/typography/PantrixFont # A font is R.font's resource id, an Int, not a FontResource

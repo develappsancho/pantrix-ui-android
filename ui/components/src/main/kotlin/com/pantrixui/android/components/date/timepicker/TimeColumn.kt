@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
+import com.pantrixui.android.components.elements.selection.walkingShowsTheFocus
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.foundation.a11y.focusRing
@@ -91,7 +92,11 @@ internal fun TimeColumn(
     val open = values.filter { columns.takes(part, it) }
     val stop = listOfNotNull(chosen, walk.focused[part], around).firstOrNull { it in open } ?: open.firstOrNull()
     val row = with(LocalDensity.current) { look.style.cellSize.roundToPx() }
-    val scroll = rememberColumnScroll(place = (chosen ?: around)?.let(values::indexOf) ?: -1, row = row)
+    val scroll = rememberColumnScroll(
+        place = (chosen ?: around)?.let(values::indexOf) ?: -1,
+        first = open.firstOrNull()?.let(values::indexOf) ?: 0,
+        row = row
+    )
     ForgetsTypedDigits(walk, part)
     val height = with(LocalDensity.current) { (row * ROWS).toDp() }
     Column(Modifier.width(look.style.columnWidth)) {
@@ -127,9 +132,10 @@ internal fun TimeColumn(
 
 /**
  * The scroll of a column: at first the chosen value, or the one it stands around, at [place] among its values, in the
- * middle row, or with neither the first value in the top one; a value chosen after that, by a press, a key or the
- * caller, is scrolled to the middle. The column alone scrolls: what it stands in does not. The focus a key sends with
- * a value brings it into view too, to the same middle row (see [CentringElement]).
+ * middle row, or with neither the first value that can be chosen, at [first], in the top one, or as near it as the
+ * column's end lets it; a value chosen after that, by a press, a key or the caller, is scrolled to the middle. The
+ * column alone scrolls: what it stands in does not. The focus a key sends with a value brings it into view too, to the
+ * same middle row (see [CentringElement]).
  *
  * The first place is the scroll's own from the start, and not a scroll after the column is laid out: the window of a
  * popover that opens out of touch mode gives the focus to the stop nearest its top as it is first laid out, and a
@@ -138,9 +144,10 @@ internal fun TimeColumn(
 @Composable
 private fun rememberColumnScroll(
     place: Int,
+    first: Int,
     row: Int
 ): ScrollState {
-    val scroll = rememberScrollState(initial = if (place >= 0) place * row else ROWS_AROUND * row)
+    val scroll = rememberScrollState(initial = if (place >= 0) place * row else (ROWS_AROUND + first) * row)
     var placed by remember { mutableStateOf(false) }
     LaunchedEffect(place) {
         if (!placed) {
@@ -254,6 +261,7 @@ private fun ValueCell(
             .fillMaxWidth()
             .height(look.style.cellSize)
             .pantrixTestTag(rememberPartTestTag(look.tag, look.tagKey, part = part.tagPart, key = keyOf(part, value)))
+            .walkingShowsTheFocus()
             // A key before the focus came to the value the last one sent it to walks on from there.
             .onKeyEvent { event ->
                 keyed(event, part, walk.wanted[part] ?: value, columns, walk, acts) || besideKeyed(event, focus)

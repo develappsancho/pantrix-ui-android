@@ -1,4 +1,4 @@
-package com.pantrixui.android.components.chart.progresscircle
+package com.pantrixui.android.components.elements.progresscircle
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -70,17 +70,17 @@ import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentCo
  * @param max how much the whole is: more than nought.
  * @param color the colour of the ring.
  * @param trackColor the colour of the ring's track, the whole it fills.
+ * @param contentDescription what is progressing, in a word or two, for a screen reader.
+ * @param style this circle's own geometry: its size and how thick its ring is.
  * @param export what lets the reader take the circle out of the app as a PNG, an SVG or a PDF: a button over it
  *   makes the file of it as it is and hands it over (see `ChartExport`). `null`, it has no such button. What
  *   stands in the circle, [content], is not in the file. It comes before [content], which stays last.
- * @param contentDescription what is progressing, in a word or two, for a screen reader.
- * @param style this circle's own geometry: its size and how thick its ring is.
  * @param tagKey the circle's automation key: the circle is `ProgressCircle_<tagKey>`.
  * @param content what stands in the middle of the ring. It has the room inside the ring.
  */
 @PantrixComponent(
     name = "ProgressCircle",
-    category = "chart",
+    category = "elements",
     description = "A ring that fills clockwise as a known amount of work gets done, with room in its middle for " +
         "the share or an icon, read by a screen reader as a progress bar.",
     keywords = ["circular progress", "progress ring", "determinate progress", "completion", "percent"]

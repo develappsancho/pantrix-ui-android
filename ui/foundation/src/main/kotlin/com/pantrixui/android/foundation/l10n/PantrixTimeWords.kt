@@ -11,8 +11,8 @@ import com.pantrixui.android.foundation.date.PantrixTimeUnit
  * a dual that takes no number. Each function writes its number in the language's own digits.
  *
  * [English], [Turkish] and [Arabic] come with their packs. An app with words of its own, or a fourth language, writes
- * one and gives it with its strings: `PantrixStrings.English.copy(timeWords = MyTimeWords)`. An amount is a count of
- * units and never less than nought; the phrase says which way it goes.
+ * one and gives it with its strings: `PantrixStrings.English.copy { timeWords = MyTimeWords }`. An amount is a count
+ * of units and never less than nought; the phrase says which way it goes.
  */
 @Immutable
 public interface PantrixTimeWords {

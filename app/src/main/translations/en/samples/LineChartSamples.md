@@ -39,6 +39,15 @@ Three series take the theme's first three chart colours. Press a name in the leg
 > "Haftanın günlerine göre aramadan gelen ziyaret"
 "Visits from search by day of the week"
 
+> "Sipariş"
+"Orders"
+
+> "$it. gün"
+"Day $it"
+
+> "Son altmış günün günlük sipariş sayısı"
+"The number of orders a day over the last sixty days"
+
 > "${strings.decimal(it)} ziyaret"
 "${strings.decimal(it)} visits"
 
@@ -78,6 +87,15 @@ Three series take the theme's first three chart colours. Press a name in the leg
 > "Sonra"
 "After"
 
+> "Sırayla"
+"In order"
+
+> "En büyük"
+"Largest"
+
+> "En son"
+"Latest"
+
 > Sayı ekseni
 Numeric axis
 
@@ -101,6 +119,15 @@ Colour alone is not enough for every reader: for an eye that does not tell red f
 
 > Aynı örnek lejantta ve tooltip'te de durur: seri orada da çizgisiyle ve şekliyle tanınır.
 The same sample stands in the legend and in the tooltip: a series is known there too by its line and its shape.
+
+> Hangi değer önce yazılır
+Which value is written first
+
+> İki ayın günlük siparişleri, değerleriyle. Her günün etiketine yer yok: önce yazılan yerini alır, onun üstüne gelecek olan atlanır. Hangisinin önce yazılacağını etiketlerin `priority`'si söyler.
+Two months of daily orders, with their values. Not every day has room for its label: the one written first takes its place, and one that would stand on it is left out. Which are written first is for the labels' `priority` to say.
+
+> Düğmelerden birini seç: "Sırayla" ilk günden başlar ve iki zirvenin değeri komşularının arasında kaybolabilir; "En büyük" en yüksek değerden aşağı iner, zirveler hep okunur; "En son" son günden geriye gider, bugünün değeri hep oradadır.
+Choose one of the buttons: "In order" starts at the first day, and the values of the two peaks may be lost among their neighbours; "Largest" goes down from the highest value, and the peaks are always read; "Latest" goes back from the last day, and today's value is always there.
 
 > Eksensiz, küçük bir çizgi
 A small line with no axes
@@ -132,8 +159,8 @@ It is the short way of writing a `PantrixChart` whose series are all lines and a
 > **Sayı ekseni.** Yerler sayıysa ve `xAxis = ChartAxis(numeric = true)` ise noktalar sayıları kadar aralıklı durur ve eksen yuvarlak sayılara işaretlenir; verilmezse sayılar da birer addır, eşit aralıklarla dizilir.
 **Numeric axis.** Where the places are numbers and `xAxis = ChartAxis(numeric = true)`, the points stand as far apart as their numbers and the axis is marked at round numbers; otherwise numbers are names too, set out at even steps.
 
-> **Değer etiketleri ve işaretler.** `labels` değerleri noktaların üstüne yazar; `marks` bir hedef çizgisini ya da bir aralığın bandını çizer.
-**Value labels and marks.** `labels` writes the values over the points; `marks` draws a target line or the band of a range.
+> **Değer etiketleri ve işaretler.** `labels` değerleri noktaların üstüne yazar; hepsine yer yoksa hangilerinin önce yazılacağını `priority` söyler. `marks` bir hedef çizgisini ya da bir aralığın bandını çizer.
+**Value labels and marks.** `labels` writes the values over the points; where not all of them have room, `priority` says which are written first. `marks` draws a target line or the band of a range.
 
 > **Ne zaman `PantrixChart`.** Serileri farklı listelerden gelen, farklı türden olan ya da ikinci bir eksenle okunan bir grafik için: her seri kendi `LineSeries`'ini alır.
 **When `PantrixChart`.** For a chart whose series come from different lists, are of different kinds or are read by a second axis: each series takes its own `LineSeries`.

@@ -128,8 +128,9 @@ internal fun marked(
     // Kod olmayan bir parça, yerlerini tutan işaretlerin yerine kod parçalarıyla.
     fun appendWithCode(run: String) {
         run.split(SPAN).forEachIndexed { index, piece ->
-            // Kodun iki yanında birer boşluk: zemini harflere yapışmaz.
-            if (index > 0) withStyle(code) { append(" ${spans[span++]} ") }
+            // Kodun iki yanında birer boşluk: zemini harflere yapışmaz. Türkçe bir ekin kesme işareti ise ada yapışıktır.
+            val end = if (piece.startsWith('\'') || piece.startsWith('’')) "" else " "
+            if (index > 0) withStyle(code) { append(" ${spans[span++]}$end") }
             append(piece)
         }
     }

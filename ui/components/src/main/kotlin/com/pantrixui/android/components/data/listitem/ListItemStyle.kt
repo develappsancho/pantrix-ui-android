@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.common.disabledOnAFill
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
@@ -366,7 +367,7 @@ internal fun ListItemColors?.orTheme(): ListItemPaint {
         selectedContent = own.selectedContent.takeOrElse {
             theme.contentOn(own.selectedContainer, usual = primary.container, otherwise = primary.onContainer)
         },
-        disabled = if (onAGround) theme.textDisabled else content.copy(alpha = content.alpha * DISABLED_ON_A_FILL),
+        disabled = if (onAGround) theme.textDisabled else content.disabledOnAFill(),
         divider = own.divider.takeOrElse { if (onAGround) theme.divider else content.asLineOnAFill() },
         // The theme's ring is a colour for its own grounds and its own fill of a selected row. On a fill of the
         // caller's none is named, and a row's ring is its ink.
@@ -378,6 +379,3 @@ internal fun ListItemColors?.orTheme(): ListItemPaint {
         }
     )
 }
-
-/** How much of a row's colour a disabled row keeps on a fill, as a sidebar's and a menu's does. */
-private const val DISABLED_ON_A_FILL = 0.38f

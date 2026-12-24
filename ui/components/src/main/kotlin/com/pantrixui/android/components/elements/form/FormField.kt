@@ -62,6 +62,9 @@ public class FormField<T> internal constructor(
      */
     internal var isAttached: Boolean = false
 
+    /** Where the component bound to the field stands, while one is on the screen: what a submit brings into view. */
+    internal var place: BoundFieldNode? = null
+
     /**
      * A rule the component bound to the field brings of its own, checked after [rules]: a text area's limit, which
      * its text may pass while it is typed and a submit may not. Null where the component brings none.

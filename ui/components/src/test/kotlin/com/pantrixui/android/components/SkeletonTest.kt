@@ -37,6 +37,7 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -108,6 +109,12 @@ class SkeletonTest {
         assertEquals(3, widths.size, "lines of widths $widths")
         assertEquals(widths[0], widths[1])
         assertEquals(LAST_LINE_SHARE, widths[2].toFloat() / widths[0], SHARE_TOLERANCE)
+    }
+
+    /** A placeholder of no lines would draw nothing and still say that something loads. */
+    @Test
+    fun skeleton_text_asks_for_a_line_at_least() = runComposeUiTest {
+        assertFailsWith<IllegalArgumentException> { setContent { TestTheme { PantrixSkeletonText(lines = 0) } } }
     }
 
     @Test

@@ -176,6 +176,12 @@ PantrixUIRule:
     includes: [ '**/ui/components/src/**' ]
     excludes: *notPublished
     allowedPathPattern: 'Style[^/]*\.kt$'
+  DrawnPastTheFile:
+    active: true
+    # Yalnızca grafikler: aynı çizim vektör dosyayı da yapar. Dışa aktarmanın kendisi metni ölçerken çizer.
+    includes: [ '**/ui/components/src/**/chart/**' ]
+    excludes: *notPublished
+    allowedPathPattern: '/chart/export/'
   # Bu ikisi kütüphaneyi kullanan uygulama içindir: demo.yml'de ve tüketicinin ayarında açılır.
   ImageWithoutDescription:
     active: false

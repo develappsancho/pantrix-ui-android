@@ -85,3 +85,18 @@ tags:
 - assertVisible:
     id: "NavigationBar_icons_only.Item_search"
     selected: false
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_navigationbarselectedlabel"
+      CODE: "CodeBlock_copy_navigationbarselectedlabel"
+# Only the label of the destination the app is at
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "NavigationBar_selected_label.Item_alerts"
+- tapOn:
+    id: "NavigationBar_selected_label.Item_alerts"
+- assertVisible:
+    id: "NavigationBar_selected_label.Item_alerts"
+    selected: true

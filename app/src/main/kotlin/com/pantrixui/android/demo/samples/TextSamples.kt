@@ -6,11 +6,16 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.Placeholder
@@ -28,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.components.overlay.snackbar.LocalPantrixSnackbars
@@ -188,6 +194,37 @@ internal fun TextMaxLinesAndOverflow() {
             maxLines = 1,
             overflow = TextOverflow.Clip,
             tagKey = "clipped"
+        )
+    }
+}
+
+/**
+ * Tek satırlık bir metin sonundan başka bir yerden de kesilebilir: `TextOverflow.MiddleEllipsis` ortasından keser,
+ * dosya adının uzantısı görünür kalır; `TextOverflow.StartEllipsis` başından keser, yolun sonundaki klasör kalır.
+ * TalkBack metnin tamamını okur.
+ *
+ * Anahtarı kapat: yer genişleyince metinler bütün olarak yazılır.
+ */
+@DemoExample(DemoComponent.Text, "Ortasından ve başından kesilen metin")
+@Composable
+internal fun TextMiddleAndStartEllipsis() {
+    var narrow by rememberSaveable { mutableStateOf(true) }
+    PantrixSwitchButton(checked = narrow, onCheckedChange = { narrow = it }, label = "Dar yer", tagKey = "narrow_room")
+    Column(
+        modifier = if (narrow) Modifier.width(200.dp) else Modifier,
+        verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)
+    ) {
+        PantrixText(
+            text = "Üçüncü çeyrek yönetim kurulu raporu.pdf",
+            maxLines = 1,
+            overflow = TextOverflow.MiddleEllipsis,
+            tagKey = "middle_cut"
+        )
+        PantrixText(
+            text = "projeler/pantrix/belgeler/raporlar",
+            maxLines = 1,
+            overflow = TextOverflow.StartEllipsis,
+            tagKey = "start_cut"
         )
     }
 }

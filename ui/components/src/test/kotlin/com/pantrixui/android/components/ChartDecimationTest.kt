@@ -22,8 +22,8 @@ import com.pantrixui.android.components.chart.cartesian.thin
 import com.pantrixui.android.components.chart.cartesian.thinned
 import com.pantrixui.android.components.chart.cartesian.thins
 import com.pantrixui.android.components.chart.common.ChartDecimation
+import com.pantrixui.android.components.chart.common.ChartDecimationAlgorithm
 import com.pantrixui.android.components.chart.common.ChartMarker
-import com.pantrixui.android.components.chart.common.DecimationAlgorithm
 import com.pantrixui.android.components.chart.line.PantrixLineChart
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -51,11 +51,11 @@ class ChartDecimationTest {
     /** A decimation is what it was built from, and is thinned past no count under nought. */
     @Test
     fun a_decimation_is_what_it_was_built_from() {
-        val lttb = ChartDecimation(threshold = 500, algorithm = DecimationAlgorithm.Lttb)
-        assertEquals(lttb, ChartDecimation(500, DecimationAlgorithm.Lttb))
-        assertEquals(lttb.hashCode(), ChartDecimation(500, DecimationAlgorithm.Lttb).hashCode())
+        val lttb = ChartDecimation(threshold = 500, algorithm = ChartDecimationAlgorithm.Lttb)
+        assertEquals(lttb, ChartDecimation(500, ChartDecimationAlgorithm.Lttb))
+        assertEquals(lttb.hashCode(), ChartDecimation(500, ChartDecimationAlgorithm.Lttb).hashCode())
         assertNotEquals(lttb, ChartDecimation(threshold = 500))
-        assertNotEquals(lttb, ChartDecimation(threshold = 501, algorithm = DecimationAlgorithm.Lttb))
+        assertNotEquals(lttb, ChartDecimation(threshold = 501, algorithm = ChartDecimationAlgorithm.Lttb))
         assertNotEquals<Any>(lttb, "ChartDecimation")
         assertEquals("ChartDecimation(threshold=500, algorithm=Lttb)", lttb.toString())
         assertEquals("ChartDecimation(threshold=null, algorithm=MinMax)", ChartDecimation().toString())
@@ -141,11 +141,11 @@ class ChartDecimationTest {
         assertEquals(thinned(points, most = 50) { it }, minMax.thin(points, width = 10f) { it })
         assertTrue(minMax.thin(points, width = 10f) { it }.size <= 40, "four to a column at the most")
         assertSame(points, ChartDecimation(threshold = 100).thin(points, width = 10f) { it })
-        val lttb = ChartDecimation(threshold = 50, algorithm = DecimationAlgorithm.Lttb)
+        val lttb = ChartDecimation(threshold = 50, algorithm = ChartDecimationAlgorithm.Lttb)
         assertEquals(largestTriangles(points, samples = 10) { it }, lttb.thin(points, width = 10f) { it })
-        val most = ChartDecimation(threshold = 99, algorithm = DecimationAlgorithm.Lttb)
+        val most = ChartDecimation(threshold = 99, algorithm = ChartDecimationAlgorithm.Lttb)
         assertEquals(10, most.thin(points, width = 10f) { it }.size, "as many as the plot has columns")
-        val all = ChartDecimation(threshold = 100, algorithm = DecimationAlgorithm.Lttb)
+        val all = ChartDecimation(threshold = 100, algorithm = ChartDecimationAlgorithm.Lttb)
         assertSame(points, all.thin(points, width = 10f) { it }, "no more points than it lets be")
         // Told no threshold, twice the plot's width: a hundred points are too many for forty pixels, not for fifty.
         assertEquals(thinned(points, most = 80) { it }, ChartDecimation().thin(points, width = 40f) { it })
@@ -165,7 +165,7 @@ class ChartDecimationTest {
     @Test
     fun a_line_thinned_to_its_largest_triangles_reaches_what_stands_out() = runComposeUiTest {
         var values by mutableStateOf(listOf(0, 400, 0, 400))
-        val lttb = ChartDecimation(algorithm = DecimationAlgorithm.Lttb)
+        val lttb = ChartDecimation(algorithm = ChartDecimationAlgorithm.Lttb)
         setContent { ColorPage(colors = TOLD_APART) { Line(values, lttb) } }
         // The plot, in the picture's pixels: the strip of a chart of four places, which is as tall as the plot.
         val box = boundsOf(CHART_PLOT)

@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.IntSize
 import com.pantrixui.android.components.chart.common.ChartWriting
 import com.pantrixui.android.components.chart.common.shortenedTo
 import com.pantrixui.android.components.chart.export.drawWords
+import com.pantrixui.android.foundation.l10n.PantrixStrings
 import kotlin.math.roundToInt
 
 /**
@@ -52,8 +53,12 @@ internal fun ChartPlaceLabel.asName(): String {
     return StyledName(cleaned(text) + second, color, weight).coded()
 }
 
-/** What this label is said as, in a tooltip's heading and to a screen reader: both its lines, and not its colour. */
-internal fun ChartPlaceLabel.said(): String = listOfNotNull(text, secondLine).joinToString(", ")
+/**
+ * What this label is said as in the language of [strings], in a tooltip's heading and to a screen reader: both its
+ * lines, and not its colour.
+ */
+internal fun ChartPlaceLabel.said(strings: PantrixStrings): String =
+    listOfNotNull(text, secondLine).joinToString(strings.listSeparator)
 
 /** The name [text] as a [StyledName] where it is one, and null for a name of words alone. */
 internal fun styledName(text: String): StyledName? {

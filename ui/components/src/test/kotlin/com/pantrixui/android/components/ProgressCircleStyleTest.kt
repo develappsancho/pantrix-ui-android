@@ -2,7 +2,7 @@ package com.pantrixui.android.components
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.pantrixui.android.components.chart.progresscircle.ProgressCircleStyle
+import com.pantrixui.android.components.elements.progresscircle.ProgressCircleStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.pantrixStyles

@@ -1,5 +1,6 @@
 package com.pantrixui.android.components.chart.funnel
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -141,11 +142,11 @@ public enum class FunnelRate {
  * number that reached it. It shows where the others were lost: the visitors who signed up, the sign-ups who
  * tried, the trials who paid.
  *
- * The chart is given its [stages], in the order they follow one another. The largest is as wide as the chart,
- * and each narrows down to the width of the one after it, so that the stages make one funnel; the last keeps its
- * width. A stage that is larger than the one before it widens instead: the funnel draws what it is given. Drawn as
- * [FunnelShape.Bars], each stage is a bar as wide as it counts for, and drawn as [FunnelShape.Steps] each bar stands
- * on the chart's edge. A [horizontal] funnel lays its stages side by side from where lines start, each as tall as it
+ * The chart is given its [stages], in the order they follow one another. The largest is as wide as the chart, and each
+ * narrows down to the width of the one after it, so that the stages make one funnel; the last keeps its width. A stage
+ * that is larger than the one before it widens instead: the funnel draws what it is given. Drawn as [FunnelShape.Bars],
+ * each stage is a bar as wide as it counts for, and drawn as [FunnelShape.Steps] each bar stands on the chart's edge. A
+ * funnel whose [orientation] is horizontal lays its stages side by side from where lines start, each as tall as it
  * counts for. Drawn as bars, a funnel given a [loss] shows what each stage lost against the one before it.
  *
  * **Around a stage.** [stageHead] and [stageFoot] put what the caller has of a stage at its two ends, outside the
@@ -166,8 +167,9 @@ public enum class FunnelRate {
  * Escape lets go. The stage is ringed, the tooltip shown for it, and it is told to [state], as a selection whose
  * `x` is the stage's key. A press, Enter or Space on it calls [onSelect].
  *
- * **To a screen reader** the chart is its [description], then each stage with its name, its value and its shares,
- * in their order: a share says which stage it is of, but where the funnel writes the first stage's alone.
+ * **To a screen reader** the chart is its [description], then each stage with its name, its value and its shares, in
+ * their order: a share says which stage it is of, but where the funnel writes the first stage's alone. What the keys go
+ * to is said as they go to it.
  *
  * **Its size.** The chart is as wide as it is given room, and as tall as its modifier says or, given no height,
  * as the chart's style says.
@@ -187,13 +189,29 @@ public enum class FunnelRate {
  * @param stages the stages, in the order they follow one another. Their keys tell them apart, and two with one
  *   key are refused.
  * @param modifier the chart's modifier. A height here is the chart's.
+ * @param shape how the stages are drawn: as one funnel, or as bars.
+ * @param orientation which way the stages follow one another: down the chart, one under another, or across it, side by
+ *   side from where lines start.
+ * @param rate which shares a stage's value is written with: of the first stage, of the stage before it, or both.
+ *   At a stage they stand in brackets after the value, two of them apart by a dot; to a tooltip and a screen reader
+ *   one of the stage before it, and each of two, says which it is (`PantrixStrings.shareOfFirst` and
+ *   `shareOfPrevious`).
+ * @param loss how a funnel drawn as bars shows what each stage lost against the one before it, or null for nothing.
  * @param labels what is written at the stages: each stage's name and its value, written as `format` says or in
  *   the theme's language where it says nothing, with its shares. `null` writes nothing at them.
+ * @param stageHead what stands at a stage's start, outside the plot: over its column where the stages stand side by
+ *   side, its foot on the plot's edge, and before its row, in its middle, where they go down. Given the chart's label
+ *   colour and the caption type, which it may set otherwise. Null for nothing there.
+ * @param stageFoot what stands at a stage's end, outside the plot: under its column, or after its row. As
+ *   [stageHead] otherwise.
  * @param tooltip what is shown for the stage that is pointed at: its name and its value with its shares. With both
  *   shares the value stands alone on the stage's row and each share on a row of its own under it, which a tooltip
  *   of the caller's own is handed as a point of the stage named by the share, with the share as its value and no
  *   text. A stage has no place to share and no line through it: `shared` and `crosshair` are not read. `null`
  *   shows none.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button.
  * @param empty what the chart shows while it has no value to draw, in the place of the theme's words for it ("No
  *   data"), which a screen reader is then not told either. `null` writes the words.
  * @param state what the reader points at: the chart's own where none is given.
@@ -204,21 +222,6 @@ public enum class FunnelRate {
  * @param style this chart's own geometry: the fields set here, with the theme's for the rest. Two stages are a
  *   `sliceGap` apart.
  * @param colors this chart's own colours, where they are not the theme's.
- * @param shape how the stages are drawn: as one funnel, or as bars.
- * @param horizontal whether the stages stand side by side, from where lines start, and not one under another.
- * @param rate which shares a stage's value is written with: of the first stage, of the stage before it, or both.
- *   At a stage they stand in brackets after the value, two of them apart by a dot; to a tooltip and a screen reader
- *   one of the stage before it, and each of two, says which it is (`PantrixStrings.shareOfFirst` and
- *   `shareOfPrevious`).
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button.
- * @param loss how a funnel drawn as bars shows what each stage lost against the one before it, or null for nothing.
- * @param stageHead what stands at a stage's start, outside the plot: over its column where the stages stand side by
- *   side, its foot on the plot's edge, and before its row, in its middle, where they go down. Given the chart's label
- *   colour and the caption type, which it may set otherwise. Null for nothing there.
- * @param stageFoot what stands at a stage's end, outside the plot: under its column, or after its row. As
- *   [stageHead] otherwise.
  * @param tagKey the chart's automation key: the chart is `Funnel_<tagKey>`, its stages together
  *   `Funnel_<tagKey>.Plot`, a stage `Funnel_<tagKey>.Stage_<number>`, counted from one, and the tooltip
  *   `Funnel_<tagKey>.Tooltip`. A press on a stage is reported as a `Funnel` `select` event with the stage's key.
@@ -263,21 +266,21 @@ PantrixFunnelChart(
 public fun PantrixFunnelChart(
     stages: List<FunnelStage>,
     modifier: Modifier = Modifier,
+    shape: FunnelShape = FunnelShape.Funnel,
+    orientation: Orientation = Orientation.Vertical,
+    rate: FunnelRate = FunnelRate.First,
+    loss: FunnelLoss? = null,
     labels: ChartDataLabels? = ChartDataLabels(),
+    stageHead: (@Composable (FunnelStage) -> Unit)? = null,
+    stageFoot: (@Composable (FunnelStage) -> Unit)? = null,
     tooltip: ChartTooltip? = ChartTooltip(),
+    export: ChartExport? = null,
     empty: (@Composable () -> Unit)? = null,
     state: ChartState = rememberChartState(),
     description: String? = null,
     onSelect: ((ChartPoint) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    shape: FunnelShape = FunnelShape.Funnel,
-    horizontal: Boolean = false,
-    rate: FunnelRate = FunnelRate.First,
-    export: ChartExport? = null,
-    loss: FunnelLoss? = null,
-    stageHead: (@Composable (FunnelStage) -> Unit)? = null,
-    stageFoot: (@Composable (FunnelStage) -> Unit)? = null,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("Funnel", tagKey = tagKey)
@@ -290,6 +293,7 @@ public fun PantrixFunnelChart(
     val words = remember(strings, tooltip?.format, labels, rate) { FunnelWords(strings, tooltip?.format, labels, rate) }
     val theme = PantrixTheme.colors
     val lost = remember(loss, theme, shape) { loss?.takeIf { shape != FunnelShape.Funnel }?.paintedBy(theme) }
+    val horizontal = orientation == Orientation.Horizontal
     val drawn = remember(shape, horizontal, lost) {
         FunnelDrawn(shape != FunnelShape.Funnel, horizontal, standing = shape == FunnelShape.Steps, loss = lost)
     }

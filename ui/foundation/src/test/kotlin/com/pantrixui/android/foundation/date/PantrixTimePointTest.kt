@@ -187,6 +187,25 @@ class PantrixTimePointTest {
         assertEquals(Absolute(Instant.parse("2026-10-17T11:15:00Z")), iso)
     }
 
+    /**
+     * A moment written without its offset from UTC is one on the clock the reader has, and a day alone is that day's
+     * first moment there: three hours before UTC's in Istanbul.
+     */
+    @Test
+    fun a_moment_with_no_offset_is_read_on_the_clock() {
+        val read = mapOf(
+            "2026-10-17" to "2026-10-16T21:00:00Z",
+            "2026-10-17T14:15" to "2026-10-17T11:15:00Z",
+            "2026-10-17T14:15:30" to "2026-10-17T11:15:30Z",
+            "2026-10-17T14:15:30.25" to "2026-10-17T11:15:30.250Z"
+        )
+        read.forEach { (text, moment) ->
+            assertEquals(Absolute(Instant.parse(moment)), PantrixTimePoint.parseDateMath(text, istanbul), text)
+        }
+        val inUtc = PantrixTimePoint.parseDateMath("2026-10-17") { Duration.ZERO }
+        assertEquals(Absolute(Instant.parse("2026-10-17T00:00:00Z")), inUtc)
+    }
+
     /** Date math these points do not hold is not read: two operations, a date before `||`, milliseconds, words. */
     @Test
     fun date_math_these_points_do_not_hold_is_not_read() {
@@ -201,8 +220,10 @@ class PantrixTimePointTest {
             "Now",
             "yesterday",
             "",
-            "2026-10-17",
-            "2026-10-17T11:15:00"
+            "2026-13-01",
+            "2026-10-17T25:00",
+            "2026-10-17 11:15",
+            "2026-10"
         ).forEach { assertNull(PantrixTimePoint.parseDateMath(it), it) }
     }
 

@@ -4,15 +4,19 @@ English: [CHANGELOG.md](./CHANGELOG.md)
 
 Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 
-- **Biçim:** bu dosya [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/)'a, sürümler
-  [Semantic Versioning](https://semver.org/lang/tr/)'e uyar.
-- **Sürümler:** kütüphanenin kendi numaraları vardır. Her sürüm, Pantrix UI'ın Compose Multiplatform kütüphanesinin hangi
-  sürümünün API'sini izlediğini söyler (`README.tr.md`, "Sürümler").
-- **Kıran değişiklikler:** 1.0.0'a kadar bir ara sürüm API'yi kırabilir. Kıran bir değişiklik **Kıran** diye işaretlenir.
-- **Neyin satır aldığı:** [CONTRIBUTING.tr.md](./CONTRIBUTING.tr.md#değişiklik-günlüğü) hangi değişikliğin satır aldığını ve
-  satırın nasıl yazıldığını söyler.
+- **Biçim:** bu dosya [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/)'a, sürümler [Semantic
+  Versioning](https://semver.org/lang/tr/)'e uyar.
+- **Sürümler:** kütüphanenin kendi numaraları vardır. Her sürüm, Pantrix UI'ın Compose Multiplatform kütüphanesinin
+  hangi sürümünün API'sini izlediğini söyler (`README.tr.md`, "Sürümler").
+- **Kıran değişiklikler:** 1.x içinde bir sürümle derlenen bir uygulama sonraki her sürümle olduğu gibi derlenir;
+  [CONTRIBUTING.tr.md](./CONTRIBUTING.tr.md#uyumluluk) bunun sözünü verir. Bunu kıran bir değişiklik 2.0.0'ı bekler ve
+  **Kıran** diye işaretlenir.
+- **Neyin satır aldığı:** [CONTRIBUTING.tr.md](./CONTRIBUTING.tr.md#değişiklik-günlüğü) hangi değişikliğin satır
+  aldığını ve satırın nasıl yazıldığını söyler.
 
 ## [Yayınlanmamış]
+
+İlk sürüm. Pantrix UI'ın Compose Multiplatform kütüphanesinin 1.0.0'ının API'sini izler.
 
 ### Eklenenler
 
@@ -27,25 +31,30 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 
 `com.pantrixui.android:foundation`
 
-- `PantrixTheme`, bir `DesignPreset` üstünde ya da Pantrix'in kendi görünüşünde, sistem nasılsa açık ya da koyu; renkleri,
-  yazı ölçeği, ikon boyutları, şekilleri, aralıkları, yükseltisi, gölgeleri, hareketi, yoğunluğu ve bileşen
-  stilleriyle: Pantrix UI'ın tasarım sisteminin token'ları, Compose Multiplatform kütüphanesinin değerleriyle. `PantrixTheme.isDark` en yakın temanın koyu
-  olup olmadığını söyler; `PantrixPreviewTheme` bir önizlemenin ekranı gösterdiği temadır.
+- `PantrixTheme`, bir `DesignPreset` üstünde ya da Pantrix'in kendi görünüşünde, sistem nasılsa açık ya da koyu;
+  renkleri, yazı ölçeği, ikon boyutları, şekilleri, aralıkları, yükseltisi, gölgeleri, hareketi, yoğunluğu ve bileşen
+  stilleriyle: Pantrix UI'ın tasarım sisteminin token'ları, Compose Multiplatform kütüphanesinin değerleriyle.
+  `PantrixTheme.isDark` en yakın temanın koyu olup olmadığını söyler; `PantrixPreviewTheme` bir önizlemenin ekranı
+  gösterdiği temadır.
 - `xs` 12dp'den `xl` 24dp'ye ikon boyutu ölçeği, `PantrixTheme.iconSizes`, ve bir sayfanın çizdiği gibi çizilen
   gölgelerin ölçeği, `PantrixTheme.shadows` (`Modifier.pantrixShadow`). Bir bileşenin stili ikisinin de bir adımını
   `IconSizeRole` ya da `ShadowRole` ile, ölçeğin dışındakini `IconSizeSpec.Fixed` ya da `ShadowSpec.Fixed` ile ister ve
-  başka bir ölçek verilen temayı izler. `LocalPantrixGround` ve `ProvidePantrixGround`, uygulamanın kendi yarı saydam
-  dolgusunun neyin üstünde durduğunu kontrast denetimine söyler.
-- Temanın yazı tipi Plus Jakarta Sans, kütüphanenin kaynaklarından (`PantrixTypeface.Default`). Android 7.0 ve 7.1'de tek
-  dosya her ağırlığın yerini tutar ve kalını Android kendisi çizer.
+  başka bir ölçek verilen temayı izler. `PantrixOpacity`, bileşenlerin bir rengin ne kadarını üstlerine ve altlarına
+  serdiğini uygulamanın kendi kontrolüne verir; `ComponentTokenOverrides` bir markanın şekillerini, boyutlarını, açıp kapattıklarını
+  (`flags`) ve sürelerini (`millis`) bütün stillerde tek seferde ayarlar. `LocalPantrixGround` ve
+  `ProvidePantrixGround`, uygulamanın kendi yarı saydam dolgusunun neyin üstünde durduğunu kontrast denetimine söyler.
+- Temanın yazı tipi Plus Jakarta Sans, kütüphanenin kaynaklarından (`PantrixTypeface.Default`). Android 7.0 ve 7.1'de
+  tek dosya her ağırlığın yerini tutar ve kalını Android kendisi çizer.
 - İngilizce, Türkçe ve Arapça `PantrixStrings`, adları her dilin bağladığı gibi bağlayan listeleriyle
-  (`PantrixStrings.list`, `ListConjunction`); metinlerin sırası, rakamları, sayıların yazılışı ve bir aramanın harfleri
-  nasıl karşılaştırdığıyla (`fold`, `contains`) `PantrixLocale`; `PantrixDate`, `PantrixTime`, `PantrixTimePoint` ve
-  `PantrixClock`'un günleri ve saatleri.
+  (`PantrixStrings.list`, `ListConjunction`) ve uygulamanın bunlardan birinden yalnızca değişen sözcüklerle kurduğu
+  kendi paketi, `PantrixStrings.English.copy { close = "Schließen" }`; metinlerin sırası, rakamları, sayıların yazılışı
+  ve bir aramanın harfleri nasıl karşılaştırdığıyla (`fold`, `contains`) `PantrixLocale`; `PantrixDate`, `PantrixTime`,
+  `PantrixTimePoint` ve `PantrixClock`'un günleri ve saatleri.
 - Uyarlanan pencere: genişlik ve yükseklik sınıflarıyla ve Jetpack WindowManager'ın bildirdiği katlanma çizgilerinden
   duruşuyla `PantrixTheme.window`, `BoxWithPantrixWindow`, `PantrixLayout`, bölmeler ve `Modifier.keepClearOfFolds`.
 - Erişilebilirlik: Android'in 48dp dokunma hedefi, klavyenin gördüğü ve yüksek karşıtlıklı metinde kalınlaşan odak
-  halkası, `PantrixModalLayer`, kaydırılan içerikte halkaya yer (`Modifier.scrollPadding`) ve çizdiğinin dışından da
+  halkası, cihazın azaltılmış hareketinin, yüksek karşıtlıklı metninin ve renk düzeltmesinin uygulama çalışırken
+  izlenmesi, `PantrixModalLayer`, kaydırılan içerikte halkaya yer (`Modifier.scrollPadding`) ve çizdiğinin dışından da
   basılan bir kontrolün dokunma hedefi (`Modifier.checkTouchTarget`).
 - Cihazın hizmetleri: pano (`PantrixClipboard`), titreşim, sayılar için klavye, Ctrl+V ile yapıştırma
   (`Modifier.onPaste`), Ctrl ile yazılan kısayollar (`PantrixShortcut`), sistemin pencereleriyle dosya seçici ve
@@ -53,7 +62,8 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
   (`ShareSheet`, `rememberShareSheet`), sistem çubuklarının ikonları ve işaretçi ikonları.
 - Otomasyon etiketleri (`Modifier.pantrixTestTag`, `TestTagPolicy`), UI otomasyonuna kaynak kimliği olarak gösterilir;
   çalışan bir ekranın tanılaması (`PantrixDiagnostics`, `Modifier.checkGraphCycles`'la), bileşenlerin olayları
-  (`PantrixAnalytics`) ve `PantrixIcons`.
+  (`PantrixAnalytics`) ve bazıları bulunulan hedef için dolu çizilen (`HomeFilled`), bütün seti `PantrixIcons.all`'da
+  duran `PantrixIcons`.
 
 #### Bileşenler
 
@@ -61,21 +71,22 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 
 - Öğeler, her biri Pantrix UI'ın Compose Multiplatform kütüphanesinin Android'de çizdiği gibi: rolleriyle `PantrixText`,
   `PantrixAutoText`, `PantrixLink`, `PantrixIcon`, `PantrixImage`, `PantrixDivider`, `PantrixSpinner`,
-  `PantrixSkeleton` ve `PantrixSkeletonText`, `PantrixSurface`, `PantrixAvatar`, `PantrixBadge` ve `PantrixBadgedBox`;
-  düğmeler, `PantrixButton`, `PantrixIconButton`, `PantrixButtonGroup` ve `PantrixSegmentButton`; seçimler,
-  `PantrixCheckbox`, `PantrixTriStateCheckbox`, `PantrixRadioButton`, `PantrixRadioGroup`, `PantrixSwitchButton`,
-  `PantrixChip` ve birinin seçildiği bir sıranın çipi `PantrixChoiceChip`, denetimli ya da bir formun alanına bağlı (`rememberFormState`, `Rules`); `PantrixFileDrop` ve
-  `PantrixFileItem`; bir kısayolun tuşları, `PantrixKeycaps`; ve bir sütunun ya da listenin kaydırma çubuğu
-  (`Modifier.pantrixVerticalScroll`, `Modifier.pantrixScrollBar`). Bir bağlantının altı, Android'deki gibi hep
-  çizilidir.
+  `PantrixProgressCircle`, `PantrixSkeleton` ve `PantrixSkeletonText`, `PantrixSurface`, `PantrixAvatar`, `PantrixBadge`
+  ve `PantrixBadgedBox`; düğmeler, `PantrixButton`, `PantrixIconButton`, `PantrixButtonGroup` ve `PantrixSegmentButton`;
+  seçimler, `PantrixCheckbox`, `PantrixTriStateCheckbox`, `PantrixRadioButton`, `PantrixRadioGroup`,
+  `PantrixSwitchButton`, `PantrixChip` ve birinin seçildiği bir sıranın çipi `PantrixChoiceChip`, denetimli ya da bir
+  formun alanına bağlı (`rememberFormState`, `Rules`); `PantrixFileDrop` ve `PantrixFileItem`; bir kısayolun tuşları,
+  `PantrixKeycaps`; ve bir sütunun ya da listenin kaydırma çubuğu (`Modifier.pantrixVerticalScroll`,
+  `Modifier.pantrixScrollBar`). Bir bağlantının altı, Android'deki gibi hep çizilidir; `pantrixTextLinkStyles` onun
+  görünüşünü uygulamanın kendi metninin içindeki bir bağlantıya verir.
 - Metin alanları, her biri Pantrix UI'ın Compose Multiplatform kütüphanesinin Android'de çizdiği gibi, bir
-  `TextFieldState`'te, bir değerde ya da bir formun alanına bağlı: `PantrixTextField` ve `PantrixFilledTextField`;
-  metni gösteren düğmesiyle `PantrixSecureTextField` ve `PantrixFilledSecureTextField`; kutusuna sığmayan metni
-  küçülten `PantrixAutoResizeTextField` ve `PantrixFilledAutoResizeTextField`; ve sınırı aşılabilen, aşımı sözcüklerle
-  sayan, birkaç satırlık `PantrixTextArea` ve `PantrixFilledTextArea` (`TextLimit`). Android dokunarak
-  kullanıldığından bir metin alanının onu uzatmak için sürüklenen bir tutamacı yoktur. Bir etiket, alanının boş
-  kalabileceğini ya da doldurulması gerektiğini söyler (`optional`, `required`); tek satırlık bir alan metninin yanında
-  sözler tutar (`prefix`, `suffix`). Bir metnin nasıl gösterileceği `TextFieldState` alan aşırı yüklemelerin
+  `TextFieldState`'te, bir değerde ya da bir formun alanına bağlı: `PantrixTextField` ve `PantrixFilledTextField`; metni
+  gösteren düğmesiyle `PantrixSecureTextField` ve `PantrixFilledSecureTextField`; kutusuna sığmayan metni küçülten
+  `PantrixAutoResizeTextField` ve `PantrixFilledAutoResizeTextField`; ve sınırı aşılabilen, aşımı sözcüklerle sayan,
+  birkaç satırlık `PantrixTextArea` ve `PantrixFilledTextArea` (`TextLimit`). Android dokunarak kullanıldığından bir
+  metin alanının onu uzatmak için sürüklenen bir tutamacı yoktur. Bir etiket, alanının boş kalabileceğini ya da
+  doldurulması gerektiğini söyler (`optional`, `required`); tek satırlık bir alan metninin yanında sözler tutar
+  (`prefix`, `suffix`). Bir metnin nasıl gösterileceği `TextFieldState` alan aşırı yüklemelerin
   `outputTransformation`'ıdır; bir değer alanlar onu olduğu gibi çizer.
 - Kaplar, her biri Pantrix UI'ın Compose Multiplatform kütüphanesinin Android'de çizdiği gibi: `PantrixCard` ve
   `PantrixCardSkeleton`, `PantrixAlert`, `PantrixAccordion`, `PantrixEmptyState` ve `PantrixTabs`; bir ekranın
@@ -86,60 +97,68 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
   AndroidX'in navigationevent 1.2.0'ı üzerinden geri giden `PantrixTwoPane`, `PantrixListDetailScaffold`,
   `PantrixSupportingPaneScaffold` ve `PantrixTabletopLayout`. Bir iskeletin gezinmesi, iOS'unki olan dikey bir barda
   durmaz.
-- Bir tasarımın hazır ayarların ötesinde istediği yuvalar ve boyutlar: çiplerde, segmentlerde, etiketlerde, menü
-  satırlarında, seçeneklerde ve komutlarda `leading` ve `trailing`; bir sayfanın kendi `heading`'i ve `overline`'ı, bir
-  üst barın kendi başlığı; dörder adımlı `TagSize` ve `ListItemSize`; satır içi bir `PantrixButton`; büyük bir sayıyı
-  kısa yazan (`compact`) ya da bir şey canlıyken atan (`pulse`) rozetler; kesikli kenarlar ve çizgiler
+- Bir tasarımın hazır ayarların ötesinde istediği yuvalar ve boyutlar: çiplerde, segmentlerde, sekmelerde, etiketlerde,
+  menü satırlarında, seçeneklerde ve komutlarda `leading` ve `trailing`; bir sayfanın kendi `heading`'i ve `overline`'ı,
+  bir üst barın kendi başlığı; dörder adımlı `TagSize` ve `ListItemSize`; satır içi bir `PantrixButton`; büyük bir
+  sayıyı kısa yazan (`compact`) ya da bir şey canlıyken atan (`pulse`) rozetler; kesikli kenarlar ve çizgiler
   (`DividerDash`); stillerde sözlerin yazısı ve kalınlığı, yükseltinin yerine bir gölge, ve `ButtonStyle`'dan ayrı
   `IconButtonStyle`.
-- Gezinme: yalnızca altta duran `PantrixNavigationBar`, `PantrixNavigationRail`, rayı ve kartlarıyla `PantrixSidebar`
-  ve bağlantılarının altı Android'deki gibi hep çizili olan `PantrixBreadcrumb`.
+- Gezinme: yalnızca altta duran `PantrixNavigationBar`; başlığı, alt yuvası ve hedeflerinin hizasıyla
+  `PantrixNavigationRail`; rayı ve kartlarıyla `PantrixSidebar`; ve bağlantılarının altı Android'deki gibi hep çizili
+  olan `PantrixBreadcrumb`. Bir bar ve bir ray her etiketi, yalnızca bulunulan hedefinkini ya da hiçbirini yazar
+  (`NavigationLabels`); bir sekme ve bir hedef aynı rozeti alır (`ItemBadge`); bağlı bir klavyenin ok tuşları hedeflerde
+  seçmeden dolaşır.
 - Katmanlar: `PantrixDialog`, `PantrixModal`, `PantrixSheet`, `PantrixPopover`, `PantrixTooltip`, `PantrixMenu` ve
   `PantrixMenuItem`, `PantrixSnackbarHost`, `PantrixSelect` ve `PantrixMultiSelect`, komutlarının kısayollarıyla
   `PantrixCommandPalette` (`PantrixCommand`, `Modifier.commandShortcuts`), gruplarının sayıları ve notları
-  (`CommandGroup`) ve uygulamanın kendi bulduğu komutlarla (`searching`), ve temanın tanılamasının bulduklarını bir
-  hata ayıklama derlemesinin üstünde gösteren `PantrixDiagnosticsInspector`. Bir seçimin
-  seçenekleri gruplarında, altlarında bir not, önlerinde bir işaret ve kutusundan geniş bir listeyle durur. Bir katman
-  katlamanın üstünde durmaz.
-- Tarihler ve saatler: bir günü ya da bir gün aralığını seçen ve yıllarında gezinen bir ay takvimi,
-  `PantrixDatePicker`; sütunları yirmi dört ya da on iki saatlik `PantrixTimePicker`; rakamları dilin sırasıyla alan
-  (`DateFieldFormat`, `DateTextFieldState`, `TimeTextFieldState`) ve seçicisini bir popover'da, bir sheet'te ya da bir
-  dialog'da açan (`DatePickerPresentation`) `PantrixDateTextField`, `PantrixDateFilledTextField`,
-  `PantrixTimeTextField` ve `PantrixTimeFilledTextField`; ve uçları bir an, şimdiden bir uzaklık ya da şimdi olan bir
-  zaman aralığını seçen, Elastic UI'ınki gibi `PantrixElasticDatePicker`: hızlı menüsü (`PantrixQuickRange`,
-  `ElasticQuickPanel`), son kullanılan aralıkları (`PantrixRecentRanges`) ve kendiliğinden yenilemesiyle
-  (`PantrixAutoRefresh`).
+  (`CommandGroup`) ve uygulamanın kendi bulduğu komutlarla (`searching`), ve temanın tanılamasının bulduklarını bir hata
+  ayıklama derlemesinin üstünde gösteren `PantrixDiagnosticsInspector`. Bir seçimin seçenekleri gruplarında, altlarında
+  bir not, önlerinde bir işaret ve kutusundan geniş bir listeyle durur. Bir katman katlamanın üstünde durmaz, bir popup
+  yanında durduğu şey kaydırılıp görünmez olunca kapanmak ister ve bir popover dışına basışı bastığı şeye geçirebilir
+  (`passesPresses`).
+- Tarihler ve saatler: bir günü ya da bir gün aralığını seçen ve yıllarında gezinen bir ay takvimi, `PantrixDatePicker`;
+  sütunları yirmi dört ya da on iki saatlik `PantrixTimePicker`; rakamları dilin sırasıyla alan (`DateFieldFormat`,
+  `DateTextFieldState`, `TimeTextFieldState`) ve seçicisini bir popover'da, bir sheet'te ya da bir dialog'da açan
+  (`DatePickerPresentation`) `PantrixDateTextField`, `PantrixDateFilledTextField`, `PantrixTimeTextField` ve
+  `PantrixTimeFilledTextField`; ve uçları bir an, şimdiden bir uzaklık ya da şimdi olan bir zaman aralığını seçen,
+  Elastic UI'ınki gibi `PantrixElasticDatePicker`: hızlı menüsü (`PantrixQuickRange`, `ElasticQuickPanel`), son
+  kullanılan aralıkları (`PantrixRecentRanges`) ve kendiliğinden yenilemesiyle (`PantrixAutoRefresh`).
 - Veriler: `PantrixListItem`, `PantrixTag`, `PantrixPagination`, `PantrixPageSize` ve `PantrixPageJump`; kendiliğinden
   dönen, başa saran ve slaytları bir kaydırma çevirdiğinden iki düğmesini bir stilin istediği yerde gösteren
   `PantrixCarousel`; `PantrixTreeView` ve `PantrixLazyTreeView` (`TreeNode`, `TreeSource`, `TreeViewState`);
   `PantrixCodeBlock` (`CodeLine`, `CodeMark`, `codeLines`), bulma çubuğu ve tuş sırasıyla `PantrixCodeEditor`
   (`CodeEditorState`, `CodeKey`), `PantrixJsonView` (`JsonViewState`) ve `PantrixDiffView` (`DiffViewState`); sütunları
   ok tuşlarıyla ve ekran okuyucuyla genişleyen ya da içeriğine uyan, hücreleri başkalarına yayılan, satırları bir ton,
-  bir dolgu, bir işaret ya da daha sessiz bir yazı alan `PantrixDataTable` (`DataTableColumn`, `DataTableState`); ve
-  `PantrixGraph` (`GraphState`). Koddaki bir sekme Android'in kendi duraklarına dizilir; kod, tablo ve fark görünümü
-  parmakla kaydırılır, klavye için kendi durakları yoktur.
-- Grafikler: `PantrixLineChart`, `PantrixAreaChart`, `PantrixBarChart`, `PantrixRangeChart`, `PantrixWaterfallChart`
-  ve `PantrixCandlestickChart`'ın serilerini eksenlerinde işaretler, ipucu, veri etiketleri ve zaman ekseniyle
-  (`ChartAxis`, `ChartReferenceLine`, `ChartTooltip`, `ChartDataLabels`, `ChartTime`) bir arada çizen `PantrixChart`;
-  `PantrixPieChart`, `PantrixPolarChart`, `PantrixGauge`, `PantrixProgressCircle`, `PantrixMeterGroup`,
-  `PantrixStatusTracker` ve `PantrixSparkline`; `PantrixScatterChart`, `PantrixRadarChart`, `PantrixHeatmap` ve
-  `PantrixTreemap`; ve `PantrixFunnelChart`, `PantrixSankeyChart` ve `PantrixGanttChart`. Değerlerini parmak, fare,
-  tuşlar ve ekran okuyucu gösterir (`ChartState`); iki parmak, Ctrl'le fare tekerleği, bir düğme sırası ve bir
-  gezgin yakınlaştırır (`ChartZoom`); sık seriler seyreltilir (`ChartDecimation`); ve bir grafik uygulamadan PNG, SVG
-  ya da PDF olarak çıkarılır (`ChartExport`). Bir ipucu basılan yerde açık kalabilir (`ChartTooltip.pin`), bir eksen
-  her yeri kendi biçimiyle yazabilir (`ChartPlaceLabel`), bir ısı haritasının ölçeği adlı bantlara bölünebilir
-  (`HeatmapBand`), bir huni her adımın kaybettiğiyle basamaklar hâlinde durabilir (`FunnelLoss`). Grafiğe basmak odağı yerinde bırakır, Android'de bir dokunuşun yaptığı
-  gibi.
+  bir dolgu, bir işaret ya da daha sessiz bir yazı alan `PantrixDataTable` (`DataTableColumn`, `DataTableState`); ve bir
+  parmağın, ya da tek parmak sayfayı kaydırsın diye iki parmağın taşıdığı `PantrixGraph` (`GraphState`, `GraphPanning`).
+  Koddaki bir sekme dört boşluk genişliğindedir ve sekme olarak kopyalanır. Kod, tablo ve fark görünümü parmakla ve
+  bağlı bir klavyenin ok tuşlarıyla kaydırılır; bağlı bir fare tablonun kaydırma çubuklarını, sütunlarının tutamaçlarını
+  ve carousel'in düğmelerini kullanır.
+- Grafikler: `PantrixLineChart`, `PantrixAreaChart`, `PantrixBarChart`, `PantrixRangeChart`, `PantrixWaterfallChart` ve
+  `PantrixCandlestickChart`'ın serilerini eksenlerinde işaretler, ipucu, veri etiketleri ve zaman ekseniyle
+  (`ChartAxis`, `ChartReferenceLine`, `ChartTooltip`, `ChartDataLabels`, `ChartTime`) bir arada çizen `PantrixChart`.
+  Çubuklar ve alanlar oldukları gibi ya da pay olarak yığılır (`ChartStacking`); çubuklar, aralıklar ve şelaleler yan
+  yatar (`ChartOrientation`). `PantrixPieChart`, `PantrixPolarChart`, `PantrixGauge`, `PantrixMeterGroup`,
+  `PantrixStatusTracker` ve `PantrixSparkline`; balonları neyi ölçtüğünü söyleyen `PantrixScatterChart` (`BubbleSizes`),
+  `PantrixRadarChart`, `PantrixHeatmap` ve `PantrixTreemap`; ve `PantrixFunnelChart`, `PantrixSankeyChart` ve
+  `PantrixGanttChart`. Bütün etiketlerine yeri olmayan bir grafikte hangilerinin önce yazılacağını
+  `ChartDataLabelPriority` söyler. Değerlerini parmak, fare, tuşlar ve ekran okuyucu gösterir (`ChartState`), ok
+  tuşlarının gittiği yer ekran okuyucuya söylenir; iki parmak, Ctrl'le fare tekerleği, bir düğme sırası ve bir gezgin
+  yakınlaştırır (`ChartZoom`); sık seriler seyreltilir (`ChartDecimation`); ve bir grafik uygulamadan PNG, SVG ya da PDF
+  olarak çıkarılır (`ChartExport`). Bir ipucu basılan yerde açık kalabilir (`ChartTooltip.pin`), bir eksen her yeri
+  kendi biçimiyle yazabilir (`ChartPlaceLabel`), bir ısı haritasının ölçeği adlı bantlara bölünebilir
+  (`ChartColorScale`, `ChartColorBand`), bir huni her adımın kaybettiğiyle basamaklar hâlinde durabilir (`FunnelLoss`).
+  Grafiğe basmak odağı yerinde bırakır, Android'de bir dokunuşun yaptığı gibi.
 - Bir bileşenin `tagKey`'i son parametresidir; ondan sonra yalnızca çizdiği içerik gelir.
 
 #### Material 3
 
 `com.pantrixui.android:material3`
 
-- Pantrix'in temasıyla Material 3'ünkü arasında iki yönlü bir köprü: `PantrixThemeFromMaterial` bir Material
-  temasının içindeki Pantrix bileşenlerine onun renklerini, yazılarını ve şekillerini, `followSystemBars = false`
-  denmedikçe sistem çubuklarının simgelerine de onun koyuluğunu verir; `MaterialThemeFromPantrix` bir Pantrix temasının
-  içindeki Material bileşenlerine Pantrix'inkileri. `toPantrixColors`, `toColorScheme`, `toPantrixTypography`,
+- Pantrix'in temasıyla Material 3'ünkü arasında iki yönlü bir köprü: `PantrixThemeFromMaterial` bir Material temasının
+  içindeki Pantrix bileşenlerine onun renklerini, yazılarını ve şekillerini, `followSystemBars = false` denmedikçe
+  sistem çubuklarının simgelerine de onun koyuluğunu verir; `MaterialThemeFromPantrix` bir Pantrix temasının içindeki
+  Material bileşenlerine Pantrix'inkileri. `toPantrixColors`, `toColorScheme`, `toPantrixTypography`,
   `toMaterialTypography`, `toPantrixShapes` ve `toMaterialShapes` bir temanın değerlerini ötekininkine çevirir;
   `PantrixContentFromMaterial` ve `MaterialContentFromPantrix`, karışık bir ekranda bir sistemin içerik rengini ve yazı
   stilini ötekinin bileşenlerine geçirir. Compose'un malzeme listesindeki Material 3 1.5.0'a göre derlenir; uygulamanın
@@ -151,9 +170,23 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 
 - `PantrixTestTheme`, etiketle bulma (`onPantrixNode`, `hasPantrixTag`), cihazın hizmetlerinin yerine geçenler
   (`TestClipboard`, `TestFilePicker`, `TestFileSaver`, `TestShareSheet`, `RecordingAnalytics`, `RecordingHaptics`,
-  `TestClock`), doğrulamalar
-  (`assertNoFindings`, `assertTouchTargetOf`, `performShortcut`, `performPaste`) ve testin değiştirdiğini saat
-  ilerlemeden önce kompozisyona bildiren `advanceTimeBy` ile `advanceTimeByFrame`: Robolectric bunu bildirmez.
+  `TestClock`), doğrulamalar (`assertNoFindings`, `assertTouchTargetOf`, `performShortcut`, `performPaste`) ve testin
+  değiştirdiğini saat ilerlemeden önce kompozisyona bildiren `advanceTimeBy` ile `advanceTimeByFrame`: Robolectric bunu
+  bildirmez.
+- Android'in bir cihazda bir katmanın penceresine söylediği, Robolectric'in söylemediği: `untilShown` bir dialog'un ya
+  da sheet'in gelmesini bekler, `pressOutsideThePopup` ve `pressBesideThePopup` bir menüye ya da popover'a yanındaki
+  basışı söyler, `pressAsTheWindowDoes` bir tuşa pencerenin kendi adımlarıyla basar, `leaveTouchModeAsAKeyDoes` ekranı
+  klavye kullanılan bir ekran yapar.
+
+#### Detekt kuralları
+
+`com.pantrixui.android:detekt-rules`
+
+- `PantrixUIRule` kural takımı, bir uygulamanın da tuttuğu kurallarla: `UntaggedControl`, `tagKey`'i olmayan bir
+  kontrolü ya da `onSelect` verilmiş bir grafiği; `ImageWithoutDescription`, ne gösterdiğini de süs olduğunu da
+  söylemeyen bir görseli; `FixedSideLayout`, dil sağdan okununca dönmeyen, yanları sabit bir yerleşimi bildirir.
+  Kütüphanenin kendi kuralları da içindedir, açılmadıkça kapalı: `NoMaterialImport` bir Material import'unu,
+  `DrawnPastTheFile` bir grafiğin çizdiği, SVG ve PDF dosyasının tutmayacağı şeyi bildirir.
 
 #### Kodlama asistanları
 
@@ -161,6 +194,6 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 
 - Kütüphanenin KDoc'undan, bileşenlerinin işaretlerinden ve demo'nun derlenmiş örneklerinden yazılan, kodlama
   asistanları için belgeler: `llms.txt`, `llms-full.txt`, her bileşen için bir sayfa, modüllerin API'si, uygulamalar
-  için rehberler ve JSON olarak kütüphane (`pantrix-ui-android.json`, şemasıyla), İngilizce ve Türkçe; `pantrix-ui-android`
-  becerisi; ve bir asistana onlardan stdio ya da HTTP üstünden cevap veren MCP sunucusu (`PantrixMcp.server()`,
-  `PantrixMcp.http()`), kendi başına çalışan bir jar olarak da.
+  için rehberler ve JSON olarak kütüphane (`pantrix-ui-android.json`, şemasıyla), İngilizce ve Türkçe;
+  `pantrix-ui-android` becerisi; ve bir asistana onlardan stdio ya da HTTP üstünden cevap veren MCP sunucusu
+  (`PantrixMcp.server()`, `PantrixMcp.http()`), kendi başına çalışan bir jar olarak da.

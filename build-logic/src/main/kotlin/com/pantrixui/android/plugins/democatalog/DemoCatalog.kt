@@ -319,7 +319,7 @@ internal class DemoCatalogReader(
             ApiSpec(
                 name = name,
                 kind = if ("enum" in declaration.modifiers) "enum" else declaration.kind,
-                description = inTurkish(path, said.text),
+                description = withThrows(inTurkish(path, said.text), path, said),
                 signature = composable + index.withValues(declaration.signature, declaration),
                 // An enum is its values first: what each of them holds comes after them.
                 parameters = declaration.enumEntries.map { (entry, doc) ->
@@ -385,7 +385,7 @@ internal class DemoCatalogReader(
                 val told = documented.named[parameter.name].orEmpty()
                 if (told.isEmpty()) null else parameter.name to inTurkish(path, told)
             }
-            val description = withItems(inTurkish(path, said), parameters)
+            val description = withThrows(withItems(inTurkish(path, said), parameters), path, documented)
             ApiParameterSpec(
                 name = declared,
                 type = "",
@@ -394,6 +394,25 @@ internal class DemoCatalogReader(
                 returns = returnsOf(member, documented)
             )
         }
+    }
+
+    /** [on], and under it a paragraph for each `@throws` of [said]: what is thrown, and when. */
+    private fun withThrows(
+        on: Bilingual,
+        path: String,
+        said: Documentation
+    ): Bilingual {
+        if (said.throws.isEmpty()) return on
+        val thrown = said.throws.map { inTurkish(path, it) }
+
+        fun under(
+            text: String,
+            paragraphs: List<String>
+        ): String = (listOf(text) + paragraphs).filter(String::isNotEmpty).joinToString(Documentation.BLOCK_GAP)
+        return Bilingual(
+            tr = under(on.tr, thrown.map { "**Fırlatır:** ${it.tr}" }),
+            en = under(on.en, thrown.map { "**Throws:** ${it.en}" })
+        )
     }
 
     /** [said], and under it each of [items] as an item of a list: its name as code, then what is said of it. */

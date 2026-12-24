@@ -28,7 +28,7 @@ public enum class DataTablePin {
  *
  * ```
  * DataTableColumn(key = "state", header = stringResource(R.string.state), width = 120.dp) { order ->
- *     PantrixBadge(text = order.state.label)
+ *     PantrixTag(text = order.state.label)
  * }
  * ```
  *

@@ -496,7 +496,8 @@ internal fun ColorsOwnComponentContent() {
     }
     val onFill = colors.contentColorFor(colors.success.color)
     PantrixText(
-        text = "contentColorFor(success.color) onColor mı: ${if (onFill == colors.success.onColor) "evet" else "hayır"}",
+        text = "contentColorFor(success.color) onColor mı: " +
+            if (onFill == colors.success.onColor) "evet" else "hayır",
         style = PantrixTheme.typography.footnote,
         color = colors.textSecondary
     )

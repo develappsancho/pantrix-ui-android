@@ -9,8 +9,8 @@ Bir miktarın adım adım nasıl oluştuğu: her çubuk bir öncekinin bittiği 
 > A waterfall chart: how an amount comes about, step by step. Each bar starts where the one before it ended, going up for what a row adds and down for what it takes away, and a total stands on nought and shows what the steps before it come to.
 Bir şelale grafiği: bir miktarın adım adım nasıl oluştuğu. Her çubuk bir öncekinin bittiği yerden başlar; satırın eklediği kadar yukarı, götürdüğü kadar aşağı gider. Bir toplam sıfırın üstünde durur ve kendinden önceki adımların vardığı yeri gösterir.
 
-> It is a `PantrixChart` with one `WaterfallSeries`, written shorter: it does everything a chart does. A step that adds is drawn in the chart's `rising` colour and one that takes away in its `falling` colour, the theme's `success` and `danger` unless `colors` says otherwise; a total is drawn in `color`. A thin line leads from the end of each bar to where the next begins. `horizontal`, the places go down the chart's side, one under the other, and the bars along it, each starting where the one over it ended.
-Tek bir `WaterfallSeries` taşıyan bir `PantrixChart`'tır, daha kısa yazılmış: bir grafiğin yaptığı her şeyi yapar. Ekleyen adım grafiğin `rising` renginde, götüren adım `falling` renginde çizilir: `colors` başka söylemedikçe temanın `success`'i ve `danger`'ı. Bir toplam `color`'da çizilir. Her çubuğun ucundan bir sonrakinin başladığı yere ince bir çizgi gider. `horizontal` ise yerler grafiğin yanından birbirinin altında aşağı dizilir, çubuklar boyunca uzanır; her biri üstündekinin bittiği yerden başlar.
+> It is a `PantrixChart` with one `WaterfallSeries`, written shorter: it does everything a chart does. A step that adds is drawn in the chart's `rising` colour and one that takes away in its `falling` colour, the theme's `success` and `danger` unless `colors` says otherwise; a total is drawn in `color`. A thin line leads from the end of each bar to where the next begins. Horizontal, as the `orientation` has it, the places go down the chart's side, one under the other, and the bars along it, each starting where the one over it ended.
+Tek bir `WaterfallSeries` taşıyan bir `PantrixChart`'tır, daha kısa yazılmış: bir grafiğin yaptığı her şeyi yapar. Ekleyen adım grafiğin `rising` renginde, götüren adım `falling` renginde çizilir: `colors` başka söylemedikçe temanın `success`'i ve `danger`'ı. Bir toplam `color`'da çizilir. Her çubuğun ucundan bir sonrakinin başladığı yere ince bir çizgi gider. `orientation` yataysa yerler grafiğin yanından birbirinin altında aşağı dizilir, çubuklar boyunca uzanır; her biri üstündekinin bittiği yerden başlar.
 
 > **Totals.** A row that `total` says is a total needs no value: it shows the count so far. A total that does have a value is where the count starts again, as an opening amount before the first step is. A row that is no total and has no value is a step of nothing, and has no bar.
 **Toplamlar.** `total`'ın toplam dediği satırın değere ihtiyacı yoktur: o ana kadarki sayımı gösterir. Değeri olan bir toplam, sayımın yeniden başladığı yerdir; ilk adımdan önceki bir açılış tutarı böyledir. Toplam olmayan ve değeri olmayan satır hiçbir şey eklemeyen bir adımdır ve çubuğu yoktur.
@@ -42,17 +42,17 @@ her çubuğun ucundan bir sonrakine bir çizgi gidip gitmediği.
 > the colour the totals are drawn in. Left out, it is the first of the chart's colours.
 toplamların çizildiği renk. Verilmezse grafiğin renklerinin ilkidir.
 
-> whether the places go down the chart's side and the bars along it, and not along its foot and up.
-yerlerin grafiğin altı boyunca dizilip çubukların yukarı uzanması yerine, yanından aşağı dizilip çubukların boyunca uzanıp uzanmadığı.
+> which way the places go: along the chart's foot, with the bars standing on it, or down its side, with the bars along it.
+yerlerin hangi yöne gittiği: grafiğin altı boyunca, çubuklar onun üstünde; ya da yanından aşağı, çubuklar grafik boyunca.
 
 > what each bar stands for written at its end, a step with its sign and a total as it is, where it has room. `null` writes none.
 her çubuğun neyi gösterdiği, ucuna yazılmış: bir adım işaretiyle, bir toplam olduğu gibi, yeri olduğunda. `null` hiçbirini yazmaz.
 
-> the axis of the places, under the chart, or beside it where it is `horizontal`. `null` draws nothing of it.
-yerlerin ekseni, grafiğin altında, `horizontal` ise yanında. `null` ondan hiçbir şey çizmez.
+> the axis of the places, under the chart, or beside it where the places go down its side. `null` draws nothing of it.
+yerlerin ekseni, grafiğin altında, yerler yanından aşağı gidiyorsa yanında. `null` ondan hiçbir şey çizmez.
 
-> the axis of the values, beside the chart, or under it where it is `horizontal`. `null` draws nothing of it.
-değerlerin ekseni, grafiğin yanında, `horizontal` ise altında. `null` ondan hiçbir şey çizmez.
+> the axis of the values, beside the chart, or under it where the places go down its side. `null` draws nothing of it.
+değerlerin ekseni, grafiğin yanında, yerler yanından aşağı gidiyorsa altında. `null` ondan hiçbir şey çizmez.
 
 > the lines and the bands drawn in the plot besides the steps: a target, a limit.
 adımların yanında çizim alanına çizilen çizgiler ve bantlar: bir hedef, bir sınır.

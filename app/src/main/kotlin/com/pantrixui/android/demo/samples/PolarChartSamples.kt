@@ -8,11 +8,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
 import com.pantrixui.android.components.chart.common.ChartStyle
+import com.pantrixui.android.components.chart.common.RadialGrid
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.ChartExportFile
 import com.pantrixui.android.components.chart.polar.PantrixPolarChart
 import com.pantrixui.android.components.chart.polar.PolarSeries
-import com.pantrixui.android.components.chart.radar.RadarGrid
 import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage
 import com.pantrixui.android.demo.navigation.DemoComponent
@@ -31,7 +31,7 @@ import com.pantrixui.android.demo.platform.ExportedFile
  *   orada tek bir çubuğu paylaşır, her biri bir öncekinin dışında.
  * - **Ortadaki boşluk.** `hole` ile çubuklar bir halkadan başlar: en kısası da görünür. En çok yarıçapın onda dokuzu.
  * - **Halkalar.** Değer halkaları yuvarlaktır: çubukların ucu da öyledir ve onlara göre okunur. `grid =
- *   RadarGrid.Polygon` ile halkalar bir dilimin kenarından ötekine düz çizilir, çubukların ucu da düz olur. İşaretli
+ *   RadialGrid.Polygon` ile halkalar bir dilimin kenarından ötekine düz çizilir, çubukların ucu da düz olur. İşaretli
  *   değerler ilk dilimin başındaki çizginin üstüne, çubukların üzerine yazılır.
  * - **Dolgu.** `fillAlpha`, bir serinin çubuklarının renginin ne kadarıyla doldurulacağını söyler: birden azında
  *   arkadaki halkalar görünür. Lejant ve tooltip rengin tamamını gösterir.
@@ -51,7 +51,7 @@ import com.pantrixui.android.demo.platform.ExportedFile
  */
 @DemoPage(
     DemoComponent.PolarChart,
-    api = ["PantrixPolarChart", "PolarSeries", "RadarGrid", "ChartAxis", "ChartStyle"]
+    api = ["PantrixPolarChart", "PolarSeries", "RadialGrid", "ChartAxis", "ChartStyle"]
 )
 internal object PolarChartDemo
 
@@ -107,7 +107,7 @@ internal fun PolarChartStacked() {
 }
 
 /**
- * Düz halkalar (`RadarGrid.Polygon`): her halka bir dilimin kenarından ötekine düz, çubukların ucu da düz ve
+ * Düz halkalar (`RadialGrid.Polygon`): her halka bir dilimin kenarından ötekine düz, çubukların ucu da düz ve
  * halkasının çizgisine oturur. Çubuklar renklerinin yüzde altmışıyla dolu (`fillAlpha`): arkalarındaki halkalar
  * görünür.
  */
@@ -119,7 +119,7 @@ internal fun PolarChartPolygon() {
             PolarSeries("visits", "Ziyaret", shopHours(), x = { it.hours }, y = { it.weekday }, fillAlpha = 0.6f)
         ),
         hole = 0.25f,
-        grid = RadarGrid.Polygon,
+        grid = RadialGrid.Polygon,
         description = "Saatlere göre ziyaret",
         tagKey = "polygon"
     )

@@ -118,6 +118,7 @@ adb shell am start -a android.intent.action.VIEW -d pantrixui-android-debug://pa
 The guides for apps, in English, each beside its Turkish:
 
 - [Adaptive Guide: Fitting the Window](./docs/guide/adaptive/ADAPTIVE_GUIDE.en.md)
+- [Adaptive Rules](./docs/guide/adaptive-rules/ADAPTIVE_RULES_GUIDE.en.md)
 - [Adaptive Usage Guide: Which Helper, When](./docs/guide/adaptive-usage/ADAPTIVE_USAGE_GUIDE.en.md)
 - [Coding Assistants Guide](./docs/guide/ai/AI_GUIDE.en.md)
 - [Analytics Guide](./docs/guide/analytics/ANALYTICS_GUIDE.en.md)
@@ -175,7 +176,7 @@ The library has numbers of its own. Each release follows the API of a release of
 
 | Pantrix UI Android | Pantrix UI (Compose Multiplatform) |
 | :--- | :--- |
-| 1.0.0, the first (to come) | 1.0.0, once it is out (the commit followed today is `59c25b16`, `0.4.0`) |
+| 1.0.0, the first (to come) | 1.0.0 (`v1.0.0`, commit `3a3cef7b`) |
 
 ## Licence
 

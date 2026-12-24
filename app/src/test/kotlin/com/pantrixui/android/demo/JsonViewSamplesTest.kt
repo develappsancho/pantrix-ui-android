@@ -58,6 +58,7 @@ import com.pantrixui.android.foundation.platform.ClipboardTraits
 import com.pantrixui.android.foundation.platform.LocalClipboardTraits
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
+import com.pantrixui.android.testing.leaveTouchModeAsAKeyDoes
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test

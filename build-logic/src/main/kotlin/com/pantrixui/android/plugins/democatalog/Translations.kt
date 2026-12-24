@@ -105,7 +105,7 @@ internal class Translations(
     fun asIsWanted(): Map<String, String> = asked.mapValues { (file, entries) ->
         buildString {
             appendLine("# ${file.removeSuffix(EXTENSION)}.kt")
-            entries.forEach { source ->
+            inTheOrderOf(memories[file]?.keys.orEmpty(), entries).forEach { source ->
                 appendLine()
                 appendLine("$SOURCE$source")
                 translationOf(file, source)?.let(::appendLine)
@@ -115,6 +115,23 @@ internal class Translations(
 
     /** Where the translations of the source at [path] are kept, under the folder of the translations. */
     fun fileOf(path: String): String = path.substringAfter(under).removeSuffix(".kt") + EXTENSION
+
+    /**
+     * [entries] in the order their file, which holds [written], has them already, and each that is new to it after the
+     * one it was asked for after. What asks first changes as a page comes: a file nobody changed stays as it is.
+     */
+    private fun inTheOrderOf(
+        written: Set<String>,
+        entries: Set<String>
+    ): List<String> {
+        val ordered = written.filterTo(mutableListOf()) { it in entries }
+        var before: String? = null
+        entries.forEach { entry ->
+            if (entry !in written) ordered.add(before?.let(ordered::indexOf)?.plus(1) ?: 0, entry)
+            before = entry
+        }
+        return ordered
+    }
 
     private fun entry(
         file: String,

@@ -116,13 +116,13 @@ import com.pantrixui.android.foundation.token.iconsize.toDp
  * @param guides whether a faint line runs down from each open branch's twisty along what it holds.
  * @param trailing what each row draws at its end for its node, after the node's own trailing text, or null for
  *   nothing. It is read with the row and takes no press of its own.
+ * @param rowAction what the row of a node does besides being chosen, or null for a row that does nothing more: an
+ *   icon button at its end, which a press runs without choosing the row, tagged `LazyTreeView_<tagKey>.Action_<key>`.
+ *   Shift+Enter on the row runs it, and a screen reader is offered it among the row's actions.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets
  *   change.
  * @param colors this tree's own colours, where they are not the theme's: the ones set here, with the theme's for the
  *   rest.
- * @param rowAction what the row of a node does besides being chosen, or null for a row that does nothing more: an
- *   icon button at its end, which a press runs without choosing the row, tagged `LazyTreeView_<tagKey>.Action_<key>`.
- *   Shift+Enter on the row runs it, and a screen reader is offered it among the row's actions.
  * @param tagKey the tree's automation key: the tree is `LazyTreeView_<tagKey>`, a row in it
  *   `LazyTreeView_<tagKey>.Node_<key>` and its twisty `LazyTreeView_<tagKey>.Twisty_<key>`. What a press does is
  *   reported as a `LazyTreeView` event: `expand`, `collapse`, `select`, `check`, `uncheck`, and `action` for a row's
@@ -197,9 +197,9 @@ public fun PantrixLazyTreeView(
     filter: String = "",
     guides: Boolean = false,
     trailing: (@Composable RowScope.(TreeNode) -> Unit)? = null,
+    rowAction: ((TreeNode) -> TreeRowAction?)? = null,
     style: TreeViewStyle? = null,
     colors: TreeViewColors? = null,
-    rowAction: ((TreeNode) -> TreeRowAction?)? = null,
     tagKey: String? = null
 ) {
     @SuppressLint("RememberReturnType") // What is kept is that the keys were checked: once for each list of nodes.
@@ -277,12 +277,12 @@ public fun PantrixLazyTreeView(
  * @param guides whether a faint line runs down from each open branch's twisty along what it holds.
  * @param trailing what each row draws at its end for its node, after the node's own trailing text, or null for
  *   nothing. It is read with the row and takes no press of its own.
+ * @param rowAction what the row of a node does besides being chosen, or null for a row that does nothing more: an
+ *   icon button at its end, as in the tree of nodes.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets
  *   change.
  * @param colors this tree's own colours, where they are not the theme's: the ones set here, with the theme's for the
  *   rest.
- * @param rowAction what the row of a node does besides being chosen, or null for a row that does nothing more: an
- *   icon button at its end, as in the tree of nodes.
  * @param tagKey the tree's automation key: the tree is `LazyTreeView_<tagKey>`, a row in it
  *   `LazyTreeView_<tagKey>.Node_<key>` and its twisty `LazyTreeView_<tagKey>.Twisty_<key>`. What a press does is
  *   reported as a `LazyTreeView` event, as in the tree of nodes.
@@ -300,9 +300,9 @@ public fun PantrixLazyTreeView(
     loading: Set<String> = emptySet(),
     guides: Boolean = false,
     trailing: (@Composable RowScope.(TreeNode) -> Unit)? = null,
+    rowAction: ((TreeNode) -> TreeRowAction?)? = null,
     style: TreeViewStyle? = null,
     colors: TreeViewColors? = null,
-    rowAction: ((TreeNode) -> TreeRowAction?)? = null,
     tagKey: String? = null
 ) {
     require(selection != TreeSelection.Checkbox) {

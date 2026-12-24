@@ -63,17 +63,17 @@ satırların gösterilmesi için adlarının tutması gereken, ya da hepsi için
 > whether a faint line runs down from each open branch's twisty along what it holds.
 açık her dalın okundan tuttuklarının boyunca soluk bir çizginin inip inmediği.
 
-> this call's own style: over every enclosing one and under the density. Only the fields it sets change.
-bu çağrının kendi stili: çevreleyen her stilin üstünde, yoğunluğun altında. Yalnızca verdiği alanlar değişir.
-
-> this tree's own colours, where they are not the theme's: the ones set here, with the theme's for the rest.
-bu ağacın kendi renkleri, temanınkiler olmadıkları yerde: burada verilenler, gerisi için temanınkiler.
-
 > what each row draws at its end for its node, after the node's own trailing text, or null for nothing.
 her satırın kendi düğümü için sonuna, düğümün kendi sondaki yazısından sonra çizdiği, ya da hiçbir şey için null.
 
 > what the row of a node does besides being chosen, or null for a row that does nothing more: an icon button at its end, tagged `TreeView_<tagKey>.Action_<key>`.
 bir düğümün satırının seçilmekten başka yaptığı iş, ya da başka bir şey yapmayan satır için null: satırın sonunda `TreeView_<tagKey>.Action_<key>` etiketli bir simge düğmesi.
+
+> this call's own style: over every enclosing one and under the density. Only the fields it sets change.
+bu çağrının kendi stili: çevreleyen her stilin üstünde, yoğunluğun altında. Yalnızca verdiği alanlar değişir.
+
+> this tree's own colours, where they are not the theme's: the ones set here, with the theme's for the rest.
+bu ağacın kendi renkleri, temanınkiler olmadıkları yerde: burada verilenler, gerisi için temanınkiler.
 
 > the tree's automation key: the tree is `TreeView_<tagKey>`, a row in it `TreeView_<tagKey>.Node_<key>` and its twisty `TreeView_<tagKey>.Twisty_<key>`. What a press does is reported as a `TreeView` event: `expand`, `collapse`, `select`, `check`, `uncheck`, and `action` for a row's action, with the node's key.
 ağacın otomasyon anahtarı: ağaç `TreeView_<tagKey>`, içindeki bir satır `TreeView_<tagKey>.Node_<key>` ve oku `TreeView_<tagKey>.Twisty_<key>` olur. Bir basışın ne yaptığı düğümün anahtarıyla bir `TreeView` olayı olarak bildirilir: `expand`, `collapse`, `select`, `check`, `uncheck` ve bir satırın eylemi için `action`.

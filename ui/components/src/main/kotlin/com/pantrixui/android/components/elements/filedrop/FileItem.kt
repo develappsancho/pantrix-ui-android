@@ -22,10 +22,10 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
-import com.pantrixui.android.components.common.MiddleCutText
 import com.pantrixui.android.components.common.edge
 import com.pantrixui.android.components.elements.button.ButtonSize
 import com.pantrixui.android.components.elements.icon.PantrixIcon
@@ -133,7 +133,13 @@ public fun PantrixFileItem(
             modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { if (error != null) error(error) },
             verticalArrangement = Arrangement.spacedBy(resolved.gap / 2)
         ) {
-            MiddleCutText(text = name, style = PantrixTheme.typography.body, color = faint ?: theme.textPrimary)
+            PantrixText(
+                text = name,
+                style = PantrixTheme.typography.body,
+                color = faint ?: theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.MiddleEllipsis
+            )
             val detail = error ?: size?.let(strings::fileSize)
             if (detail != null) {
                 PantrixText(

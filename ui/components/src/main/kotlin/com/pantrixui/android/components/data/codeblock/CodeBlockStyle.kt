@@ -202,7 +202,8 @@ public class CodeBlockStyle(
  * @property string A string. The theme's success role.
  * @property number A number. The theme's warning role.
  * @property punctuation Brackets, commas and semicolons. The theme's `textSecondary`.
- * @property annotation A name that says something about what follows it. The theme's danger role.
+ * @property annotation A name that says something about what follows it. The theme's `textSecondary`, as a
+ *   comment's, and upright where a comment is slanted.
  * @property lineNumber The line numbers, the header's language and its icon, the icon of the button that copies,
  *   and the scroll bars. The theme's `textSecondary`.
  * @property border The edge around the block and the line under its header. The theme's `divider` on the theme's own
@@ -318,7 +319,7 @@ internal fun CodeBlockColors?.orTheme(): CodeBlockPaint {
         string = own.string.takeOrElse { themed(theme.success.color) },
         number = own.number.takeOrElse { themed(theme.warning.color) },
         punctuation = own.punctuation.takeOrElse { themed(theme.textSecondary) },
-        annotation = own.annotation.takeOrElse { themed(theme.danger.color) },
+        annotation = own.annotation.takeOrElse { themed(theme.textSecondary) },
         lineNumber = own.lineNumber.takeOrElse { themed(theme.textSecondary) },
         // The theme draws its line for its own grounds. On a fill a line is told by what is written there.
         border = own.border.takeOrElse { if (onAGround) theme.divider else written.asLineOnAFill() },

@@ -39,6 +39,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.pantrixui.android.components.data.codeblock.CodeTokenKind
 import com.pantrixui.android.components.data.codeblock.of
 import com.pantrixui.android.components.data.common.CodeWidth
+import com.pantrixui.android.components.data.common.CopiesTabs
+import com.pantrixui.android.components.data.common.TabRoom
+import com.pantrixui.android.components.data.common.layTabsOut
 import com.pantrixui.android.foundation.platform.rememberPantrixClipboard
 import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.pantrixTestTag
@@ -90,36 +93,38 @@ internal fun WindowField(
         // The editor's window is Foundation's field itself: Pantrix's fields draw a box, a label and a supporting
         // text around theirs, and an editor's lines have none of them.
         WithoutSuggestions {
-            BasicTextField(
-                state = engine.field,
-                modifier = modifier
-                    .clipToBounds()
-                    // Where long lines wrap, the field is as wide as the room the editor gives it, and nothing slides.
-                    .thenIf(!look.softWrap) {
-                        sliding(engine.sideways, width, fieldWidth = { laid.layout?.widestLine() ?: 0 })
+            CopiesTabs {
+                BasicTextField(
+                    state = engine.field,
+                    modifier = modifier
+                        .clipToBounds()
+                        // Where long lines wrap, the field is as wide as the room the editor gives it: nothing slides.
+                        .thenIf(!look.softWrap) {
+                            sliding(engine.sideways, width, fieldWidth = { laid.layout?.widestLine() ?: 0 })
+                        }
+                        .pantrixTestTag(look.tag)
+                        .bringIntoViewRequester(engine.caretRequester)
+                        .focusRequester(field.focusRequester)
+                        .onFocusChanged { engine.fieldFocused = it.isFocused }
+                        .onPreviewKeyEvent(keys::key),
+                    enabled = field.enabled,
+                    readOnly = field.readOnly,
+                    inputTransformation = engine.input,
+                    textStyle = look.type.copy(color = paint.code.text),
+                    keyboardOptions = CODE_KEYBOARD,
+                    lineLimits = TextFieldLineLimits.MultiLine(),
+                    onTextLayout = { result -> laid.layout = result() },
+                    interactionSource = field.interactionSource,
+                    cursorBrush = SolidColor(paint.cursor),
+                    outputTransformation = output,
+                    decorator = { text ->
+                        Box {
+                            text()
+                            FieldName(field.spoken, described)
+                        }
                     }
-                    .pantrixTestTag(look.tag)
-                    .bringIntoViewRequester(engine.caretRequester)
-                    .focusRequester(field.focusRequester)
-                    .onFocusChanged { engine.fieldFocused = it.isFocused }
-                    .onPreviewKeyEvent(keys::key),
-                enabled = field.enabled,
-                readOnly = field.readOnly,
-                inputTransformation = engine.input,
-                textStyle = look.type.copy(color = paint.code.text),
-                keyboardOptions = CODE_KEYBOARD,
-                lineLimits = TextFieldLineLimits.MultiLine(),
-                onTextLayout = { result -> laid.layout = result() },
-                interactionSource = field.interactionSource,
-                cursorBrush = SolidColor(paint.cursor),
-                outputTransformation = output,
-                decorator = { text ->
-                    Box {
-                        text()
-                        FieldName(field.spoken, described)
-                    }
-                }
-            )
+                )
+            }
         }
     }
 }
@@ -162,7 +167,7 @@ private fun rememberWindowColouring(
     val marked by rememberUpdatedState(marks)
     val looked by rememberUpdatedState(look)
     val theme by rememberUpdatedState(PantrixTheme.colors)
-    val colours = highlights != null || marks.lines.isNotEmpty()
+    val colours = highlights != null || marks.lines.isNotEmpty() || look.tabs != TabRoom.Own
     return remember(engine, colours) {
         if (colours) OutputTransformation { colourWindow(engine.window, highlighted, marked, looked, theme) } else null
     }
@@ -209,6 +214,7 @@ private fun TextFieldBuffer.colourWindow(
         val start = window.fieldStartOf(line)
         val shown = window.shownOf(line)
         val text = window.document.line(line).take(LONG_LINE)
+        layTabsOut(look.tabs, start, text, shown)
         comments.clear()
         for (token in highlights?.tokensOf(line, text).orEmpty()) {
             val from = token.start.coerceIn(0, shown)

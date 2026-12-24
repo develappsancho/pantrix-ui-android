@@ -2,6 +2,7 @@ package com.pantrixui.android.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
@@ -67,6 +69,22 @@ class ImageTest {
             }
         }
         onNodeWithTag("Image_pattern").assert(hiddenFromScreenReaders)
+    }
+
+    /** The caller's modifier stands around the picture's own, as every component's: its padding is outside the tag. */
+    @Test
+    fun the_caller_s_modifier_is_outside_the_picture() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                PantrixImage(
+                    imageVector = PantrixIcons.Inbox,
+                    modifier = Modifier.padding(10.dp).size(20.dp),
+                    contentDescription = "Inbox",
+                    tagKey = "inbox"
+                )
+            }
+        }
+        onNodeWithTag("Image_inbox").assertWidthIsEqualTo(20.dp).assertLeftPositionInRootIsEqualTo(10.dp)
     }
 
     @Test

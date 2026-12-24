@@ -93,9 +93,10 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * place is marked, the tooltip shown for it, and it is told to [state]. A press, Enter or Space on it calls
  * [onSelect].
  *
- * **To a screen reader** the chart is its [description], then each place with the values the series have there, in
- * the places' order, which a finger also finds by touching the chart; the legend's entries are switches. A chart of
- * more than two hundred places is told by its description alone.
+ * **To a screen reader** the chart is its [description], then each place with the values the series have there, in the
+ * places' order, which a finger also finds by touching the chart; the legend's entries are switches. A chart of more
+ * than two hundred places is told by its description alone. What the keys go to is said as they go to it. Looked at
+ * closer, the chart says which part of it is in view, and what is out of view is not read.
  *
  * **Its size.** The chart is as wide as it is given room. A height on its modifier is the whole chart's, the legend's
  * with it; given none, the plot is as tall as the chart's style says and a legend above or under it adds its own.

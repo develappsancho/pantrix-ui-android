@@ -196,7 +196,7 @@ internal class ChartParts(
         saysNoData: Boolean
     ): String {
         val first = listOfNotNull(description, reading.noData.takeIf { empty && saysNoData })
-        return (first + marks.mapNotNull(reading::said)).joinToString(". ")
+        return (first + marks.mapNotNull(reading::said)).joinToString(reading.strings.sentenceSeparator)
     }
 }
 

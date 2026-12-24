@@ -61,7 +61,8 @@ import com.pantrixui.android.foundation.token.style.toShape
  * @param skeletonColors the bars' own colours, where they are not the theme's.
  * @param contentPadding the room around the bars, as around a card's content.
  * @param showHeader whether a bar stands in for the header: a line of the theme's title.
- * @param lines how many lines of text the bars stand in for, in the type a `PantrixText` has by itself.
+ * @param lines how many lines of text the bars stand in for, in the theme's `body`, as a text in a card is that is
+ *   given no style.
  * @param footerButtons how many buttons the footer's bars stand in for.
  * @param mediaHeight the height of the media the card will show above its content, or null for a card without any.
  * @param contentDescription what a screen reader says for the whole skeleton, or null inside something that already
@@ -161,8 +162,8 @@ public fun PantrixCardSkeleton(
                 }
             }
             if (lines > 0) {
-                // The type a text is set in where it is given none: what a card's own lines are written in.
-                TextRoom(style = typography.label, lines = lines) {
+                // The type a card sets a text in where it is given none.
+                TextRoom(style = typography.body, lines = lines) {
                     PantrixSkeletonText(lines = lines, colors = skeletonColors, contentDescription = null)
                 }
             }

@@ -17,6 +17,7 @@ import com.pantrixui.android.foundation.token.color.contentOn
 import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
 import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.iconsize.takeOrElse
+import com.pantrixui.android.foundation.token.opacity.PantrixOpacity
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
@@ -271,16 +272,13 @@ internal fun TabsColors?.orTheme(pill: Boolean): TabsColors {
             }
         },
         unselectedContent = own.unselectedContent.takeOrElse {
-            written?.let { it.copy(alpha = it.alpha * QUIET_ON_A_FILL) } ?: theme.textSecondary
+            written?.let { it.copy(alpha = it.alpha * PantrixOpacity.QuietOnFill) } ?: theme.textSecondary
         },
         indicator = own.indicator.takeOrElse { if (pill) primary.container else written ?: primary.color },
         // The tabs stand on what is behind them, and their line is drawn as a divider's is there.
         divider = own.divider.takeOrElse { lineWhereItStands() }
     )
 }
-
-/** How much of what is written on a fill the tabs that are not selected keep, as a navigation bar's destinations do. */
-private const val QUIET_ON_A_FILL = 0.6f
 
 /**
  * What a tab's label is set in: the style's [TabsStyle.labelRole], the label's where unset, in [TabsStyle.labelWeight],

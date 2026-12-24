@@ -38,6 +38,7 @@ import com.pantrixui.android.components.chart.cartesian.Stand
 import com.pantrixui.android.components.chart.cartesian.extentOf
 import com.pantrixui.android.components.chart.cartesian.moveTo
 import com.pantrixui.android.components.chart.cartesian.plotMetrics
+import com.pantrixui.android.components.chart.cartesian.saidAt
 import com.pantrixui.android.components.chart.cartesian.standOf
 import com.pantrixui.android.components.chart.cartesian.valueScale
 import com.pantrixui.android.components.chart.cartesian.valuesOf
@@ -52,6 +53,7 @@ import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.common.ChartWithTools
 import com.pantrixui.android.components.chart.common.ChartWriting
 import com.pantrixui.android.components.chart.common.LegendEntry
+import com.pantrixui.android.components.chart.common.SaidByKeys
 import com.pantrixui.android.components.chart.common.ValuesInMotion
 import com.pantrixui.android.components.chart.common.checkChartContrast
 import com.pantrixui.android.components.chart.common.drawNoData
@@ -287,7 +289,8 @@ private fun RadialCanvas(
     val platform = PantrixTheme.platform
     // A chart with no value to show says so, in its middle and to a screen reader, unless its caller shows their
     // own there.
-    val noData = PantrixTheme.strings.noData.takeIf { chart.empty && empty == null }
+    val strings = PantrixTheme.strings
+    val noData = strings.noData.takeIf { chart.empty && empty == null }
     val source = remember { MutableInteractionSource() }
     val hand = remember(scene.holder) { RadialHand(scene.holder, chart, pointing) }
     SideEffect {
@@ -305,7 +308,7 @@ private fun RadialCanvas(
             .pointerInput(hand) { followPointer(hand) }
             .pointerInput(hand) { detectTapGestures { hand.press(it) } }
             .semantics {
-                contentDescription = listOfNotNull(description, noData).joinToString(". ")
+                contentDescription = listOfNotNull(description, noData).joinToString(strings.sentenceSeparator)
                 role = Role.Image
             }
             .drawBehind {
@@ -317,6 +320,7 @@ private fun RadialCanvas(
             }
     ) {
         if (empty != null && chart.empty) ChartEmpty({ scene.holder.geometry?.center }, look, empty)
+        SaidByKeys(source) { hand.goneTo?.let { chart.saidAt(it, pointing.shared) } }
     }
 }
 

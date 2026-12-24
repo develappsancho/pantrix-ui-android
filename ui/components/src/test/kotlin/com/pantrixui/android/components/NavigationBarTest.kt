@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.pantrixui.android.components.elements.badge.BadgeColors
 import com.pantrixui.android.components.elements.badge.BadgeTone
-import com.pantrixui.android.components.navigation.common.NavigationBadge
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.navigation.common.NavigationIndicator
 import com.pantrixui.android.components.navigation.common.NavigationItem
 import com.pantrixui.android.components.navigation.common.requireOneKeyEach
@@ -454,11 +454,11 @@ class NavigationBarTest {
      */
     @Test
     fun a_destination_s_badge_writes_its_count_up_to_its_max_count_and_99_unless_told() = runComposeUiTest {
-        val jobs = NavigationBadge("186 jobs", count = 186, maxCount = 999)
-        val logs = NavigationBadge("1200 logs", count = 1200, maxCount = 999)
+        val jobs = ItemBadge("186 jobs", count = 186, maxCount = 999)
+        val logs = ItemBadge("1200 logs", count = 1200, maxCount = 999)
         val items = listOf(
             NavigationItem("jobs", "Jobs", PantrixIcons.Inbox, badge = jobs),
-            NavigationItem("mail", "Mail", PantrixIcons.Inbox, badge = NavigationBadge("186 mails", count = 186)),
+            NavigationItem("mail", "Mail", PantrixIcons.Inbox, badge = ItemBadge("186 mails", count = 186)),
             NavigationItem("logs", "Logs", PantrixIcons.Folder, badge = logs)
         )
         setContent { TestTheme { Bar(items, selected = "jobs") } }
@@ -474,9 +474,9 @@ class NavigationBarTest {
      */
     @Test
     fun a_destination_s_compact_badge_writes_its_count_short() = runComposeUiTest {
-        val jobs = NavigationBadge("jobs", 884_400, compact = true)
-        val logs = NavigationBadge("logs", 3_200_000_000L, compact = true)
-        val few = NavigationBadge("few", 999, maxCount = 9, compact = true)
+        val jobs = ItemBadge("jobs", 884_400, compact = true)
+        val logs = ItemBadge("logs", 3_200_000_000L, compact = true)
+        val few = ItemBadge("few", 999, maxCount = 9, compact = true)
         val items = listOf(
             NavigationItem("jobs", "Jobs", PantrixIcons.Inbox, badge = jobs),
             NavigationItem("logs", "Logs", PantrixIcons.Folder, badge = logs),
@@ -491,10 +491,10 @@ class NavigationBarTest {
 
     @Test
     fun a_destination_s_badge_takes_only_a_positive_max_count() {
-        assertFailsWith<IllegalArgumentException> { NavigationBadge("3 unread", count = 3, maxCount = 0) }
-        assertFailsWith<IllegalArgumentException> { NavigationBadge("3 unread", count = 3, maxCount = -1) }
-        assertFailsWith<IllegalArgumentException> { NavigationBadge(contentDescription = null, maxCount = 0) }
-        assertEquals(1, NavigationBadge("2 unread", count = 2, maxCount = 1).maxCount)
+        assertFailsWith<IllegalArgumentException> { ItemBadge("3 unread", count = 3, maxCount = 0) }
+        assertFailsWith<IllegalArgumentException> { ItemBadge("3 unread", count = 3, maxCount = -1) }
+        assertFailsWith<IllegalArgumentException> { ItemBadge(contentDescription = null, maxCount = 0) }
+        assertEquals(1, ItemBadge("2 unread", count = 2, maxCount = 1).maxCount)
     }
 
     /** A badge that says nothing adds nothing: the destination is its label, to the letter. */
@@ -574,21 +574,21 @@ class NavigationBarTest {
 
     @Test
     fun items_and_badges_with_the_same_values_are_equal_and_name_their_fields() {
-        val badge = NavigationBadge(contentDescription = "3 unread", count = 3)
-        assertEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3))
-        assertEquals(badge.hashCode(), NavigationBadge(contentDescription = "3 unread", count = 3).hashCode())
-        assertNotEquals(badge, NavigationBadge(contentDescription = "4 unread", count = 3))
-        assertNotEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 4))
-        assertNotEquals(badge, NavigationBadge(contentDescription = "3 unread"))
-        assertNotEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3, tone = BadgeTone.Success))
+        val badge = ItemBadge(contentDescription = "3 unread", count = 3)
+        assertEquals(badge, ItemBadge(contentDescription = "3 unread", count = 3))
+        assertEquals(badge.hashCode(), ItemBadge(contentDescription = "3 unread", count = 3).hashCode())
+        assertNotEquals(badge, ItemBadge(contentDescription = "4 unread", count = 3))
+        assertNotEquals(badge, ItemBadge(contentDescription = "3 unread", count = 4))
+        assertNotEquals(badge, ItemBadge(contentDescription = "3 unread"))
+        assertNotEquals(badge, ItemBadge(contentDescription = "3 unread", count = 3, tone = BadgeTone.Success))
         val teal = BadgeColors(container = OWN_TEAL)
-        assertNotEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3, colors = teal))
+        assertNotEquals(badge, ItemBadge(contentDescription = "3 unread", count = 3, colors = teal))
         assertNotEquals<Any>(badge, "3 unread")
-        assertEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3, maxCount = 99))
-        assertNotEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3, maxCount = 999))
-        assertNotEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3, compact = true))
-        assertEquals(badge, NavigationBadge(contentDescription = "3 unread", count = 3L), "a count as a Long")
-        val named = "NavigationBadge(contentDescription=3 unread, count=3, tone=Danger, colors=null, maxCount=99, " +
+        assertEquals(badge, ItemBadge(contentDescription = "3 unread", count = 3, maxCount = 99))
+        assertNotEquals(badge, ItemBadge(contentDescription = "3 unread", count = 3, maxCount = 999))
+        assertNotEquals(badge, ItemBadge(contentDescription = "3 unread", count = 3, compact = true))
+        assertEquals(badge, ItemBadge(contentDescription = "3 unread", count = 3L), "a count as a Long")
+        val named = "ItemBadge(contentDescription=3 unread, count=3, tone=Danger, colors=null, maxCount=99, " +
             "compact=false)"
         assertEquals(named, "$badge")
 
@@ -667,13 +667,13 @@ private val MAIL = listOf(
         key = "inbox",
         label = "Inbox",
         icon = PantrixIcons.Inbox,
-        badge = NavigationBadge(contentDescription = "3 unread", count = 3)
+        badge = ItemBadge(contentDescription = "3 unread", count = 3)
     ),
     NavigationItem(
         key = "profile",
         label = "Profile",
         icon = PantrixIcons.Person,
-        badge = NavigationBadge(contentDescription = null)
+        badge = ItemBadge(contentDescription = null)
     )
 )
 

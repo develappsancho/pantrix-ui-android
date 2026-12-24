@@ -10,10 +10,10 @@ import kotlin.math.roundToInt
  * the plot as it stands on the screen, turned onto it from a frame of its own (see [PlotTurn]), with what is written
  * around it upright.
  *
- * Beside the plot, at the side lines start at, go the places' names, each in the middle of its place, in a column
- * as wide as the widest of them and no wider than a third of the box, a longer one cut short; and at the box's edge
- * their title, turned to read up the side. Every place has its name where a line has room for each; where not, every
- * second, or third, and so on from the first, and the last always. Places that stand by their values, moments or
+ * Beside the plot, at the side lines start at, go the places' names, each in the middle of its place, in a column as
+ * wide as the widest of what is written and no wider than a third of the box, a longer one cut short; and at the box's
+ * edge their title, turned to read up the side. Every place has its name where a line has room for each; where not,
+ * every second, or third, and so on from the first, and the last always. Places that stand by their values, moments or
  * numbers, are written at the round values they are marked at, as many as have room one under another.
  *
  * Under the plot go the marked values, each with its middle under its mark, as many as have room side by side, and
@@ -82,41 +82,6 @@ internal fun turnedPlotGeometry(
 }
 
 /**
- * The room a turned plot keeps around it.
- *
- * @property names How wide the column of the places' names is: nought where none is written.
- * @property near At the side lines start at: the names, a gap, and their title.
- * @property over Over the plot: a second axis' values and its title, or half a line for the first name.
- * @property under Under it: the values and their title.
- */
-private class TurnedSides(
-    val names: Float,
-    val near: Float,
-    val over: Float,
-    val under: Float
-)
-
-/** The room a turned plot of [words] keeps around it, with a second axis of values where it [hasSecond]. */
-private fun Room.sidesOf(
-    words: PlotWords,
-    hasSecond: Boolean
-): TurnedSides {
-    val gap = metrics.labelGap
-    val names = if (words.placeLabels && words.places.isNotEmpty()) {
-        // Beside a turned plot a name of two lines is written on one.
-        minOf(widestOf(words.places.map(::nameOnOneLine), measure).toFloat(), size.width / NAMES_SHARE)
-    } else {
-        0f
-    }
-    val title = { said: Boolean -> if (said) line + gap else 0f }
-    val near = (if (names > 0f) names + gap else metrics.reach) + title(words.placeTitle != null)
-    val secondRoom = if (hasSecond && words.secondLabels) line + gap else 0f
-    val over = maxOf(metrics.reach, if (names > 0f) line / 2f else 0f, secondRoom + title(words.secondTitle != null))
-    val under = (if (words.valueLabels) line + gap else metrics.reach) + title(words.valueTitle != null)
-    return TurnedSides(names, near, over, under)
-}
-
-/**
  * The axis of values for a plot about [width] wide: marked as the words say, or in as many steps as have room for
  * the marked values written side by side under it, a gap between each two. An axis marked at round values may have
  * more marks than it is asked for: it is asked for fewer until they have room, and for two at the fewest.
@@ -150,7 +115,7 @@ private fun Room.apartOf(
  * view, the plot as long as all of them need, in its frame; and, for places that stand by their values, what is
  * written at the round values they are marked at in the plot, there.
  */
-private fun Room.turnedPlaces(
+internal fun Room.turnedPlaces(
     words: PlotWords,
     plot: Rect,
     whole: Rect
@@ -252,9 +217,6 @@ private fun Room.acrossAt(
     share: Float,
     screen: Rect
 ): Float = if (rtl) screen.right - share * screen.width else screen.left + share * screen.width
-
-/** How much of the box's width the column of the places' names takes at the most: a third. */
-private const val NAMES_SHARE = 3f
 
 /** The fewest values an axis across a turned plot is asked to be marked at. */
 private const val FEWEST_ACROSS = 2

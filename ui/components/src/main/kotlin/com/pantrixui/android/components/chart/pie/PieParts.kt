@@ -105,7 +105,9 @@ internal class PieParts(
      * the smallest, each of those after it.
      */
     fun said(index: Int): String? = pointAt(index)?.let { point ->
-        (listOf(point) + membersOf(index)).joinToString(". ") { "${it.name}: ${it.text}" }
+        (listOf(point) + membersOf(index)).joinToString(words.strings.sentenceSeparator) {
+            words.strings.named(it.name, it.text)
+        }
     }
 
     /**

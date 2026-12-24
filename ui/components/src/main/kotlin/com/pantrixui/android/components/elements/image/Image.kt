@@ -83,7 +83,7 @@ public fun PantrixImage(
     Image(
         painter = painter,
         contentDescription = contentDescription,
-        modifier = Modifier
+        modifier = modifier
             .pantrixTestTag(tag)
             .checkName("Image", contentDescription)
             .semantics {
@@ -92,8 +92,7 @@ public fun PantrixImage(
                 } else {
                     hideFromAccessibility()
                 }
-            }
-            .then(modifier),
+            },
         colorFilter = colorFilter,
         alignment = alignment,
         contentScale = contentScale,

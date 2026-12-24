@@ -57,8 +57,8 @@ Two series that name the same `stack` share one bar in each sector: the whole ba
 > Düz halkalar
 Straight rings
 
-> Düz halkalar (`RadarGrid.Polygon`): her halka bir dilimin kenarından ötekine düz, çubukların ucu da düz ve halkasının çizgisine oturur. Çubuklar renklerinin yüzde altmışıyla dolu (`fillAlpha`): arkalarındaki halkalar görünür.
-Straight rings (`RadarGrid.Polygon`): each ring is straight from one side of a sector to the other, and the bars' ends are straight too and sit on their ring's line. The bars are filled with sixty per cent of their colour (`fillAlpha`): the rings behind them show.
+> Düz halkalar (`RadialGrid.Polygon`): her halka bir dilimin kenarından ötekine düz, çubukların ucu da düz ve halkasının çizgisine oturur. Çubuklar renklerinin yüzde altmışıyla dolu (`fillAlpha`): arkalarındaki halkalar görünür.
+Straight rings (`RadialGrid.Polygon`): each ring is straight from one side of a sector to the other, and the bars' ends are straight too and sit on their ring's line. The bars are filled with sixty per cent of their colour (`fillAlpha`): the rings behind them show.
 
 > Kendi görünüşü
 A look of its own
@@ -87,8 +87,8 @@ The chart is given its series; each `PolarSeries` carries its own rows: the sect
 > **Ortadaki boşluk.** `hole` ile çubuklar bir halkadan başlar: en kısası da görünür. En çok yarıçapın onda dokuzu.
 **The hole in the middle.** With `hole` the bars start from a ring: the shortest shows too. No more than nine tenths of the radius.
 
-> **Halkalar.** Değer halkaları yuvarlaktır: çubukların ucu da öyledir ve onlara göre okunur. `grid = RadarGrid.Polygon` ile halkalar bir dilimin kenarından ötekine düz çizilir, çubukların ucu da düz olur. İşaretli değerler ilk dilimin başındaki çizginin üstüne, çubukların üzerine yazılır.
-**Rings.** The value rings are round: so are the bars' ends, which are read against them. With `grid = RadarGrid.Polygon` the rings are drawn straight from one side of a sector to the other, and the bars' ends are straight too. The marked values are written over the line at the start of the first sector, over the bars.
+> **Halkalar.** Değer halkaları yuvarlaktır: çubukların ucu da öyledir ve onlara göre okunur. `grid = RadialGrid.Polygon` ile halkalar bir dilimin kenarından ötekine düz çizilir, çubukların ucu da düz olur. İşaretli değerler ilk dilimin başındaki çizginin üstüne, çubukların üzerine yazılır.
+**Rings.** The value rings are round: so are the bars' ends, which are read against them. With `grid = RadialGrid.Polygon` the rings are drawn straight from one side of a sector to the other, and the bars' ends are straight too. The marked values are written over the line at the start of the first sector, over the bars.
 
 > **Dolgu.** `fillAlpha`, bir serinin çubuklarının renginin ne kadarıyla doldurulacağını söyler: birden azında arkadaki halkalar görünür. Lejant ve tooltip rengin tamamını gösterir.
 **Fill.** `fillAlpha` says how much of its colour a series' bars are filled with: under one, the rings behind show. The legend and the tooltip show the whole colour.

@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalDensity
@@ -580,15 +581,17 @@ class ButtonGroupTest {
     }
 
     /**
-     * A group whose colours have no edge still has a line between its buttons, in the theme's border colour. The line
-     * is as tall as the buttons are, and no taller.
+     * A group whose colours have no edge still has a line between its buttons, told by what is written on their fill.
+     * The line is as tall as the buttons are, and no taller.
      */
     @Test
     fun the_line_between_two_buttons_is_as_tall_as_the_buttons() = runComposeUiTest {
         setContent { OnAPage { Clipboard(variant = ButtonVariant.Solid) } }
         val pixels = page()
         val paste = onPage(button("paste"))
-        val line = (0 until pixels.height).filter { y -> pixels[paste.left + 1, y].isCloseTo(LIGHT.border) }
+        val primary = LIGHT.primary
+        val drawn = primary.onColor.copy(alpha = LINE_SHARE).compositeOver(primary.color)
+        val line = (0 until pixels.height).filter { y -> pixels[paste.left + 1, y].isCloseTo(drawn) }
         assertEquals(paste.top to paste.bottom - 1, line.first() to line.last(), "where the line starts and ends")
         assertEquals(paste.height, line.size, "the line is whole")
     }
@@ -621,7 +624,7 @@ class ButtonGroupTest {
         // The line before a button is at its start: its right edge, right to left.
         val second = onPage(button("paste", "rtl"))
         val middle = (second.top + second.bottom) / 2
-        assertClose(LIGHT.border, pixels[second.right - 2, middle], "the line at the second button's right")
+        assertClose(ON_THE_FILL, pixels[second.right - 2, middle], "the line at the second button's right")
         assertClose(FILL, pixels[second.left + 1, middle], "the second button's left, where the next one's line is not")
     }
 
@@ -847,7 +850,7 @@ class ButtonGroupTest {
         // Inside a corner of 4dp, and outside a pill's.
         assertClose(FILL, pixels[copy.left + px(IN_A_SMALL_CORNER), copy.top + px(IN_A_SMALL_CORNER)], "the corner")
         val middle = (paste.top + paste.bottom) / 2
-        assertClose(LIGHT.border, pixels[paste.left + px(WIDE_LINE) - 1, middle], "the line's far side")
+        assertClose(ON_THE_FILL, pixels[paste.left + px(WIDE_LINE) - 1, middle], "the line's far side")
         // A shape without corners of its own is cut around the whole group.
         val first = onPage(button("copy", "wedge"))
         val last = onPage(iconButton("more", "wedge"))
@@ -1116,6 +1119,9 @@ private val INK = Color(0xFF212121)
 private val EDGE = Color(0xFF6A1B9A)
 private val PAINT = ButtonColors(container = FILL, content = INK, border = EDGE)
 private val FILLED = ButtonColors(container = FILL, content = INK)
+
+/** The line between two buttons of [FILLED], which has no edge: told by what is written on the fill. */
+private val ON_THE_FILL = INK.copy(alpha = LINE_SHARE).compositeOver(FILL)
 private val OWN = ButtonColors(container = Color(0xFF004D40), content = Color(0xFFFFF59D))
 
 /** A long label twice and a short one: more than a narrow room has for them. */
@@ -1154,6 +1160,9 @@ private val ROOM_ABOVE = 4.dp
 
 /** The line between two buttons, as every preset has it, and a wider one and a wider gap a style can ask for. */
 private val LINE = 1.dp
+
+/** How much of what is written on a fill a line on it takes. */
+private const val LINE_SHARE = 0.3f
 private val WIDE_LINE = 3.dp
 private val WIDE_GAP = 20.dp
 

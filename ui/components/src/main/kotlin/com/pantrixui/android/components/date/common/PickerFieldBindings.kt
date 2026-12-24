@@ -9,9 +9,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import com.pantrixui.android.components.elements.form.FormField
 import com.pantrixui.android.components.elements.form.FormState
+import com.pantrixui.android.components.elements.form.boundTo
 
 /**
  * A field of a [value] and a callback, on the state [kind] holds: a new [value] writes into it, and [onValueChange]
@@ -118,7 +118,7 @@ internal fun <T : Any> FormPickerField(
         component = component,
         kind = kind,
         modifier = modifier,
-        fieldModifier = Modifier.focusRequester(field.focusRequester),
+        fieldModifier = Modifier.boundTo(field),
         enabled = enabled,
         readOnly = readOnly,
         words = PickerFieldWords(

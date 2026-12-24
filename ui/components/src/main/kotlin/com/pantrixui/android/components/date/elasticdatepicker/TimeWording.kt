@@ -147,6 +147,12 @@ private fun lengthOf(unit: PantrixTimeUnit): Long = when (unit) {
     PantrixTimeUnit.Years -> SECONDS_IN_A_DAY * DAYS_IN_A_YEAR
 }
 
+/** What is typed into the box of an amount: the first digits of [text], in any script's, in this language's own. */
+internal fun PantrixStrings.amountTyped(text: String): String =
+    text.mapNotNull { it.digitToIntOrNull() }.take(AMOUNT_DIGITS).joinToString("", transform = ::number)
+
+/** How many digits an amount of a unit takes. */
+private const val AMOUNT_DIGITS = 4
 private const val SECONDS_BOUND = 45
 private const val MINUTES_BOUND = 45
 private const val HOURS_BOUND = 22

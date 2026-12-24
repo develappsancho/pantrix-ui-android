@@ -22,6 +22,9 @@ import com.pantrixui.android.demo.page.ComponentExamples
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
+import com.pantrixui.android.testing.pressBesideThePopup
+import com.pantrixui.android.testing.pressOutsideThePopup
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test

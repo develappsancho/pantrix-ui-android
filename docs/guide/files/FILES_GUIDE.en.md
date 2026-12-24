@@ -173,7 +173,7 @@ launcher.launch("note.txt")
 *   **The window needs a `ComponentActivity`.** The picker and the saver use the activity's register of results; in an activity that keeps no results they stop with an error that says so.
 *   **The photo picker's names.** By Android's privacy, a picture that comes from the photo picker may carry a media number as its name (`1000000648.png`), not the name it was saved under.
 *   **Another app's drop.** Without `requestDragAndDropPermissions` while the drop lasts, the `Uri`s of another app's drop cannot be read; Pantrix asks for it in `onDrop`.
-*   **Cutting in the middle.** A file's row measures the name itself and cuts it in the middle where the room ends, `Quarterly rep…2026.pdf`, so that its extension shows, and tells TalkBack the full name.
+*   **Cutting in the middle.** A file's row writes its name with `TextOverflow.MiddleEllipsis`, which Compose cuts in the middle where the room ends, `Quarterly rep…2026.pdf`, so that its extension shows; TalkBack is told the full name. A `PantrixText` of one line takes the same `overflow`, and `TextOverflow.StartEllipsis` to be cut at its start.
 
 ## 8. Verification
 
@@ -207,7 +207,7 @@ On the Android emulator (API 34, 2026-11-27), on the demo's Files page:
 ## 9. Where It Is in This Repository
 
 *   Foundation: `ui/foundation/src/main/kotlin/com/pantrixui/android/foundation/files/` (`PantrixFile.kt`, `PantrixFileType.kt`, `FilePicker.kt`, `FileDropTarget.kt`, `FileSaver.kt`).
-*   Components: `ui/components/src/main/kotlin/com/pantrixui/android/components/elements/filedrop/`, the cutting in the middle in `components/common/MiddleCut.kt`.
+*   Components: `ui/components/src/main/kotlin/com/pantrixui/android/components/elements/filedrop/`, the name's row in `FileItem.kt`.
 *   Words: `chooseFiles`, `orDropHere`, `dropToAdd`, `filesAdded`, `filesRejected`, `fileSize` in `PantrixStrings`.
 *   The demo: `app/src/main/kotlin/com/pantrixui/android/demo/samples/FileDropSamples.kt`, `FilesSamples.kt`.
 

@@ -41,6 +41,8 @@ import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.color.PantrixPalette
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.advanceTimeBy
+import com.pantrixui.android.testing.pressAsTheWindowDoes
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test

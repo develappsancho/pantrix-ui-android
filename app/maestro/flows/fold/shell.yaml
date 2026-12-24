@@ -4,8 +4,8 @@ appId: ${APP_ID}
 tags:
   - fold
 ---
-- launchApp:
-    stopApp: true
+- runFlow:
+    file: ../../subflows/launch_fresh.yaml
 - assertVisible:
     id: "Sidebar_demo"
 - assertNotVisible:

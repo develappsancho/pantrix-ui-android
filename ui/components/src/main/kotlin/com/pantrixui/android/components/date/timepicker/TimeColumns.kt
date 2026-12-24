@@ -49,11 +49,11 @@ internal class TimeBounds(
 /**
  * The value of the column [part] the column stands at while nothing is chosen: the one of the time it was given to
  * stand around, its minute the one of the column at or before that time's, which the hour's first always is; null
- * where it was given none.
+ * where it was given none, or one in an hour the picker takes no minute of.
  */
-internal fun TimeColumns.aroundIn(part: TimePart): Int? = around?.let { time ->
-    part.valueOf(time, minutes.last { it <= time.minute }, is24Hour)
-}
+internal fun TimeColumns.aroundIn(part: TimePart): Int? = around
+    ?.takeIf { time -> minutes.any { bounds.takes(time.hour, it) } }
+    ?.let { time -> part.valueOf(time, minutes.last { it <= time.minute }, is24Hour) }
 
 /** The value of this column [time] is, its minute [minute], by a clock of 24 hours or of twelve. */
 private fun TimePart.valueOf(

@@ -284,7 +284,7 @@ class FilledAutoResizeTextFieldTest {
         assertTrue(moved <= 1f, "the long placeholder is at $long, $moved off the line of the short one at $short")
     }
 
-    /** What is fitted is what is shown, not the text that is held. */
+    /** What is fitted is what is shown, and not the text that is held. */
     @Test
     fun the_text_is_fitted_as_it_is_shown() = runComposeUiTest {
         setContent {
@@ -302,8 +302,8 @@ class FilledAutoResizeTextFieldTest {
         }
         val layout = field("state").textLayout()
         assertEquals(LONG, layout.layoutInput.text.text)
-        assertTrue(layout.layoutInput.style.fontSize < LARGE.fontSize, "it is set in its largest size")
-        assertTrue(layout.multiParagraph.maxIntrinsicWidth <= ROOM_PX, "it is laid out wider than its room")
+        assertTrue(layout.layoutInput.style.fontSize < LARGE.fontSize, "the text is set in its largest size")
+        assertTrue(layout.multiParagraph.maxIntrinsicWidth <= ROOM_PX, "the text is laid out wider than its room")
     }
 
     /** The filled field grows with its text as the text field does, and this one does not. */
@@ -657,6 +657,7 @@ class FilledAutoResizeTextFieldTest {
         waitForIdle()
         assertEquals("12", bound.value)
         assertEquals("12$ZEROS_AFTER", field("state").textLayout().layoutInput.text.text)
+        assertEquals(held, field("value").textLayout().layoutInput.text.text)
     }
 
     /** The field [key]. */

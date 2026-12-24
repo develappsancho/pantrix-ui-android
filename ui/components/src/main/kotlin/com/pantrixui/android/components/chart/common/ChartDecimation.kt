@@ -3,7 +3,7 @@ package com.pantrixui.android.components.chart.common
 import androidx.compose.runtime.Immutable
 
 /** How a line with more points in view than its plot has room for is drawn through fewer of them. */
-public enum class DecimationAlgorithm {
+public enum class ChartDecimationAlgorithm {
     /**
      * Of the points that stand in one column of the plot's pixels, the first, the highest, the lowest and the last:
      * the line covers every pixel the whole line would, its peaks and its dips among them.
@@ -19,9 +19,9 @@ public enum class DecimationAlgorithm {
 }
 
 /**
- * What a chart does with a line that has more points in view than it can draw apart: given to a chart as its
- * `decimation`, it draws the line through some of them, straight from one to the next, and the points have no
- * marks. A chart given none draws every point, as many as there are.
+ * What a chart does with a line, or with the band of a range, that has more points in view than it can draw apart:
+ * given to a chart as its `decimation`, it draws the line, or both lines of the band, through some of them, straight
+ * from one to the next, and the points have no marks. A chart given none draws every point, as many as there are.
  *
  * ```
  * PantrixLineChart(data = readings, x = { it.time }, values = levels, decimation = ChartDecimation(threshold = 2000))
@@ -34,7 +34,7 @@ public enum class DecimationAlgorithm {
 @Immutable
 public class ChartDecimation(
     public val threshold: Int? = null,
-    public val algorithm: DecimationAlgorithm = DecimationAlgorithm.MinMax
+    public val algorithm: ChartDecimationAlgorithm = ChartDecimationAlgorithm.MinMax
 ) {
     init {
         require(threshold == null || threshold >= 0) { "A line is thinned past a count of its points: $threshold" }

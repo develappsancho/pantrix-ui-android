@@ -57,7 +57,9 @@ import kotlinx.coroutines.withContext
  * two fingers look closer about where they are. The ground goes no further than its edge, with the style's room
  * around the cards, and along a way where it fits the view it does not move. Its [state] holds how close it is looked
  * at and where it is moved to, and looks closer, further off, at all of it or at one card for a screen's own buttons;
- * the graph's own stand in a corner of it unless [zoomButtons] is false.
+ * the graph's own stand in a corner of it unless [zoomButtons] is false, and its cards are fitted over them. In a page
+ * that scrolls, a finger that lands on the graph moves the graph and not the page: with [GraphPanning.TwoFingers] one
+ * finger is the page's, and two move the graph.
  *
  * **With the keyboard** the graph is one stop for Tab. The keys are on the card they were on last, or else the chosen
  * one or the first. The arrow that points the way the graph goes goes on to a card's first child, opening a closed
@@ -109,6 +111,8 @@ import kotlinx.coroutines.withContext
  *   change.
  * @param colors this graph's own colours, where they are not the theme's: the ones set here, with the theme's for the
  *   rest.
+ * @param panning what moves the graph by touch: one finger, or, in a page that scrolls, two, so that one finger on the
+ *   graph scrolls the page.
  * @param tagKey the graph's automation key: the graph is `Graph_<tagKey>` and a card in it `Graph_<tagKey>.Node_<key>`,
  *   by its node's own tag key where it has one. What a press or a key does is reported as a `Graph` event: `select`,
  *   `expand` and `collapse` with the node's key, and `zoom` with where the keys took it, `in`, `out` or `fit`.
@@ -183,6 +187,7 @@ public fun PantrixGraph(
     zoomButtons: Boolean = true,
     style: GraphStyle? = null,
     colors: GraphColors? = null,
+    panning: GraphPanning = GraphPanning.OneFinger,
     tagKey: String? = null,
     node: @Composable GraphNodeScope.(GraphNode) -> Unit
 ) {
@@ -228,7 +233,7 @@ public fun PantrixGraph(
             .clipToBounds()
             .background(paint.ground)
             .graphDrawing(hold, look, pens, ground)
-            .graphGestures(state)
+            .graphGestures(state, panning)
             .graphKeys(hold, look, acts) { chosen }
     ) { constraints -> measureGraph(constraints, shape, hold, call, pens) }
 }

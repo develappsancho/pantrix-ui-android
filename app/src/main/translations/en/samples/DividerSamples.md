@@ -114,8 +114,8 @@ Where the label sits
 > Kalınlık
 Thickness
 
-> `thickness` çizginin kalınlığıdır: sırayla 1dp (varsayılan, `DefaultThickness`), iki katı ve dört katı. Etiketli çizgide yazının iki yanındaki çizgiler de o kalınlıktadır.
-`thickness` is how thick the line is: 1dp (the default, `DefaultThickness`), twice that and four times that, in that order. On a labelled line the lines on both sides of the text are that thick too.
+> `thickness` çizginin kalınlığıdır: sırayla 1dp (varsayılan), iki katı ve dört katı. Etiketli çizgide yazının iki yanındaki çizgiler de o kalınlıktadır.
+`thickness` is how thick the line is: 1dp (the default), twice that and four times that, in that order. On a labelled line the lines on both sides of the text are that thick too.
 
 > Kesikli
 Dashed
@@ -129,8 +129,8 @@ Indent
 > `startIndent` çizginin başında boşluk bırakır: çizgi ikonun altından değil, yazının hizasından başlar. Burada ikon 24dp, yazıyla arası 16dp; girinti ikisinin toplamıdır, 40dp.
 `startIndent` leaves a gap before the line: the line starts level with the text, not under the icon. Here the icon is 24dp and the gap to the text 16dp; the indent is the sum of the two, 40dp.
 
-> Listenin sonundaki çizgi girintisizdir (`DefaultStartIndent`, 0dp): liste orada biter.
-The line at the end of the list has no indent (`DefaultStartIndent`, 0dp): the list ends there.
+> Listenin sonundaki çizgi girintisizdir (`startIndent` verilmemiş): liste orada biter.
+The line at the end of the list has no indent (`startIndent` is not given): the list ends there.
 
 > Etiketli bir çizgide `startIndent` kullanılmaz. Dikey çizgide boşluk çizginin üstünde kalır.
 `startIndent` is not used on a labelled line. On a vertical line the gap is above the line.

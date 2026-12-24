@@ -18,6 +18,9 @@ Yüklenmesi süren içeriğin yer tutucusu: `shape` şeklinde bir blok ve üstü
 > A placeholder for a paragraph: `lines` skeleton lines `lineHeight` tall, the last one shorter, each in `colors` where they are not the theme's. The column carries one `contentDescription` for all of them.
 Bir paragrafın yer tutucusu: her biri `lineHeight` yüksekliğinde, `lines` kadar iskelet satırı. Sonuncusu daha kısadır. Satırlar temanın renklerini almıyorsa her biri `colors` ile verilen renklerdedir. Sütun, hepsi için tek bir `contentDescription` taşır.
 
+> how many lines the placeholder has, one or more.
+yer tutucunun kaç satırı olduğu, bir ya da daha çok.
+
 > the column's modifier: its width, above all.
 sütunun modifier'ı: her şeyden önce genişliği.
 

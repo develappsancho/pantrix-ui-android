@@ -21,14 +21,14 @@ Sidebar'ın `selected`'ında tutulan ve `onSelect`'iyle bildirilen, bir bölüm 
 > The visible text, and the row's name for TalkBack.
 Görünen yazı ve satırın TalkBack'teki adı.
 
-> Drawn before the label, in the label's colour, or null for none. TalkBack passes over it.
-Etiketin önüne, etiketin renginde çizilir. İkon olmayacaksa null verilir. TalkBack onu atlar.
+> Drawn before the label, in the label's colour, or null for none. TalkBack passes over it. On the rail, where the icon is the row, a row without one shows the first letter of its label.
+Etiketin önünde, etiketin renginde çizilir; ikon yoksa null. TalkBack üstünden geçer. Satırın ikondan ibaret olduğu rayda ikonu olmayan bir satır etiketinin baş harfini gösterir.
 
 > The destinations inside this row. A row that has any is a section and no destination itself: a press opens and closes it. A sidebar is two levels and no more, so a child's own children are not drawn.
 Bu satırın içindeki hedefler. Çocuğu olan satır bir bölümdür, kendisi hedef değildir: basılınca açılır ya da kapanır. Sidebar iki düzeydir, daha derini yoktur. Bu yüzden bir çocuğun kendi çocukları çizilmez.
 
-> A number or a state beside the label, "87 open", "48.2M requests", or null for none. It is drawn in what a rail's section opens, where there is room for it. The column is a list of places to go, and a run of figures down its side would read as data.
-Etiketin yanında bir sayı ya da bir durum: "87 açık", "48,2 Mn istek"; yoksa null. Bir rayın bölümünün açtığı kartta ya da sütunda yazılır: orada ona yer vardır. Sütun gidilecek yerlerin listesidir, yanından aşağı inen rakamlar veri gibi okunurdu.
+> A number or a state beside the label, "87 open", "48.2M requests", or null for none. It is drawn in what a rail's section opens, where there is room for it, and nowhere for a destination that is in no section. The column is a list of places to go, and a run of figures down its side would read as data.
+Etiketin yanında bir sayı ya da bir durum: "87 açık", "48,2 Mn istek"; yoksa null. Bir rayın bölümünün açtığı kartta ya da sütunda yazılır: orada ona yer vardır; hiçbir bölümde olmayan bir hedefinki hiçbir yerde yazılmaz. Sütun gidilecek yerlerin listesidir, yanından aşağı inen rakamlar veri gibi okunurdu.
 
 > Whether the row can be pressed. One that cannot is written in the disabled text's colour. A section that cannot be pressed stays open or closed as the sidebar's `expanded` has it, and each destination inside it follows its own.
 Satıra basılıp basılamadığı. Basılamayan satır devre dışı yazı rengiyle yazılır. Basılamayan bir bölüm, sidebar'ın `expanded`'ı ne diyorsa öyle, açık ya da kapalı kalır, içindeki her hedef de kendi değerine uyar.

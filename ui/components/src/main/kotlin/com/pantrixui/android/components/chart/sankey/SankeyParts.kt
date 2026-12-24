@@ -86,7 +86,7 @@ internal class SankeyParts(
 
     /** A node to a screen reader: its name and what it counts for, then each of its flows with where it leads. */
     override fun said(index: Int): String? = rowsOf(index).takeIf { it.isNotEmpty() }?.let { rows ->
-        rows.joinToString(". ") { "${it.name}: ${it.text}" }
+        rows.joinToString(words.strings.sentenceSeparator) { words.strings.named(it.name, it.text) }
     }
 
     /** A node by its key, and a flow by the keys of the node it leaves and the node it reaches. */

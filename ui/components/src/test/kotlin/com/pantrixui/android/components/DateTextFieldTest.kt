@@ -67,6 +67,8 @@ import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeBy
+import com.pantrixui.android.testing.pressAsTheWindowDoes
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -553,6 +555,19 @@ class DateTextFieldTest {
         onNodeWithTag("DateFilledTextFieldCalendar_$KEY").performClick()
         waitForIdle()
         onNodeWithTag("Popover_$KEY").assertExistsNow()
+    }
+
+    /** On a state of the caller's the filled field gives it the day that is typed, and shows the one it is set to. */
+    @Test
+    fun the_filled_field_on_a_state_types_into_it_and_follows_it() = runComposeUiTest {
+        val state = DateTextFieldState()
+        show { PantrixDateFilledTextField(state = state, label = "Gün", format = DateFieldFormat.Iso, tagKey = KEY) }
+        onNodeWithTag("DateFilledTextField_$KEY").performTextInput("20261018")
+        waitForIdle()
+        assertEquals(PantrixDate(2026, 10, 18), state.date)
+        runOnIdle { state.date = PantrixDate(2026, 10, 21) }
+        waitForIdle()
+        assertEquals("2026-10-21", shown("DateFilledTextField_$KEY"))
     }
 
     /**

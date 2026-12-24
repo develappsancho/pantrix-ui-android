@@ -71,22 +71,22 @@ public enum class SparklineKind {
  * @param values the values, in the order they are read.
  * @param modifier the sparkline's modifier. A size here is the sparkline's.
  * @param kind whether the values are a line, an area or bars.
- * @param color the colour it is drawn in.
- * @param contentDescription what the run is of, in a few words, for a screen reader. `null` leaves it out of what
- *   a screen reader reads.
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button.
- * @param style the sizes it is drawn in over the theme's: the line's width (`lineWidth`), the gap between two bars
- *   (`barGap`), the mark of the last value (`markerSize`) and the reference line's width (`markLineWidth`).
  * @param curve how a line or an area goes from one value to the next. Bars have none.
+ * @param min the value at the sparkline's foot, or `null` for the least of its values. A number, and less than [max].
+ * @param max the value at its top, or `null` for the most of them.
+ * @param reference a value a dashed line is drawn across the sparkline at, behind its values, in the colour charts
+ *   write in: a target, or where the run began. `null` draws none.
  * @param markLast whether the last value is marked: a dot on a line or an area, as large as the style's
  *   `markerSize`, and on bars the last one in [color] and the rest in a quieter share of it. The last value is the
  *   last that is a number.
- * @param reference a value a dashed line is drawn across the sparkline at, behind its values, in the colour charts
- *   write in: a target, or where the run began. `null` draws none.
- * @param min the value at the sparkline's foot, or `null` for the least of its values. A number, and less than [max].
- * @param max the value at its top, or `null` for the most of them.
+ * @param color the colour it is drawn in.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button.
+ * @param contentDescription what the run is of, in a few words, for a screen reader. `null` leaves it out of what
+ *   a screen reader reads.
+ * @param style the sizes it is drawn in over the theme's: the line's width (`lineWidth`), the gap between two bars
+ *   (`barGap`), the mark of the last value (`markerSize`) and the reference line's width (`markLineWidth`).
  * @param tagKey the sparkline's automation key: the sparkline is `Sparkline_<tagKey>`.
  */
 @PantrixComponent(
@@ -133,15 +133,15 @@ public fun PantrixSparkline(
     values: List<Number?>,
     modifier: Modifier = Modifier,
     kind: SparklineKind = SparklineKind.Line,
-    color: Color = Color.Unspecified,
-    contentDescription: String? = null,
-    export: ChartExport? = null,
-    style: ChartStyle? = null,
     curve: ChartCurve = ChartCurve.Linear,
-    markLast: Boolean = false,
-    reference: Number? = null,
     min: Number? = null,
     max: Number? = null,
+    reference: Number? = null,
+    markLast: Boolean = false,
+    color: Color = Color.Unspecified,
+    export: ChartExport? = null,
+    contentDescription: String? = null,
+    style: ChartStyle? = null,
     tagKey: String? = null
 ) {
     val low = min?.toDouble()

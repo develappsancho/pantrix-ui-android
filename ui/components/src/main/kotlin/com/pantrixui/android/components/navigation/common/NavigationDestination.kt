@@ -1,5 +1,7 @@
 package com.pantrixui.android.components.navigation.common
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -13,17 +15,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -48,6 +54,7 @@ import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import kotlin.math.roundToInt
 
 /**
  * The sizes a destination is drawn in. A bar's style and a rail's hold them each in its own way, and hand them here.
@@ -84,7 +91,7 @@ internal data class DestinationLook(
  * The press and the focus ring are drawn on the pill's room and not across the destination: where a pill marks the
  * current destination, and where none does.
  *
- * Without its label, [showLabel] false, the destination is its icon alone: TalkBack says the label as its name, and a
+ * Where [labels] leave its label out the destination is its icon alone: TalkBack says the label as its name, and a
  * tooltip shows it while a mouse rests on the icon, while the keyboard's focus is on it and after a long press. The
  * tooltip stands on the [tooltipSide] of the icon. The destination fills the width the [modifier] gives it.
  */
@@ -96,23 +103,31 @@ internal fun NavigationDestination(
     tag: String?,
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
-    showLabel: Boolean = true,
+    labels: NavigationLabels = NavigationLabels.Always,
     tooltipSide: PopoverSide = PopoverSide.Top
 ) {
-    if (showLabel) {
-        DestinationArea(item, current, look, tag, onSelect, showLabel = true, modifier = modifier)
+    if (labels == NavigationLabels.Always) {
+        DestinationArea(item, current, look, tag, onSelect, labels, modifier = modifier)
     } else {
-        // Where the destination stands is the box's: a tooltip's modifier is its label's.
+        // Where the destination stands is the box's: a tooltip's modifier is its label's. The one that writes its
+        // label is in the tooltip as well, which then has nothing to add: a destination keeps its focus and its motion
+        // as the selection comes to it.
         Box(modifier = modifier) {
-            PantrixTooltip(text = item.label, side = tooltipSide) {
-                val whole = Modifier.fillMaxWidth()
-                DestinationArea(item, current, look, tag, onSelect, showLabel = false, modifier = whole)
+            PantrixTooltip(text = item.label, side = tooltipSide, enabled = !labels.writes(current)) {
+                DestinationArea(item, current, look, tag, onSelect, labels, modifier = Modifier.fillMaxWidth())
             }
         }
     }
 }
 
-/** The destination's area: what takes the press and is read, with its icon and, where it is shown, its label. */
+/** Whether a destination that is [current] or not writes its label. */
+private fun NavigationLabels.writes(current: Boolean): Boolean = when (this) {
+    NavigationLabels.Always -> true
+    NavigationLabels.Selected -> current
+    NavigationLabels.Never -> false
+}
+
+/** The destination's area: what takes the press and is read, with its icon and, where [labels] show it, its label. */
 @Composable
 private fun DestinationArea(
     item: NavigationItem,
@@ -120,7 +135,7 @@ private fun DestinationArea(
     look: DestinationLook,
     tag: String?,
     onSelect: () -> Unit,
-    showLabel: Boolean,
+    labels: NavigationLabels,
     modifier: Modifier
 ) {
     val source = remember { MutableInteractionSource() }
@@ -128,11 +143,19 @@ private fun DestinationArea(
     val paint = look.paint.destination(current, item.enabled)
     // A badge that says something is on the icon, over the label, and TalkBack goes by where things are: left to
     // itself it would say the badge before the name. The destination says the two itself, the name first. With no
-    // label drawn, the label is its name.
+    // label drawn, or one that comes and goes, the label is its name.
     val said = item.badge?.contentDescription?.let { badge -> "${item.label}, $badge" }
-        ?: item.label.takeUnless { showLabel }
+        ?: item.label.takeUnless { labels == NavigationLabels.Always }
+    val writes = labels.writes(current)
+    val motion = PantrixTheme.motion
+    val shown by animateFloatAsState(
+        targetValue = if (writes) 1f else 0f,
+        animationSpec = tween(motion.duration(motion.normal), easing = motion.standardEasing.curve),
+        label = "NavigationLabel"
+    )
     IconOverLabel(
         gap = geometry.labelGap,
+        shown = { shown },
         modifier = modifier
             .pantrixTestTag(tag)
             .checkName("NavigationItem", item.label)
@@ -143,7 +166,7 @@ private fun DestinationArea(
                 val behindIcon = if (paint.pill.alpha > 0f) paint.pill.compositeOver(ground) else ground
                 listOfNotNull(
                     ContrastPair("icon on its fill", paint.icon, behindIcon, ContrastNeed.Mark),
-                    ContrastPair("label on container", paint.label, ground, ContrastNeed.Text).takeIf { showLabel }
+                    ContrastPair("label on container", paint.label, ground, ContrastNeed.Text).takeIf { writes }
                 )
             }
             .heightIn(min = maxOf(geometry.minHeight, PantrixTheme.platform.minTouchTarget))
@@ -156,31 +179,41 @@ private fun DestinationArea(
                 onClick = onSelect
             )
             .thenIf(said != null) { clearAndSetSemantics { contentDescription = said.orEmpty() } },
-        label = if (showLabel) {
-            {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.xs)
-                ) {
-                    PantrixText(
-                        text = item.label,
-                        modifier = Modifier.padding(horizontal = PantrixTheme.spacing.xs),
-                        style = look.labelStyle,
-                        color = paint.label,
-                        maxLines = 1,
-                        role = TextRole.Label
-                    )
-                    geometry.underline?.let { line ->
-                        val color = if (current) paint.label else Color.Transparent
-                        Box(Modifier.size(line).background(color, PantrixTheme.shapes.full))
-                    }
-                }
-            }
-        } else {
+        label = if (labels == NavigationLabels.Never) {
             null
+        } else {
+            { DestinationLabel(item.label, current, look, paint.label, shown = { shown }) }
         },
         icon = { DestinationIcon(item, current, geometry, paint, look.paint.ring, source) }
     )
+}
+
+/** The [text] under a destination's icon, as much of it as is [shown], over the line of the one that is [current]. */
+@Composable
+private fun DestinationLabel(
+    text: String,
+    current: Boolean,
+    look: DestinationLook,
+    color: Color,
+    shown: () -> Float
+) {
+    Column(
+        modifier = Modifier.graphicsLayer { alpha = shown() },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.xs)
+    ) {
+        PantrixText(
+            text = text,
+            modifier = Modifier.padding(horizontal = PantrixTheme.spacing.xs),
+            style = look.labelStyle,
+            color = color,
+            maxLines = 1,
+            role = TextRole.Label
+        )
+        look.geometry.underline?.let { line ->
+            Box(Modifier.size(line).background(if (current) color else Color.Transparent, PantrixTheme.shapes.full))
+        }
+    }
 }
 
 /**
@@ -204,6 +237,8 @@ private fun DestinationIcon(
                 // Before the clip, which would cut off the ring drawn around the pill.
                 .focusRing(source, shape, ring, PantrixTheme.platform.focusRingWidth)
                 .clip(shape)
+                // A clip in a shape makes a node of the box, which holds nothing to read.
+                .semantics { hideFromAccessibility() }
                 .background(paint.pill)
                 .underAPointer(source, paint.icon)
                 .indication(source, pantrixPressIndicationWithColor(paint.icon))
@@ -235,11 +270,13 @@ private fun DestinationIcon(
 
 /**
  * The [icon] over the [label], [gap] apart, both in the middle of the room they are given; the icon alone where there
- * is no label.
+ * is no label. As much of the label as is [shown], from none to all of it, moves the icon up from the middle; the room
+ * is the whole label's all the while.
  */
 @Composable
 private fun IconOverLabel(
     gap: Dp,
+    shown: () -> Float,
     modifier: Modifier,
     label: (@Composable () -> Unit)?,
     icon: @Composable () -> Unit
@@ -249,11 +286,11 @@ private fun IconOverLabel(
         val mark = parts.first().first().measure(loose)
         val text = parts.getOrNull(1)?.firstOrNull()?.measure(loose)
         val between = if (text == null) 0 else gap.roundToPx()
-        val stack = mark.height + between + (text?.height ?: 0)
+        val under = between + (text?.height ?: 0)
         val width = constraints.constrainWidth(maxOf(mark.width, text?.width ?: 0))
-        val height = constraints.constrainHeight(stack)
+        val height = constraints.constrainHeight(mark.height + under)
         layout(width, height) {
-            val top = (height - stack) / 2
+            val top = (height - mark.height - (under * shown()).roundToInt()) / 2
             mark.placeRelative(x = (width - mark.width) / 2, y = top)
             text?.placeRelative(x = (width - text.width) / 2, y = top + mark.height + between)
         }

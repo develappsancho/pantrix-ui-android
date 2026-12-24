@@ -1204,28 +1204,34 @@ class DataTableTest {
 
     /**
      * Under a finger a header's end is too small a thing to catch: a drag there changes no width. The end is there
-     * all the same for a keyboard and a screen reader, which make the column wider by it.
+     * all the same for a keyboard and a screen reader, which make the column wider by it, and for a mouse that is
+     * connected to a tablet, once it points at the table.
      */
     @Test
-    fun a_finger_does_not_drag_a_header_s_end_and_a_keyboard_still_moves_it() = runComposeUiTest {
+    fun a_finger_does_not_drag_a_header_s_end_and_a_mouse_and_a_keyboard_move_it() = runComposeUiTest {
         setContent { TestTheme { Resizable() } }
         onNodeWithTag(header("name")).assertIsDisplayed()
         assertFalse(onNodeWithTag(resize("name")).showsPointer(PantrixPointerIcons.ResizeHorizontal), "no pointer")
         onNodeWithTag(resize("name")).performTouchInput { swipeRight(startX = centerX, endX = centerX + 200f) }
         waitForIdle()
         assertClose(200.dp, onNodeWithTag(header("name")).getUnclippedBoundsInRoot().width, "after a finger's drag")
+        onNodeWithTag(resize("name")).performMouseInput { moveTo(center) }
+        waitForIdle()
+        assertTrue(onNodeWithTag(resize("name")).showsPointer(PantrixPointerIcons.ResizeHorizontal), "a mouse")
         onNodeWithTag(resize("name")).performMouseInput {
-            moveTo(center)
             press()
-            moveBy(Offset(120f, 0f))
+            moveBy(Offset(60f, 0f))
+            moveBy(Offset(60f, 0f))
             release()
         }
         waitForIdle()
-        assertClose(200.dp, onNodeWithTag(header("name")).getUnclippedBoundsInRoot().width, "after a mouse's")
+        val dragged = onNodeWithTag(header("name")).getUnclippedBoundsInRoot().width
+        assertTrue(dragged > 280.dp, "after a mouse's drag by 120: $dragged")
         onNodeWithTag(resize("name")).requestFocus()
         onNodeWithTag(resize("name")).performKeyInput { pressKey(Key.DirectionRight) }
         waitForIdle()
-        assertClose(216.dp, onNodeWithTag(header("name")).getUnclippedBoundsInRoot().width, "after an arrow key")
+        val stepped = onNodeWithTag(header("name")).getUnclippedBoundsInRoot().width
+        assertClose(dragged + 16.dp, stepped, "after an arrow key")
     }
 
     /**
@@ -2253,12 +2259,178 @@ class DataTableTest {
         onNodeWithTag(cell("ada", "name"), useUnmergedTree = true).assertExists()
     }
 
-    /** The rows' window is no stop, however many rows scroll in it: a screen reader walks the cells themselves. */
+    /**
+     * A table of plain values holds nothing to take the focus, and a keyboard scrolls it all the same: while a
+     * keyboard leads, the rows' window is a stop while there are rows out of view. There the arrows go by a row,
+     * Page Down and Page Up by a window of rows, and End and Home to the last row and the first.
+     */
     @Test
-    fun the_rows_window_is_no_stop() = runComposeUiTest {
-        setKeyboardContent { TestTheme { People(modifier = Modifier.height(200.dp), rows = people(60)) } }
+    fun a_keyboard_scrolls_the_rows_of_a_table_that_holds_nothing_to_focus() = runComposeUiTest {
+        val state = DataTableState()
+        setKeyboardContent {
+            TestTheme {
+                People(modifier = Modifier.height(200.dp), rows = people(60), state = state)
+            }
+        }
+        val list = state.listState
+
+        fun press(key: Key) {
+            onNodeWithTag(WINDOW).performKeyInput { pressKey(key) }
+            waitForIdle()
+        }
+        onNodeWithTag(WINDOW).requestFocus()
+        onNodeWithTag(WINDOW).assertIsFocused()
+        press(Key.DirectionDown)
+        assertEquals(1 to 0, list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset, "one row down")
+        press(Key.DirectionUp)
+        assertEquals(0 to 0, list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset, "and back")
+        // A window of 144dp under a header of 56dp shows two rows of 52dp and a part of the third.
+        press(Key.PageDown)
+        assertEquals(2, list.firstVisibleItemIndex, "a window of rows down")
+        assertPixels(px(40.dp), list.firstVisibleItemScrollOffset.toFloat(), "and what is left of a window")
+        press(Key.PageUp)
+        assertEquals(0 to 0, list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset, "a window back")
+        press(Key.MoveEnd)
+        onNodeWithTag(row("p59")).assertIsDisplayed()
+        assertTrue(!list.canScrollForward, "at the last row")
+        press(Key.MoveHome)
+        onNodeWithTag(row("p0")).assertIsDisplayed()
+        assertEquals(0 to 0, list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset, "at the first row")
+        // Up at the first row has nowhere to go: the rows stay, and the key is the table's to move the focus by.
+        press(Key.DirectionUp)
+        press(Key.PageUp)
+        press(Key.MoveHome)
+        assertEquals(0 to 0, list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset, "still at the first")
+    }
+
+    /** With the focus on the rows' window the arrows along the row scroll the columns, by a step of 80dp. */
+    @Test
+    fun a_keyboard_scrolls_the_columns_from_the_rows_window() = runComposeUiTest {
+        var direction by mutableStateOf(LayoutDirection.Ltr)
+        val state = DataTableState()
+        setKeyboardContent {
+            TestTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides direction) { Wide(state = state) }
+            }
+        }
+
+        fun press(key: Key) {
+            onNodeWithTag(WINDOW).performKeyInput { pressKey(key) }
+            waitForIdle()
+        }
+        onNodeWithTag(WINDOW).requestFocus()
+        press(Key.DirectionRight)
+        assertPixels(px(80.dp), state.columnScroll, "a step along")
+        press(Key.DirectionRight)
+        assertPixels(px(160.dp), state.columnScroll, "two steps")
+        press(Key.DirectionLeft)
+        assertPixels(px(80.dp), state.columnScroll, "and one back")
+        press(Key.DirectionLeft)
+        press(Key.DirectionLeft)
+        assertEquals(0f, state.columnScroll, "no further than their start")
+        // Read from the right the columns start at the right, and it is the left arrow that goes on from there.
+        direction = LayoutDirection.Rtl
+        waitForIdle()
+        onNodeWithTag(WINDOW).requestFocus()
+        press(Key.DirectionRight)
+        assertEquals(0f, state.columnScroll, "the right arrow, back towards a start they are at")
+        press(Key.DirectionLeft)
+        assertPixels(px(80.dp), state.columnScroll, "the left arrow, a step along")
+        press(Key.DirectionRight)
+        assertEquals(0f, state.columnScroll, "the right arrow, back")
+    }
+
+    /**
+     * The rows' window is a stop only while there is something to scroll and only while a keyboard leads: a table
+     * that shows all it has needs none, and under a finger TalkBack walks the cells themselves.
+     */
+    @Test
+    fun the_rows_window_is_a_stop_only_while_a_keyboard_leads_and_something_scrolls() = runComposeUiTest {
+        var rows by mutableStateOf(people(60))
+        setKeyboardContent {
+            TestTheme { People(modifier = Modifier.height(200.dp), rows = rows) }
+        }
+        onNodeWithTag(WINDOW).assertExists()
+        rows = people(2)
+        waitForIdle()
+        onNodeWithTag(WINDOW).assertDoesNotExist()
+        rows = people(60)
+        waitForIdle()
+        onNodeWithTag(WINDOW).assertExists()
+    }
+
+    @Test
+    fun the_rows_window_is_no_stop_under_a_finger() = runComposeUiTest {
+        setContent { TestTheme { People(modifier = Modifier.height(200.dp), rows = people(60)) } }
         onNodeWithTag(WINDOW).assertDoesNotExist()
         onNodeWithTag(row("p0")).assertIsDisplayed()
+    }
+
+    /**
+     * The rows' window scrolls as a key goes down, once for a press, and keeps no key that is not its own: Tab goes
+     * on from it to what stands after the rows.
+     */
+    @Test
+    fun the_rows_window_scrolls_as_a_key_goes_down_and_lets_tab_go_on() = runComposeUiTest {
+        val state = DataTableState()
+        setKeyboardContent {
+            TestTheme {
+                People(
+                    modifier = Modifier.height(240.dp),
+                    rows = people(60),
+                    footer = { PantrixButton(text = "After", onClick = {}, tagKey = "after") },
+                    state = state
+                )
+            }
+        }
+        val list = state.listState
+        onNodeWithTag(WINDOW).requestFocus()
+        onNodeWithTag(WINDOW).performKeyInput { keyDown(Key.DirectionDown) }
+        waitForIdle()
+        assertEquals(1, list.firstVisibleItemIndex, "as the key goes down")
+        onNodeWithTag(WINDOW).performKeyInput { keyUp(Key.DirectionDown) }
+        waitForIdle()
+        assertEquals(1, list.firstVisibleItemIndex, "and not again as it comes up")
+        onNodeWithTag(WINDOW).performKeyInput { pressKey(Key.Tab) }
+        waitForIdle()
+        onNodeWithTag("Button_after").assertIsFocused()
+        assertEquals(1, list.firstVisibleItemIndex, "Tab scrolls nothing")
+    }
+
+    /**
+     * An arrow that has nowhere to scroll to is not the window's: at the columns' start the arrow back, and at
+     * their end the arrow on, is left to the table and to what stands around it.
+     */
+    @Test
+    fun an_arrow_with_nowhere_to_scroll_is_left_to_what_stands_around() = runComposeUiTest {
+        val state = DataTableState()
+        val passed = mutableListOf<Key>()
+        setKeyboardContent {
+            TestTheme {
+                Box(
+                    Modifier.onKeyEvent { event ->
+                        if (event.type == KeyEventType.KeyDown) passed += event.key
+                        false
+                    }
+                ) { Wide(state = state) }
+            }
+        }
+
+        fun press(key: Key) {
+            onNodeWithTag(WINDOW).performKeyInput { pressKey(key) }
+            waitForIdle()
+        }
+        onNodeWithTag(WINDOW).requestFocus()
+        press(Key.DirectionLeft)
+        assertEquals(listOf(Key.DirectionLeft), passed, "at the columns' start, the arrow back")
+        press(Key.DirectionRight)
+        assertEquals(listOf(Key.DirectionLeft), passed, "an arrow that scrolls is the window's own")
+        state.scrollColumnsBy(state.columnScrollRange)
+        waitForIdle()
+        press(Key.DirectionRight)
+        assertEquals(listOf(Key.DirectionLeft, Key.DirectionRight), passed, "at their end, the arrow on")
+        press(Key.DirectionLeft)
+        assertEquals(listOf(Key.DirectionLeft, Key.DirectionRight), passed, "and back from there scrolls")
     }
 
     /** What a row holds keeps its own keys: the window answers only while the focus is on the window itself. */
@@ -2446,6 +2618,32 @@ class DataTableTest {
     }
 
     /**
+     * A mouse whose wheel turns up and down alone reaches the names that do not fit by the thumb along the strip's
+     * foot, and a press on it presses no name. Names that fit have no thumb there.
+     */
+    @Test
+    fun a_mouse_drags_the_strip_s_thumb_to_the_names_that_do_not_fit() = runComposeUiTest {
+        val asked = mutableListOf<List<DataTableSort>>()
+        setContent {
+            TestTheme {
+                People(width = 320.dp, columns = MANY, onSortChange = { asked.add(it) })
+            }
+        }
+        onNodeWithTag(header("fifth")).assertIsNotDisplayed()
+        val foot = onNodeWithTag(header("first")).getUnclippedBoundsInRoot().bottom
+        onNodeWithTag(TABLE).performMouseInput {
+            moveTo(Offset(THUMB_IN_PX, foot.toPx() - THUMB_IN_PX))
+            press()
+            moveBy(Offset(width.toFloat(), 0f))
+            release()
+        }
+        waitForIdle()
+        assertPixels(scrollRange(), scrolled(), "the strip, at its end")
+        onNodeWithTag(header("fifth")).assertIsDisplayed()
+        assertEquals(emptyList(), asked, "the press on the thumb ordered the records")
+    }
+
+    /**
      * A column that is not in the list has no name over it though it sorts: a list is not ordered by what it does
      * not show. In the table its header is the button it was. A list whose only column that sorts is out of it has
      * no strip at all.
@@ -2595,11 +2793,11 @@ class DataTableTest {
         assertClose(48.dp, onNodeWithTag(header("first")).getUnclippedBoundsInRoot().left, "the first name, after it")
         scrollBy(2000.dp)
         onNodeWithTag(header("first")).requestFocus()
+        // The name glides back: a wait alone may end while it is still on its way.
         waitForIdle()
+        advanceTimeBy(GLIDE_MILLIS)
         onNodeWithTag(header("first")).assertIsFocused().assertIsDisplayed()
-        // Android brings the name back to 2dp short of the box's end (docs/OPEN_ITEMS.md).
-        val back = onNodeWithTag(header("first")).getUnclippedBoundsInRoot().left
-        assertTrue(back in 46.dp..48.dp, "brought back by the focus to $back")
+        assertClose(48.dp, onNodeWithTag(header("first")).getUnclippedBoundsInRoot().left, "brought back by the focus")
     }
 
     /**
@@ -3022,6 +3220,9 @@ private fun Fitting(least: Dp) {
 }
 
 private const val LONG_HEADER = "The city a person lives in"
+
+/** How far inside the strip a mouse takes the thumb, from its start and from its foot. */
+private const val THUMB_IN_PX = 6f
 private val FIT_TABLE = 600.dp
 private val FIT_PADDING = 8.dp
 private val FIT_LEAST = 200.dp
@@ -3081,3 +3282,6 @@ private fun assertPixels(
 }
 
 private const val A_PIXEL = 1f
+
+/** Longer than the columns take to be brought to what has the focus. */
+private const val GLIDE_MILLIS = 1_000L

@@ -55,6 +55,26 @@ project's own, and every change follows them, whoever writes it.
 detekt holds most of these rules with the project's own rule set, `tooling/detekt-rules`. A finding is fixed, or
 suppressed where it stands with its reason on the same line. There is no baseline.
 
+## Compatibility
+
+From 1.0.0 on the library keeps to [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and this is what it
+promises an app within 1.x, as the Compose Multiplatform library does:
+
+- **Source.** An app that compiles with one version compiles with every later one as it is. A name, a parameter, a
+  type or a default that a call relies on goes only in 2.0.0. What is to go is deprecated first, with what takes its
+  place.
+- **Not the compiled form.** Code compiled against one version is not promised to run on another: a new parameter,
+  even one with a default, changes a function's compiled signature, and a new field that of a class's constructor. An
+  app that raises the version compiles again, which Gradle does by itself. A library built on Pantrix publishes a
+  version of its own for each version of Pantrix it is to run on. A release's notes name the public declarations
+  whose compiled form changed.
+- **Automation tags** keep their form, since an app's tests find components by them.
+- **Looks and words** may be refined in a minor version, and the changelog says so.
+
+So a hidden overload or constructor for the compiled form's sake is not written. `updateKotlinAbi` holds the source
+promise: [the guide to tracking the API](./docs/guide/api-surface-tracking/API_SURFACE_TRACKING_GUIDE.md) says what it
+checks and what it cannot see.
+
 ## A new component
 
 It comes in the same change with:
@@ -160,6 +180,8 @@ who uses the library.
 - **How:** it names the public API it is about and says, in one sentence, what changed for the user. A change that breaks
   a call or a behaviour starts with **Breaking:**.
 - **Both files:** the same line goes in the Turkish copy, in its section.
+- **A line that is not released yet** is brought up to date: a change to what a line under `Unreleased` lists updates
+  that line, rather than adding one under `Changed` or `Removed`.
 
 ## Commits
 

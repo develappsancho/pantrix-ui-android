@@ -27,8 +27,8 @@ Köşeleri, genişlikleri, gölgesi ve satırlarının yüksekliği stilinindir 
 > whether the menu is shown. It enters and leaves with the theme's motion.
 Menünün görünüp görünmediği. Temanın hareketiyle girer ve çıkar.
 
-> called for a press outside, Escape, back and a row that is chosen. The menu stays until `visible` is false.
-Dışına basılınca, Escape'e ya da geri tuşuna basılınca ve bir satır seçilince çağrılır. Menü, `visible` false olana kadar kalır.
+> called for a press outside, Escape, back, a row that is chosen and an anchor that is scrolled out of view. The menu stays until `visible` is false.
+Dışına basılınca, Escape'e ya da geri tuşuna basılınca, bir satır seçilince ve çapası kaydırılıp görünmez olunca çağrılır. Menü, `visible` false olana kadar kalır.
 
 > the control the menu belongs to, laid out where this is called and as that place asks: usually the button that opens it.
 Menünün ait olduğu kontrol, çoğunlukla onu açan düğme. Menünün çağrıldığı yerde ve o yerin istediği gibi yerleşir.

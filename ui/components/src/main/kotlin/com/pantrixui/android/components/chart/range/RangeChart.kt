@@ -34,8 +34,9 @@ import com.pantrixui.android.components.chart.export.ChartExport
  * It is a [PantrixChart] with one [RangeSeries], written shorter: it does everything a chart does. As an
  * [Area][RangeKind.Area] the range is a band from place to place between two lines; as a [Bar][RangeKind.Bar] it is
  * a bar at each place, from the one value to the other. A band with a line over it, a forecast within the bounds it
- * is trusted within, or two ranges in one chart, is a [PantrixChart] given the series for it. [horizontal], the
- * places go down the chart's side, one under the other, and the ranges along it: the shifts of a timetable.
+ * is trusted within, or two ranges in one chart, is a [PantrixChart] given the series for it. Where the [orientation]
+ * is horizontal the places go down the chart's side, one under the other, and the ranges along it: the shifts of a
+ * timetable.
  *
  * Its axis of values does not start at nought unless the axis says so: nothing of a range stands on nought, and
  * what is read is how far apart its two values are and where they lie. A row with no [low] or no [high] has
@@ -73,14 +74,14 @@ import com.pantrixui.android.components.chart.export.ChartExport
  * @param pattern the texture the band or the bars are drawn with besides their colour. `null` draws none, and
  *   where the chart's patterns are on, none too: a chart of one range has nothing to tell it from.
  * @param color the colour the range is drawn in. Left out, it is the first of the chart's colours.
- * @param horizontal whether the places go down the chart's side and the range along it, and not along its foot
- *   and up.
+ * @param orientation which way the places go: along the chart's foot, with the range up it, or down its side, with the
+ *   range along it.
  * @param labels the two values written at the range's ends, the higher over it and the lower under it, where they
  *   have room. `null` writes none.
- * @param xAxis the axis of the places, under the chart, or beside it where it is [horizontal]. `null` draws nothing of
- *   it.
- * @param yAxis the axis of the values, beside the chart, or under it where it is [horizontal]. `null` draws nothing of
- *   it.
+ * @param xAxis the axis of the places, under the chart, or beside it where the places go down its side. `null` draws
+ *   nothing of it.
+ * @param yAxis the axis of the values, beside the chart, or under it where the places go down its side. `null` draws
+ *   nothing of it.
  * @param marks the lines and the bands drawn in the plot besides the range: a limit, a stretch of places.
  * @param tooltip what is shown for the place that is pointed at. `null` shows none.
  * @param zoom what lets the reader look closer at a part of the places and move along the rest. `null`, which it
@@ -152,7 +153,7 @@ public fun <T> PantrixRangeChart(
     fillAlpha: Float = FILL_TINT,
     pattern: ChartPattern? = null,
     color: Color = Color.Unspecified,
-    horizontal: Boolean = false,
+    orientation: ChartOrientation = ChartOrientation.Vertical,
     labels: ChartDataLabels? = null,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
@@ -209,7 +210,7 @@ public fun <T> PantrixRangeChart(
         xAxis = xAxis,
         yAxis = yAxis,
         marks = marks,
-        orientation = if (horizontal) ChartOrientation.Horizontal else ChartOrientation.Vertical,
+        orientation = orientation,
         legend = null,
         tooltip = tooltip,
         zoom = zoom,

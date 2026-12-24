@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.components.elements.selection.rememberPartTestTagAsWritten
+import com.pantrixui.android.components.elements.selection.walkingShowsTheFocus
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.a11y.focusRing
 import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithColor
@@ -147,6 +148,7 @@ private fun YearCell(
         modifier = Modifier
             .roomOf(look.style.cellSize, columns = DAYS_IN_A_WEEK / YEAR_COLUMNS.toFloat())
             .pantrixTestTag(rememberPartTestTagAsWritten(look.tag, look.tagKey, part = "Year", key = "$year"))
+            .walkingShowsTheFocus()
             // A key before the focus came to the year the last one sent it to walks on from there.
             .onKeyEvent { event -> yearKeyed(event, walk.wantedYear ?: year, look.rtl, walkTo, close) }
             .focusRequester(requester)

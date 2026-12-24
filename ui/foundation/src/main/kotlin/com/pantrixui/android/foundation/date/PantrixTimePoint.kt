@@ -92,10 +92,19 @@ public sealed interface PantrixTimePoint {
          *   `now-d` for `now-1d`; then a rounding: `now-1d/d`, `now/w`, `/1d` as Elasticsearch allows it.
          * - The units `y M w d h m s`, and `H` for hours as Elasticsearch writes them. Milliseconds are not read.
          * - A moment as ISO 8601 writes one with its offset from UTC or a `Z`: `2026-10-17T14:15:00+03:00`.
+         * - A moment with no offset, `2026-10-17T14:15:00`, which is one on the clock [offsetAt] tells, and a day
+         *   alone, `2026-10-17`, which is its first moment there, where Kibana reads the browser's clock.
+         *   Elasticsearch reads both in UTC: give `{ Duration.ZERO }` for a text it wrote.
          *
          * Date math these points do not hold, two operations, `now-1d/d+8h`, or a date before `||`, is null.
+         *
+         * @param offsetAt tells the clock's offset from UTC at each moment, for a text that writes none: by default the
+         *   device's, as `systemUtcOffset` tells it.
          */
-        public fun parseDateMath(text: String): PantrixTimePoint? = parsed(text)
+        public fun parseDateMath(
+            text: String,
+            offsetAt: (Instant) -> Duration = ::systemUtcOffset
+        ): PantrixTimePoint? = parsed(text, offsetAt)
     }
 }
 

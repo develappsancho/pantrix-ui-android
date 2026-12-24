@@ -318,8 +318,9 @@ internal fun TopBarBackDisabled() {
 
 /**
  * Çöken başlık: durum uygulamanındır ve `rememberPantrixTopBarState()` ile tutulur; liste kaydırmasını bar'a
- * `Modifier.topBarScroll(state)` ile verir. Bar açıkken başlık, satırın altındaki bir bantta temanın `headline`
- * stiliyle büyük yazılır. Büyük başlık her zaman bar'ın başında durur; satırdaki başlık stilin yerinde.
+ * `Modifier.topBarScroll(state)` ile verir. Bar açıkken başlık, satırın altındaki bir bantta büyük yazılır:
+ * temanın `headline` stiliyle, ya da `expandedTitleStyle` ne verirse onunla; burada kalın verildi. Büyük başlık her
+ * zaman bar'ın başında durur; satırdaki başlık stilin yerinde.
  *
  * Listeyi yukarı kaydır: önce bant kapanır, başlık satıra geçer, liste ancak ondan sonra kayar. Bar yeniden yalnızca
  * liste başına dönünce açılır. Bir parmak onu iki yüksekliğin arasında bırakırsa yakın olana gider; bir farenin
@@ -356,6 +357,7 @@ internal fun TopBarCollapsing() {
                     scrolled = list.canScrollBackward,
                     state = topBar,
                     insets = insets,
+                    expandedTitleStyle = PantrixTheme.typography.headline.copy(fontWeight = FontWeight.Bold),
                     tagKey = "collapsing"
                 )
             },

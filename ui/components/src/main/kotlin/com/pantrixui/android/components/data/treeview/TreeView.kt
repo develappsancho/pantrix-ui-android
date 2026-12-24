@@ -113,14 +113,14 @@ import com.pantrixui.android.foundation.token.iconsize.toDp
  * @param loading the keys of the branches whose children are being loaded: a spinner stands in their twisty's place.
  * @param filter what the rows' labels are to hold for the rows to be shown, or nothing for all of them.
  * @param guides whether a faint line runs down from each open branch's twisty along what it holds.
- * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets
- *   change.
- * @param colors this tree's own colours, where they are not the theme's: the ones set here, with the theme's for the
- *   rest.
  * @param trailing what each row draws at its end for its node, after the node's own trailing text, or null for
  *   nothing.
  * @param rowAction what the row of a node does besides being chosen, or null for a row that does nothing more: an
  *   icon button at its end, tagged `TreeView_<tagKey>.Action_<key>`.
+ * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets
+ *   change.
+ * @param colors this tree's own colours, where they are not the theme's: the ones set here, with the theme's for the
+ *   rest.
  * @param tagKey the tree's automation key: the tree is `TreeView_<tagKey>`, a row in it `TreeView_<tagKey>.Node_<key>`
  *   and its twisty `TreeView_<tagKey>.Twisty_<key>`. What a press does is reported as a `TreeView` event: `expand`,
  *   `collapse`, `select`, `check`, `uncheck`, and `action` for a row's action, with the node's key.
@@ -183,10 +183,10 @@ public fun PantrixTreeView(
     loading: Set<String> = emptySet(),
     filter: String = "",
     guides: Boolean = false,
-    style: TreeViewStyle? = null,
-    colors: TreeViewColors? = null,
     trailing: (@Composable RowScope.(TreeNode) -> Unit)? = null,
     rowAction: ((TreeNode) -> TreeRowAction?)? = null,
+    style: TreeViewStyle? = null,
+    colors: TreeViewColors? = null,
     tagKey: String? = null
 ) {
     @SuppressLint("RememberReturnType") // What is kept is that the keys were checked: once for each list of nodes.

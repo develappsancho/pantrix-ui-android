@@ -28,3 +28,16 @@ tags:
     env:
       VIEW: "SegmentButton_view_componentstylesowncomponent"
       CODE: "CodeBlock_copy_componentstylesowncomponent"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_componentstylesownstates"
+      CODE: "CodeBlock_copy_componentstylesownstates"
+# A control of the app's own answers a press
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "own_control"
+- tapOn:
+    id: "own_control"
+- assertVisible: "(Basıldı|Pressed): 1"

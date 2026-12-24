@@ -26,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
@@ -44,6 +43,7 @@ import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.common.edge
 import com.pantrixui.android.components.elements.form.FormField
 import com.pantrixui.android.components.elements.form.FormState
+import com.pantrixui.android.components.elements.form.boundTo
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.SizedText
 import com.pantrixui.android.components.elements.text.TextRole
@@ -63,6 +63,7 @@ import com.pantrixui.android.components.inputs.textfield.fieldTextStyle
 import com.pantrixui.android.components.inputs.textfield.forLines
 import com.pantrixui.android.components.inputs.textfield.forTheBoxBetween
 import com.pantrixui.android.components.inputs.textfield.inThePlaceOf
+import com.pantrixui.android.components.inputs.textfield.inkOnAFieldsFill
 import com.pantrixui.android.components.inputs.textfield.leastBoxWidth
 import com.pantrixui.android.components.inputs.textfield.placeholderSemantics
 import com.pantrixui.android.components.inputs.textfield.rememberFieldText
@@ -470,7 +471,7 @@ public fun PantrixFilledTextField(
     val action = rememberFormAction(sync, form.takeIf { submits }, options.imeAction, onKeyboardAction)
     FilledStateCore(
         state = sync.state,
-        modifier = modifier.focusRequester(field.focusRequester).onFocusChanged { sync.focusChanged(it.isFocused) },
+        modifier = modifier.boundTo(field).onFocusChanged { sync.focusChanged(it.isFocused) },
         enabled = enabled,
         readOnly = readOnly,
         error = field.error != null,
@@ -625,6 +626,7 @@ private fun FilledBox(
     val shape = style.shape.forLines(look.singleLine).toShape()
     // A disabled filled field has no fill: its icons, like its text, stand on whatever the field is put on.
     val tint = if (look.enabled) look.colors.icon else PantrixTheme.colors.textDisabled
+    val ink = inkOnAFieldsFill(look.colors.container, look.colors.text)
     val slot = style.iconSize.toDp() + style.iconPadding * 2
     val clears = parts.showClearButton && look.editable && frame.length > 0
     val button = frame.button
@@ -632,12 +634,12 @@ private fun FilledBox(
         {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (clears) {
-                    IconSlot(slot, tint) {
+                    IconSlot(slot, tint, ink) {
                         ClearButton(component, style.iconSize.toDp(), style.iconPadding, tint, tagKey, frame.onClear)
                     }
                 }
-                if (button != null) IconSlot(slot, tint) { button(style.iconSize.toDp(), style.iconPadding, tint) }
-                parts.trailingIcon?.let { icon -> IconSlot(slot, tint, icon) }
+                if (button != null) IconSlot(slot, tint, ink) { button(style.iconSize.toDp(), style.iconPadding, tint) }
+                parts.trailingIcon?.let { icon -> IconSlot(slot, tint, ink, icon) }
             }
         }
     } else {
@@ -658,7 +660,7 @@ private fun FilledBox(
         // The body is as tall as the box, and puts the label and the text where they go inside it.
         alignTextTop = true,
         slotsAtTop = !look.singleLine,
-        leading = parts.leadingIcon?.let { icon -> { IconSlot(slot, tint, icon) } },
+        leading = parts.leadingIcon?.let { icon -> { IconSlot(slot, tint, ink, icon) } },
         text = { FilledBody(look, parts, frame, parts.leadingIcon != null, trailing != null, innerTextField) },
         trailing = trailing
     )

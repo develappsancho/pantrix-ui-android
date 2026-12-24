@@ -40,9 +40,11 @@ import com.pantrixui.android.components.overlay.popover.PopoverSide
  * @param room where the overlay may be, in pixels.
  * @param keepsItsSide whether the overlay stays on [side] where it does not fit there: it slides inside the room,
  *   and does not take the opposite side.
+ * @param tallest how tall the overlay gets while it is open, in pixels, or nought for one that keeps its height.
  * @param anchor where the anchor is, and null while that is not known.
  * @param layer where the layout the popup is composed in stands on the screen, and null while that is not known.
  */
+@Suppress("LongParameterList") // Where the overlay is asked for, the room it has, and what it hangs from.
 internal class AnchoredPositionProvider(
     private val side: PopoverSide,
     private val alignment: PopoverAlignment,
@@ -50,6 +52,7 @@ internal class AnchoredPositionProvider(
     private val margin: Int,
     private val room: IntRect,
     private val keepsItsSide: Boolean = false,
+    private val tallest: Int = 0,
     private val anchor: () -> IntRect? = { null },
     private val layer: () -> IntOffset? = { null }
 ) : PopupPositionProvider {
@@ -77,7 +80,7 @@ internal class AnchoredPositionProvider(
         return if (side == PopoverSide.Top || side == PopoverSide.Bottom) {
             val below = anchorBounds.bottom + gap
             val above = anchorBounds.top - gap - size.height
-            val under = side == PopoverSide.Bottom
+            val under = (side == PopoverSide.Bottom) != isBetterTurned(anchorBounds, down)
             IntOffset(
                 x = align(Span(anchorBounds.left, anchorBounds.right), size.width, across, towardsEnd = leftToRight),
                 y = place(if (under) below else above, if (under) above else below, size.height, down)
@@ -91,6 +94,21 @@ internal class AnchoredPositionProvider(
                 y = align(Span(anchorBounds.top, anchorBounds.bottom), size.height, down, towardsEnd = true)
             )
         }
+    }
+
+    /**
+     * Whether an overlay that gets [tallest] while it is open is to open on the other side of its anchor than the one
+     * asked for, which has no room for that where the other has. It then does not change sides as it grows.
+     */
+    private fun isBetterTurned(
+        anchorBounds: IntRect,
+        down: Span
+    ): Boolean {
+        if (tallest == 0 || keepsItsSide) return false
+        val below = down.to - margin - anchorBounds.bottom - gap
+        val above = anchorBounds.top - gap - down.from - margin
+        val (asked, other) = if (side == PopoverSide.Bottom) below to above else above to below
+        return asked < tallest && other >= tallest
     }
 
     /**

@@ -13,6 +13,10 @@ import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.gestures.scrollable2D
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
@@ -38,22 +42,43 @@ import kotlin.math.pow
 /**
  * What moves a graph and looks closer at it by hand: a wheel, a trackpad and a finger move it, as far as it can go
  * that way and the page it stands in the rest of the way; Ctrl or Meta with a wheel, a trackpad's pinch and two
- * fingers look closer about where they are; and a mouse dragged over it takes it along.
+ * fingers look closer about where they are; and a mouse dragged over it takes it along. With [panning] by two fingers
+ * one finger is the page's.
  */
 @Composable
-internal fun Modifier.graphGestures(state: GraphState): Modifier {
+internal fun Modifier.graphGestures(
+    state: GraphState,
+    panning: GraphPanning
+): Modifier {
+    // What scrolls takes a finger as it takes a wheel, and is told apart by what was put down last. A finger is what it
+    // waits for, and a mouse that comes is let in as it comes.
+    var byFinger by remember { mutableStateOf(true) }
+    val scrolls = panning == GraphPanning.OneFinger || !byFinger
     val down = rememberScrollableState { delta -> state.panBy(Offset(0f, delta)).y }
     val across = rememberScrollableState { delta -> state.panBy(Offset(delta, 0f)).x }
     val both = rememberScrollable2DState { delta -> state.panBy(delta) }
     return this
         // A wheel and a trackpad, one way at a time, as the larger part of each turn goes.
-        .scrollable(down, Orientation.Vertical)
-        .scrollable(across, Orientation.Horizontal)
+        .scrollable(down, Orientation.Vertical, enabled = scrolls)
+        .scrollable(across, Orientation.Horizontal, enabled = scrolls)
         // A finger, both ways at once, with a fling.
-        .scrollable2D(both)
+        .scrollable2D(both, enabled = scrolls)
+        .pointerInput(panning) {
+            if (panning == GraphPanning.TwoFingers) followWhatPoints { finger -> byFinger = finger }
+        }
         .pointerInput(state) { followZoomWheel(state) }
         .pointerInput(state) { followMouseDrag(state) }
         .pointerInput(state) { followTwoFingers(state) }
+}
+
+/** Tells [onFinger], before anything else sees an event, whether what points is a finger. */
+private suspend fun PointerInputScope.followWhatPoints(onFinger: (Boolean) -> Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val type = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull()?.type
+            if (type != null) onFinger(type == PointerType.Touch)
+        }
+    }
 }
 
 /**

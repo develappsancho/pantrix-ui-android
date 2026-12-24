@@ -63,8 +63,8 @@ Popover'ın gölgesi, bir sayfanın çizdiği gibi, `elevation`'ın yerine, bir 
 > What a `PantrixPopover` is painted with, for a call that does not take the theme's colours: a colour that is set is used, and one that is left out stays the theme's.
 Temanın renklerini almayan bir çağrı için `PantrixPopover`'ın boyandığı renkler: verilen renk kullanılır, verilmeyen temanın kalır.
 
-> A `container` given here that is one of the theme's role colours brings the colour the theme pairs with it for what the popover holds, and for the title unless a title colour is given too. A fill no role has does not: what reads on it is the caller's to give.
-Burada verilen `container` temanın rol renklerinden biriyse, popover'ın içindekiler temanın o renkle eşlediği rengi alır; başlık da, bir başlık rengi verilmedikçe. Hiçbir rolde olmayan bir dolguda bu olmaz: üstünde okunan rengi çağıran verir.
+> A `container` given here that is one of the theme's role colours brings the colour the theme pairs with it for what the popover holds, and for the title unless a title colour is given too. A fill no role has does not: what reads on it is the caller's to give, in `content`.
+Burada verilen ve temanın rol renklerinden biri olan bir `container`, popover'ın tuttuğu için ve kendi rengi verilmedikçe başlık için temanın onunla eşlediği rengi getirir. Hiçbir rolün olmayan bir dolgu getirmez: orada neyin okunduğunu çağıran `content` ile verir.
 
 > The popover's fill. The theme's `surface`.
 Popover'ın dolgusu. Temanın `surface`'ı.
@@ -74,3 +74,6 @@ Başlık. Temanın `textPrimary`'si.
 
 > The hairline around the popover, which tells it from a surface of its own colour under it, as in the dark theme, where a shadow shows little. The theme's `divider` on the theme's own grounds. On a fill, where that line would not read, a share of `title`: the edge a subtle button has. A transparent colour draws none.
 Popover'ın çevresindeki ince çizgi: popover'ı, altında duran kendi rengindeki bir yüzeyden ayırır, gölgenin az göründüğü koyu temada olduğu gibi. Temanın kendi zeminlerinde temanın `divider`'ıdır. Bir dolgunun üstünde, o çizginin okunmayacağı yerde, `title`'ın bir payıdır: Subtle bir düğmenin kenarı gibi. Saydam bir renk verilirse çizgi çizilmez.
+
+> What the popover holds is written in, where it gives no colour of its own: a text, an icon, and the colour a line between them is a share of. On the theme's own grounds each thing in it keeps the theme's default; on a fill, the colour the theme pairs with it, and the `title`'s where no role has that fill.
+Popover'ın tuttuğunun, kendi rengini vermediği yerde yazıldığı renk: bir metin, bir ikon, ve aralarındaki bir çizginin bir payı olduğu renk. Temanın kendi zeminlerinde içindeki her şey temanın varsayılanında kalır; bir dolguda temanın onunla eşlediği renktir, hiçbir rolün olmayan bir dolguda da `title`'ınki.

@@ -28,7 +28,7 @@ internal fun DrawScope.drawWaterfallSeries(
     }
     val falling = fallingPattern(look)
     val texture = Texture(look.paint.ground) { index -> if (levels.falls(index)) falling else ChartPattern.None }
-    drawBarSeries(geometry, levels, slots, texture = texture) { index -> look.paint.at(levels, index) }
+    drawBarSeries(geometry, levels, slots, texture = texture, alike = false) { look.paint.at(levels, it) }
 }
 
 /**
@@ -38,15 +38,20 @@ internal fun DrawScope.drawWaterfallSeries(
  *
  * Only a bar that is drawn has a line to it or from it: a step of nothing is passed over. No line leads to a total
  * that names its own value, since the count does not go on to it; one leads on from it.
+ *
+ * They are the lines that are in sight, those that come from a bar before what is in view or lead to one after it among
+ * them. Bars that stand in one column of pixels have none between them: there is nothing to go over.
  */
 internal fun PlotGeometry.connectorsOf(
     levels: RunLevels,
     slot: Int,
     slots: Int
 ): List<Pair<Offset, Offset>> {
-    val drawn = levels.to.mapIndexedNotNull { index, to ->
-        to?.takeIf { it != levels.from[index] }?.let { index to it }
-    }
+    val drawnAt = { index: Int -> levels.to.getOrNull(index)?.takeIf { it != levels.from[index] }?.let { index to it } }
+    val sight = inSight
+    val before = (sight.first - 1 downTo 0).firstNotNullOfOrNull(drawnAt)
+    val after = (sight.last + 1..xs.lastIndex).firstNotNullOfOrNull(drawnAt)
+    val drawn = listOfNotNull(before) + sight.mapNotNull(drawnAt) + listOfNotNull(after)
     return drawn.zipWithNext()
         .filter { (_, next) -> levels.run.tallies?.getOrNull(next.first) != Tally.Reset }
         .map { (one, next) ->
@@ -55,4 +60,5 @@ internal fun PlotGeometry.connectorsOf(
             val level = yWithin(one.second)
             Offset(if (rtl) first.left else first.right, level) to Offset(if (rtl) second.right else second.left, level)
         }
+        .filter { (from, to) -> if (rtl) from.x > to.x else from.x < to.x }
 }

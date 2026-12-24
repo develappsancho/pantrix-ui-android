@@ -1,15 +1,21 @@
-# Adaptive Kurallar: Pantrix UI
+# Adaptive Kurallar: Pantrix UI Android
 
-**Jetpack Compose** · Android · 27 Kasım 2026
+English: [ADAPTIVE_RULES_GUIDE.en.md](./ADAPTIVE_RULES_GUIDE.en.md)
+
+**Jetpack Compose** · Android · 24 Aralık 2026
 
 Bu belge, Pantrix UI Android ile yazılan bir arayüzün pencereye nasıl uyacağının **kurallarını** söyler: bir ekran ya da bileşen yazarken neye bakılır, ne değişir, ne aynı kalır. Her kuralın yanında kütüphanenin bugün ne yaptığı yazar.
+
+![Adaptive kurallar: pencere sınıfları, katlanabilir duruşlar, boyuta göre ne değişir ve nasıl yazılır](adaptive-rules.png)
+
+Görsel bu belgenin özetidir. Kaynağı [adaptive-rules.html](adaptive-rules.html)'dir; kurallar değişince oradan yeniden üretilir.
 
 Üç belge birbirini tamamlar:
 
 | Belge | Ne söyler |
 | :--- | :--- |
 | Bu belge | Kurallar: ne yapılmalı |
-| [ADAPTIVE_GUIDE.md](ADAPTIVE_GUIDE.md) | Kütüphanenin verdikleri: API nasıl çalışır |
+| [ADAPTIVE_GUIDE.md](../adaptive/ADAPTIVE_GUIDE.md) | Kütüphanenin verdikleri: API nasıl çalışır |
 | [ADAPTIVE_USAGE_GUIDE.md](../adaptive-usage/ADAPTIVE_USAGE_GUIDE.md) | Örnek vakalar: giriş ekranı, tablo, göstermek ve gizlemek |
 
 ---

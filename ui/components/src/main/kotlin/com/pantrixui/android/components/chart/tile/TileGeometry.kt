@@ -58,6 +58,10 @@ internal class Tile(
     /** What is drawn of it, and what its ring lies in and its tooltip stands by: its shape, or its rectangle. */
     val drawn: Rect get() = shape ?: rect
 
+    /** From where to where across it is drawn: its outline, where it has one, may lie in a part of its rectangle. */
+    val drawnAcross: ClosedFloatingPointRange<Float>
+        get() = if (outline.isEmpty()) drawn.left..drawn.right else outline.minOf { it.x }..outline.maxOf { it.x }
+
     /**
      * The shape it is drawn in: its outline, where it has one, or what is drawn of it with corners of [radius]. Its
      * texture is cut to it, and what is written in it stands on a patch no larger than it.
@@ -121,8 +125,11 @@ internal class TileRule(
  * @property color What it is drawn in, before it is made fainter than the rectangles.
  * @property index The value it stands for, as the chart counts its values, where a pointer points at it by itself:
  *   -1 where none does.
+ * @property by The columns it goes past on its way, each as the stretch of its top across that column: it lies level
+ *   there, beside the column's rectangles, and bends between.
  */
 @Immutable
+@Suppress("LongParameterList") // Its ends, how wide it is and in what, what it stands for, and what it goes past.
 internal class Ribbon(
     val from: Int,
     val to: Int,
@@ -130,32 +137,63 @@ internal class Ribbon(
     val end: Offset,
     val width: Float,
     val color: Color,
-    val index: Int = NONE
+    val index: Int = NONE,
+    val by: List<Pair<Offset, Offset>> = emptyList()
 ) {
-    /** Halfway between its two ends: where its middle is across, and how far down its top is there. */
-    val middle: Offset get() = topAt(HALF)
+    /** Its bends, one after another: from its start, or the end of a level stretch, to the next of those or its end. */
+    val bends: List<RibbonBend> by lazy(LazyThreadSafetyMode.NONE) {
+        val ends = listOf(start) + by.flatMap { (enters, leaves) -> listOf(enters, leaves) } + end
+        ends.chunked(2) { (from, to) -> RibbonBend(from, to) }
+    }
 
     /**
-     * Whether [at] is on the band: between its two ends, and between its top and its foot there. Its top bends as
-     * it is drawn, halfway between its two ends, so that a band's top is found where it is at [at]'s place across.
+     * Halfway between its two ends, counted in the columns it crosses: where its middle is across, and how far down its
+     * top is there.
      */
+    val middle: Offset
+        get() = if (by.size % 2 == 0) {
+            bends[by.size / 2].topAt(HALF)
+        } else {
+            by[by.size / 2].let { (enters, leaves) -> (enters + leaves) / 2f }
+        }
+
+    /** Whether [at] is on the band: between its two ends, and between its top and its foot there. */
     fun holds(at: Offset): Boolean {
+        val level = by.firstOrNull { (enters, leaves) -> at.x in minOf(enters.x, leaves.x)..maxOf(enters.x, leaves.x) }
+        val top = level?.first?.y ?: bends.firstNotNullOfOrNull { it.topOver(at.x) }
+        return top != null && at.y >= top && at.y <= top + width
+    }
+}
+
+/**
+ * A bend of a [Ribbon]: its top from [start] to [end], a curve that leaves the one level and arrives at the other,
+ * halfway between them.
+ */
+@Immutable
+internal class RibbonBend(
+    val start: Offset,
+    val end: Offset
+) {
+    /**
+     * How far down its top is at [x] across, or null where it does not reach there: it bends as it is drawn, so that
+     * its top is found where it is at that place.
+     */
+    fun topOver(x: Float): Float? {
         val (near, far) = minOf(start.x, end.x) to maxOf(start.x, end.x)
-        if (at.x < near || at.x > far || near == far) return false
-        // The top's way across only goes one way: the place along it that is at [at]'s, found by halving.
+        if (x < near || x > far || near == far) return null
+        // The top's way across only goes one way: the place along it that is at [x], found by halving.
         var low = 0f
         var high = 1f
         repeat(HALVINGS) {
             val mid = (low + high) / 2f
-            val ahead = (topAt(mid).x - at.x) * (end.x - start.x) > 0f
+            val ahead = (topAt(mid).x - x) * (end.x - start.x) > 0f
             if (ahead) high = mid else low = mid
         }
-        val top = topAt((low + high) / 2f).y
-        return at.y >= top && at.y <= top + width
+        return topAt((low + high) / 2f).y
     }
 
     /** The point of its top [along] of the way from its start to its end: as the band is drawn, a cubic curve. */
-    private fun topAt(along: Float): Offset {
+    fun topAt(along: Float): Offset {
         val back = 1f - along
         val halfway = (start.x + end.x) / 2f
         val x = back * back * back * start.x + BEND * back * back * along * halfway +
@@ -455,12 +493,20 @@ internal interface TileParts {
  * @property box Where the part lies across: a Gantt chart's time, from its start to its end, up all its rows.
  * @property cut Whether what is drawn is cut at the box's two sides, as it is while a part is in view: all of it
  *   is drawn whole, a diamond at its very end too.
+ * @property said The part in view as it is said, from its start to its end: null while all of the chart is in view.
  */
 @Immutable
 internal class TileWindow(
     val box: Rect,
-    val cut: Boolean
-)
+    val cut: Boolean,
+    val said: String? = null
+) {
+    /** Whether anything of [tile] is in view: all that the chart has is, but where a part of it is cut out. */
+    fun shows(tile: Tile): Boolean {
+        val across = tile.drawnAcross
+        return !cut || (across.start <= box.right && across.endInclusive >= box.left)
+    }
+}
 
 /** What a line of the chart's writing is as tall as. */
 private const val A_DIGIT = "0"

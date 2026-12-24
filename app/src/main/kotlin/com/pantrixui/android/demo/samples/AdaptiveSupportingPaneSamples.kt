@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.bar.PantrixBarChart
+import com.pantrixui.android.components.chart.cartesian.ChartStacking
 import com.pantrixui.android.components.chart.cartesian.ChartValue
 import com.pantrixui.android.components.container.supportingpane.PantrixSupportingPaneScaffold
 import com.pantrixui.android.components.container.supportingpane.SupportingPanePlace
@@ -446,7 +447,7 @@ private fun ChartPane(
                     ChartValue<MonthSales>(channel.key, channel.name) { channel.of(it) }
                 },
                 modifier = Modifier.weight(1f).padding(PantrixTheme.spacing.md),
-                stacked = stacked,
+                stacking = if (stacked) ChartStacking.Normal else null,
                 description = "Seçilen kanalların aylara göre satışı",
                 tagKey = "sales_chart"
             )

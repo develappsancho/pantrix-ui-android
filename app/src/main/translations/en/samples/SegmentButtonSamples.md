@@ -27,6 +27,9 @@ The pill slides under the segment that is selected, and that segment's label is 
 > "Görünüm"
 "View"
 
+> "all"
+"all"
+
 > "2xx"
 "2xx"
 

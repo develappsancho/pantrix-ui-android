@@ -121,6 +121,18 @@ internal fun endPanelWidth(): Dp {
     return calendar.cellSize * DAYS_IN_A_WEEK + calendar.padding * 2 + PantrixTheme.spacing.sm + SLOT_WIDTH
 }
 
+/**
+ * How tall an end's panel is on its tallest tab, the calendar's: the tabs, the title, the days' names and six weeks,
+ * and the moment written under them. It says on which side of the field the panel has room, and need be no nearer than
+ * that.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun endPanelHeight(): Dp {
+    val calendar = PantrixTheme.style(DatePickerStyle)
+    return calendar.cellSize * ROWS_OF_THE_CALENDAR + calendar.padding * 2 + ROUND_THE_CALENDAR
+}
+
 /** The tab an end opens on: its own kind's. */
 internal fun tabOf(point: PantrixTimePoint): EndTab = when (point) {
     is Absolute -> EndTab.Absolute
@@ -311,7 +323,7 @@ private fun RelativeTab(
     val point = model.pointOf(part)
     val name = if (part == ElasticEnd.Start) strings.startDate else strings.endDate
     val relative = point as? Relative ?: Relative(-DEFAULT_AMOUNT, PantrixTimeUnit.Minutes)
-    var typed by remember(part, point) { mutableStateOf(abs(relative.amount).toString()) }
+    var typed by remember(part, point, strings.digits) { mutableStateOf(strings.number(abs(relative.amount))) }
     val amount = typed.toIntOrNull()
     val ago = relative.amount <= 0
     val rounded = relative.roundTo != null
@@ -326,7 +338,7 @@ private fun RelativeTab(
         PantrixTextField(
             value = typed,
             onValueChange = { text ->
-                typed = text.filter(Char::isDigit).take(AMOUNT_DIGITS)
+                typed = strings.amountTyped(text)
                 typed.toIntOrNull()?.let { edit(it, relative.unit, ago, rounded) }
             },
             modifier = Modifier.weight(1f),
@@ -457,5 +469,10 @@ private const val UNIT_WEIGHT = 1.4f
 private const val DAYS_IN_A_WEEK = 7
 private const val MINUTES_AN_HOUR = 60
 private const val TEN = 10
-private const val AMOUNT_DIGITS = 4
 private const val DEFAULT_AMOUNT = 15
+
+/** The calendar's title, its days' names and its six weeks, in rooms of a day. */
+private const val ROWS_OF_THE_CALENDAR = 7.75f
+
+/** What is over and under the calendar in an end's panel: its tabs, the moment's field and the room between them. */
+private val ROUND_THE_CALENDAR = 104.dp

@@ -69,8 +69,8 @@ Bir sayı. Temanın warning rolü.
 > Brackets, commas and semicolons. The theme's `textSecondary`.
 Parantezler, virgüller ve noktalı virgüller. Temanın `textSecondary`'si.
 
-> A name that says something about what follows it. The theme's danger role.
-Ardından geleni niteleyen bir ad. Temanın danger rolü.
+> A name that says something about what follows it. The theme's `textSecondary`, as a comment's, and upright where a comment is slanted.
+Ardından geleni niteleyen bir ad. Yorumunki gibi temanın `textSecondary`'si; yorum eğik, bu dik yazılır.
 
 > The name of a member or a setting. The colour of a `type` where it is not set.
 Bir üyenin ya da bir ayarın adı. Verilmediğinde `type`'ın rengi.

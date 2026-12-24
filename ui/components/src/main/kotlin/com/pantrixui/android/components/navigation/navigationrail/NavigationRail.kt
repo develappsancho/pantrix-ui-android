@@ -1,6 +1,7 @@
 package com.pantrixui.android.components.navigation.navigationrail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
@@ -35,10 +37,13 @@ import com.pantrixui.android.components.navigation.common.NavigationColors
 import com.pantrixui.android.components.navigation.common.NavigationDestination
 import com.pantrixui.android.components.navigation.common.NavigationIndicator
 import com.pantrixui.android.components.navigation.common.NavigationItem
+import com.pantrixui.android.components.navigation.common.NavigationLabels
 import com.pantrixui.android.components.navigation.common.orTheme
 import com.pantrixui.android.components.navigation.common.reportedSelect
 import com.pantrixui.android.components.navigation.common.requireOneKeyEach
+import com.pantrixui.android.components.navigation.common.walkedByArrows
 import com.pantrixui.android.components.overlay.menu.Hairline
+import com.pantrixui.android.components.overlay.popover.PopoverSide
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
@@ -54,8 +59,13 @@ import com.pantrixui.android.foundation.token.iconsize.toDp
  * narrow window and a rail in a wide one gives both the one list, and the one set of colours.
  *
  * The destinations stand one under another from the top, under an optional [header]: a button that opens a menu, or
- * the screen's main action. Where they are taller than the rail they scroll, and the header stays. A destination is
- * a tab to TalkBack, which says its label, then what its badge says, and whether it is the one selected.
+ * the screen's main action. A [footer] stands at the rail's bottom, for what is not a destination of the app's: its
+ * settings, or the person who is signed in. Where the destinations are taller than the room between the two they
+ * scroll, and the two stay; where they are not, [alignment] says where in it they stand. A destination is a tab to
+ * TalkBack, which says its label, then what its badge says, and whether it is the one selected.
+ *
+ * Each destination is a stop of Tab's, and the up and the down arrow take the focus from one to the next without
+ * choosing it: Enter or Space does.
  *
  * The rail is as tall as the room it is given, which has to have an end: a scaffold's side bar has. There it is
  * given the scaffold's [insets]: its fill runs behind the system's bars, and what it holds stays clear of them.
@@ -74,6 +84,12 @@ import com.pantrixui.android.foundation.token.iconsize.toDp
  *   caller's.
  * @param insets the room the rail keeps clear at its top, its bottom and its start, with its fill behind it: what a
  *   scaffold gives its side bar.
+ * @param footer under the destinations, at the bottom of the rail and in the middle of its width. What is in it takes
+ *   its colour as the [header]'s does.
+ * @param alignment where the destinations stand in the room the header and the footer leave: at its top, or in its
+ *   middle or at its bottom, nearer the hand that holds a tablet.
+ * @param labels which destinations write their label under their icon: every one unless told otherwise. One that
+ *   writes none is named by it for TalkBack, and shows it in a tooltip at the rail's end.
  * @param tagKey a locale-independent key for automation: the rail's tag is `NavigationRail_<tagKey>`, and its
  *   destinations are named inside it, `NavigationRail_<tagKey>.Item_<destination's key>`.
  */
@@ -120,6 +136,20 @@ PantrixNavigationRail(
 )
 """
 )
+@PantrixExample(
+    title = "Destinations in the middle of the rail, over the person who is signed in",
+    code = """
+PantrixNavigationRail(
+    items = destinations,
+    selected = where,
+    onSelect = onNavigate,
+    footer = { PantrixAvatar(contentDescription = person.name, initials = person.name) },
+    alignment = Alignment.CenterVertically,
+    labels = NavigationLabels.Selected,
+    tagKey = "main"
+)
+"""
+)
 @Composable
 public fun PantrixNavigationRail(
     items: List<NavigationItem>,
@@ -131,6 +161,9 @@ public fun PantrixNavigationRail(
     colors: NavigationColors? = null,
     header: (@Composable ColumnScope.() -> Unit)? = null,
     insets: PaddingValues = PaddingValues(),
+    footer: (@Composable ColumnScope.() -> Unit)? = null,
+    alignment: Alignment.Vertical = Alignment.Top,
+    labels: NavigationLabels = NavigationLabels.Always,
     tagKey: String? = null
 ) {
     requireOneKeyEach(items)
@@ -158,8 +191,12 @@ public fun PantrixNavigationRail(
         }
         Column(
             modifier = Modifier
-                // What is left under the header is all the room the destinations are given, so they scroll in it.
+                // What the header and the footer leave is all the room the destinations are given: they stand where
+                // the alignment says while they fit in it, and scroll in it where they do not.
+                .weight(1f)
+                .wrapContentHeight(alignment)
                 .verticalScroll(rememberScrollState())
+                .walkedByArrows(Orientation.Vertical)
                 .selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(resolved.itemSpacing)
         ) {
@@ -172,9 +209,16 @@ public fun PantrixNavigationRail(
                     tag = rememberPartTestTag(tag, tagKey, part = "Item", key = item.tagKey ?: item.key),
                     onSelect = { select(item.key, current) },
                     // A destination is as wide as the rail: a press beside its icon is a press on it.
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    labels = labels,
+                    // Beside the rail and over the page: over the icon it would cover the destination before.
+                    tooltipSide = PopoverSide.End
                 )
             }
+        }
+        if (footer != null) {
+            Spacer(Modifier.height(resolved.headerGap))
+            ProvidePantrixContentColor(paint.slots) { footer() }
         }
     }
 }

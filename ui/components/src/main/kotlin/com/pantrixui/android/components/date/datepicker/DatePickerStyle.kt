@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.opacity.PantrixOpacity
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
@@ -176,13 +177,10 @@ internal fun DatePickerColors?.orTheme(): DatePickerPaint {
             theme.contentOn(own.rangeContainer, usual = primary.container, otherwise = primary.onContainer)
         },
         today = own.today.takeOrElse { primary.color },
-        hover = own.hover.takeOrElse { content.copy(alpha = content.alpha * HOVER_ALPHA) },
+        hover = own.hover.takeOrElse { content.copy(alpha = content.alpha * PantrixOpacity.Hover) },
         disabled = own.disabled.takeOrElse { theme.textDisabled }
     )
 }
-
-/** How much of the content's colour is laid under a day while a pointer is over it, as a menu's row is. */
-private const val HOVER_ALPHA = 0.08f
 
 /** How much of the band's colour the band to the day under a pointer has. */
 private const val PREVIEW_ALPHA = 0.5f

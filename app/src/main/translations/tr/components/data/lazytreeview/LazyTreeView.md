@@ -60,14 +60,14 @@ açık her dalın okundan altındakilerin boyunca soluk bir çizginin inip inmed
 > what each row draws at its end for its node, after the node's own trailing text, or null for nothing. It is read with the row and takes no press of its own.
 her satırın kendi düğümü için sonuna, düğümün kendi sondaki yazısından sonra çizdiği, ya da hiçbir şey için null. Satırla birlikte okunur, kendi basışını almaz.
 
+> what the row of a node does besides being chosen, or null for a row that does nothing more: an icon button at its end, which a press runs without choosing the row, tagged `LazyTreeView_<tagKey>.Action_<key>`. Shift+Enter on the row runs it, and a screen reader is offered it among the row's actions.
+bir düğümün satırının seçilmekten başka yaptığı iş, ya da başka bir şey yapmayan satır için null: satırın sonunda bir simge düğmesi; bir basış onu satırı seçmeden çalıştırır, etiketi `LazyTreeView_<tagKey>.Action_<key>`'dir. Satırda Shift+Enter onu çalıştırır, ekran okuyucuya satırın eylemleri arasında sunulur.
+
 > this call's own style: over every enclosing one and under the density. Only the fields it sets change.
 bu çağrının kendi stili: çevreleyen her stilin üstünde, yoğunluğun altında. Yalnızca verdiği alanlar değişir.
 
 > this tree's own colours, where they are not the theme's: the ones set here, with the theme's for the rest.
 bu ağacın, temanınkilerden ayrı kendi renkleri: burada verilenler, gerisi için temanınkiler.
-
-> what the row of a node does besides being chosen, or null for a row that does nothing more: an icon button at its end, which a press runs without choosing the row, tagged `LazyTreeView_<tagKey>.Action_<key>`. Shift+Enter on the row runs it, and a screen reader is offered it among the row's actions.
-bir düğümün satırının seçilmekten başka yaptığı iş, ya da başka bir şey yapmayan satır için null: satırın sonunda bir simge düğmesi; bir basış onu satırı seçmeden çalıştırır, etiketi `LazyTreeView_<tagKey>.Action_<key>`'dir. Satırda Shift+Enter onu çalıştırır, ekran okuyucuya satırın eylemleri arasında sunulur.
 
 > the tree's automation key: the tree is `LazyTreeView_<tagKey>`, a row in it `LazyTreeView_<tagKey>.Node_<key>` and its twisty `LazyTreeView_<tagKey>.Twisty_<key>`. What a press does is reported as a `LazyTreeView` event: `expand`, `collapse`, `select`, `check`, `uncheck`, and `action` for a row's action, with the node's key.
 ağacın otomasyon anahtarı: ağaç `LazyTreeView_<tagKey>`, içindeki bir satır `LazyTreeView_<tagKey>.Node_<key>`, oku `LazyTreeView_<tagKey>.Twisty_<key>` olur. Bir basışın yaptığı, düğümün anahtarıyla bir `LazyTreeView` olayı olarak bildirilir: `expand`, `collapse`, `select`, `check`, `uncheck` ve bir satırın eylemi için `action`.

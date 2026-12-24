@@ -52,7 +52,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * the picker takes. A time it shows that is to be taken only on a press of OK is the caller's draft.
  *
  * The values a picker cannot take are drawn faint and cannot be pressed: the minutes before [minTime] and after
- * [maxTime], and the hours none of whose minutes are between them. The minutes are [minuteStep] apart.
+ * [maxTime], and the hours none of whose minutes are between them. With nothing chosen, each column is shown from the
+ * first value it takes. The minutes are [minuteStep] apart.
  *
  * Each column is one stop for Tab, on its chosen value, and its keys choose as they walk: the arrows the value below
  * and above, Home and End the first and the last, Page Down and Page Up six hours or fifteen minutes on, and typed
@@ -158,7 +159,7 @@ public fun PantrixTimePicker(
 
 /**
  * [PantrixTimePicker], whose columns stand at [around] while nothing is chosen, and whose focus comes in on it: the
- * time a time field's picker opens at, its now.
+ * time a time field's picker opens at, its now. In an hour the picker does not take, it opens at its first times.
  */
 @Composable
 @Suppress("LongParameterList") // The picker's parameters, and the time it stands at.

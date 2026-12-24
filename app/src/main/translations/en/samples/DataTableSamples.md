@@ -99,6 +99,12 @@ Under each header, in a smaller type, the kind of the column's values is written
 > "Başlık şeridi"
 "Header band"
 
+> "Teslim edildi"
+"Delivered"
+
+> "İptal edildi"
+"Cancelled"
+
 > "Hazırlanıyor"
 "Preparing"
 
@@ -405,8 +411,8 @@ The rows are the caller's. The table shows the rows given with `rows` in the ord
 > **Sessiz satırlar ve yayılan hücreler.** `rowQuiet` bir satırı kapalı bir satır kadar soluk çizer ama basılır ve açılır. Bir kolonun `span`'i o satırdaki hücresini arkasındaki kolonlara da yayar: bir satırın neden sayısı olmadığını onların yerine yazar.
 **Quiet rows and spanning cells.** `rowQuiet` draws a row as faint as a closed one, and it is still pressed and opened. A column's `span` spreads its cell in that row over the columns after it: it writes why a row has no figures in their place.
 
-> **Genişliği değişen kolonlar.** `resizable = true` olan kolonun başlığının sonu fareyle sürüklenir. Klavye oraya kolonun adından sonra Tab ile gelir ve satır boyunca ok tuşları kolonu genişletir ya da daraltır; ekran okuyucuya genişlik, değiştirilebilen bir değer olarak söylenir. Parmak onu sürüklemez: o dar şerit bir parmağın tutacağı yer değildir.
-**Columns whose width changes.** The end of the header of a column with `resizable = true` is dragged with a mouse. The keyboard comes there with Tab after the column's name, and the arrow keys along the row make the column wider or narrower; a screen reader is told the width as a value that can be changed. A finger does not drag it: that narrow strip is no place for a finger to hold.
+> **Genişliği değişen kolonlar.** `resizable = true` olan kolonun başlığının sonu fareyle sürüklenir. Klavye oraya kolonun adından sonra Tab ile gelir ve satır boyunca ok tuşları kolonu genişletir ya da daraltır; ekran okuyucuya genişlik, değiştirilebilen bir değer olarak söylenir. Parmak onu sürüklemez, o dar şerit bir parmağın tutacağı yer değildir; telefona ya da tablete bağlanan bir fare sürükler.
+**Columns of a changing width.** The end of a header whose column is `resizable = true` is dragged with a mouse. The keyboard comes to it with Tab after the column's name, and the arrow keys along the row make the column wider or narrower; a screen reader is told the width as a value that can be changed. A finger does not drag it, that narrow strip being no place for a finger to hold; a mouse connected to a phone or a tablet does.
 
 > **Kolonları seçtirme.** Hangi kolonların hangi sırayla görüneceği `columns` listesinin kendisidir: bir kolonu gizleyen ya da yerini değiştiren ekran tabloya başka bir liste verir.
 **Choosing the columns.** Which columns are shown, and in which order, is the `columns` list itself: a screen that hides a column or moves one gives the table another list.

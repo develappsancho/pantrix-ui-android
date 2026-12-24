@@ -45,6 +45,24 @@ The rail is as tall as the frame (240dp): in a place that has no height of its o
 > "\nMenü $menus kez açıldı"
 "\nTimes the menu was opened: $menus"
 
+> "Üstte"
+"Top"
+
+> "Ortada"
+"Middle"
+
+> "Altta"
+"Bottom"
+
+> "Ana sayfa"
+"Home"
+
+> "Bildirim"
+"Alerts"
+
+> "Ada Yılmaz"
+"Ada Yılmaz"
+
 > "Acme"
 "Acme"
 
@@ -80,6 +98,15 @@ Three destinations under a menu button
 
 > Hedefler bir posta uygulamasınındır. "Gelen"deki rozet okunmamışları sayar: hedef açılınca sayı sıfırlanır ve rozet kalkar. TalkBack rozeti hedefin adından sonra okur: "Gelen, 3 okunmamış".
 The destinations are a mail app's. The badge on "Inbox" counts the unread: when the destination is opened the count goes to zero and the badge goes away. TalkBack reads the badge after the destination's name: "Inbox, 3 unread".
+
+> Ortada duran hedefler ve alt yuva
+Destinations in the middle, and a footer
+
+> `footer` rayın dibinde durur: burada oturum açan kişi. `alignment` hedefleri aradaki yerin ortasına ya da altına koyar: bir tableti iki elle tutan birinin başparmağına yakın. Yukarıdaki düğmelerle yerlerini değiştir; başlık ve alt yuva yerinde kalır.
+`footer` stands at the rail's bottom: here the person who is signed in. `alignment` puts the destinations in the middle of the room between, or at its bottom, near the thumb of someone who holds a tablet in two hands. Change their place with the buttons above; the header and the footer stay.
+
+> `labels = NavigationLabels.Selected` ile yalnızca bulunulan hedefin adı yazılır. Ötekine uzun bas: adı rayın yanındaki bir tooltip'te görünür.
+With `labels = NavigationLabels.Selected` only the name of the destination the app is at is written. Press another and hold: its name shows in a tooltip beside the rail.
 
 > Kısa bir rayda hedefler kayar
 The destinations scroll in a short rail
@@ -150,8 +177,20 @@ Here the rails stand inside the page, in a bordered frame of a set height. On a 
 > **Başlık.** `header` hedeflerin üstünde, rayın ortasında durur: menüyü açan bir düğme ya da ekranın ana işi.
 **Header.** `header` stands over the destinations, in the middle of the rail: a button that opens the menu, or the screen's main action.
 
-> **Kayan hedefler.** Hedefler raydan uzunsa kendi içinde kayar; başlık yerinde kalır.
-**Destinations that scroll.** Where the destinations are taller than the rail they scroll by themselves; the header stays where it is.
+> **Alt yuva.** `footer` rayın dibinde durur: uygulamanın bir hedefi olmayan şey, ayarları ya da oturum açan kişi.
+**Footer.** `footer` stands at the rail's bottom: what is no destination of the app's, its settings or the person who is signed in.
+
+> **Hiza.** `alignment` hedeflerin, başlıkla alt yuvanın arasındaki yerin üstünde mi, ortasında mı, altında mı duracağını söyler.
+**Alignment.** `alignment` says whether the destinations stand at the top, in the middle or at the bottom of the room between the header and the footer.
+
+> **Etiketler.** `labels = NavigationLabels.Selected` yalnızca bulunulan hedefin adını yazar, `Never` hiçbirininkini.
+**Labels.** `labels = NavigationLabels.Selected` writes the name of the destination the app is at alone, `Never` none.
+
+> **Klavye.** Takılı bir klavyede her hedef Tab'ın bir durağıdır; yukarı ve aşağı oklar odağı hedeften hedefe taşır, bir şey seçmez.
+**Keyboard.** With a connected keyboard each destination is a stop for Tab; the up and down arrows take the focus from destination to destination and choose nothing.
+
+> **Kayan hedefler.** Hedefler raydan uzunsa kendi içinde kayar; başlık ve alt yuva yerinde kalır.
+**Destinations that scroll.** Where the destinations are taller than the rail they scroll inside it; the header and the footer stay.
 
 > **Boy.** Ray kendisine verilen yerin boyu kadardır ve o yerin bir sonu olmalıdır: bir scaffold'un yan bar'ının vardır, kayan bir sayfanın içinde boyu belli bir kutu gerekir.
 **Height.** The rail is as tall as the room it is given, and that room has to have an end: a scaffold's side bar has one; inside a page that scrolls it takes a box of a set height.

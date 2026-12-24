@@ -67,6 +67,7 @@ class TwoPaneHandleTest {
         // The gap is 16dp past a first pane of 192: the handle is 48dp thick, on the gap's middle at 200.
         assertBounds(HANDLE, start = 176.dp, length = 48.dp)
         assertTrue(onNodeWithTag(HANDLE).showsPointer(PantrixPointerIcons.ResizeHorizontal), "a pointer that resizes")
+        assertTrue(onNodeWithTag(HANDLE).showsStylusPointer(PantrixPointerIcons.ResizeHorizontal), "a stylus")
     }
 
     @Test

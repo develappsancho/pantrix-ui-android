@@ -23,6 +23,7 @@ import com.pantrixui.android.components.overlay.commandpalette.CommandPalettePre
 import com.pantrixui.android.components.overlay.commandpalette.PantrixCommand
 import com.pantrixui.android.components.overlay.commandpalette.PantrixCommandPalette
 import com.pantrixui.android.foundation.l10n.PantrixLocale
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test

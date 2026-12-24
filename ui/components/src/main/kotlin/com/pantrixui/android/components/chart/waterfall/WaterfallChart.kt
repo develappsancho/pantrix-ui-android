@@ -26,11 +26,11 @@ import com.pantrixui.android.components.chart.export.ChartExport
  * up for what a row adds and down for what it takes away, and a total stands on nought and shows what the steps
  * before it come to.
  *
- * It is a [PantrixChart] with one [WaterfallSeries], written shorter: it does everything a chart does. A step that
- * adds is drawn in the chart's `rising` colour and one that takes away in its `falling` colour, the theme's
- * `success` and `danger` unless [colors] says otherwise; a total is drawn in [color]. A thin line leads from the
- * end of each bar to where the next begins. [horizontal], the places go down the chart's side, one under the other,
- * and the bars along it, each starting where the one over it ended.
+ * It is a [PantrixChart] with one [WaterfallSeries], written shorter: it does everything a chart does. A step that adds
+ * is drawn in the chart's `rising` colour and one that takes away in its `falling` colour, the theme's `success` and
+ * `danger` unless [colors] says otherwise; a total is drawn in [color]. A thin line leads from the end of each bar to
+ * where the next begins. Horizontal, as the [orientation] has it, the places go down the chart's side, one under the
+ * other, and the bars along it, each starting where the one over it ended.
  *
  * **Totals.** A row that [total] says is a total needs no value: it shows the count so far. A total that does have
  * a value is where the count starts again, as an opening amount before the first step is. A row that is no total
@@ -60,14 +60,14 @@ import com.pantrixui.android.components.chart.export.ChartExport
  * @param total whether a row is a total. `null`, the chart has none.
  * @param connectors whether a line leads from the end of each bar to the next.
  * @param color the colour the totals are drawn in. Left out, it is the first of the chart's colours.
- * @param horizontal whether the places go down the chart's side and the bars along it, and not along its foot and
- *   up.
+ * @param orientation which way the places go: along the chart's foot, with the bars standing on it, or down its side,
+ *   with the bars along it.
  * @param labels what each bar stands for written at its end, a step with its sign and a total as it is, where it
  *   has room. `null` writes none.
- * @param xAxis the axis of the places, under the chart, or beside it where it is [horizontal]. `null` draws nothing of
- *   it.
- * @param yAxis the axis of the values, beside the chart, or under it where it is [horizontal]. `null` draws nothing of
- *   it.
+ * @param xAxis the axis of the places, under the chart, or beside it where the places go down its side. `null` draws
+ *   nothing of it.
+ * @param yAxis the axis of the values, beside the chart, or under it where the places go down its side. `null` draws
+ *   nothing of it.
  * @param marks the lines and the bands drawn in the plot besides the steps: a target, a limit.
  * @param tooltip what is shown for the place that is pointed at. `null` shows none.
  * @param zoom what lets the reader look closer at a part of the places and move along the rest. `null`, which it
@@ -132,7 +132,7 @@ public fun <T> PantrixWaterfallChart(
     total: ((T) -> Boolean)? = null,
     connectors: Boolean = true,
     color: Color = Color.Unspecified,
-    horizontal: Boolean = false,
+    orientation: ChartOrientation = ChartOrientation.Vertical,
     labels: ChartDataLabels? = null,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
@@ -157,7 +157,7 @@ public fun <T> PantrixWaterfallChart(
         xAxis = xAxis,
         yAxis = yAxis,
         marks = marks,
-        orientation = if (horizontal) ChartOrientation.Horizontal else ChartOrientation.Vertical,
+        orientation = orientation,
         legend = null,
         tooltip = tooltip,
         zoom = zoom,

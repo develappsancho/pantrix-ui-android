@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.bar.PantrixBarChart
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
 import com.pantrixui.android.components.chart.cartesian.ChartMarkLabelPosition
+import com.pantrixui.android.components.chart.cartesian.ChartOrientation
 import com.pantrixui.android.components.chart.cartesian.ChartReferenceLine
 import com.pantrixui.android.components.chart.cartesian.ChartStacking
 import com.pantrixui.android.components.chart.cartesian.ChartValue
@@ -38,7 +39,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * Serilerinin hepsi çubuk olan ve hepsi aynı satırlardan okunan bir `PantrixChart`'ın kısa yazılışıdır. Eksenler,
  * lejant, tooltip, durum, klavye ve ekran okuyucu "Chart" sayfasında anlatıldığı gibidir.
  *
- * - **Yan yana ya da yığılı.** Bir yerin çubukları yan yana durur; `stacked` ile üst üste biner, `values`'ın
+ * - **Yan yana ya da yığılı.** Bir yerin çubukları yan yana durur; `stacking` ile üst üste biner, `values`'ın
  *   sırasıyla. Yan yana, her yerde karşılaştırılan birkaç değere uyar; yığılı, bir bütünün parçalarına: bütün de
  *   okunur. Yığının tooltip'i değerlerin ardından toplamı yazar.
  * - **Paylar.** `stacking = ChartStacking.Percent` her yığını yüzde yüz sayar: bütün değil, parçaların payı
@@ -47,11 +48,11 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   altındaki değer sıfırdan aşağı iner; yığında, aşağı inen ötekilerin altına.
  * - **Bant.** Her yerin, grafiğin genişliğinden bir bandı vardır ve çubukları o bandın ortasında durur. Bir çubuk,
  *   ne kadar yeri olursa olsun belli bir genişliği aşmaz (`ChartStyle.barMaxWidth`); dar yerde çubuklar incelir.
- * - **Yatay.** `horizontal = true` yerleri grafiğin yanından aşağı dizer, çubuklar soldan (sağdan sola okunan dilde
- *   sağdan) uzanır: bir sıralama ya da uzun adlı yerler için. Her ad kendi satırında, yatay yazılır; kutunun üçte
- *   birinden geniş ad kısaltılır. Değerler grafiğin altına, ikinci eksen üstüne yazılır. Oklardan aşağı ve yukarı
- *   yerler arasında, sağa ve sola değerler arasında gezer. Yakından bakılan yatay grafik (`zoom`) yerlerinde yukarı
- *   ve aşağı gider; gezgin şeridi grafiğin yanında, çizgilerin bittiği tarafta dikey durur.
+ * - **Yatay.** `orientation = ChartOrientation.Horizontal` yerleri grafiğin yanından aşağı dizer, çubuklar soldan
+ *   (sağdan sola okunan dilde sağdan) uzanır: bir sıralama ya da uzun adlı yerler için. Her ad kendi satırında, yatay
+ *   yazılır; kutunun üçte birinden geniş ad kısaltılır. Değerler grafiğin altına, ikinci eksen üstüne yazılır. Oklardan
+ *   aşağı ve yukarı yerler arasında, sağa ve sola değerler arasında gezer. Yakından bakılan yatay grafik (`zoom`)
+ *   yerlerinde yukarı ve aşağı gider; gezgin şeridi grafiğin yanında, çizgilerin bittiği tarafta dikey durur.
  * - **Gösterilen yer.** İmlecin ya da parmağın altındaki yerin bandı gölgelenir ve tooltip o yerin değerlerini
  *   gösterir. Tooltip serileri ayırıyorsa (`shared = false`) imlecin üstündeki çubuğun çevresine bir halka çizilir.
  * - **Çizgiyle birlikte.** Çubukların üstünde bir çizgi isteyen grafik bir `PantrixChart`'tır: her çubuk dizisi için
@@ -95,7 +96,7 @@ internal fun BarChartPlain() {
 
 /**
  * Üç satış kanalı, her ay yan yana: her ayda hangisinin önde olduğu okunur. Anahtarı çevir: çubuklar üst üste biner
- * (`stacked`) ve her ayın toplamı da okunur; kanalların payı renklerden görülür.
+ * (`stacking`) ve her ayın toplamı da okunur; kanalların payı renklerden görülür.
  *
  * Lejanttaki bir ada bas: kanal çıkar, kalan çubuklar genişler ya da yığın alçalır.
  */
@@ -117,7 +118,7 @@ internal fun BarChartStacked() {
             ChartValue("stores", "Mağazalar") { it.stores },
             ChartValue("partners", "Bayiler") { it.partners }
         ),
-        stacked = stacked,
+        stacking = if (stacked) ChartStacking.Normal else null,
         description = "Aylara göre üç kanalın satışı",
         tagKey = "stacked"
     )
@@ -201,9 +202,9 @@ internal fun BarChartLongNames() {
 }
 
 /**
- * Aynı sekiz ürün, yatay çubuklarla (`horizontal = true`): adlar grafiğin yanında, her biri kendi satırında, yatay
- * yazılır; çubuklar soldan uzanır ve değerleri uçlarına yazılır (`labels`). Hedef çizgisi (`marks`) değer ekseninde
- * durduğu için grafiği yukarıdan aşağı keser.
+ * Aynı sekiz ürün, yatay çubuklarla (`orientation = ChartOrientation.Horizontal`): adlar grafiğin yanında, her biri
+ * kendi satırında, yatay yazılır; çubuklar soldan uzanır ve değerleri uçlarına yazılır (`labels`). Hedef çizgisi
+ * (`marks`) değer ekseninde durduğu için grafiği yukarıdan aşağı keser.
  *
  * Bir ürüne dokun ya da imleci üstüne getir: satırı gölgelenir ve tooltip değerini yazar. Bağlı bir klavyede grafiğe
  * gelince aşağı ve yukarı oklar ürünler arasında gezer.
@@ -215,7 +216,7 @@ internal fun BarChartHorizontal() {
         data = BEST_SELLERS,
         x = { it.first },
         values = listOf(ChartValue("sold", "Satış (adet)") { it.second }),
-        horizontal = true,
+        orientation = ChartOrientation.Horizontal,
         labels = ChartDataLabels(),
         marks = listOf(ChartReferenceLine(y = 300, label = "Hedef")),
         description = "En çok satan sekiz ürünün bu ayki satışı, yatay çubuklarla",
@@ -238,8 +239,8 @@ internal fun BarChartHorizontalStacked() {
             ChartValue("stores", "Mağazalar") { it.stores },
             ChartValue("partners", "Bayiler") { it.partners }
         ),
-        stacked = true,
-        horizontal = true,
+        stacking = ChartStacking.Normal,
+        orientation = ChartOrientation.Horizontal,
         labels = ChartDataLabels(total = true),
         description = "Aylara göre üç kanalın satışı, yatay ve yığılı çubuklarla",
         tagKey = "horizontal_stacked"
@@ -266,7 +267,7 @@ internal fun BarChartLongRanking() {
         x = { it.first },
         values = listOf(ChartValue("stores", "Mağaza") { it.second }),
         modifier = Modifier.height(360.dp),
-        horizontal = true,
+        orientation = ChartOrientation.Horizontal,
         zoom = ChartZoom(navigator = true),
         state = state,
         description = "Kırk ilin mağaza sayısı, büyükten küçüğe",
@@ -313,7 +314,7 @@ internal fun BarChartLabels() {
             ChartValue("online", "İnternet") { it.online },
             ChartValue("stores", "Mağazalar") { it.stores }
         ),
-        stacked = stacked,
+        stacking = if (stacked) ChartStacking.Normal else null,
         labels = ChartDataLabels(position = position, total = stacked),
         marks = listOf(
             ChartReferenceLine(
@@ -343,7 +344,6 @@ internal fun BarChartShares() {
             ChartValue("stores", "Mağazalar") { it.stores },
             ChartValue("partners", "Bayiler") { it.partners }
         ),
-        stacked = true,
         stacking = ChartStacking.Percent,
         labels = ChartDataLabels(),
         description = "Aylara göre üç kanalın satıştaki payı",

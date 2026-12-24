@@ -80,19 +80,19 @@ Sayı olmayan `NaN`, sonu olmayan `∞` ve `-∞` olarak yazılır. Sıfıra yuv
 Paketi olmayan bir dil için işaretleri uygulama verir; verilmeyen alan İngilizce kalır:
 
 ```kotlin
-val german = PantrixStrings(
-    decimalSeparator = ",",
-    groupSeparator = ".",
-    percentTemplate = "{number} %",
-    thousandsTemplate = "{number} Tsd.",
-    millionsTemplate = "{number} Mio.",
-    billionsTemplate = "{number} Mrd.",
+val german = PantrixStrings.English.copy {
+    decimalSeparator = ","
+    groupSeparator = "."
+    percentTemplate = "{number} %"
+    thousandsTemplate = "{number} Tsd."
+    millionsTemplate = "{number} Mio."
+    billionsTemplate = "{number} Mrd."
     trillionsTemplate = "{number} Bio."
-)
+}
 PantrixTheme(strings = german) { … }
 ```
 
-Okunamayacak bir paket kurulurken geri çevrilir: ondalık işareti boş ya da binlik işaretiyle aynıysa, bir kalıpta `{number}` yoksa. Basamaklarını tek parça yazan bir dil `groupSeparator = ""` verir.
+Okunamayacak bir paket kurulurken geri çevrilir: ondalık işareti boş ya da binlik işaretiyle aynıysa, bir kalıpta `{number}` yoksa. Basamaklarını tek parça yazan bir dil `groupSeparator = ""` verir; eksiyi başka bir işaretle yazan `minusSign` verir.
 
 ### Grafikte
 
@@ -224,7 +224,7 @@ Bir ekranın testi, hangi dilin geleceğini kendisi söyler: `PantrixTheme(strin
 ## 7. Tuzaklar
 
 *   **Görünmeyen boşluk.** Türkçe ve Arapça kısa yazımda sayı ile kısaltma arasındaki boşluk satır bölmeyen boşluktur (U+00A0): `1,2 B` satır sonunda ikiye ayrılmaz. Bir testte düz boşlukla karşılaştırmak düşer; beklentiyi `\u00A0` ile yaz.
-*   **Arapça işaretler.** Ondalık işareti `٫` (U+066B), binlik işareti `٬` (U+066C), yüzde işareti `٪` (U+066A) ve ardından görünmeyen bir yön işaretidir (U+061C): çevresindeki yazı ters yöne aksa da işareti sayının yanında tutar. Arapça paket rakamlarını Arapçanın rakamlarıyla yazar; İngilizce rakam isteyen ekran pakete `digits = PantrixStrings.English.digits` verir.
+*   **Arapça işaretler.** Ondalık işareti `٫` (U+066B), binlik işareti `٬` (U+066C), yüzde işareti `٪` (U+066A) ve ardından görünmeyen bir yön işaretidir (U+061C): çevresindeki yazı ters yöne aksa da işareti sayının yanında tutar. Eksi de (`minusSign`) önünde aynı işaretle yazılır. Arapça paket rakamlarını Arapçanın rakamlarıyla yazar; İngilizce rakam isteyen ekran pakete `digits = PantrixStrings.English.digits` verir.
 *   **Eksi işareti.** Türkçede eksi, yüzde işaretinin önündedir: `-%5`. Kalıba sayıyla birlikte eksiyi koyan bir kod `%-5` yazar.
 *   **`Float`.** `0.1f`, `Double`'a çevrilince `0.10000000149011612` olur. `decimal` onu `0,1` yazar, çünkü istenen basamağa yuvarlar; on beş basamak istenirse `Float`'ın kayması görünür.
 *   **Çok basamak istemek.** `fractionDigits = 20` hata değildir, ama on beş güvenilir basamağın ötesi yazılmaz.
@@ -244,13 +244,13 @@ Bir ekranın testi, hangi dilin geleceğini kendisi söyler: `PantrixTheme(strin
 
 Yuvarlamanın hesabı ayrıca, koda geçmeden önce, on milyon yüzdelik ve iki milyon yarım üzerinde denendi (Python'da, aynı `Double`'larla): yanlış çıkan olmadı.
 
-### Belgelerden Bilinenler
+### Platformların Farkı
 
 Birinci bölümdeki farklar (varsayılan yuvarlama kuralları, kısa yazımın hangi API'de bulunduğu, hangisinin kimin verisini okuduğu) Android'in ve Java'nın belgelerinde yazılı olanlardır. **Bu depoda yan yana çalıştırılıp karşılaştırılmadılar.**
 
 ### Doğrulanmayanlar
 
-*   **Arapça yazımın bir Arapça okurca okunması.** İşaretler ve kısaltmalar Unicode'un dil verisindeki (CLDR) biçimlerdir; bir ana dil konuşuru bakmadı.
+*   **Arapça yazımın bir Arapça okurca okunması.** İşaretler ve kısaltmalar Unicode'un dil verisindeki (CLDR) biçimlerdir ve bir test (`NumbersAgainstCldrTest`) üç paketi JDK'nın taşıdığı veriyle karşılaştırır; bir ana dil konuşuru bakmadı.
 *   **Ekrandaki çizim.** Arapça yüzde işaretinin ve eksinin, sağdan sola akan bir satırda sayının hangi yanında durduğu testte değil, yalnızca karakter dizisi olarak tutulur.
 *   **Arapçanın Latin rakamlı bölgeleri** (Mağrip, Körfez'in bir kısmı): hazır paket Arap rakamlarıyla yazar.
 

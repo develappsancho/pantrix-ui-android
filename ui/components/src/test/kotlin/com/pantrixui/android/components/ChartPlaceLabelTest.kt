@@ -27,6 +27,7 @@ import com.pantrixui.android.components.chart.common.rememberChartWriting
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.ChartExportFile
 import com.pantrixui.android.components.chart.export.ChartExportFormat
+import com.pantrixui.android.foundation.l10n.PantrixStrings
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -65,8 +66,8 @@ class ChartPlaceLabelTest {
     /** A screen reader and a tooltip say both lines once, and nothing of the colour. */
     @Test
     fun a_label_is_said_as_both_its_lines() {
-        assertEquals("12, TUE", ChartPlaceLabel("12", "TUE", WEEKEND).said())
-        assertEquals("12", ChartPlaceLabel("12").said())
+        assertEquals("12, TUE", ChartPlaceLabel("12", "TUE", WEEKEND).said(PantrixStrings.English))
+        assertEquals("12", ChartPlaceLabel("12").said(PantrixStrings.English))
     }
 
     /** Turned, or beside a turned plot, a name of two lines is written on one; cut short, it keeps its colour. */

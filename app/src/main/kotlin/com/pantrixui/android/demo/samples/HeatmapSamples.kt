@@ -5,14 +5,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.pantrixui.android.components.chart.common.ChartColorBand
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLegend
 import com.pantrixui.android.components.chart.common.ChartLegendPosition
 import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.ChartExportFile
-import com.pantrixui.android.components.chart.heatmap.HeatmapBand
-import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.components.chart.heatmap.PantrixHeatmap
 import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage
@@ -30,12 +30,12 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * Kolonlar ve satırlar verinin adlandırdıklarıdır, ilk adlandırıldıkları sırayla. Değeri olmayan veri hücre
  * doldurmaz; hiçbir verinin doldurmadığı hücre soluk çizilir.
  *
- * - **Ölçek.** `HeatmapScale` bir değerin tona nasıl çevrileceğini söyler: iki ucu (`min`, `max`; verilmezse
+ * - **Ölçek.** `ChartColorScale` bir değerin tona nasıl çevrileceğini söyler: iki ucu (`min`, `max`; verilmezse
  *   değerlerin en küçüğü ve en büyüğü), kaç tonu olduğu (`steps`; sıfırsa her değerin kendi tonu) ve rengi (`color`).
  *   Tek renkte ton, rengin grafiğin durduğu zeminin üstündeki payıdır: açık temada da koyu temada da okunur. `low`
  *   verilirse ölçek en küçüğün rengi `low`'dan `color`'a gider; aradaki tonlar iki rengin Oklab'da karışımıdır, her
  *   adım bir öncekiyle aynı ölçüde değişir.
- * - **Bantlar.** `HeatmapScale(bands)` ölçeği adı ve rengi olan bantlara böler (`HeatmapBand`): bir değer,
+ * - **Bantlar.** `ChartColorScale(bands)` ölçeği adı ve rengi olan bantlara böler (`ChartColorBand`): bir değer,
  *   eriştiği son bandın rengini alır; açıklama her bandın adını renginin yanına yazar.
  * - **Gölgesiz sütun.** `plainColumns`'taki sütunların hücreleri gölgelenmez: zeminde durur, değeri yazılır ve
  *   ölçeğe katılmaz; bir elde tutma ızgarasında kohortun büyüklüğü gibi.
@@ -60,7 +60,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  */
 @DemoPage(
     DemoComponent.Heatmap,
-    api = ["PantrixHeatmap", "HeatmapScale", "HeatmapBand", "ChartDataLabels", "ChartAxis", "ChartLegend"]
+    api = ["PantrixHeatmap", "ChartColorScale", "ChartColorBand", "ChartDataLabels", "ChartAxis", "ChartLegend"]
 )
 internal object HeatmapDemo
 
@@ -94,7 +94,7 @@ internal fun HeatmapSteps() {
         x = { it.subject },
         y = { it.student },
         value = { it.score },
-        scale = HeatmapScale(min = 0.0, max = 100.0, steps = 5),
+        scale = ChartColorScale(min = 0.0, max = 100.0, steps = 5),
         labels = ChartDataLabels(),
         legend = ChartLegend(position = ChartLegendPosition.End),
         description = "Öğrencilerin derslere göre puanları",
@@ -116,7 +116,7 @@ internal fun HeatmapTwoColours() {
         x = { it.hours },
         y = { it.day },
         value = { it.visits },
-        scale = HeatmapScale(low = colors.warning.container, color = colors.danger.color),
+        scale = ChartColorScale(low = colors.warning.container, color = colors.danger.color),
         labels = ChartDataLabels(),
         description = "Güne ve saate göre ziyaret",
         tagKey = "two_colours"
@@ -125,7 +125,7 @@ internal fun HeatmapTwoColours() {
 
 /**
  * `onSelect`, basılan hücreyi verir: bir hücreye bas ya da klavyeyle bir hücreye gidip Enter'a bas, kartın altındaki
- * satır basılanı yazar. Ölçeğin kendi rengi var (`HeatmapScale.color`) ve ölçek çubuğu yok (`legend = null`).
+ * satır basılanı yazar. Ölçeğin kendi rengi var (`ChartColorScale.color`) ve ölçek çubuğu yok (`legend = null`).
  */
 @DemoExample(DemoComponent.Heatmap, "Bir hücreye basmak", uses = ["weekVisits", "SlotVisits"])
 @Composable
@@ -136,7 +136,7 @@ internal fun HeatmapPressed() {
         x = { it.hours },
         y = { it.day },
         value = { it.visits },
-        scale = HeatmapScale(color = PantrixTheme.colors.success.color),
+        scale = ChartColorScale(color = PantrixTheme.colors.success.color),
         legend = null,
         onSelect = { cell -> report("${cell.name}, ${cell.label}: ${cell.text}") },
         description = "Güne ve saate göre ziyaret",
@@ -170,7 +170,7 @@ internal fun HeatmapExported() {
 
 /**
  * Bir elde tutma ızgarası: her satır bir aylık kohort, ilk sütun kohortun büyüklüğü, sonrakiler haftalar sonra geri
- * dönenlerin payı. `HeatmapScale(bands)` payları üç banda böler, her bandın kendi rengi ve adı var: hedefte, izle,
+ * dönenlerin payı. `ChartColorScale(bands)` payları üç banda böler, her bandın kendi rengi ve adı var: hedefte, izle,
  * aşım; açıklama bantları adlarıyla yazar. `plainColumns` büyüklük sütununu gölgelemez: hücreleri grafiğin zemininde
  * durur, sayıları yazılır ve ölçeğin en küçüğüne ve en büyüğüne katılmaz.
  */
@@ -184,11 +184,11 @@ internal fun HeatmapBands() {
         x = { it.week },
         y = { it.cohort },
         value = { it.value },
-        scale = HeatmapScale(
+        scale = ChartColorScale(
             bands = listOf(
-                HeatmapBand(from = 0.0, color = colors.danger.container, name = "Aşım"),
-                HeatmapBand(from = 0.3, color = colors.warning.container, name = "İzle"),
-                HeatmapBand(from = 0.5, color = colors.success.container, name = "Hedefte")
+                ChartColorBand(from = 0.0, color = colors.danger.container, name = "Aşım"),
+                ChartColorBand(from = 0.3, color = colors.warning.container, name = "İzle"),
+                ChartColorBand(from = 0.5, color = colors.success.container, name = "Hedefte")
             )
         ),
         labels = ChartDataLabels(format = { if (it > 1.0) strings.compact(it) else strings.percent(it) }),

@@ -99,6 +99,9 @@ Set, kendi zeminlerinde her tür içeriğe ayrı bir renk verir: yazı `textPrim
 > It goes by the colour alone, and a theme may use one colour twice: the dark theme fills a disabled control with the colour of its neutral container. So the disabled pair is looked at last. A fill that is a role's gets the role's content colour, which reads on it, and the disabled content colour is the answer only for a fill that is nothing but the disabled container. What is disabled asks for `disabledContent` itself.
 Yalnızca renge bakar ve bir tema aynı rengi iki kez kullanabilir: koyu tema devre dışı bir kontrolü nötr rolün container'ının rengiyle doldurur. Bu yüzden devre dışı çifte en son bakılır. Bir rolün dolgusu, üstünde okunan rengi, yani o rolün içerik rengini alır. Devre dışı içerik rengi ise yalnızca devre dışı container'dan başka bir şey olmayan dolgunun cevabıdır. Devre dışı olan, `disabledContent`'i kendisi ister.
 
+> `onSurface` used as a fill, as a tooltip is filled, takes `textInverse`, the ink the set keeps for it. It is looked at after the roles as well.
+Dolgu olarak kullanılan `onSurface`, bir ipucunun doldurulduğu gibi, takımın ona ayırdığı mürekkebi, `textInverse`'i alır. O da rollerden sonra bakılır.
+
 > The colour to draw on a fill a component was given, where it was given none for what is drawn on it: the one this set pairs with `given` where that is a role's colour, as `contentColorFor` finds it, `textPrimary` where it is one of the set's grounds, and `otherwise` where it is neither.
 Bir bileşene bir dolgu verilip üstüne çizilecekler için renk verilmediğinde o dolgunun üstüne çizilecek renk. `given` bir rolün rengiyse bu setin onunla eşlediği renktir, `contentColorFor` onu bulur. Setin zeminlerinden biriyse `textPrimary`'dir. İkisi de değilse `otherwise`.
 

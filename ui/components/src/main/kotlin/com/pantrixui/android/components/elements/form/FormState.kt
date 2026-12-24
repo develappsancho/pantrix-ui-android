@@ -73,16 +73,18 @@ public class FormState internal constructor() {
     }
 
     /**
-     * Moves focus to the first field in error. Returns false when there is nothing to focus.
+     * Moves focus to the first field in error and brings it into view. Returns false when there is nothing to focus.
      *
      * Scrolling a long form to the problem is the difference between a fixable error and a user
-     * staring at a submit button that does nothing. Skips fields whose component is not currently
+     * staring at a submit button that does nothing. A control that takes no focus where the app is used by touch, a
+     * select or a check box, is brought into view all the same. Skips fields whose component is not currently
      * composed — requesting focus on a detached FocusRequester throws.
      */
     public fun focusFirstError(): Boolean {
         val target = registeredFields.firstOrNull { it.error != null && it.isAttached }
             ?: return false
         target.focusRequester.requestFocus()
+        target.place?.show()
         return true
     }
 

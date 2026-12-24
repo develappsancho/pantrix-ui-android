@@ -165,11 +165,20 @@ The tabs do not draw the view: the text below them is chosen here, with `when`. 
 > "Geçmiş"
 "History"
 
+> "Sohbet"
+"Chat"
+
+> "Yeni"
+"New"
+
+> "Yayın"
+"Live"
+
 > Rozetli sekmeler
 Tabs with badges
 
-> `TabItem.badge` etiketin arkasına bir `TabBadge` koyar: `count` verilirse bir sayı, verilmezse bir nokta. "Hareketler" sekmesi görülmemiş hareketlerin sayısını gösterir; sekme açılınca sayı sıfırlanır ve rozet kalkar. "Ayarlar"daki nokta bekleyen bir güncellemeyi söyler.
-`TabItem.badge` puts a `TabBadge` after the label: a number where `count` is given, a dot where it is not. The "Activity" tab shows the number of unseen transactions; when the tab is opened the number goes to zero and the badge goes away. The dot on "Settings" says an update is waiting.
+> `TabItem.badge` etiketin arkasına bir `ItemBadge` koyar: `count` verilirse bir sayı, verilmezse bir nokta. "Hareketler" sekmesi görülmemiş hareketlerin sayısını gösterir; sekme açılınca sayı sıfırlanır ve rozet kalkar. "Ayarlar"daki nokta bekleyen bir güncellemeyi söyler.
+`TabItem.badge` puts a `ItemBadge` after the label: a number where `count` is given, a dot where it is not. The "Activity" tab shows the number of unseen transactions; when the tab is opened the number goes to zero and the badge goes away. The dot on "Settings" says an update is waiting.
 
 > TalkBack rozetin `contentDescription`'ını sekmenin adından sonra okur: "Hareketler, 3 yeni hareket". Tek başına bir sayı neyi saydığını söylemez; bu yüzden açıklamanın varsayılanı yoktur, null vermek bir karardır.
 TalkBack reads the badge's `contentDescription` after the tab's name: "Activity, 3 new transactions". A number alone says nothing of what it counts; that is why the description has no default, and giving null is a decision.
@@ -225,6 +234,12 @@ An underline as wide as the label
 > Alt çizgi yalnızca etiket kadar (`TabsStyle.indicatorWidth = TabIndicatorWidth.Content`): sekmenin iç boşluğu çizginin dışında kalır. Etiketler stilin yazısıyla yazılır (`labelRole`), seçili olan kalın (`selectedLabelWeight`), ötekiler yarı kalın (`labelWeight`). Sekmelerin iç boşluğu yok, aralarında `gap` kadar boşluk var: ilk etiket satırın kenarından başlar, etiketler 18dp aralıklı durur.
 The underline only as wide as the label (`TabsStyle.indicatorWidth = TabIndicatorWidth.Content`): the tab's padding stays outside the line. The labels are set in the style's type (`labelRole`), the selected one in bold (`selectedLabelWeight`), the others in semibold (`labelWeight`). The tabs have no padding and stand `gap` apart: the first label starts at the row's edge, and the labels stand 18dp apart.
 
+> Etiketin yanında bir söz
+A word beside the label
+
+> Bir sekme etiketinin yanında kendi içeriğini taşıyabilir: `trailing` etiketin ardından, `leading` ikonun yerinde durur. İçindeki yazı ve ikon, kendi rengi yoksa sekmenin durumunun rengini alır. Burada bir sekmenin yeni olduğunu küçük bir `PantrixTag` söyler, ötekinin başında durumunu gösteren bir nokta var. Ekran okuyucu etiketten sonra yuvadaki sözü de okur.
+A tab can carry something of its own beside its label: `trailing` stands after the label, `leading` in the icon's place. A text and an icon in it take the colour of the tab's state where they have none of their own. Here a small `PantrixTag` says that one tab is new, and another has a dot before it that shows its state. A screen reader reads the slot's words after the label.
+
 > Aynı içeriğin görünümleri arasında geçen bir sekme satırı: biri seçilidir ve bir işaret, bir sonraki seçilene kayar.
 A row of tabs that switches between views of the same content: one is selected, and an indicator slides to the one selected next.
 
@@ -237,8 +252,8 @@ The tabs are only the row; the app draws the selected view itself, below the row
 > **Paylaşılan ya da kayan satır.** Sekmeler satırın genişliğini paylaşır. `scrollable` ile her biri etiketi kadar geniştir ve satır yana kayar: seçili sekmede açılır, sonra seçileni ortasına getirir.
 **A shared row, or one that scrolls.** The tabs share the row's width. With `scrollable` each is as wide as its label and the row scrolls sideways: it opens on the selected tab, and brings each tab selected after that to its middle.
 
-> **İkon ve rozet.** `TabItem.icon` etiketin önünde, `TabItem.badge` arkasında durur: bir sayı ya da bir nokta. Sekme dar kaldığında kısaltılan etikettir, rozet bütün kalır. Rozet 99'u aşan sayıyı "99+" diye yazar; `TabBadge.maxCount` bu sınırı yükseltir, `TabBadge.compact` sayıyı temanın dilinde binlerle kısaltır.
-**Icon and badge.** `TabItem.icon` stands before the label and `TabItem.badge` after it: a count or a dot. Where the tab is narrow it is the label that is cut, and the badge stays whole. The badge writes a count over 99 as "99+"; `TabBadge.maxCount` raises that cap, and `TabBadge.compact` writes the count short, by the thousand, in the theme's language.
+> **İkon ve rozet.** `TabItem.icon` etiketin önünde, `TabItem.badge` arkasında durur: bir sayı ya da bir nokta. Sekme dar kaldığında kısaltılan etikettir, rozet bütün kalır. Rozet 99'u aşan sayıyı "99+" diye yazar; `ItemBadge.maxCount` bu sınırı yükseltir, `ItemBadge.compact` sayıyı temanın dilinde binlerle kısaltır.
+**Icon and badge.** `TabItem.icon` stands before the label and `TabItem.badge` after it: a count or a dot. Where the tab is narrow it is the label that is cut, and the badge stays whole. The badge writes a count over 99 as "99+"; `ItemBadge.maxCount` raises that cap, and `ItemBadge.compact` writes the count short, by the thousand, in the theme's language.
 
 > **Devre dışı sekme.** `enabled`'ı false olan sekmeye basmak bir şey yapmaz, ok tuşları onu atlar ve hangi renk verilirse verilsin temanın devre dışı yazı rengiyle çizilir.
 **Disabled tab.** A press does nothing on a tab whose `enabled` is false, the arrow keys skip it, and it is drawn in the theme's disabled text colour whatever colour is given.

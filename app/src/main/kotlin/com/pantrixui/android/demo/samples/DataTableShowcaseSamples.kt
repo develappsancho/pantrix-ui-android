@@ -256,8 +256,12 @@ private fun ShowcaseDot(color: Color) {
 /** "4 dk önce", "2 sa önce": bir şeyin ne kadar önce olduğu. */
 private fun ago(minutes: Int): String = if (minutes < 60) "$minutes dk önce" else "${minutes / 60} sa önce"
 
-/** Bir sayı, binlikleri bir boşlukla ayrılmış: her dilde aynı okunur. 4812, "4 812" olur. */
-private fun grouped(number: Int): String = number.toString().reversed().chunked(3).joinToString(" ").reversed()
+/** Bir sayı, binlikleri bölünmez bir boşlukla ayrılmış: her dilde ve sağdan sola da aynı okunur. 4812, "4 812" olur. */
+private fun grouped(number: Int): String =
+    number.toString().reversed().chunked(3).joinToString(separator = NO_BREAK_SPACE.toString()).reversed()
+
+/** Sayının parçalarını bir arada tutan boşluk: düz bir boşluk, sağdan sola bir satırda onların yerini değiştirir. */
+private const val NO_BREAK_SPACE = '\u00A0'
 
 // Projeler.
 

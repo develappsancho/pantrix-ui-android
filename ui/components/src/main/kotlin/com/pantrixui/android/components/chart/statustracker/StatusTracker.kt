@@ -49,6 +49,7 @@ import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartWithTools
 import com.pantrixui.android.components.chart.common.DrawnSize
+import com.pantrixui.android.components.chart.common.SaidByKeys
 import com.pantrixui.android.components.chart.common.Swatch
 import com.pantrixui.android.components.chart.common.SwatchBox
 import com.pantrixui.android.components.chart.common.bandRect
@@ -112,8 +113,8 @@ public class StatusBlock(
  * and End to the first and the last, and Escape lets go. The block is told to [state], as a selection whose `x` is
  * its place counted from nought. A press, Enter or Space on it calls [onSelect].
  *
- * **To a screen reader** the row is its [description], then each block by its name, in the blocks' order. A row of
- * more than two hundred blocks is told by its description alone.
+ * **To a screen reader** the row is its [description], then each block by its name, in the blocks' order. A row of more
+ * than two hundred blocks is told by its description alone. What the keys go to is said as they go to it.
  *
  * In a language read from the right the first block stands at the right, and the arrows go the way they point.
  *
@@ -129,14 +130,14 @@ public class StatusBlock(
  * @param modifier the tracker's modifier.
  * @param caption whether the name of the block that is pointed at is written under the row. The line's room is kept
  *   whether a block is pointed at or not, so that the row does not move.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button. The line under the row is not in it.
  * @param state what the reader points at: the tracker's own where none is given.
  * @param description what the row shows, in a few words, for a screen reader.
  * @param onSelect called with the place of the block that is pressed, counted from nought.
  * @param style this tracker's own geometry: the fields set here, with the theme's for the rest.
  * @param colors this tracker's own colours, where they are not the theme's.
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button. The line under the row is not in it.
  * @param tagKey the tracker's automation key: the tracker is `StatusTracker_<tagKey>`, its row
  *   `StatusTracker_<tagKey>.Blocks`, a block `StatusTracker_<tagKey>.Block_<number>` counted from one and the line
  *   under the row `StatusTracker_<tagKey>.Caption`. A press on a block is reported as a `StatusTracker` `select`
@@ -175,12 +176,12 @@ public fun PantrixStatusTracker(
     blocks: List<StatusBlock>,
     modifier: Modifier = Modifier,
     caption: Boolean = true,
+    export: ChartExport? = null,
     state: ChartState = rememberChartState(),
     description: String? = null,
     onSelect: ((Int) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    export: ChartExport? = null,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("StatusTracker", tagKey = tagKey)
@@ -262,6 +263,7 @@ private fun TrackerRow(
             .drawBehind { drawBlocks(blocks, pointed, look, rtl) }
     ) {
         if (blocks.size <= MOST_TOLD) BlockBoxes(blocks, pointing, look.tag)
+        SaidByKeys(source) { pointedBlock(hand.goneTo, blocks.size)?.let { blocks[it].name } }
     }
 }
 

@@ -70,7 +70,7 @@ import kotlinx.coroutines.launch
  * genişlikte açılır.
  *
  * Seçim bileşenin değil çağıranındır: `selected` verilir, `onSelect` yenisini ister. Bir seçeneğe basmak seçer ve
- * listeyi kapatır; dışına basmak, geri hareketi ve Escape yalnızca kapatır.
+ * listeyi kapatır; dışına basmak, geri hareketi, Escape ve kutunun kaydırılıp görünmez olması yalnızca kapatır.
  *
  * Okunacak kadar kısa ya da aranmaya değer bir liste içindir. Hepsi birden görünmesi gereken iki üç seçenek için radyo
  * grubu ya da segment düğmesi, işler için menü, birden çok değer için `PantrixMultiSelect` kullanılır.

@@ -22,8 +22,6 @@ import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.button.ButtonSize
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
-import com.pantrixui.android.components.elements.divider.DefaultStartIndent
-import com.pantrixui.android.components.elements.divider.DefaultThickness
 import com.pantrixui.android.components.elements.divider.DividerAlign
 import com.pantrixui.android.components.elements.divider.DividerDash
 import com.pantrixui.android.components.elements.divider.DividerOrientation
@@ -131,16 +129,16 @@ internal fun DividerLabelAlign() {
 }
 
 /**
- * `thickness` çizginin kalınlığıdır: sırayla 1dp (varsayılan, `DefaultThickness`), iki katı ve dört katı. Etiketli
+ * `thickness` çizginin kalınlığıdır: sırayla 1dp (varsayılan), iki katı ve dört katı. Etiketli
  * çizgide yazının iki yanındaki çizgiler de o kalınlıktadır.
  */
 @DemoExample(DemoComponent.Divider, "Kalınlık")
 @Composable
 internal fun DividerThickness() {
-    PantrixHorizontalDivider(thickness = DefaultThickness)
-    PantrixHorizontalDivider(thickness = DefaultThickness * 2)
-    PantrixHorizontalDivider(thickness = DefaultThickness * 4)
-    PantrixHorizontalDivider(label = "Etiketli", thickness = DefaultThickness * 2)
+    PantrixHorizontalDivider(thickness = 1.dp)
+    PantrixHorizontalDivider(thickness = 2.dp)
+    PantrixHorizontalDivider(thickness = 4.dp)
+    PantrixHorizontalDivider(label = "Etiketli", thickness = 2.dp)
 }
 
 /**
@@ -152,7 +150,7 @@ internal fun DividerThickness() {
 @Composable
 internal fun DividerDashed() {
     PantrixHorizontalDivider(dash = DividerDash(dash = 3.dp))
-    PantrixHorizontalDivider(thickness = DefaultThickness * 2, dash = DividerDash(dash = 8.dp, gap = 4.dp))
+    PantrixHorizontalDivider(thickness = 2.dp, dash = DividerDash(dash = 8.dp, gap = 4.dp))
     PantrixHorizontalDivider(label = "Ya da", dash = DividerDash(dash = 4.dp))
     Row(modifier = Modifier.height(PantrixTheme.spacing.xl)) {
         PantrixVerticalDivider(dash = DividerDash(dash = 3.dp))
@@ -163,7 +161,7 @@ internal fun DividerDashed() {
  * `startIndent` çizginin başında boşluk bırakır: çizgi ikonun altından değil, yazının hizasından başlar. Burada ikon
  * 24dp, yazıyla arası 16dp; girinti ikisinin toplamıdır, 40dp.
  *
- * Listenin sonundaki çizgi girintisizdir (`DefaultStartIndent`, 0dp): liste orada biter.
+ * Listenin sonundaki çizgi girintisizdir (`startIndent` verilmemiş): liste orada biter.
  *
  * Etiketli bir çizgide `startIndent` kullanılmaz. Dikey çizgide boşluk çizginin üstünde kalır.
  */
@@ -176,7 +174,7 @@ internal fun DividerStartIndent() {
         DividerListRow(icon = PantrixIcons.Star, text = "Yıldızlılar")
         PantrixHorizontalDivider(startIndent = 40.dp)
         DividerListRow(icon = PantrixIcons.Folder, text = "Arşiv")
-        PantrixHorizontalDivider(startIndent = DefaultStartIndent)
+        PantrixHorizontalDivider()
     }
 }
 

@@ -1,0 +1,409 @@
+<!doctype html>
+<!--
+  adaptive-rules.png görselinin kaynağı; İngilizcesi adaptive-rules.en.html ve adaptive-rules.en.png. Kurallar değişince
+  ikisi birlikte düzenlenir ve görseller yeniden üretilir.
+
+  Üretmek için (macOS ve Chrome, bu klasörde):
+
+    CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+    1) Sayfanın yüksekliğini öğren; body'nin data-height özniteliğinde yazar:
+       "$CHROME" --headless --allow-file-access-from-files --window-size=1440,1000 \
+           --virtual-time-budget=4000 --dump-dom adaptive-rules.html | grep -o 'data-height="[0-9]*"'
+
+    2) Görseli al; genişlik 1440, yükseklik o sayı, CSS pikseli başına iki piksel:
+       "$CHROME" --headless --allow-file-access-from-files --hide-scrollbars --force-device-scale-factor=2 \
+           --window-size=1440,YUKSEKLIK --virtual-time-budget=4000 \
+           --screenshot=adaptive-rules.png adaptive-rules.html
+
+  Yazı tipi kütüphanenin kendi Plus Jakarta Sans'ıdır, renkler PantrixColors.Light'ın renkleridir.
+-->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Pantrix UI Android: adaptive kurallar</title>
+<style>
+  @font-face {
+    font-family: 'Plus Jakarta Sans';
+    src: url('../../../ui/foundation/src/main/res/font/plus_jakarta_sans.ttf') format('truetype');
+    font-weight: 200 800;
+  }
+  :root {
+    --bg: #F8FAFC; --card: #FFFFFF; --line: #E2E8F0; --line-strong: #CBD5E1;
+    --text: #0F172A; --text-2: #475569; --text-3: #64748B;
+    --primary: #2563EB; --primary-soft: #EFF6FF; --primary-line: #93C5FD; --primary-container: #DBEAFE;
+    --hinge: #DC2626; --nav: #E2E8F0; --frame: #0F172A;
+    --ok: #15803D; --ok-bg: #DCFCE7; --wait: #B45309; --wait-bg: #FEF3C7; --plan: #1D4ED8; --plan-bg: #DBEAFE;
+    --none: #475569; --none-bg: #F1F5F9;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    width: 1440px; background: var(--bg); color: var(--text);
+    font-family: 'Plus Jakarta Sans', -apple-system, 'Helvetica Neue', sans-serif;
+    font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+    padding: 56px 56px 52px;
+  }
+  code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9em; color: #1E293B; }
+  .eyebrow { color: var(--primary); font-weight: 700; font-size: 14px; }
+  h1 { font-size: 44px; line-height: 1.1; margin: 6px 0 10px; font-weight: 800; letter-spacing: -0.02em; }
+  .lead { font-size: 18px; line-height: 1.5; color: var(--text-2); max-width: 980px; margin: 0; }
+  h2 { font-size: 23px; font-weight: 800; letter-spacing: -0.01em; margin: 44px 0 18px; }
+  h2 small { font-size: 14px; font-weight: 600; color: var(--text-3); margin-left: 10px; letter-spacing: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .grid { display: grid; gap: 16px; }
+
+  /* The principles */
+  .principles { grid-template-columns: repeat(5, 1fr); margin-top: 30px; }
+  .principle { padding: 14px 16px 15px; display: flex; gap: 12px; align-items: flex-start; }
+  .principle b { display: block; font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .principle span { display: block; color: var(--text-2); font-size: 12.5px; line-height: 1.4; margin-top: 3px; }
+  .num {
+    flex: none; width: 24px; height: 24px; border-radius: 12px; background: var(--primary-container); color: #1E3A8A;
+    font-weight: 800; font-size: 12.5px; display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+
+  /* A device and what it says */
+  .stage {
+    background: var(--bg); border-radius: 10px; height: 168px; display: flex; align-items: center;
+    justify-content: center;
+  }
+  .classes { grid-template-columns: repeat(5, 1fr); }
+  .class, .posture { padding: 16px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; }
+  .head b { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .head i { font-style: normal; color: var(--primary); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+  .where { color: var(--text-2); font-size: 13px; line-height: 1.4; margin: 3px 0 0; min-height: 55px; }
+  .rows { margin-top: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 13px; }
+  .row span { color: var(--text-3); }
+  .row b { font-weight: 700; }
+
+  /* Height */
+  .height { margin-top: 16px; padding: 18px 20px; display: grid; grid-template-columns: 250px 1fr 1.25fr; gap: 28px; align-items: center; }
+  .height .stage { height: 118px; }
+  .height h3, .who h3, .notes h3 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: 13px; background: var(--bg); white-space: nowrap; }
+  .chip b { font-weight: 700; }
+  .chip i { font-style: normal; color: var(--primary); font-weight: 700; margin-left: 6px; }
+  .height p { margin: 10px 0 0; color: var(--text-2); font-size: 13px; }
+  ul { margin: 0; padding-left: 18px; color: var(--text-2); }
+  li { margin: 4px 0; font-size: 13px; }
+  li b { color: var(--text); font-weight: 700; }
+
+  /* Postures */
+  .postures { grid-template-columns: repeat(4, 1fr); }
+  .posture .head { display: block; }
+  .posture .sub { color: var(--primary); font-weight: 700; font-size: 12.5px; margin-top: 1px; }
+  .posture ul { margin-top: 10px; }
+  .who { margin-top: 16px; padding: 18px 20px; display: grid; grid-template-columns: 250px 1fr; gap: 28px; align-items: start; }
+  .who p { margin: 0; color: var(--text-2); font-size: 13px; }
+  .sources { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .source { border-left: 2px solid var(--line); padding: 1px 0 1px 12px; }
+  .source b { display: block; font-size: 14px; font-weight: 700; }
+  .source span { display: block; color: var(--text-2); font-size: 12.5px; line-height: 1.4; margin: 2px 0 7px; min-height: 35px; }
+  .tag { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); }
+  .tag.wait { background: var(--wait-bg); color: var(--wait); }
+  .tag.plan { background: var(--plan-bg); color: var(--plan); }
+  .tag.none { background: var(--none-bg); color: var(--none); }
+
+  /* The lower half */
+  .lower { grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .lower h2 { margin-top: 44px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+  .sizes col:nth-child(1) { width: 24%; } .sizes col:nth-child(2) { width: 23%; }
+  .sizes col:nth-child(3) { width: 16%; } .sizes col:nth-child(4) { width: 16%; }
+  .table { padding: 6px 20px 8px; }
+  th { text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); font-weight: 700; padding: 13px 10px 11px 0; }
+  td { padding: 11px 10px 11px 0; border-top: 1px dashed var(--line); vertical-align: top; line-height: 1.35; }
+  td:first-child { font-weight: 700; }
+  .targets col:nth-child(1) { width: 24%; }
+  .targets td b { font-weight: 700; }
+  .notes { padding: 6px 20px 8px; }
+  .note { display: grid; grid-template-columns: 118px 1fr; gap: 14px; padding: 12px 0; border-top: 1px dashed var(--line); }
+  .note:first-child { border-top: 0; }
+  .note b { font-weight: 700; }
+  .note div { color: var(--text-2); font-size: 13px; line-height: 1.5; }
+  .gap { height: 16px; }
+
+  /* Today */
+  .today { margin-top: 16px; padding: 16px 20px 6px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 26px; }
+  .today div { display: flex; align-items: baseline; gap: 9px; font-size: 13px; padding-bottom: 10px; }
+  .today span { color: var(--text-2); }
+  footer { margin-top: 26px; color: var(--text-3); font-size: 12.5px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+  <div class="eyebrow">Pantrix UI Android · Jetpack Compose</div>
+  <h1>Adaptive kurallar</h1>
+  <p class="lead">Telefon, tablet, katlanabilir ve Chromebook için tek arayüz. Düzeni cihaz değil pencere seçer; katlanabilirde menteşeye de bakılır. Bu sayfa kuralların özetidir: gerekçeleri ve kütüphanenin bugün yaptıkları <code>ADAPTIVE_RULES_GUIDE.md</code> içindedir.</p>
+
+  <div class="grid principles">
+    <div class="card principle"><div class="num">1</div><div><b>Cihaz değil pencere</b><span>Bölünmüş ekran ve bir Chromebook penceresi serbestçe boyut değiştirir.</span></div></div>
+    <div class="card principle"><div class="num">2</div><div><b>Düzeni genişlik seçer</b><span>Yükseklik, üst üste dizmeye yer olup olmadığını söyler.</span></div></div>
+    <div class="card principle"><div class="num">3</div><div><b>Ekran pencereye, bileşen kutusuna bakar</b><span>Bileşen nereye konacağını bilmez.</span></div></div>
+    <div class="card principle"><div class="num">4</div><div><b>Parmak da fare de aynı hedefi alır</b><span>Dokunma hedefi fareli bir tablette de 48 dp'dir.</span></div></div>
+    <div class="card principle"><div class="num">5</div><div><b>İçerik tek yerden çağrılır</b><span>Çevresi değişir; seçim, kaydırma ve yazılan metin korunur.</span></div></div>
+  </div>
+
+  <h2>Pencere sınıfları <small>genişlik, dp</small></h2>
+  <div class="grid classes">
+    <div class="card class">
+      <div class="stage">
+        <svg width="74" height="140" viewBox="0 0 74 140" fill="none">
+          <rect x="1.25" y="1.25" width="71.5" height="137.5" rx="12" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="11" width="56" height="100" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="9" y="117" width="56" height="13" rx="4" fill="var(--nav)"/>
+        </svg>
+      </div>
+      <div class="head"><b>Compact</b><i>&lt; 600</i></div>
+      <p class="where">Telefon, katlanabilirin kapak ekranı</p>
+      <div class="rows">
+        <div class="row"><span>Kenar boşluğu</span><b>16</b></div>
+        <div class="row"><span>Sütun arası</span><b>16</b></div>
+      </div>
+    </div>
+    <div class="card class">
+      <div class="stage">
+        <svg width="118" height="140" viewBox="0 0 118 140" fill="none">
+          <rect x="1.25" y="1.25" width="115.5" height="137.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="14" height="120" rx="4" fill="var(--nav)"/>
+          <rect x="29" y="10" width="80" height="120" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="head"><b>Medium</b><i>600–839</i></div>
+      <p class="where">Dikey tablet, açık katlanabilir, bölünmüş ekran</p>
+      <div class="rows">
+        <div class="row"><span>Kenar boşluğu</span><b>24</b></div>
+        <div class="row"><span>Sütun arası</span><b>16</b></div>
+      </div>
+    </div>
+    <div class="card class">
+      <div class="stage">
+        <svg width="176" height="124" viewBox="0 0 176 124" fill="none">
+          <rect x="1.25" y="1.25" width="173.5" height="121.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="14" height="104" rx="4" fill="var(--nav)"/>
+          <rect x="29" y="10" width="54" height="104" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="89" y="10" width="78" height="104" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="head"><b>Expanded</b><i>840–1199</i></div>
+      <p class="where">Yatay tablet, yatay telefon</p>
+      <div class="rows">
+        <div class="row"><span>Kenar boşluğu</span><b>24</b></div>
+        <div class="row"><span>Sütun arası</span><b>24</b></div>
+      </div>
+    </div>
+    <div class="card class">
+      <div class="stage">
+        <svg width="190" height="132" viewBox="0 0 190 132" fill="none">
+          <rect x="1.25" y="1.25" width="187.5" height="117.5" rx="8" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="36" height="100" rx="4" fill="var(--nav)"/>
+          <rect x="51" y="10" width="130" height="9" rx="3" fill="var(--nav)"/>
+          <rect x="51" y="25" width="130" height="85" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="70" y="124" width="50" height="6" rx="3" fill="var(--frame)"/>
+        </svg>
+      </div>
+      <div class="head"><b>Large</b><i>1200–1599</i></div>
+      <p class="where">Büyük tablet, Chromebook penceresi</p>
+      <div class="rows">
+        <div class="row"><span>Kenar boşluğu</span><b>32</b></div>
+        <div class="row"><span>Sütun arası</span><b>24</b></div>
+      </div>
+    </div>
+    <div class="card class">
+      <div class="stage">
+        <svg width="212" height="126" viewBox="0 0 212 126" fill="none">
+          <rect x="1.25" y="1.25" width="209.5" height="111.5" rx="8" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="36" height="94" rx="4" fill="var(--nav)"/>
+          <rect x="51" y="10" width="152" height="9" rx="3" fill="var(--nav)"/>
+          <rect x="51" y="25" width="60" height="79" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="117" y="25" width="86" height="79" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="78" y="118" width="56" height="6" rx="3" fill="var(--frame)"/>
+        </svg>
+      </div>
+      <div class="head"><b>ExtraLarge</b><i>≥ 1600</i></div>
+      <p class="where">Harici ekran, geniş Chromebook penceresi</p>
+      <div class="rows">
+        <div class="row"><span>Kenar boşluğu</span><b>32</b></div>
+        <div class="row"><span>Sütun arası</span><b>24</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card height">
+    <div class="stage">
+      <svg width="190" height="92" viewBox="0 0 190 92" fill="none">
+        <rect x="1.25" y="1.25" width="187.5" height="89.5" rx="12" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+        <rect x="10" y="9" width="14" height="74" rx="4" fill="var(--nav)"/>
+        <rect x="30" y="9" width="150" height="9" rx="3" fill="var(--nav)"/>
+        <rect x="148" y="10.5" width="30" height="6" rx="3" fill="var(--primary)"/>
+        <rect x="30" y="24" width="150" height="59" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div>
+      <h3>Yükseklik</h3>
+      <div class="chips">
+        <div class="chip"><b>Compact</b><i>&lt; 480</i></div>
+        <div class="chip"><b>Medium</b><i>480–899</i></div>
+        <div class="chip"><b>Expanded</b><i>≥ 900</i></div>
+      </div>
+      <p>Yatay tutulan telefon genişliğiyle Expanded çıkar (411 dp'lik bir telefon: 891 × 411 dp), ama dikeyde yeri yoktur: enine uzanan her çubuk ekranın yedide birini alır.</p>
+    </div>
+    <div>
+      <h3>Kısa pencere kuralı <span style="color: var(--text-3); font-weight: 600; font-size: 13px;">yükseklik Compact iken</span></h3>
+      <ul>
+        <li>Düzeni yine genişlik seçer: <b>navigasyon yanda</b> durur.</li>
+        <li><b>Altta sabit çubuk olmaz</b>; ana aksiyon başlıktadır.</li>
+        <li><b>Alttan sheet olmaz</b>: menü ve onay popover, form yan sheet'tir.</li>
+        <li>Masa duruşu bu kuralın dışındadır.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Katlanabilir duruşlar</h2>
+  <div class="grid postures">
+    <div class="card posture">
+      <div class="stage">
+        <svg width="66" height="140" viewBox="0 0 66 140" fill="none">
+          <rect x="1.25" y="1.25" width="63.5" height="137.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="8" y="10" width="50" height="102" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="8" y="118" width="50" height="13" rx="4" fill="var(--nav)"/>
+        </svg>
+      </div>
+      <div class="head"><b>Kapalı</b><div class="sub">Kapak ekranı · Compact, menteşe yok</div></div>
+      <ul>
+        <li>Telefon düzeninin aynısı.</li>
+        <li>Açınca aynı ekran, aynı seçim ve aynı kaydırma konumuyla devam eder.</li>
+      </ul>
+    </div>
+    <div class="card posture">
+      <div class="stage">
+        <svg width="150" height="140" viewBox="0 0 150 140" fill="none">
+          <rect x="1.25" y="1.25" width="147.5" height="137.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="14" height="120" rx="4" fill="var(--nav)"/>
+          <rect x="29" y="10" width="112" height="120" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="75" y1="4" x2="75" y2="136" stroke="var(--line-strong)" stroke-width="1.5" stroke-dasharray="3 4"/>
+        </svg>
+      </div>
+      <div class="head"><b>Açık, düz</b><div class="sub">Menteşe var · ekran tek parça</div></div>
+      <ul>
+        <li>Sınıfının düzeni.</li>
+        <li>Menteşeden kaçınmaya gerek yok: ekran süreklidir.</li>
+      </ul>
+    </div>
+    <div class="card posture">
+      <div class="stage">
+        <svg width="150" height="140" viewBox="0 0 150 140" fill="none">
+          <rect x="1.25" y="1.25" width="147.5" height="137.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="12" height="120" rx="4" fill="var(--nav)"/>
+          <rect x="27" y="10" width="41" height="120" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="82" y="10" width="59" height="120" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="75" y1="2.5" x2="75" y2="137.5" stroke="var(--hinge)" stroke-width="2" stroke-dasharray="4 4"/>
+        </svg>
+      </div>
+      <div class="head"><b>Kitap</b><div class="sub">Yarı açık · menteşe dikey</div></div>
+      <ul>
+        <li>İki panel tam menteşede ayrılır.</li>
+        <li>Menteşenin üstüne hiçbir şey gelmez; kontroller ona yakın durmaz.</li>
+      </ul>
+    </div>
+    <div class="card posture">
+      <div class="stage">
+        <svg width="172" height="132" viewBox="0 0 172 132" fill="none">
+          <rect x="1.25" y="1.25" width="169.5" height="129.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="10" y="10" width="152" height="46" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="10" y="76" width="152" height="30" rx="5" fill="var(--nav)"/>
+          <rect x="10" y="112" width="152" height="10" rx="4" fill="var(--line-strong)"/>
+          <line x1="2.5" y1="66" x2="169.5" y2="66" stroke="var(--hinge)" stroke-width="2" stroke-dasharray="4 4"/>
+        </svg>
+      </div>
+      <div class="head"><b>Masa</b><div class="sub">Yarı açık · menteşe yatay</div></div>
+      <ul>
+        <li>Üst yarı bakılacak şeyler içindir.</li>
+        <li>Kontroller, formlar ve navigasyon alt yarıdadır.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card who">
+    <div>
+      <h3>Menteşeyi kim söyler</h3>
+      <p>Duruşu pencere bilir: <code>window.posture</code>. Ekran cihazın adına ya da modeline bakmaz.</p>
+    </div>
+    <div class="sources">
+      <div class="source"><b>Sistem</b><span>Jetpack WindowManager, <code>FoldingFeature</code></span><div class="tag ok">Okunuyor</div></div>
+      <div class="source"><b>Tek ekranlı katlanabilir</b><span>Menteşe yalnızca yarı açıkken ayırır.</span><div class="tag plan">Yarı açıkken</div></div>
+      <div class="source"><b>İki ekranlı cihaz</b><span>Menteşe her açıda ayırır.</span><div class="tag plan">Her açıda</div></div>
+      <div class="source"><b>Uygulama</b><span>Menteşeyi kendi okuyan duruşu temaya verir.</span><div class="tag none">posture = …</div></div>
+    </div>
+  </div>
+
+  <div class="grid lower">
+    <div>
+      <h2>Boyuta göre ne değişir <small>bileşenlerin bugünkü varsayılanları</small></h2>
+      <div class="card table sizes">
+        <table>
+          <colgroup><col><col><col><col><col></colgroup>
+          <tr><th></th><th lang="en">Compact</th><th lang="en">Medium</th><th lang="en">Expanded</th><th>Large ve üstü</th></tr>
+          <tr><td>Navigasyon</td><td>Altta gezinme barı</td><td>Yanda ray</td><td>Yanda ray; 1088 dp'den sidebar</td><td>Yanda sidebar</td></tr>
+          <tr><td>Sayfanın başlığı</td><td>Üst bar'da</td><td>Üst bar'da</td><td>İçeriğin başında</td><td>İçeriğin başında</td></tr>
+          <tr><td>Liste ve detay</td><td>Tek panel; detay listenin yerinde</td><td>Tek panel; detay listenin yerinde</td><td>Yan yana</td><td>Yan yana; ek panel de</td></tr>
+          <tr><td>Destek paneli</td><td>Alttan sheet</td><td>Yandan sheet</td><td>Yanda panel</td><td>Yanda panel</td></tr>
+          <tr><td>Satır menüsü, tarih seçici</td><td>Alttan sheet</td><td>Popover</td><td>Popover</td><td>Popover</td></tr>
+          <tr><td>Onay</td><td>Ortada dialog</td><td>Ortada dialog</td><td>Ortada dialog</td><td>Ortada dialog</td></tr>
+          <tr><td>Sayfanın aksiyonları</td><td>Başlıkta, ikonlarıyla</td><td>Başlıkta, etiketleriyle</td><td>Başlıkta, etiketleriyle</td><td>Başlıkta, etiketleriyle</td></tr>
+        </table>
+      </div>
+      <div class="gap"></div>
+      <div class="card table targets">
+        <table>
+          <colgroup><col><col></colgroup>
+          <tr><th>Girdi</th><th>Kural</th></tr>
+          <tr><td>Dokunma hedefi</td><td><b>48 dp</b>, fareli bir tablette de</td></tr>
+          <tr><td>Görünen boyut</td><td>Bileşenin stilinindir; çevresinde parmağa göre yer ayrılır</td></tr>
+          <tr><td>Hover</td><td>Orada görünen her şeye klavyeyle ve dokunarak da ulaşılır</td></tr>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Nasıl yazılır</h2>
+      <div class="card notes">
+        <div class="note"><b>Pencere</b><div><code>PantrixTheme.window</code>: <code>widthClass</code>, <code>byWidth(…)</code>, <code>isNarrow</code>, <code>isShort</code>. Düzen boyuta göre değil sınıfa göre seçilir; ayrı tasarımı olmayan sınıf bir alttakini izler.</div></div>
+        <div class="note"><b>Ölçüler</b><div>Kenar boşluğu <code>PantrixTheme.layout.margin</code>, sütun arası <code>.gutter</code>, sütun sayısı <code>.columns</code>, içeriğin en fazla genişliği <code>.maxContentWidth</code>; elle seçilmez. Yoğunluk yalnızca boşluğu ölçekler.</div></div>
+        <div class="note"><b>Bileşen</b><div>Pencereye sormaz. Kendi yerini <code>BoxWithPantrixWindow</code> ile öğrenir ve aynı soruları kutusuna sorar.</div></div>
+        <div class="note"><b>Duruş</b><div><code>window.posture</code>: <code>isBook</code>, <code>isTabletop</code>, <code>separatingFold</code>. Pencereyi ayıran menteşenin üstüne içerik konmaz.</div></div>
+        <div class="note"><b>Girdi</b><div><code>PantrixTheme.platform.minTouchTarget</code>. Görünen boyut bileşenin stilinindir, çevresinde ayrılan yer parmağa göredir. Hover yalnızca bir yardımcıdır.</div></div>
+        <div class="note"><b>Gizlemek</b><div>Yer yüzünden gizlenen şey kaybolmaz, başka yere taşınır. Çoğu zaman değiştirmek daha iyidir: etiketli düğme dar yerde ikon olur.</div></div>
+        <div class="note"><b>Durum</b><div>İçerik düzenin her kolundan ayrı çağrılmaz. Yeri değişen içerik <code>movableContentOf</code> ile taşınır; korunacak durum <code>rememberSaveable</code>'dadır.</div></div>
+        <div class="note"><b>Tema</b><div>Tek kök tema. Farklı görünen bölüm için içine ikinci tema açılır ve yalnızca değişen verilir: <code>PantrixTheme(darkTheme = true) { … }</code>. Test ve önizleme pencereyi sabitler: <code>PantrixTheme(window = PantrixWindow(DpSize(…)))</code>.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Bugün ne var</h2>
+  <div class="card today" style="margin-top: 0;">
+    <div><b class="tag ok">Var</b><span>Pencere, sınıflar, yardımcılar</span></div>
+    <div><b class="tag ok">Var</b><span>Düzen ölçüleri, sütun sayısı, en fazla içerik genişliği</span></div>
+    <div><b class="tag ok">Var</b><span>Bileşenin kendi kutusu</span></div>
+    <div><b class="tag ok">Var</b><span>Dokunma hedefi</span></div>
+    <div><b class="tag ok">Var</b><span>Duruş: Jetpack WindowManager'dan</span></div>
+    <div><b class="tag ok">Var</b><span>İki panel, panel sayısı</span></div>
+    <div><b class="tag ok">Var</b><span>Scaffold: navigasyonun yeri, masa duruşu</span></div>
+    <div><b class="tag ok">Var</b><span>İç içe temada devralma</span></div>
+    <div><b class="tag ok">Var</b><span>Navigasyon bileşenleri</span></div>
+    <div><b class="tag ok">Var</b><span>Liste ve detay iskeleti, destek paneli, masa duruşu</span></div>
+    <div><b class="tag ok">Var</b><span>Uyarlanan sheet ve menüler, menteşede katmanlar</span></div>
+  </div>
+
+  <footer><span>Pantrix UI Android · docs/guide/adaptive-rules/ADAPTIVE_RULES_GUIDE.md</span><span>24 Aralık 2026</span></footer>
+  <script>
+    document.fonts.ready.then(function () {
+      document.body.setAttribute('data-height', document.documentElement.scrollHeight);
+      document.body.setAttribute('data-font', document.fonts.check("700 14px 'Plus Jakarta Sans'"));
+    });
+  </script>
+</body>
+</html>

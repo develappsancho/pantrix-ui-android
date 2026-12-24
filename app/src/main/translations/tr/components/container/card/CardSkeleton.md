@@ -39,8 +39,8 @@ Yerine geçtiği kartın renkleri, o kartın kendi renkleri varsa: aynı dolgu v
 > whether a bar stands in for the header: a line of the theme's title.
 Başlığın yerini bir çubuğun tutup tutmayacağı: temanın title stilinde bir satır kadar.
 
-> how many lines of text the bars stand in for, in the type a `PantrixText` has by itself.
-Çubukların kaç satır metnin yerini tuttuğu; metin, bir `PantrixText`'in stil verilmediğinde yazıldığı stildedir.
+> how many lines of text the bars stand in for, in the theme's `body`, as a text in a card is that is given no style.
+Çubukların kaç satır metnin yerini tuttuğu; metin, bir kartın içinde stili verilmeyen bir yazı gibi temanın `body`'siyledir.
 
 > how many buttons the footer's bars stand in for.
 Eylemlerin çubuklarının kaç düğmenin yerini tuttuğu.

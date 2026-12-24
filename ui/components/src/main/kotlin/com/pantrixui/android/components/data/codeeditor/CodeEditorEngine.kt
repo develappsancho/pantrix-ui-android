@@ -282,8 +282,9 @@ internal class CodeEditorEngine(val state: CodeEditorState) {
     ) {
         if (lineRows != null) return keepRowOnScreen(top, caretLine, moved)
         val (line, offset) = top
-        val viewport = list.layoutInfo.viewportSize.height
-        val shown = (viewport / rowPx).coerceAtLeast(1)
+        // A line scrolled to the top stands under the room over the lines: the screen holds what fits under that room.
+        val info = list.layoutInfo
+        val shown = ((info.viewportSize.height - info.beforeContentPadding) / rowPx).coerceAtLeast(1)
         val first = if (offset > 0) line + 1 else line
         val last = line + shown - 1
         when {

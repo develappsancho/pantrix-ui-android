@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.common.writtenIn
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
@@ -177,19 +178,23 @@ public class PopoverStyle(
  *
  * A [container] given here that is one of the theme's role colours brings the colour the theme pairs with it for what
  * the popover holds, and for the title unless a title colour is given too. A fill no role has does not: what reads
- * on it is the caller's to give.
+ * on it is the caller's to give, in [content].
  *
  * @property container The popover's fill. The theme's `surface`.
  * @property title The title. The theme's `textPrimary`.
  * @property border The hairline around the popover, which tells it from a surface of its own colour under it, as in
  *   the dark theme, where a shadow shows little. The theme's `divider` on the theme's own grounds. On a fill, where
  *   that line would not read, a share of [title]: the edge a subtle button has. A transparent colour draws none.
+ * @property content What the popover holds is written in, where it gives no colour of its own: a text, an icon, and the
+ *   colour a line between them is a share of. On the theme's own grounds each thing in it keeps the theme's default; on
+ *   a fill, the colour the theme pairs with it, and the [title]'s where no role has that fill.
  */
 @Immutable
 public data class PopoverColors(
     public val container: Color = Color.Unspecified,
     public val title: Color = Color.Unspecified,
-    public val border: Color = Color.Unspecified
+    public val border: Color = Color.Unspecified,
+    public val content: Color = Color.Unspecified
 )
 
 /** These colours with the theme's where one is not set: what a popover is drawn in. */
@@ -201,7 +206,9 @@ internal fun PopoverColors?.orTheme(): PopoverColors {
     // On a fill the caller gave, what the theme pairs with it; a text's own colour on the theme's grounds, and on a
     // fill no role has.
     val title = own.title.takeOrElse {
-        theme.contentOn(own.container, usual = theme.surface, otherwise = theme.textPrimary)
+        own.content.takeOrElse {
+            theme.contentOn(own.container, usual = theme.surface, otherwise = theme.textPrimary)
+        }
     }
     val onAGround = !own.container.isSpecified || own.container == theme.surface || own.container == theme.background
     return PopoverColors(
@@ -209,6 +216,9 @@ internal fun PopoverColors?.orTheme(): PopoverColors {
         title = title,
         // The divider, not the border colour: the edge is decoration around what the popover holds, not a control's.
         // The theme draws that line for its own grounds. On a fill it is told by what is written there.
-        border = own.border.takeOrElse { if (onAGround) theme.divider else title.asLineOnAFill() }
+        border = own.border.takeOrElse { if (onAGround) theme.divider else title.asLineOnAFill() },
+        // On a ground each child draws in its own default. On a fill what it holds is written as the title is, unless
+        // the fill has a pair of its own.
+        content = own.content.takeOrElse { theme.writtenIn(own.container, title) }
     )
 }

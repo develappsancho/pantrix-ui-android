@@ -139,7 +139,7 @@ internal class FunnelParts(
     /** A stage's name is in its row of the tooltip: the card has no heading. */
     override fun headingOf(index: Int): String? = null
 
-    override fun said(index: Int): String? = pointAt(index)?.let { "${it.name}: ${it.text}" }
+    override fun said(index: Int): String? = pointAt(index)?.let { words.strings.named(it.name, it.text) }
 
     override fun reported(index: Int): String = model.stages[index].key
 
@@ -170,7 +170,8 @@ internal fun FunnelParts.textOf(
     val amount = model.amounts[index]
     val value = write?.invoke(amount) ?: words.strings.decimal(amount)
     val shares = sharesOf(index, said)
-    return if (shares.isEmpty()) value else "$value (${shares.joinToString(if (said) SAID_APART else APART)})"
+    val between = if (said) words.strings.listSeparator else APART
+    return if (shares.isEmpty()) value else "$value (${shares.joinToString(between)})"
 }
 
 /** The shares of the stage [index] the funnel writes after its value, bare or, where they are [said], as they are. */
@@ -193,6 +194,5 @@ private fun FunnelParts.sharesOf(
     }
 }
 
-/** What stands between a stage's two shares where they are written at it, and where they are said. */
+/** What stands between a stage's two shares where they are written at it. */
 private const val APART = " \u00b7 "
-private const val SAID_APART = ", "

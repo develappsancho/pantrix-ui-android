@@ -25,6 +25,7 @@ import com.pantrixui.android.components.chart.common.ChartPoint
 import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartTooltip
+import com.pantrixui.android.components.chart.common.RadialGrid
 import com.pantrixui.android.components.chart.common.chartOf
 import com.pantrixui.android.components.chart.common.drawsPatterns
 import com.pantrixui.android.components.chart.common.orTheme
@@ -35,17 +36,6 @@ import com.pantrixui.android.components.chart.radial.RadialFrame
 import com.pantrixui.android.foundation.date.LocalPantrixClock
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
-
-/**
- * How the rings of a [PantrixRadarChart] are drawn: the lines that mark its values about its middle.
- */
-public enum class RadarGrid {
-    /** Straight from one spoke to the next: a web. */
-    Polygon,
-
-    /** Round. */
-    Circle
-}
 
 /**
  * One web of a [PantrixRadarChart]: the rows it is read from, the spoke each of them stands on and its value there.
@@ -146,8 +136,8 @@ public class RadarSeries<T>(
  * next. The spoke is marked, the tooltip shown for it, and it is told to [state]. A press, Enter or Space on it
  * calls [onSelect].
  *
- * **To a screen reader** the chart is its [description], then each spoke with the values the series have there, in
- * the spokes' order; the legend's entries are switches.
+ * **To a screen reader** the chart is its [description], then each spoke with the values the series have there, in the
+ * spokes' order; the legend's entries are switches. What the keys go to is said as they go to it.
  *
  * **Its size.** The chart is as wide as it is given room. A height on its modifier is the whole chart's, the
  * legend's with it; given none, it is as tall as the chart's style says and a legend above or under it adds its
@@ -179,6 +169,9 @@ public class RadarSeries<T>(
  * @param grid whether a ring goes straight from spoke to spoke, as a web, or round.
  * @param legend where the names of the series stand. `null` shows none.
  * @param tooltip what is shown for the spoke that is pointed at. `null` shows none.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button.
  * @param empty what the chart shows while it has no value to draw, in the place of the theme's words for it ("No
  *   data"), which a screen reader is then not told either. `null` writes the words.
  * @param state what the reader has hidden and what they point at: the chart's own where none is given.
@@ -188,9 +181,6 @@ public class RadarSeries<T>(
  *   where the spoke's values are pointed at together.
  * @param style this chart's own geometry: the fields set here, with the theme's for the rest.
  * @param colors this chart's own colours, where they are not the theme's.
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button.
  * @param tagKey the chart's automation key: the chart is `RadarChart_<tagKey>`, its plot `RadarChart_<tagKey>.Plot`,
  *   a spoke of it `RadarChart_<tagKey>.Point_<number>` counted from one, the legend's entry of a series
  *   `RadarChart_<tagKey>.Legend_<series' key>` and the tooltip `RadarChart_<tagKey>.Tooltip`. A press on a value is
@@ -236,7 +226,7 @@ PantrixRadarChart(
             dash = ChartDash.Dashed
         )
     ),
-    grid = RadarGrid.Circle,
+    grid = RadialGrid.Circle,
     tagKey = "scores"
 )
 """
@@ -247,16 +237,16 @@ public fun PantrixRadarChart(
     modifier: Modifier = Modifier,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
-    grid: RadarGrid = RadarGrid.Polygon,
+    grid: RadialGrid = RadialGrid.Polygon,
     legend: ChartLegend? = ChartLegend(),
     tooltip: ChartTooltip? = ChartTooltip(),
+    export: ChartExport? = null,
     empty: (@Composable () -> Unit)? = null,
     state: ChartState = rememberChartState(),
     description: String? = null,
     onSelect: ((ChartPoint) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    export: ChartExport? = null,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("RadarChart", tagKey = tagKey)
@@ -284,7 +274,7 @@ public fun PantrixRadarChart(
             legend = legend.takeIf { entries != null },
             tooltip = tooltip,
             hole = 0f,
-            round = grid == RadarGrid.Circle,
+            round = grid == RadialGrid.Circle,
             component = "RadarChart",
             empty = empty,
             export = export

@@ -66,7 +66,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  */
 @Composable
 @Preview
-fun App(settings: DemoSettings = rememberDemoSettings()) {
+fun App(settings: DemoSettings = rememberDemoSettings(store = null)) {
     AppTheme(settings = settings) {
         // Uygulamanın tamamı tanılamanın inspector'ının altındadır: tanılama açıkken bulduğunun sayısı köşede
         // durur, kapalıyken inspector bir şey göstermez. Hep oradadır: tanılama açılıp kapanınca sayfalar yeniden

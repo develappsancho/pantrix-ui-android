@@ -1,10 +1,13 @@
 package com.pantrixui.android.demo.samples
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -17,14 +20,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.tab.PantrixTabs
-import com.pantrixui.android.components.container.tab.TabBadge
 import com.pantrixui.android.components.container.tab.TabIndicator
 import com.pantrixui.android.components.container.tab.TabIndicatorWidth
 import com.pantrixui.android.components.container.tab.TabItem
 import com.pantrixui.android.components.container.tab.TabsColors
 import com.pantrixui.android.components.container.tab.TabsStyle
+import com.pantrixui.android.components.data.tag.PantrixTag
+import com.pantrixui.android.components.data.tag.TagTone
 import com.pantrixui.android.components.elements.badge.BadgeColors
 import com.pantrixui.android.components.elements.badge.BadgeTone
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.elements.button.ButtonSize
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
@@ -52,7 +57,7 @@ import kotlinx.coroutines.launch
  *   geniştir ve satır yana kayar: seçili sekmede açılır, sonra seçileni ortasına getirir.
  * - **İkon ve rozet.** `TabItem.icon` etiketin önünde, `TabItem.badge` arkasında durur: bir sayı ya da bir nokta.
  *   Sekme dar kaldığında kısaltılan etikettir, rozet bütün kalır. Rozet 99'u aşan sayıyı "99+" diye yazar;
- *   `TabBadge.maxCount` bu sınırı yükseltir, `TabBadge.compact` sayıyı temanın dilinde binlerle kısaltır.
+ *   `ItemBadge.maxCount` bu sınırı yükseltir, `ItemBadge.compact` sayıyı temanın dilinde binlerle kısaltır.
  * - **Devre dışı sekme.** `enabled`'ı false olan sekmeye basmak bir şey yapmaz, ok tuşları onu atlar ve hangi renk
  *   verilirse verilsin temanın devre dışı yazı rengiyle çizilir.
  * - **Klavye.** Takılı bir klavyede satır Tab tuşu için tek bir duraktır, seçili sekmenin üstünde. Ok tuşları sonraki
@@ -71,7 +76,7 @@ import kotlinx.coroutines.launch
  */
 @DemoPage(
     DemoComponent.Tabs,
-    api = ["PantrixTabs", "TabItem", "TabBadge", "TabIndicator", "TabIndicatorWidth", "TabsStyle", "TabsColors"]
+    api = ["PantrixTabs", "TabItem", "ItemBadge", "TabIndicator", "TabIndicatorWidth", "TabsStyle", "TabsColors"]
 )
 internal object TabsDemo
 
@@ -107,7 +112,7 @@ internal fun TabsPlain() {
 }
 
 /**
- * `TabItem.badge` etiketin arkasına bir `TabBadge` koyar: `count` verilirse bir sayı, verilmezse bir nokta.
+ * `TabItem.badge` etiketin arkasına bir `ItemBadge` koyar: `count` verilirse bir sayı, verilmezse bir nokta.
  * "Hareketler" sekmesi görülmemiş hareketlerin sayısını gösterir; sekme açılınca sayı sıfırlanır ve rozet kalkar.
  * "Ayarlar"daki nokta bekleyen bir güncellemeyi söyler.
  *
@@ -125,12 +130,12 @@ internal fun TabsBadges() {
             TabItem(
                 label = "Hareketler",
                 tagKey = "activity",
-                badge = if (unseen > 0) TabBadge(contentDescription = "$unseen yeni hareket", count = unseen) else null
+                badge = if (unseen > 0) ItemBadge(contentDescription = "$unseen yeni hareket", count = unseen) else null
             ),
             TabItem(
                 label = "Ayarlar",
                 tagKey = "settings",
-                badge = TabBadge(contentDescription = "Güncelleme var", tone = BadgeTone.Primary)
+                badge = ItemBadge(contentDescription = "Güncelleme var", tone = BadgeTone.Primary)
             )
         ),
         selectedIndex = view,
@@ -298,7 +303,7 @@ internal fun TabsOwnColors() {
             TabItem(
                 label = "Bekleyen",
                 tagKey = "pending",
-                badge = TabBadge(
+                badge = ItemBadge(
                     contentDescription = "2 bekleyen sipariş",
                     count = 2,
                     colors = BadgeColors(container = own.color, content = own.onColor)
@@ -387,13 +392,13 @@ private val CATEGORIES = listOf(
         label = "Gelen kutusu",
         icon = PantrixIcons.Inbox,
         tagKey = "inbox",
-        badge = TabBadge(contentDescription = "99'dan fazla okunmamış ileti", count = 128)
+        badge = ItemBadge(contentDescription = "99'dan fazla okunmamış ileti", count = 128)
     ),
     TabItem(
         label = "Yıldızlı",
         icon = PantrixIcons.Star,
         tagKey = "starred",
-        badge = TabBadge(
+        badge = ItemBadge(
             contentDescription = "142 yıldızlı ileti",
             count = 142,
             tone = BadgeTone.Info,
@@ -404,7 +409,7 @@ private val CATEGORIES = listOf(
         label = "Günlük",
         icon = PantrixIcons.Menu,
         tagKey = "log",
-        badge = TabBadge(
+        badge = ItemBadge(
             contentDescription = "884.400 kayıt",
             count = 884_400L,
             tone = BadgeTone.Neutral,
@@ -444,5 +449,29 @@ internal fun TabsUnderlinedLabels() {
             selectedLabelWeight = FontWeight.Bold
         ),
         tagKey = "underlined"
+    )
+}
+
+/**
+ * Bir sekme etiketinin yanında kendi içeriğini taşıyabilir: `trailing` etiketin ardından, `leading` ikonun yerinde
+ * durur. İçindeki yazı ve ikon, kendi rengi yoksa sekmenin durumunun rengini alır. Burada bir sekmenin yeni olduğunu
+ * küçük bir `PantrixTag` söyler, ötekinin başında durumunu gösteren bir nokta var. Ekran okuyucu etiketten sonra
+ * yuvadaki sözü de okur.
+ */
+@DemoExample(DemoComponent.Tabs, "Etiketin yanında bir söz")
+@Composable
+internal fun TabsWithSlots() {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val live = PantrixTheme.colors.success.color
+    PantrixTabs(
+        tabs = listOf(
+            TabItem("Belgeler", tagKey = "docs"),
+            TabItem("Sohbet", trailing = { PantrixTag(text = "Yeni", tone = TagTone.Info) }, tagKey = "chat"),
+            TabItem("Yayın", leading = { Box(Modifier.size(8.dp).background(live, CircleShape)) }, tagKey = "live")
+        ),
+        selectedIndex = tab,
+        onSelect = { tab = it },
+        scrollable = true,
+        tagKey = "slots"
     )
 }

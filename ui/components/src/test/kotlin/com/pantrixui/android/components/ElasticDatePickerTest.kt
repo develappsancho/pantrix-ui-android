@@ -43,7 +43,9 @@ import com.pantrixui.android.components.date.elasticdatepicker.ElasticOptions
 import com.pantrixui.android.components.date.elasticdatepicker.PantrixElasticDatePicker
 import com.pantrixui.android.components.date.elasticdatepicker.PantrixQuickRange
 import com.pantrixui.android.components.date.elasticdatepicker.PantrixRecentRanges
+import com.pantrixui.android.components.date.elasticdatepicker.nowAsItPasses
 import com.pantrixui.android.components.date.elasticdatepicker.shares
+import com.pantrixui.android.components.date.elasticdatepicker.stepOf
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
 import com.pantrixui.android.foundation.adaptive.LocalPantrixWindow
@@ -51,6 +53,7 @@ import com.pantrixui.android.foundation.adaptive.PantrixWindow
 import com.pantrixui.android.foundation.date.LocalPantrixClock
 import com.pantrixui.android.foundation.date.PantrixClock
 import com.pantrixui.android.foundation.date.PantrixDate
+import com.pantrixui.android.foundation.date.PantrixTimePoint
 import com.pantrixui.android.foundation.date.PantrixTimePoint.Absolute
 import com.pantrixui.android.foundation.date.PantrixTimePoint.Now
 import com.pantrixui.android.foundation.date.PantrixTimePoint.Relative
@@ -60,6 +63,8 @@ import com.pantrixui.android.foundation.date.PantrixTimeUnit.Hours
 import com.pantrixui.android.foundation.date.PantrixTimeUnit.Minutes
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.testing.RecordingAnalytics
+import com.pantrixui.android.testing.pressBesideThePopup
+import com.pantrixui.android.testing.untilShown
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -72,6 +77,8 @@ import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
@@ -131,6 +138,44 @@ class ElasticDatePickerTest {
                 offsetAt = ISTANBUL
             )
         }
+    }
+
+    /**
+     * What is written of an end that moves with the clock stays true on a screen that is left open: it is written anew
+     * as each minute passes, and as each second does while a panel shows the moment the end falls on. A picker of two
+     * moments asks for the time no more.
+     */
+    @Test
+    fun the_words_of_a_moving_end_follow_the_clock() = runComposeUiTest {
+        val start = CLOCK.now()
+        var now = start
+        val clock = object : Clock {
+            override fun now(): Instant = now
+        }
+        val seen = mutableListOf<Instant>()
+        var step by mutableStateOf<Duration?>(1.minutes)
+        setContent { seen += nowAsItPasses(clock, step) }
+        waitForIdle()
+        assertEquals(listOf(start), seen)
+        now += 61.seconds
+        mainClock.advanceTimeBy(61_000)
+        waitForIdle()
+        assertEquals(now, seen.last())
+        step = null
+        waitForIdle()
+        val asked = seen.size
+        now += 5.minutes
+        mainClock.advanceTimeBy(300_000)
+        waitForIdle()
+        assertEquals(asked, seen.size)
+    }
+
+    @Test
+    fun a_picker_asks_the_time_as_often_as_what_it_shows_changes() {
+        val moment = PantrixTimePoint.Absolute(CLOCK.now())
+        assertEquals(1.minutes, stepOf(LAST_QUARTER, isOpen = false))
+        assertEquals(1.seconds, stepOf(LAST_QUARTER, isOpen = true))
+        assertEquals(null, stepOf(PantrixTimeRange(moment, moment), isOpen = false))
     }
 
     private fun ComposeUiTest.show(content: @Composable () -> Unit) {

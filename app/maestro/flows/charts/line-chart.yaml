@@ -38,5 +38,10 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_linechartlabelpriority"
+      CODE: "CodeBlock_copy_linechartlabelpriority"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_linechartbare"
       CODE: "CodeBlock_copy_linechartbare"

@@ -51,7 +51,8 @@ import com.pantrixui.android.foundation.token.style.toShape
  * A panel is set close, as Elastic UI's are: its controls a step lower than a form's ([PanelControls]), the theme's
  * `sm` between its parts and, in a popover and a dialog, inside its edge. A popover and a dialog are [width] wide where
  * that is specified; otherwise a popover is as wide as what it holds asks and a dialog as wide as its [style] at the
- * widest. A sheet's content spans the sheet.
+ * widest. A sheet's content spans the sheet. A panel whose tabs are of several heights says how tall the [tallest] is:
+ * its popover opens where that one has its room, and stays on that side from tab to tab.
  */
 @Composable
 internal fun ElasticPanel(
@@ -61,6 +62,7 @@ internal fun ElasticPanel(
     style: PopoverStyle,
     anchor: @Composable () -> Unit,
     width: Dp = Dp.Unspecified,
+    tallest: Dp = Dp.Unspecified,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val visible = model.open == panel
@@ -80,7 +82,8 @@ internal fun ElasticPanel(
         colors = null,
         tagKey = key,
         passesPresses = true,
-        padding = gap
+        padding = gap,
+        tallest = tallest
     ) {
         PanelControls {
             Column(

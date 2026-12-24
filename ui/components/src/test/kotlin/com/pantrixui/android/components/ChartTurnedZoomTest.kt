@@ -349,6 +349,7 @@ class ChartTurnedZoomTest {
         onNodeWithTag(NAVIGATOR).performMouseInput { moveTo(Offset(centerX, y(0.85f))) }
         waitForIdle()
         assertTrue(onNodeWithTag(NAVIGATOR).showsPointer(PantrixPointerIcons.ResizeVertical), "a pointer over its end")
+        assertTrue(onNodeWithTag(NAVIGATOR).showsStylusPointer(PantrixPointerIcons.ResizeVertical), "a stylus")
         onNodeWithTag(NAVIGATOR).performMouseInput { click(Offset(centerX, y(0.1f))) }
         waitForIdle()
         assertPart(0f, 0.5f, state, "a press before the part", NEAR_SHARE)

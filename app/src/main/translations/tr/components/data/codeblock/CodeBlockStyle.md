@@ -78,8 +78,8 @@ Bir sayı. Temanın warning rolü.
 > Brackets, commas and semicolons. The theme's `textSecondary`.
 Parantezler, virgüller ve noktalı virgüller. Temanın `textSecondary`'si.
 
-> A name that says something about what follows it. The theme's danger role.
-Ardından geleni niteleyen bir ad. Temanın danger rolü.
+> A name that says something about what follows it. The theme's `textSecondary`, as a comment's, and upright where a comment is slanted.
+Ardından geleni niteleyen bir ad. Yorumunki gibi temanın `textSecondary`'si; yorum eğik, bu dik yazılır.
 
 > The line numbers, the header's language and its icon, the icon of the button that copies, and the scroll bars. The theme's `textSecondary`.
 Satır numaraları, başlıktaki dil ve ikon, kopyalama düğmesinin ikonu ve kaydırma çubukları. Temanın `textSecondary`'si.

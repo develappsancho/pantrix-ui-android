@@ -18,8 +18,8 @@ Grafiğe `series` verilir ve her biri kendi satırlarını taşır: bir satırı
 > **Pointing at a sector.** A pointer over a sector points at it; a finger does by a tap, and a tap on the sector it points at lets go of it. With the keyboard the chart is one stop for Tab: the arrows go from sector to sector round the chart, and past the last to the first again, Home and End to the first and the last, and Escape lets go. Where the tooltip tells the series apart, the arrows up and down go from one series' bar to the next. The sector is shaded, the tooltip shown for it, and it is told to `state`. A press, Enter or Space on it calls `onSelect`.
 **Bir dilimi göstermek.** Bir dilimin üstündeki imleç onu gösterir; parmak bir dokunuşla gösterir, gösterdiği dilime bir dokunuş da onu bırakır. Klavyeyle grafik Tab için tek bir duraktır: oklar grafiğin çevresinde dilimden dilime gider ve sonuncudan sonra yine ilkine; Home ve End ilkine ve sonuncusuna, Escape bırakır. Tooltip serileri ayırıyorsa yukarı ve aşağı oklar bir serinin çubuğundan ötekine gider. Dilim gölgelenir, tooltip onun için gösterilir ve `state`'e söylenir. Üstünde bir basış, Enter ya da Space `onSelect`'i çağırır.
 
-> **To a screen reader** the chart is its `description`, then each sector with the values the series have there, in the sectors' order; the legend's entries are switches.
-**Ekran okuyucu için** grafik `description`'ıdır, sonra serilerin oradaki değerleriyle her dilim, dilimlerin sırasıyla. Lejantın kayıtları birer anahtardır.
+> **To a screen reader** the chart is its `description`, then each sector with the values the series have there, in the sectors' order; the legend's entries are switches. What the keys go to is said as they go to it.
+**Ekran okuyucu için** grafik `description`'ıdır, sonra serilerin oradaki değerleriyle her dilim, dilimlerin sırasıyla. Lejantın kayıtları birer anahtardır. Tuşların gittiği yer, gidildikçe söylenir.
 
 > **Its size.** The chart is as wide as it is given room. A height on its modifier is the whole chart's, the legend's with it; given none, it is as tall as the chart's style says and a legend above or under it adds its own. The rose is the largest that has room in what the legend leaves, with the sectors' names about it.
 **Boyutu.** Grafik kendisine verilen yer kadar geniştir. Modifier'ındaki bir yükseklik grafiğin tamamınındır, lejantınki de içinde; verilmezse grafik stilinin söylediği kadar yüksektir ve üstündeki ya da altındaki bir lejant kendi yüksekliğini ekler. Gül, dilimlerin adları çevresinde olmak üzere, lejanttan kalan yere sığan en büyüğüdür.
@@ -42,11 +42,17 @@ dilimler: adlarının grafiğin çevresine yazılıp yazılmadığı (`labels`),
 > the axis of the values, out from the chart's middle: its ends, about how many values it marks, how a value is written, whether the marked values are written (`labels`) and whether a ring is drawn at each (`grid`). It starts at nought unless `startFromZero` or `min` says otherwise. `null` draws nothing of it.
 değerlerin ekseni, grafiğin ortasından dışarı: uçları, yaklaşık kaç değer işaretlediği, bir değerin nasıl yazıldığı, işaretli değerlerin yazılıp yazılmadığı (`labels`) ve her birinde bir halka çizilip çizilmediği (`grid`). `startFromZero` ya da `min` başka söylemedikçe sıfırdan başlar. `null` ondan hiçbir şey çizmez.
 
+> how the rings are drawn: round, or straight from one side of a sector to the next, a web, whose bars end straight on its lines and are read against them. A chart of fewer than three sectors has round rings either way.
+halkaların nasıl çizildiği: yuvarlak, ya da bir dilimin bir kenarından ötekine düz, bir ağ; ağın çubukları onun çizgilerinde düz biter ve onlara göre okunur. Üçten az dilimi olan grafiğin halkaları her iki durumda da yuvarlaktır.
+
 > where the names of the series stand. `null` shows none.
 serilerin adlarının durduğu yer. `null` hiç göstermez.
 
 > what is shown for the sector that is pointed at. `null` shows none.
 gösterilen dilim için gösterilen. `null` hiç göstermez.
+
+> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button.
+grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur.
 
 > what the chart shows while it has no value to draw, in the place of the theme's words for it ("No data"), which a screen reader is then not told either. `null` writes the words.
 grafiğin çizecek değeri yokken gösterdiği şey: temanın bunun için yazdığı sözün ("Veri yok") yerine; o zaman ekran okuyucuya da o söz söylenmez. `null` sözü yazar.
@@ -65,12 +71,6 @@ bu grafiğin kendi geometrisi: burada verilen alanlar, gerisi için temanınkile
 
 > this chart's own colours, where they are not the theme's.
 bu grafiğin kendi renkleri, temanınkiler olmadıkları yerde.
-
-> how the rings are drawn: round, or straight from one side of a sector to the next, a web, whose bars end straight on its lines and are read against them. A chart of fewer than three sectors has round rings either way.
-halkaların nasıl çizildiği: yuvarlak, ya da bir dilimin bir kenarından ötekine düz, bir ağ; ağın çubukları onun çizgilerinde düz biter ve onlara göre okunur. Üçten az dilimi olan grafiğin halkaları her iki durumda da yuvarlaktır.
-
-> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button.
-grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur.
 
 > the chart's automation key: the chart is `PolarChart_<tagKey>`, its plot `PolarChart_<tagKey>.Plot`, a sector of it `PolarChart_<tagKey>.Point_<number>` counted from one, the legend's entry of a series `PolarChart_<tagKey>.Legend_<series' key>` and the tooltip `PolarChart_<tagKey>.Tooltip`. A press on a value is reported as a `PolarChart` `select` event with the series' key, and a press on a legend's entry as a `toggle` event with the key and whether the series is shown. Nothing of the values is reported.
 grafiğin otomasyon anahtarı: grafik `PolarChart_<tagKey>`, çizim alanı `PolarChart_<tagKey>.Plot`, bir dilimi birden sayılarak `PolarChart_<tagKey>.Point_<number>`, bir serinin lejant kaydı `PolarChart_<tagKey>.Legend_<series' key>` ve tooltip `PolarChart_<tagKey>.Tooltip` olur. Bir değere basış, serinin anahtarıyla bir `PolarChart` `select` olayı olarak, bir lejant kaydına basış da anahtarla ve serinin gösterilip gösterilmediğiyle bir `toggle` olayı olarak bildirilir. Değerlerden hiçbir şey bildirilmez.

@@ -135,8 +135,8 @@ A value that holds until it changes: a warehouse's stock. `StepAfter` carries ea
 > Yığılı alanlar
 Stacked areas
 
-> Bir bütünün parçaları: üç kaynaktan gelen ziyaret, üst üste (`stacked`). Her alan altındakinin çizgisinden başlar ve en üstteki çizgi toplam ziyarettir. Dolgu düz bir ton: yığında hangi alanın nerede bittiği böyle okunur. Tooltip kaynakların ardından ayın toplamını yazar.
-The parts of a whole: visits from three sources, stacked (`stacked`). Each area starts at the line of the one under it, and the topmost line is all the visits. The fill is a flat tint: so it reads where each area of the stack ends. The tooltip writes the month's total after the sources.
+> Bir bütünün parçaları: üç kaynaktan gelen ziyaret, üst üste (`stacking`). Her alan altındakinin çizgisinden başlar ve en üstteki çizgi toplam ziyarettir. Dolgu düz bir ton: yığında hangi alanın nerede bittiği böyle okunur. Tooltip kaynakların ardından ayın toplamını yazar.
+The parts of a whole: visits from three sources, stacked (`stacking`). Each area starts at the line of the one under it, and the topmost line is all the visits. The fill is a flat tint: so it reads where each area of the stack ends. The tooltip writes the month's total after the sources.
 
 > Anahtarı çevir: her ay yüzde yüz sayılır (`stacking = ChartStacking.Percent`). Alanlar artık kaynakların payıdır, eksen yüzde yazar; tooltip her değerin yanına payını ekler.
 Turn the switch: each month counts as a hundred percent (`stacking = ChartStacking.Percent`). The areas are now the sources' shares and the axis writes percentages; the tooltip adds each value's share beside it.
@@ -159,8 +159,8 @@ It is the short way of writing a `PantrixChart` whose series are all filled line
 > **Üst üste alanlar.** Her alan bir öncekinin üstüne ve hepsi sıfırdan çizilir: sonraki seri, daha büyük olduğu yerde öncekini örter. Solan dolgu alttakini gösterir; büyük seriyi önce ver.
 **Areas over one another.** Each area is drawn over the one before it, and all from zero: a later series covers an earlier one where it is larger. The fading fill shows the one underneath; give the larger series first.
 
-> **Yığılı alanlar.** `stacked` ile her alan bir öncekinin üstünde durur ve en üstteki çizgi toplamdır: bir bütünün parçaları böyle gösterilir. Tooltip her serinin kendi değerini, ardından da toplamı yazar. `stacking = ChartStacking.Percent` ile her yerin toplamı yüzde yüz sayılır ve alanlar payları gösterir.
-**Stacked areas.** With `stacked` each area stands on the one before it, and the topmost line is the total: the parts of a whole are shown so. The tooltip writes each series' own value, and then the total. With `stacking = ChartStacking.Percent` each place's total counts as a hundred percent and the areas show the shares.
+> **Yığılı alanlar.** `stacking` verilince her alan bir öncekinin üstünde durur ve en üstteki çizgi toplamdır: bir bütünün parçaları böyle gösterilir. Tooltip her serinin kendi değerini, ardından da toplamı yazar. `stacking = ChartStacking.Percent` ile her yerin toplamı yüzde yüz sayılır ve alanlar payları gösterir.
+**Stacked areas.** Given a `stacking`, each area stands on the one before it and the topmost line is the total: this is how the parts of a whole are shown. The tooltip writes each series' own value, and the total after them. With `stacking = ChartStacking.Percent` the total of each place counts as a hundred percent and the areas show the shares.
 
 > **Çizgi.** `curve`, `missing` ve bir serinin `dash`'i ile `marker`'ı çizgi grafiğindeki gibidir.
 **Line.** `curve`, `missing`, and a series' `dash` and `marker` are as in the line chart.

@@ -30,6 +30,8 @@ PantrixUIRule:
     active: false
   ColorOutsideTokens:
     active: false
+  DrawnPastTheFile:
+    active: false
   ImageWithoutDescription:
     active: true
   UntaggedControl:

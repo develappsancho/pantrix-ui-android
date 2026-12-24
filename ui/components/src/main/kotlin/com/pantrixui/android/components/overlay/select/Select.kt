@@ -4,11 +4,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.elements.form.FormField
+import com.pantrixui.android.components.elements.form.boundTo
 import com.pantrixui.android.components.inputs.textfield.TextFieldColors
 import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
 import com.pantrixui.android.components.overlay.common.OverlayPresentation
@@ -71,13 +71,16 @@ public class SelectOption<out T>(
  * It is a text field's box with a chevron at its end, with a field's label, placeholder, error and supporting text,
  * and a list that opens under the box, as wide as the box. What is chosen is its caller's and not the control's: it
  * is given [selected] and asks for another with [onSelect]. A press on the field opens the list, and so do Enter and
- * the space bar while the field has the focus. Choosing an option closes it, and so do a press outside it, Escape and
- * back, which choose nothing. While the list is open the box is drawn as a field with the focus.
+ * the space bar while the field has the focus. Choosing an option closes it, and so do a press outside it, Escape,
+ * back and a page that scrolls the box out of view, which choose nothing. While the list is open the box is drawn as a
+ * field with the focus.
  *
  * By itself the field is as wide as a text field, and its box grows with a choice longer than that. Asked how wide it
  * would be, it answers with what the longest of its options needs, in the box and in a row of the list, with its
  * placeholder and its label: `Modifier.width(IntrinsicSize.Max)` makes a select that is no wider than its options
- * and as wide whichever of them is chosen, as one in a toolbar or in a table's foot is.
+ * and as wide whichever of them is chosen, as one in a toolbar or in a table's foot is. An option's own mark
+ * ([SelectOption.leading]) counts as an icon there, and [trailing] is not counted: a select with a wider mark, or with
+ * a note at its box's end, is given a width.
  *
  * The list hangs under the box, over the field's help where it has any, never closer than the style's margin to the
  * edges of the window, its system bars or the keyboard. It opens there where the room holds three of its rows, or
@@ -345,7 +348,7 @@ public fun <T> PantrixSelect(
             // Choosing is the whole of what is done here: the field is checked now, and not when the focus leaves.
             field.onFocusLost()
         },
-        modifier = modifier.focusRequester(field.focusRequester),
+        modifier = modifier.boundTo(field),
         enabled = enabled,
         label = label,
         placeholder = placeholder,

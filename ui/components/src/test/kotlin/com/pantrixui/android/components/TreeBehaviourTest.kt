@@ -377,6 +377,23 @@ abstract class TreeBehaviourTest {
         onNodeWithTag(row("c")).assertIsFocused()
     }
 
+    /**
+     * Keys pressed faster than the frames come go on from where the ones before them lead, and not from the row the
+     * focus still stands on: each is one step.
+     */
+    @Test
+    fun keys_faster_than_the_frames_each_take_a_step() = runComposeUiTest {
+        setContent { TestTheme { Tree() } }
+        onNodeWithTag(row("a")).requestFocus()
+        waitForIdle()
+        val events = onNodeWithTag(row("a"))
+        mainClock.autoAdvance = false
+        events.performKeyInput { repeat(2) { pressKey(Key.DirectionDown) } }
+        mainClock.autoAdvance = true
+        waitForIdle()
+        onNodeWithTag(row("a2")).assertIsFocused()
+    }
+
     /** A key walks the tree as it goes down, once: as it comes up again it is not the tree's. */
     @Test
     fun a_key_walks_the_tree_as_it_goes_down() = runComposeUiTest {

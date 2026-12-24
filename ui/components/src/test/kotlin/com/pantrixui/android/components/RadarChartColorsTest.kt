@@ -21,7 +21,7 @@ import com.pantrixui.android.components.chart.common.ChartSelection
 import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartTooltip
-import com.pantrixui.android.components.chart.radar.RadarGrid
+import com.pantrixui.android.components.chart.common.RadialGrid
 import com.pantrixui.android.components.chart.radar.RadarSeries
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.advanceTimeBy
@@ -134,7 +134,7 @@ class RadarChartColorsTest {
      */
     @Test
     fun the_rings_are_a_web_or_round() = runComposeUiTest {
-        var grid by mutableStateOf(RadarGrid.Polygon)
+        var grid by mutableStateOf(RadialGrid.Polygon)
         var values by mutableStateOf<ChartAxis?>(ChartAxis(labels = false))
         setContent { ColorPage(colors = TOLD_APART) { Bare(yAxis = values, grid = grid) } }
         val line = TOLD_APART.divider
@@ -144,7 +144,7 @@ class RadarChartColorsTest {
         assertClose(line, plot()[520, 160], "the web's edge, straight from spoke to spoke")
         assertClose(COLOR_PAGE, plot()[570, 110], "and nothing on the circle through its corners")
         assertClose(middle, plot()[400, 280], "no ring in the plot's very middle")
-        grid = RadarGrid.Circle
+        grid = RadialGrid.Circle
         waitForIdle()
         assertClose(line, plot()[570, 110], "a round ring")
         assertClose(COLOR_PAGE, plot()[520, 160], "and no straight one")
@@ -379,7 +379,7 @@ class RadarChartColorsTest {
         series: List<RadarSeries<*>> = windWebs(),
         xAxis: ChartAxis? = null,
         yAxis: ChartAxis? = null,
-        grid: RadarGrid = RadarGrid.Polygon,
+        grid: RadialGrid = RadialGrid.Polygon,
         tooltip: ChartTooltip? = null,
         state: ChartState = ChartState()
     ) {

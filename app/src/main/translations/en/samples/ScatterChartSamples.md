@@ -111,8 +111,8 @@ Touch a point: the tooltip writes the day's two values under the titles of the a
 > Balonlar
 Bubbles
 
-> Bir mağazanın ürünleri: fiyatı, puanı ve, balonun büyüklüğü olarak, ay içinde satılan adet. Her nokta ürünün adıyla anılıyor (`label`); `sizeAxis` büyüklüğün ne olduğunu söylüyor.
-The products of a shop: price, rating and, as the bubble's size, how many were sold in the month. Each point goes by the product's name (`label`); `sizeAxis` says what the size is.
+> Bir mağazanın ürünleri: fiyatı, puanı ve, balonun büyüklüğü olarak, ay içinde satılan adet. Her nokta ürünün adıyla anılıyor (`label`); `sizes` büyüklüğün ne olduğunu söylüyor.
+The products of a shop: price, rating and, as the bubble's size, how many were sold in the month. Each point goes by the product's name (`label`); `sizes` says what the size is.
 
 > Alan değere göre büyür: iki katı satan ürünün balonu iki katı alan kaplar, iki katı genişlik değil. Üst üste gelen balonların altındaki görünsün diye balonlar yarı saydam çizilir.
 The area grows with the value: the bubble of a product that sold twice as many takes twice the area, not twice the width. Bubbles are drawn half transparent, so that one under another shows through.
@@ -165,8 +165,8 @@ The chart is given its series; each `ScatterSeries` carries its own rows: where 
 > **Noktanın adı.** `label`, bir noktanın ne diye anıldığını söyler: bir ülke, bir ürün. Tooltip'in başlığı ve ekran okuyucunun söylediği odur.
 **A point's name.** `label` says what a point is called: a country, a product. It is the tooltip's heading and what a screen reader says.
 
-> **Eksenler.** `xAxis` ve `yAxis`, eksenli grafiğin `ChartAxis`'idir: başlık, biçim, uçlar, kılavuz çizgileri. Başlıklar tooltip'te değerlerin adı olur. `sizeAxis` büyüklüğün adını (`title`), yazımını (`format`) ve en büyük balonun karşıladığı değeri (`max`) söyler; ondan bir şey çizilmez.
-**Axes.** `xAxis` and `yAxis` are the `ChartAxis` of a chart with places: title, format, ends, grid lines. The titles are what the values are called in the tooltip. `sizeAxis` says what the size is called (`title`), how it is written (`format`) and the value the largest bubble stands for (`max`); nothing of it is drawn.
+> **Eksenler.** `xAxis` ve `yAxis`, eksenli grafiğin `ChartAxis`'idir: başlık, biçim, uçlar, kılavuz çizgileri. Başlıklar tooltip'te değerlerin adı olur. `sizes` (`BubbleSizes`) büyüklüğün adını (`title`), yazımını (`format`) ve en büyük balonun karşıladığı değeri (`max`) söyler.
+**Axes.** `xAxis` and `yAxis` are the `ChartAxis` of a chart with places: title, format, ends, grid lines. The titles are what the values are called in the tooltip. `sizes` (`BubbleSizes`) says what the size is called (`title`), how it is written (`format`) and the value the largest bubble stands for (`max`).
 
 > **İşaretler.** `marks` ile bir değerde çizgi ya da iki değer arasında bant çizilir; burada bir işaretin `x`'i grafik boyunca uzanan eksenin bir değeridir.
 **Marks.** `marks` draws a line at a value or a band between two; here a mark's `x` is a value of the axis along the chart.

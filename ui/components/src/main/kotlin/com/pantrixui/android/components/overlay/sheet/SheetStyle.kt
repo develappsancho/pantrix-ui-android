@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.common.writtenIn
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentColorFor
 import com.pantrixui.android.foundation.token.shadow.ShadowSpec
@@ -55,7 +56,8 @@ public enum class SheetEdge {
  * [PantrixSheet]'s geometry.
  *
  * The space between the handle, the title and the content comes from the theme's spacing, so it follows density, and
- * so do the margin and the room around the handle. The widths, the corners, the shadow and the handle itself do not.
+ * so does the room around the handle. The margin, which is a target for a tap, the widths, the corners, the shadow and
+ * the handle itself do not.
  * A sheet's colours are not part of its style: they are the theme's, and [SheetColors] where a call has its own.
  */
 @Immutable
@@ -109,7 +111,7 @@ public class SheetStyle(
             shape = shape,
             maxWidth = maxWidth,
             sideWidth = sideWidth,
-            margin = margin.scaledForDensity(scale),
+            margin = margin,
             elevation = elevation,
             handleWidth = handleWidth,
             handleHeight = handleHeight,
@@ -196,6 +198,9 @@ public class SheetStyle(
  *   `textSecondary` at 40%: faint, and seen on any surface.
  * @property closeIcon The icon of the close button of a sheet along the end edge. The theme's `onSurface`.
  * @property scrim The dimming laid over the app behind the sheet, with its own alpha. The theme's `scrim`.
+ * @property content What the sheet holds is written in, where it gives no colour of its own. On the theme's own grounds
+ *   each thing in it keeps the theme's default; on a fill, the colour the theme pairs with it, and the [title]'s where
+ *   no role has that fill.
  */
 @Immutable
 public data class SheetColors(
@@ -203,7 +208,8 @@ public data class SheetColors(
     public val title: Color = Color.Unspecified,
     public val handle: Color = Color.Unspecified,
     public val closeIcon: Color = Color.Unspecified,
-    public val scrim: Color = Color.Unspecified
+    public val scrim: Color = Color.Unspecified,
+    public val content: Color = Color.Unspecified
 )
 
 /** These colours with the theme's where one is not set: what a sheet is drawn in. */
@@ -215,12 +221,14 @@ internal fun SheetColors?.orTheme(): SheetColors {
     // What reads on a fill the caller gave, where the theme pairs a colour with it. There is none on the theme's own
     // grounds, where a text and an icon have their own colours, and none on a fill no role has.
     val onGiven = if (own.container.isSpecified) theme.contentColorFor(own.container) else Color.Unspecified
+    val title = own.title.takeOrElse { onGiven.takeOrElse { theme.textPrimary } }
     return SheetColors(
         container = own.container.takeOrElse { theme.surface },
-        title = own.title.takeOrElse { onGiven.takeOrElse { theme.textPrimary } },
+        title = title,
         handle = own.handle.takeOrElse { onGiven.takeOrElse { theme.textSecondary }.copy(alpha = SHEET_HANDLE_ALPHA) },
         closeIcon = own.closeIcon.takeOrElse { onGiven.takeOrElse { theme.onSurface } },
-        scrim = own.scrim.takeOrElse { theme.scrim }
+        scrim = own.scrim.takeOrElse { theme.scrim },
+        content = own.content.takeOrElse { theme.writtenIn(own.container, title) }
     )
 }
 

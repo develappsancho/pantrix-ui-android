@@ -36,13 +36,17 @@ public enum class CarouselIndicator {
 
 /** Where a carousel shows its two buttons, which turn it back a slide and on a slide. */
 public enum class CarouselControls {
-    /** Beside what says where the carousel is: the slides are turned by the buttons too. */
+    /** Always, beside what says where the carousel is. */
     Always,
 
     /**
-     * Nowhere, the default: the slides are turned by a swipe, by the dots, by the arrow keys, and by what the caller
-     * puts beside them.
+     * While the carousel is not used by touch, the default: with a mouse, which has no swipe, the buttons are how the
+     * slides are turned. A phone or a tablet shows them while a mouse points at the carousel, or while a keyboard that
+     * is connected to it is what was used last.
      */
+    WithoutTouch,
+
+    /** Nowhere: the slides are turned by a swipe, by the arrow keys, and by what the caller puts beside them. */
     Never
 }
 
@@ -70,7 +74,7 @@ public enum class CarouselPlacement {
  * @property indicatorSpacing Between the slides and what is under them. Where that stands over the slides, between
  *   it and the slides' edges.
  * @property indicator What says where the carousel is.
- * @property controls Where the two buttons are shown: nowhere unless asked for, as a swipe turns the slides.
+ * @property controls Where the two buttons are shown: while the carousel is not used by touch, unless told otherwise.
  * @property placement Whether those stand under the slides or over them.
  */
 @Immutable
@@ -146,7 +150,7 @@ public class CarouselStyle(
             indicatorGap = 8.dp,
             indicatorSpacing = 12.dp,
             indicator = CarouselIndicator.Dots,
-            controls = CarouselControls.Never,
+            controls = CarouselControls.WithoutTouch,
             placement = CarouselPlacement.Below
         )
 

@@ -64,6 +64,31 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_popoversidebyside"
+      CODE: "CodeBlock_copy_popoversidebyside"
+# One press goes from one popover to the next
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_filter_0"
+- tapOn:
+    id: "Button_filter_0"
+- assertVisible:
+    id: "Popover_filter_0"
+- tapOn:
+    id: "Button_filter_1"
+- assertVisible:
+    id: "Popover_filter_1"
+- assertNotVisible:
+    id: "Popover_filter_0"
+# A press beside the card, on nothing, closes what is open
+- tapOn:
+    point: "1%,50%"
+- assertNotVisible:
+    id: "Popover_filter_[01]"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_popoverowncolors"
       CODE: "CodeBlock_copy_popoverowncolors"
 - runFlow:

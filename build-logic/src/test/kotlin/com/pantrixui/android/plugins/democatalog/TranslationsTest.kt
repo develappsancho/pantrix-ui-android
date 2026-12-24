@@ -175,8 +175,10 @@ class TranslationsTest {
         translations.of(badge, "Second.")
         val wanted = translations.asIsWanted()
         assertEquals(setOf(badgeFile), wanted.keys)
+        // What the file holds stays in the file's order, whatever was asked for first; what is new follows what it was
+        // asked for after.
         assertEquals(
-            "# components/elements/badge/Badge.kt\n\n> First.\nBirinci.\n\n> Second.\nİkinci.\n\n> New.\n",
+            "# components/elements/badge/Badge.kt\n\n> Second.\nİkinci.\n\n> New.\n\n> First.\nBirinci.\n",
             wanted.getValue(badgeFile)
         )
         // Read again, it is the same pairs: the file the task writes is one it reads.

@@ -20,10 +20,9 @@ import kotlin.test.assertTrue
 /**
  * Demo'nun kendi ikonlarının köşeleri yuvarlaktır, kütüphanenin ikonlarınınki gibi.
  *
- * Masaüstü, iOS ve web aynı boyayla çizer (Skia) ve o boya yuvarlak birleşim istenen bir çizgiyi sivri köşeyle çizer:
- * tek yol olarak çizilen bir ikonun köşeleri orada sivrilir. `DemoIcons` bu yüzden her çizgiyi kendi başına çizer ve
- * köşeyi iki yuvarlak uç örter. Burada bir köşenin ucuna bakılır: yuvarlak bir köşe çizginin yarı kalınlığı kadar
- * taşar, sivri bir köşe ondan öteye uzanır.
+ * Compose Multiplatform 1.12'ye kadar Skia, yuvarlak birleşim istenen bir çizgiyi sivri köşeyle çiziyordu; 1.13 yuvarlak
+ * çiziyor ve `DemoIcons` bir ikonun çizgilerini tek yol olarak verir. Burada bir köşenin ucuna bakılır: yuvarlak bir köşe
+ * çizginin yarı kalınlığı kadar taşar, sivri bir köşe ondan öteye uzanır.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)

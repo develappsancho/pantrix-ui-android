@@ -37,6 +37,7 @@ import com.pantrixui.android.components.chart.common.ChartColors
 import com.pantrixui.android.components.chart.common.ChartCurve
 import com.pantrixui.android.components.chart.common.ChartDash
 import com.pantrixui.android.components.chart.common.ChartDecimation
+import com.pantrixui.android.components.chart.common.ChartDecimationAlgorithm
 import com.pantrixui.android.components.chart.common.ChartFill
 import com.pantrixui.android.components.chart.common.ChartLegend
 import com.pantrixui.android.components.chart.common.ChartLegendPosition
@@ -48,7 +49,6 @@ import com.pantrixui.android.components.chart.common.ChartSelection
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.common.ChartZoom
-import com.pantrixui.android.components.chart.common.DecimationAlgorithm
 import com.pantrixui.android.components.chart.common.rememberChartState
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.ChartExportFile
@@ -150,8 +150,8 @@ import kotlin.time.Instant
  *   lejant çizimin altındadır. SVG ve PDF çizgi ve şekildir, her boyutta keskindir; yazıları dosyayı açanın yazı
  *   tipiyle yazılır. `export` verilmeyen grafikte düğme de yoktur.
  * - **Çok nokta.** Piksel başına ikiden çok noktası olan çizgi seyreltilir (`decimation`, `ChartDecimation`):
- *   varsayılan `DecimationAlgorithm.MinMax` her piksel kolonunun ilk, en yüksek, en düşük ve son noktasından geçer,
- *   aynı pikselleri boyar, çok daha az iş yapar; `DecimationAlgorithm.Lttb` piksel başına bir nokta tutar ve
+ *   varsayılan `ChartDecimationAlgorithm.MinMax` her piksel kolonunun ilk, en yüksek, en düşük ve son noktasından
+ *   geçer, aynı pikselleri boyar, çok daha az iş yapar; `ChartDecimationAlgorithm.Lttb` piksel başına bir nokta tutar ve
  *   çizginin şeklini korur. `threshold` kaç noktadan sonra seyreltileceğini söyler; `decimation = null` her
  *   noktayı çizer. Seyrelen çizgi düz çizilir ve noktalarının işaretleri çizilmez. Yakından bakılan grafik yalnızca
  *   görünen yerlerini çizer.
@@ -205,7 +205,7 @@ import kotlin.time.Instant
         "ChartTooltip",
         "ChartZoom",
         "ChartDecimation",
-        "DecimationAlgorithm",
+        "ChartDecimationAlgorithm",
         "ChartPattern",
         "ChartExport",
         "ChartExportFormat",
@@ -901,7 +901,7 @@ internal fun ChartZoomFromScreen() {
  * Yakınlaştır: yalnızca görünen dakikalar çizilir, ve piksel başına iki noktadan aza inince her nokta kendisi
  * çizilir. `closest` grafiğe en çok ne kadar yakından bakılacağını söyler: burada bin kat, yani elli dakika.
  *
- * "LTTB ile seyrelt" (`ChartDecimation(algorithm = DecimationAlgorithm.Lttb)`) çizgiyi piksel başına bir noktadan
+ * "LTTB ile seyrelt" (`ChartDecimation(algorithm = ChartDecimationAlgorithm.Lttb)`) çizgiyi piksel başına bir noktadan
  * geçirir ve şeklini korur; tutulan iki nokta arasında kalan bir dakikalık titreme çizilmez, çizgi daha yumuşak
  * görünür. "Eksen görünen kısma otursun" (`ChartZoom(fitValues = true)`) yakınlaşınca değer eksenini yalnızca
  * görünen dakikalara göre kurar: birkaç saatin bir iki derecelik değişimi çizim alanını doldurur. Kapalıyken eksen
@@ -930,7 +930,9 @@ internal fun ChartManyPoints() {
         ),
         xAxis = ChartAxis(time = ChartTime(offset = { Duration.ZERO })),
         zoom = ChartZoom(closest = 1000f, navigator = true, fitValues = fit),
-        decimation = ChartDecimation(algorithm = if (lttb) DecimationAlgorithm.Lttb else DecimationAlgorithm.MinMax),
+        decimation = ChartDecimation(
+            algorithm = if (lttb) ChartDecimationAlgorithm.Lttb else ChartDecimationAlgorithm.MinMax
+        ),
         description = "Bir sensörün otuz beş gün boyunca dakikada bir ölçtüğü sıcaklık",
         tagKey = "many_points"
     )

@@ -128,4 +128,17 @@ class TimeFieldTextTest {
         assertEquals(0, early.aroundIn(TimePart.Minute))
         assertEquals(null, TimeColumns(null, is24Hour = true, minuteStep = 1, bounds = open).aroundIn(TimePart.Hour))
     }
+
+    /** A time in an hour the picker takes no minute of is none to stand around; one in an hour it takes in part is. */
+    @Test
+    fun a_picker_stands_around_no_time_it_cannot_take() {
+        val nine = TimeBounds(PantrixTime(9, 30), PantrixTime(17, 0))
+        listOf(true, false).forEach { is24Hour ->
+            val night = TimeColumns(null, is24Hour, minuteStep = 15, bounds = nine, around = PantrixTime(3, 40))
+            night.parts.forEach { assertEquals(null, night.aroundIn(it), "$it at 03:40, $is24Hour") }
+        }
+        val early = TimeColumns(null, is24Hour = true, minuteStep = 15, bounds = nine, around = PantrixTime(9, 10))
+        assertEquals(9, early.aroundIn(TimePart.Hour))
+        assertEquals(0, early.aroundIn(TimePart.Minute))
+    }
 }

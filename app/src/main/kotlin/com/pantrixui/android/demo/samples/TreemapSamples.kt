@@ -5,11 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.ChartExportFile
-import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.components.chart.treemap.PantrixTreemap
 import com.pantrixui.android.components.chart.treemap.TreemapItem
 import com.pantrixui.android.demo.catalog.DemoExample
@@ -34,7 +34,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * - **Renk.** Verilen her öğe temanın grafik renklerinden sırasına düşeni alır; bir grubun karoları grubun
  *   rengindedir. `color` ile bir öğeye ya da bir karoya kendi rengi verilir.
  * - **Değere göre ton.** `scale` verilirse her karo, heatmap'in hücreleri gibi değerinin ölçekteki tonunda çizilir
- *   (`HeatmapScale`): büyük karo ölçeğin ucuna daha yakındır. Öğenin ve grubun rengi o zaman okunmaz; bloklar ve
+ *   (`ChartColorScale`): büyük karo ölçeğin ucuna daha yakındır. Öğenin ve grubun rengi o zaman okunmaz; bloklar ve
  *   grupların adları kalır. Ölçek çubuğu `legend`'ın söylediği yerde durur.
  * - **Gösterilen karo.** Dokunulan ya da imlecin altındaki karo çerçevelenir ve tooltip grubunu, adını, değerini ve
  *   bütündeki payını yazar.
@@ -54,7 +54,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
     api = [
         "PantrixTreemap",
         "TreemapItem",
-        "HeatmapScale",
+        "ChartColorScale",
         "ChartDataLabels",
         "ChartLegend",
         "ChartTooltip",
@@ -102,7 +102,7 @@ internal fun TreemapShaded() {
     val colors = PantrixTheme.colors
     PantrixTreemap(
         items = budgetByDepartment(),
-        scale = HeatmapScale(low = colors.primary.container, color = colors.primary.color),
+        scale = ChartColorScale(low = colors.primary.container, color = colors.primary.color),
         description = "Bölümlere göre bütçe",
         tagKey = "shaded"
     )

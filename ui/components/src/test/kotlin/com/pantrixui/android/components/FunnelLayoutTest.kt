@@ -68,7 +68,7 @@ class FunnelLayoutTest {
     ): FunnelParts = FunnelParts(
         model = FunnelModel(values.mapIndexed { place, value -> FunnelStage("s$place", "S$place", value) }),
         look = look,
-        words = FunnelWords(PantrixStrings(), format, labels)
+        words = FunnelWords(PantrixStrings.English, format, labels)
     )
 
     /**
@@ -137,7 +137,7 @@ class FunnelLayoutTest {
         assertEquals("1240u (41.3%)", funnel(3000, 1240, format = { "${it.toInt()}u" }).pointAt(1)?.text)
         assertEquals("5", funnel(0, 5).pointAt(1)?.text)
         val own = FunnelModel(listOf(FunnelStage("a", "A", 1), FunnelStage("b", "B", 1, Color.Magenta)))
-        val coloured = FunnelParts(own, look, FunnelWords(PantrixStrings(), null, null))
+        val coloured = FunnelParts(own, look, FunnelWords(PantrixStrings.English, null, null))
         assertEquals(listOf(Color.Blue, Color.Magenta), listOf(coloured.colorOf(0), coloured.colorOf(1)))
     }
 
@@ -266,7 +266,7 @@ class FunnelLayoutTest {
         assertTrue(nothing.tiles[1].lines.isEmpty() && nothing.words.isEmpty())
         // A name of ten letters in a stage forty-eight wide and a box with no room beside: six letters and the dots.
         val named = FunnelModel(listOf(FunnelStage("a", "First", 100), FunnelStage("b", "Purchasers", 60)))
-        val words = FunnelWords(PantrixStrings(), null, ChartDataLabels())
+        val words = FunnelWords(PantrixStrings.English, null, ChartDataLabels())
         val cut = FunnelParts(named, look, words).lay(IntSize(80, 46), room())
         assertEquals(listOf("Purcha\u2026"), cut.tiles[1].lines)
         assertTrue(cut.words.isEmpty())

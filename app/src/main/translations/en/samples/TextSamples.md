@@ -45,6 +45,9 @@ The least there is to write: the text alone. Given no style, it is set in the th
 > "Depolama"
 "Storage"
 
+> "%72"
+"72%"
+
 > "Depolama alanının yüzde 72'si dolu."
 "72 per cent of the storage is full."
 
@@ -77,6 +80,15 @@ The least there is to write: the text alone. Given no style, it is set in the th
 
 > "kapıya gelmeden önce seni arayacak."
 "will call you before coming to the door."
+
+> "Dar yer"
+"Narrow room"
+
+> "Üçüncü çeyrek yönetim kurulu raporu.pdf"
+"Third quarter report for the board.pdf"
+
+> "projeler/pantrix/belgeler/raporlar"
+"projects/pantrix/documents/reports"
 
 > "Çay"
 "Tea"
@@ -173,6 +185,15 @@ Maximum lines and overflow
 
 > Aynı paragraf üç kez, en fazla 320dp genişliğinde bir sütunda. İlki istediği kadar satır tutar. İkincisi `maxLines = 2` ile iki satırda kalır ve sığmayan kısmı üç noktayla biter: `overflow`'un varsayılanı `TextOverflow.Ellipsis`'tir. Üçüncüsü tek satırdır ve `TextOverflow.Clip` ile, üç nokta konmadan kesilir.
 The same paragraph three times, in a column at most 320dp wide. The first takes as many lines as it wants. The second stays at two lines with `maxLines = 2`, and what does not fit ends in an ellipsis: the default of `overflow` is `TextOverflow.Ellipsis`. The third is one line and, with `TextOverflow.Clip`, is cut without an ellipsis.
+
+> Ortasından ve başından kesilen metin
+A text cut in its middle and at its start
+
+> Tek satırlık bir metin sonundan başka bir yerden de kesilebilir: `TextOverflow.MiddleEllipsis` ortasından keser, dosya adının uzantısı görünür kalır; `TextOverflow.StartEllipsis` başından keser, yolun sonundaki klasör kalır. TalkBack metnin tamamını okur.
+A text on one line can be cut elsewhere than at its end: `TextOverflow.MiddleEllipsis` cuts it in the middle, and a file name's extension stays in view; `TextOverflow.StartEllipsis` cuts it at the start, and the folder a path ends in stays. TalkBack reads the whole text.
+
+> Anahtarı kapat: yer genişleyince metinler bütün olarak yazılır.
+Turn the switch off: with more room the texts are written whole.
 
 > En az satır
 Minimum lines

@@ -78,8 +78,8 @@ Both rows are written with the same six icons in the same order. The second row 
 > Bütün ikonlar
 All the icons
 
-> `PantrixIcons`'taki bütün ikonlar, adlarıyla. Ad kodda yazıldığı gibidir: `PantrixIcons.Check`. Altında "aynalanır" yazanlar sağdan sola düzende ters çevrilir; bu bilgi ikonun kendisinden, `autoMirror` alanından okunur.
-All the icons in `PantrixIcons`, with their names. A name is as it is written in code: `PantrixIcons.Check`. The ones with "mirrors" written under them are flipped in a right-to-left layout; that is read from the icon itself, from its `autoMirror` field.
+> `PantrixIcons.all`, kütüphanenin bütün ikonları, adlarıyla. Ad kodda yazıldığı gibidir: `PantrixIcons.Check`. Adı `Filled` ile bitenler bir gezinme bar'ında bulunulan hedef içindir. Altında "aynalanır" yazanlar sağdan sola düzende ters çevrilir; bu bilgi ikonun kendisinden, `autoMirror` alanından okunur.
+`PantrixIcons.all`, every icon of the library, by its name. The name is as it is written in code: `PantrixIcons.Check`. Those that end in `Filled` are for the destination an app is at in a navigation bar. The ones with "mirrored" under them are turned round in a right-to-left layout; that is read from the icon itself, its `autoMirror` field.
 
 > Adları altlarında yazdığı için ikonlar süstür ve ekran okuyucudan gizlidir.
 As their names are written under them, the icons are decoration and are hidden from screen readers.

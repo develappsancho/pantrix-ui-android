@@ -143,7 +143,8 @@ public class NavigationRailStyle(
                     itemMinHeight = overrides.dimension("navigationRail.itemMinHeight"),
                     itemSpacing = overrides.dimension("navigationRail.itemSpacing"),
                     headerGap = overrides.dimension("navigationRail.headerGap"),
-                    verticalPadding = overrides.dimension("navigationRail.verticalPadding")
+                    verticalPadding = overrides.dimension("navigationRail.verticalPadding"),
+                    divider = overrides.flag("navigationRail.divider")
                 )
             } else {
                 null

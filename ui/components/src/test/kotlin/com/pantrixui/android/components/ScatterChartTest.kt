@@ -24,6 +24,7 @@ import com.pantrixui.android.components.chart.common.ChartSelection
 import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartTooltip
+import com.pantrixui.android.components.chart.scatter.BubbleSizes
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.l10n.PantrixLocale
@@ -84,7 +85,7 @@ class ScatterChartTest {
                     series = weighed(ada),
                     xAxis = ChartAxis(title = "Dose", format = { "${it.toInt()} mg" }),
                     yAxis = ChartAxis(title = "Effect"),
-                    sizeAxis = ChartAxis(title = "Weight", format = { "${it.toInt()} kg" })
+                    sizes = BubbleSizes(title = "Weight", format = { "${it.toInt()} kg" })
                 )
             }
         }
@@ -206,7 +207,7 @@ class ScatterChartTest {
                     series = series,
                     xAxis = ChartAxis(title = "Dose", format = { "${it.toInt()} mg" }),
                     yAxis = ChartAxis(title = "Effect"),
-                    sizeAxis = ChartAxis(title = "Weight", format = { "${it.toInt()} kg" }),
+                    sizes = BubbleSizes(title = "Weight", format = { "${it.toInt()} kg" }),
                     tooltip = ChartTooltip(
                         content = if (own) {
                             { points ->

@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import com.pantrixui.android.foundation.token.opacity.PantrixOpacity
 
 /**
  * Fills the control faintly in [color] while a pointer is over it, under what it holds: what a press would choose. A
@@ -19,9 +20,6 @@ internal fun Modifier.underAPointer(
 ): Modifier = composed {
     val hovered by source.collectIsHoveredAsState()
     drawBehind {
-        if (hovered) drawRect(color.copy(alpha = color.alpha * HOVER_ALPHA))
+        if (hovered) drawRect(color.copy(alpha = color.alpha * PantrixOpacity.Hover))
     }
 }
-
-/** How much of a control's colour is laid under it while a pointer is over it. */
-private const val HOVER_ALPHA = 0.08f

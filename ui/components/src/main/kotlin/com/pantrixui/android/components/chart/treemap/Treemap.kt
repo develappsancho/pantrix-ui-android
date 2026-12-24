@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartColors
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLegend
@@ -21,7 +22,6 @@ import com.pantrixui.android.components.chart.common.drawsPatterns
 import com.pantrixui.android.components.chart.common.orTheme
 import com.pantrixui.android.components.chart.common.rememberChartState
 import com.pantrixui.android.components.chart.export.ChartExport
-import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.components.chart.heatmap.HeatmapScaleBar
 import com.pantrixui.android.components.chart.heatmap.HeatmapScalePicture
 import com.pantrixui.android.components.chart.tile.TileBox
@@ -104,9 +104,9 @@ public class TreemapItem(
  * tooltip shown for it, and it is told to [state], as a selection whose `x` is the item's key. A press, Enter or
  * Space on it calls [onSelect].
  *
- * **To a screen reader** the chart is its [description], then each tile with its group, its name, its value and
- * its share of the whole, the largest block first. A chart of more than two hundred tiles is told by its
- * description alone.
+ * **To a screen reader** the chart is its [description], then each tile with its group, its name, its value and its
+ * share of the whole, the largest block first. A chart of more than two hundred tiles is told by its description alone.
+ * What the keys go to is said as they go to it.
  *
  * **Its size.** The chart is as wide as it is given room, and as tall as its modifier says or, given no height,
  * as the chart's style says.
@@ -124,11 +124,18 @@ public class TreemapItem(
  * @param items the tiles and the groups of tiles. Their keys tell the tiles apart, and two tiles with one key are
  *   refused.
  * @param modifier the chart's modifier. A height here is the chart's.
+ * @param scale what shades the tiles by their values, as a heatmap's scale does its cells: where it names no ends,
+ *   they are the least and the most of the tiles' values. `null`, each tile has its own colour or its group's.
  * @param labels what is written in the tiles: each tile's name, and under it its value, written as `format` says
  *   or short where it says nothing. `null` writes nothing in them.
+ * @param legend where the scale of shades stands, where the treemap has a [scale]: without one there is nothing
+ *   for it to show. `null` shows none.
  * @param tooltip what is shown for the tile that is pointed at: its group as the heading, where it lies in one,
  *   and under it its name and its value with its share of the whole. A tile has no place to share and no line
  *   through it: `shared` and `crosshair` are not read. `null` shows none.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button. The scale of shades stands under the tiles in the file.
  * @param empty what the chart shows while it has no value to draw, in the place of the theme's words for it ("No
  *   data"), which a screen reader is then not told either. `null` writes the words.
  * @param state what the reader points at: the chart's own where none is given.
@@ -139,13 +146,6 @@ public class TreemapItem(
  * @param style this chart's own geometry: the fields set here, with the theme's for the rest. Two tiles are a
  *   `sliceGap` apart, and their corners as round as `barRadius` says.
  * @param colors this chart's own colours, where they are not the theme's.
- * @param scale what shades the tiles by their values, as a heatmap's scale does its cells: where it names no ends,
- *   they are the least and the most of the tiles' values. `null`, each tile has its own colour or its group's.
- * @param legend where the scale of shades stands, where the treemap has a [scale]: without one there is nothing
- *   for it to show. `null` shows none.
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button. The scale of shades stands under the tiles in the file.
  * @param tagKey the chart's automation key: the chart is `Treemap_<tagKey>`, its tiles together
  *   `Treemap_<tagKey>.Plot`, a tile `Treemap_<tagKey>.Tile_<number>`, counted from one as the tiles are laid out,
  *   the scale `Treemap_<tagKey>.Legend` and the tooltip `Treemap_<tagKey>.Tooltip`. A press on a tile is reported
@@ -188,7 +188,7 @@ PantrixTreemap(
     code = """
 PantrixTreemap(
     items = folders.map { TreemapItem(it.id, it.name, it.megabytes) },
-    scale = HeatmapScale(low = Color(0xFFFFF3B0), color = Color(0xFFB3261E)),
+    scale = ChartColorScale(low = Color(0xFFFFF3B0), color = Color(0xFFB3261E)),
     tagKey = "shaded"
 )
 """
@@ -197,17 +197,17 @@ PantrixTreemap(
 public fun PantrixTreemap(
     items: List<TreemapItem>,
     modifier: Modifier = Modifier,
+    scale: ChartColorScale? = null,
     labels: ChartDataLabels? = ChartDataLabels(),
+    legend: ChartLegend? = ChartLegend(),
     tooltip: ChartTooltip? = ChartTooltip(),
+    export: ChartExport? = null,
     empty: (@Composable () -> Unit)? = null,
     state: ChartState = rememberChartState(),
     description: String? = null,
     onSelect: ((ChartPoint) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    scale: HeatmapScale? = null,
-    legend: ChartLegend? = ChartLegend(),
-    export: ChartExport? = null,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("Treemap", tagKey = tagKey)

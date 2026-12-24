@@ -13,9 +13,13 @@ package com.pantrixui.android.plugins.democatalog
  * translations say which stay as they are. A string that names something is not a word and is never asked for: a
  * tag, a field's id, a row's key have to be the same in both languages, and one translated by mistake would change
  * in English only. It is known by where it stands ([isKey]): given to a parameter that names something, to
- * `testTag(…)`, between the brackets of an index, or compared with `==`. The same text elsewhere in its file is not
- * asked for either: a key compared with itself has to stay itself. One text has one translation in a file, wherever
- * it stands.
+ * `testTag(…)`, or between the brackets of an index. The same text elsewhere in its file is not asked for either: a key
+ * compared with itself has to stay itself. One text has one translation in a file, wherever it stands: a text that is
+ * compared, `status == "Delivered"`, is translated with the data it is compared with, and one that stands in no other
+ * place is a key.
+ *
+ * A text of no letters is asked for where it is written as a language writes a number: a percentage, `"%72"`, and a
+ * decimal, `"2,4"`.
  *
  * @param source the file as it is written.
  * @param english the English of the app's own words.
@@ -31,13 +35,32 @@ internal class SampleTwin(
     /** The package the twin is in: its source's, with `en` after it. */
     val packageName: String = if (source.packageName.isEmpty()) SUFFIX else "${source.packageName}.$SUFFIX"
 
-    /** The strings of the source that are asked for: with a letter, in no annotation, and no key. */
+    /** The strings of the source that are asked for: with a letter or a number's marks, in no annotation, and no key. */
     private val said: List<IntRange> by lazy {
-        val candidates = source.strings.filter { range -> source.text.substring(range).any(Char::isLetter) }
-        val keys = candidates.filter(::isKey).map { source.text.substring(it) }.toSet()
+        val candidates = source.strings.filter(::isWritten)
+        val keys = textsOf(candidates.filter(::isKey))
+        val (compared, elsewhere) = candidates.partition(::isCompared).let { (one, other) -> textsOf(one) to textsOf(other) }
         candidates.filter { range ->
-            source.text.substring(range) !in keys && !isInAnnotation(range) && !isTemplateAlone(range)
+            val text = source.text.substring(range)
+            val named = text in keys || (text in compared && text !in elsewhere)
+            !named && !isInAnnotation(range) && !isTemplateAlone(range)
         }
+    }
+
+    private fun textsOf(ranges: List<IntRange>): Set<String> = ranges.map(source.text::substring).toSet()
+
+    /** Whether the string at [range] says anything in a language: a word, or a number as one writes it. */
+    private fun isWritten(range: IntRange): Boolean = saysSomething(source.text.substring(range))
+
+    private fun saysSomething(text: String): Boolean = text.any(Char::isLetter) || NUMBER.containsMatchIn(text)
+
+    /** Whether the string at [range] stands beside a `==` or a `!=`. */
+    private fun isCompared(range: IntRange): Boolean {
+        val code = source.code
+        val before = code.substring(code.lastIndexOf('\n', range.first) + 1, range.first)
+        val lineEnd = code.indexOf('\n', range.last).let { if (it < 0) code.length else it }
+        return COMPARED_BEFORE.containsMatchIn(before) ||
+            COMPARED_AFTER.containsMatchIn(code.substring(range.last + 1, lineEnd))
     }
 
     /** The twin's text: the source's, in its own package and with its words in English. */
@@ -62,20 +85,15 @@ internal class SampleTwin(
      * - it is given to a parameter that names something, by the parameter's name, `tagKey = "save"`, or by its place,
      *   `form.field("email", …)` where the first parameter of `field` is `id`, or it is what such a parameter is
      *   where nothing is given, `tagKey: String = "orders"`;
-     * - it is a test tag, `testTag("row")`, or the key of an index, `props["external"]`;
-     * - it is compared, `language == "en"`: what it is compared with is not translated with it.
+     * - it is a test tag, `testTag("row")`, or the key of an index, `props["external"]`.
      */
     private fun isKey(range: IntRange): Boolean {
         val code = source.code
         val lineStart = code.lastIndexOf('\n', range.first) + 1
         val before = code.substring(lineStart, range.first)
-        val lineEnd = code.indexOf('\n', range.last).let { if (it < 0) code.length else it }
-        val after = code.substring(range.last + 1, lineEnd)
         return NAMED.containsMatchIn(before) ||
             DECLARED.containsMatchIn(before) ||
             TAGGED.containsMatchIn(before) ||
-            COMPARED_BEFORE.containsMatchIn(before) ||
-            COMPARED_AFTER.containsMatchIn(after) ||
             isGivenToAKeyByItsPlace(range)
     }
 
@@ -142,7 +160,7 @@ internal class SampleTwin(
 
     /** Whether the string at [range] is nothing but values put in: `"$count"`, `"${a.b}"`. Its letters are code's. */
     private fun isTemplateAlone(range: IntRange): Boolean =
-        source.text.substring(range.first + 1, range.last).replace(TEMPLATE, "").none(Char::isLetter)
+        !saysSomething(source.text.substring(range.first + 1, range.last).replace(TEMPLATE, ""))
 
     private companion object {
         const val SUFFIX = "en"
@@ -159,6 +177,9 @@ internal class SampleTwin(
 
         /** Up to a string that is a test tag or the key of an index: `testTag(`, `props[`. */
         val TAGGED = Regex("""(?:\btestTag\(|\[)\s*$""")
+
+        /** A number as a language writes it: a percentage, and a decimal after a comma. */
+        val NUMBER = Regex("""%|\d,\d""")
 
         /** Up to a string that is compared, and on from one: `language == `, ` != other`. */
         val COMPARED_BEFORE = Regex("""[=!]=\s*$""")

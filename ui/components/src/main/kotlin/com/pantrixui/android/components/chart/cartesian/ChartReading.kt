@@ -62,7 +62,7 @@ internal class ChartReading(
 
     /** Each place as the tooltip's heading and a screen reader say it. */
     val places: List<String> = model.places.mapIndexed { index, place ->
-        placeLabels?.get(index)?.said()
+        placeLabels?.get(index)?.said(strings)
             ?: xAxis?.label?.invoke(place)
             ?: moments?.place(model.times.orEmpty()[index], unit)
             ?: model.numbers?.let { numbers -> xAxis?.format?.invoke(numbers[index]) }
@@ -163,11 +163,13 @@ internal class ChartReading(
         val low = run.lows?.getOrNull(index)
         return when {
             from != null && high != null && low != null -> {
-                fourOf(from, high, low, value).joinToString(", ") { (name, amount) -> "$name ${value(amount, axis)}" }
+                fourOf(from, high, low, value).joinToString(strings.listSeparator) { (name, amount) ->
+                    "$name ${value(amount, axis)}"
+                }
             }
 
             from != null -> {
-                value(from, axis) + BETWEEN + value(value, axis)
+                strings.valueRange(value(from, axis), value(value, axis))
             }
 
             run.tallies?.getOrNull(index) == Tally.Step -> {
@@ -218,7 +220,7 @@ internal class ChartReading(
             is ChartReferenceBand -> listOf(mark.x1, mark.x2)
         }
         val at = mark.levels.map { value(it, mark.axis) } + places.mapNotNull { place -> place?.let(::placed) }
-        if (at.isEmpty()) label else "$label: " + at.joinToString(BETWEEN)
+        strings.saidOfMark(label, at)
     }
 
     /**
@@ -348,17 +350,4 @@ private fun PlotGeometry.wayTo(
         val above = maxOf(bar.top - at.y, at.y - bar.bottom, 0f)
         hypot(aside, above)
     }
-}
-
-/** What stands between the two ends of a band as they are said: a dash, with room about it. */
-private const val BETWEEN = " \u2013 "
-
-/** What a place is to a screen reader: its name, and each value there with the name of its series. */
-internal fun spoken(
-    label: String,
-    points: List<ChartPoint>
-): String = when (points.size) {
-    0 -> label
-    1 -> "$label: ${points.single().text}"
-    else -> "$label: " + points.joinToString(", ") { "${it.name} ${it.text}" }
 }

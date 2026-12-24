@@ -173,7 +173,7 @@ launcher.launch("note.txt")
 *   **Pencere bir `ComponentActivity` ister.** Seçici ve kaydedici etkinliğin sonuç kaydını kullanır; sonuç tutmayan bir etkinlikte bunu söyleyen bir hatayla durur.
 *   **Fotoğraf seçicinin adları.** Android'in gizliliği gereği fotoğraf seçiciden gelen bir resim, kaydedildiği adı değil, ad olarak bir medya numarası taşıyabilir (`1000000648.png`).
 *   **Başka bir uygulamanın bırakması.** Bırakma sürerken `requestDragAndDropPermissions` istenmezse başka bir uygulamanın bıraktığı `Uri`'ler okunamaz; Pantrix bunu `onDrop`'ta ister.
-*   **Ortadan kesmek.** Bir dosyanın satırı adı kendisi ölçer ve yerin bittiği yerde ortadan keser, `Quarterly rep…2026.pdf`, uzantısı görünsün diye; TalkBack'e adın tamamını söyler.
+*   **Ortadan kesmek.** Bir dosyanın satırı adını `TextOverflow.MiddleEllipsis` ile yazar: Compose onu yerin bittiği yerde ortadan keser, `Quarterly rep…2026.pdf`, uzantısı görünsün diye; TalkBack adın tamamını duyar. Tek satırlık bir `PantrixText` aynı `overflow`'u alır, baştan kesilmek için de `TextOverflow.StartEllipsis`'i.
 
 ## 8. Doğrulama
 
@@ -207,7 +207,7 @@ Android emülatöründe (API 34, 2026-11-27), demo'nun Dosyalar sayfasında:
 ## 9. Bu Depoda Nerede
 
 *   Temel: `ui/foundation/src/main/kotlin/com/pantrixui/android/foundation/files/` (`PantrixFile.kt`, `PantrixFileType.kt`, `FilePicker.kt`, `FileDropTarget.kt`, `FileSaver.kt`).
-*   Bileşenler: `ui/components/src/main/kotlin/com/pantrixui/android/components/elements/filedrop/`, ortadan kesme `components/common/MiddleCut.kt`'de.
+*   Bileşenler: `ui/components/src/main/kotlin/com/pantrixui/android/components/elements/filedrop/`, adın satırı `FileItem.kt`'de.
 *   Sözler: `PantrixStrings`'te `chooseFiles`, `orDropHere`, `dropToAdd`, `filesAdded`, `filesRejected`, `fileSize`.
 *   Demo: `app/src/main/kotlin/com/pantrixui/android/demo/samples/FileDropSamples.kt`, `FilesSamples.kt`.
 

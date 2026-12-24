@@ -32,6 +32,7 @@ import com.pantrixui.android.components.chart.cartesian.cartesianModel
 import com.pantrixui.android.components.chart.cartesian.valueScale
 import com.pantrixui.android.components.chart.common.ChartDash
 import com.pantrixui.android.components.chart.common.ChartDataLabelPosition
+import com.pantrixui.android.components.chart.common.ChartDataLabelPriority
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartSelection
 import com.pantrixui.android.components.chart.common.ChartState
@@ -364,14 +365,18 @@ class ChartMarksTest {
         assertNotEquals<Any>(ChartDataLabels(), "labels")
         assertNotEquals(ChartDataLabels(), ChartDataLabels(position = ChartDataLabelPosition.Center))
         assertNotEquals(ChartDataLabels(), ChartDataLabels(total = true))
+        assertNotEquals(ChartDataLabels(), ChartDataLabels(priority = ChartDataLabelPriority.Largest))
         assertEquals(
             ChartDataLabels(position = ChartDataLabelPosition.Center, total = true).hashCode(),
             ChartDataLabels(position = ChartDataLabelPosition.Center, total = true).hashCode()
         )
-        assertEquals("ChartDataLabels(own=false, position=Auto, total=false)", ChartDataLabels().toString())
         assertEquals(
-            "ChartDataLabels(own=true, position=InsideEnd, total=true)",
-            ChartDataLabels(visits, ChartDataLabelPosition.InsideEnd, total = true).toString()
+            "ChartDataLabels(own=false, position=Auto, total=false, priority=InOrder)",
+            ChartDataLabels().toString()
+        )
+        assertEquals(
+            "ChartDataLabels(own=true, position=InsideEnd, total=true, priority=Latest)",
+            ChartDataLabels(visits, ChartDataLabelPosition.InsideEnd, true, ChartDataLabelPriority.Latest).toString()
         )
         val rows = listOf("a" to 1)
         val x: (Pair<String, Int>) -> Any = { it.first }

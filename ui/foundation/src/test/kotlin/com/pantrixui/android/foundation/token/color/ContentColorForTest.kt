@@ -75,6 +75,14 @@ class ContentColorForTest {
         assertEquals(colors.neutral.onContainer, colors.contentColorFor(colors.neutral.container))
     }
 
+    /** A tooltip's ground, the set's own ink turned into a fill, is written on in the inverse ink. */
+    @Test
+    fun the_surface_s_ink_as_a_fill_takes_the_inverse_ink() {
+        schemes.forEach { (mode, colors) ->
+            assertEquals(colors.textInverse, colors.contentColorFor(colors.onSurface), mode)
+        }
+    }
+
     @Test
     fun a_colour_the_theme_fills_nothing_with_gets_none() {
         schemes.forEach { (mode, colors) ->

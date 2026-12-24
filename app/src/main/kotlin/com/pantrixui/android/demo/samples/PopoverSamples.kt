@@ -48,9 +48,9 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
  * durumun ne anlama geldiği, bir alanın ne beklediği, bir satır için birkaç kontrol. Scrim yoktur, sayfa çevresinde
  * görünmeye devam eder; popover çapasının (`anchor`) yanında durur ve içerik kaydıkça onunla birlikte yer değiştirir.
  *
- * Popover kendini kapatmaz. Dışına basmak, geri hareketi ve Escape `onDismissRequest`'i çağırır; kapatan, `visible`'ı
- * false yapan çağırandır. Dışarıya ilk basış yalnızca kapatır: altındaki şeye basılmış olmaz, bu yüzden çapaya basmak
- * popover'ı kapatır ve yeniden açmaz.
+ * Popover kendini kapatmaz. Dışına basmak, geri hareketi, Escape ve çapanın kaydırılıp görünmez olması
+ * `onDismissRequest`'i çağırır; kapatan, `visible`'ı false yapan çağırandır. Dışarıya ilk basış yalnızca kapatır:
+ * altındaki şeye basılmış olmaz, bu yüzden çapaya basmak popover'ı kapatır ve yeniden açmaz.
  *
  * Kapalı bir popover çapasından başka hiçbir şey kurmaz: ağaçta `visible = false` ile durur ve temanın hareketiyle
  * girer ve çıkar. Açıkken kompozisyondan çıkarılan popover hareketsiz, birden gider.
@@ -69,7 +69,7 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
  *   açan kontrole döner.
  * - **Dokunma.** Dokunarak açılınca odak olduğu yerde kalır; klavye devreye girince popover odağı alır. Açıkken
  *   altındaki sayfa odak göstermez.
- * - **Renkler ve stil.** `colors` (`PopoverColors`) dolguyu, başlığın ve kenar çizgisinin rengini; `style`
+ * - **Renkler ve stil.** `colors` (`PopoverColors`) dolguyu, başlığın, içindekilerin ve kenar çizgisinin rengini; `style`
  *   (`PopoverStyle`) köşeleri, genişlikleri, en çok yüksekliği, gölgeyi ve çapaya uzaklığı verir. Yalnızca verilen
  *   alanlar değişir, gerisi temanın kalır.
  * - **Ölçüler.** Popover 112 ile 320dp arası genişlikte, en çok 320dp yükseklikte, temanın orta köşesiyle ve
@@ -429,12 +429,44 @@ internal fun PopoverOwnStyle() {
 }
 
 /**
+ * Yan yana birkaç popover açan bir süzgeç satırı: `passesPresses = true` ile dışarı basış popover'ı kapatır ve bastığı
+ * şeye de ulaşır. "Tarih" açıkken "Durum"a bas: tek basışta birinden ötekine geçer. Verilmezse ilk basış yalnızca
+ * kapatır, ikincisi açar.
+ */
+@DemoExample(DemoComponent.Popover, "Yan yana popover'lar")
+@Composable
+internal fun PopoverSideBySide() {
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    val filters = listOf("Tarih" to "Son yedi gün", "Durum" to "Açık olanlar", "Ekip" to "Ödeme")
+    Row(horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)) {
+        filters.forEachIndexed { index, (name, value) ->
+            PantrixPopover(
+                visible = open == name,
+                onDismissRequest = { if (open == name) open = null },
+                anchor = {
+                    PantrixButton(
+                        text = name,
+                        onClick = { open = name },
+                        variant = ButtonVariant.Outline,
+                        tagKey = "filter_$index"
+                    )
+                },
+                passesPresses = true,
+                tagKey = "filter_$index"
+            ) {
+                PantrixText("$name: $value")
+            }
+        }
+    }
+}
+
+/**
  * `colors` popover'a temanın değil, verilen renkleri verir: burada temanın hiçbir rolünde olmayan, uygulamanın kendi
  * moru. `PopoverColors`'ın yalnızca verilen alanları değişir, gerisi temanın kalır.
  *
- * `PopoverColors` dolguyu, başlığı ve kenar çizgisini boyar; içeriğin rengi onda yoktur. Rolü olmayan bir dolguda
- * içeriğin rengini içeriği yazan verir: buradaki metin `color = own.onContainer` ile yazıldı. Dolgu temanın bir
- * rolünün rengiyse, `PantrixTheme.colors.info.container` gibi, başlık ve içerik kendiliğinden o rolün eş rengini alır.
+ * `content` içindekilerin rengidir: rengi olmayan metin ve ikon onunla yazılır, aralarındaki çizgi onun bir payıdır,
+ * başlık da başka bir renk verilmedikçe odur. Dolgu temanın bir rolünün rengiyse, `PantrixTheme.colors.info.container`
+ * gibi, hepsi kendiliğinden o rolün eş rengini alır.
  */
 @DemoExample(DemoComponent.Popover, "Kendi renkleri")
 @Composable
@@ -458,10 +490,10 @@ internal fun PopoverOwnColors() {
         },
         alignment = PopoverAlignment.Start,
         title = "Pro",
-        colors = PopoverColors(container = own.container, title = own.onContainer, border = own.color),
+        colors = PopoverColors(container = own.container, border = own.color, content = own.onContainer),
         tagKey = "pro"
     ) {
-        PantrixText(text = "Sınırsız proje, paylaşılan klasörler ve öncelikli destek.", color = own.onContainer)
+        PantrixText(text = "Sınırsız proje, paylaşılan klasörler ve öncelikli destek.")
     }
 }
 

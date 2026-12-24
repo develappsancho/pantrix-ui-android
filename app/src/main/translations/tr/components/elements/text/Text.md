@@ -15,8 +15,8 @@ Görsel bir stil bunun yerini tutmaz: başlık gibi yazılmış ama başlık ola
 > Ordinary prose.
 Düz yazı.
 
-> The heading's depth: 1 for the page's title, 2 for its sections, and so on down.
-Başlığın derinliği: sayfanın başlığı için 1, bölümleri için 2, ve böyle aşağı doğru.
+> The heading's depth: 1 for the page's title, 2 for its sections, and so on down. It is for whoever reads the code: Compose tells a screen reader that a text is a heading and has no word for its depth, so no reader hears it.
+Başlığın derinliği: sayfanın başlığı için 1, bölümleri için 2, ve böyle aşağı doğru. Kodu okuyan içindir: Compose ekran okuyucuya bir metnin başlık olduğunu söyler, derinliği için bir sözü yoktur; hiçbir okuyucu onu duymaz.
 
 > A heading at `level` (1 = page title). Enables heading navigation.
 `level` düzeyinde bir başlık (1 = sayfanın başlığı). Başlıktan başlığa gezinmeyi sağlar.
@@ -29,6 +29,15 @@ Yalnızca görseldir: yardımcı teknolojilerden gizlenir.
 
 > For text already announced by something else: the letter inside an avatar whose content description is the person's full name. Its words are left out of the semantics tree, so a parent heard as one does not read them with its own: a test finds it by its tag.
 Başka bir şeyin zaten duyurduğu metin içindir: içerik açıklaması kişinin tam adı olan bir avatarın içindeki harf gibi. Sözleri semantik ağacına girmez, böylece tek bir öğe olarak duyulan bir üst öğe onları kendi sözleriyle birlikte okumaz: bir test onu etiketiyle bulur.
+
+> The theme's look for a link inside a text of an app's own: its colour, its underline, and the tints under a pointer, a press and the keyboard's focus, as `PantrixLink` is drawn.
+Uygulamanın kendi metninin içindeki bir bağlantı için temanın görünüşü: rengi, alt çizgisi, imleç üstündeyken, basılıyken ve klavyenin odağındayken aldığı tonlar; `PantrixLink`'in çizildiği gibi.
+
+> It is underlined, not only coloured, and always: a link told apart from its sentence by colour alone fails WCAG 1.4.1 for anyone who cannot distinguish the two colours, and a finger has no pointer to underline it under.
+Yalnızca renkli değildir, her zaman altı da çizilidir: cümlesinden yalnızca rengiyle ayrılan bir bağlantı, iki rengi ayırt edemeyen herkes için WCAG 1.4.1'i karşılamaz ve bir parmağın, altını çizdirecek bir imleci yoktur.
+
+> the link's colour, and the tint under the keyboard's focus and a press: the theme's `primary` where it is not given.
+bağlantının rengi, klavye odağının ve bir basışın altındaki ton: verilmezse temanın `primary`'si.
 
 > Text in the theme's type. `style` is the base text unless given, `LocalPantrixTextStyle`: the label role, or what a part of the screen around it provides. `role` tells a screen reader what the text is: a heading, a label, decoration. `selectable` lets the user select and copy it.
 Temanın yazı ölçeğinde bir metin. `style` verilmezse temel yazıdır, `LocalPantrixTextStyle`: label stili ya da ekranın çevresindeki bölümünün verdiği. `role` ekran okuyucuya metnin ne olduğunu söyler: bir başlık, bir etiket ya da süs. `selectable` ile kullanıcı metni seçer ve kopyalar.
@@ -60,8 +69,8 @@ metnin en çok kaç satır aldığı; onları aşan kısım `overflow`'un dediğ
 > the least lines the text is tall.
 metnin en az kaç satır yüksekliğinde olduğu.
 
-> how a text longer than `maxLines` is cut: with an ellipsis unless told.
-`maxLines`'tan uzun bir metnin nasıl kesildiği: başka bir şey söylenmedikçe üç noktayla.
+> how a text longer than `maxLines` is cut: with an ellipsis at its end unless told. A text of one line can be cut in its middle, `TextOverflow.MiddleEllipsis`, so that a file's name keeps its extension, or at its start, `TextOverflow.StartEllipsis`, so that a path keeps the folder it ends in. A screen reader hears the whole text.
+`maxLines`'tan uzun bir metnin nasıl kesildiği: başka bir şey söylenmedikçe sonunda üç noktayla. Tek satırlık bir metin ortasından kesilebilir, `TextOverflow.MiddleEllipsis`, bir dosyanın adı uzantısını korur; ya da başından, `TextOverflow.StartEllipsis`, bir yol bittiği klasörü korur. Ekran okuyucu metnin tamamını duyar.
 
 > whether the text wraps where its width ends.
 metnin, genişliğinin bittiği yerde satırlara bölünüp bölünmediği.
@@ -83,6 +92,9 @@ metnin otomasyon anahtarı: metin `Text_<tagKey>`'dır. Anahtar yoksa etiketi ol
 
 > the text, with its spans and links.
 metin, aralıkları ve bağlantılarıyla.
+
+> how a text longer than `maxLines` is cut: with an ellipsis unless told.
+`maxLines`'tan uzun bir metnin nasıl kesildiği: başka bir şey söylenmedikçe üç noktayla.
 
 > what stands in each placeholder `text` names, by its id.
 `text`'in adını verdiği her yer tutucuda, kimliğine göre duran.

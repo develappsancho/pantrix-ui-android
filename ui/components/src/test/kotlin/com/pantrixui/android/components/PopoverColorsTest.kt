@@ -13,11 +13,15 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.divider.PantrixDivider
+import com.pantrixui.android.components.elements.divider.lineWhereItStands
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.overlay.popover.PantrixPopover
 import com.pantrixui.android.components.overlay.popover.PopoverColors
 import com.pantrixui.android.components.overlay.popover.PopoverStyle
+import com.pantrixui.android.components.overlay.popover.PopoverSurface
 import com.pantrixui.android.components.overlay.popover.orTheme
+import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -71,6 +75,7 @@ class PopoverColorsTest {
             }
         }
         assertEquals(LIGHT_THEME.primary.onColor, onRole.title)
+        assertEquals(LIGHT_THEME.primary.onColor, onRole.content)
         assertEquals(LIGHT_THEME.primary.onColor.asALine(), onRole.border)
         assertEquals(OWN_AMBER, onRoleWithItsOwnTitle.title)
         assertEquals(OWN_AMBER.asALine(), onRoleWithItsOwnTitle.border)
@@ -92,9 +97,14 @@ class PopoverColorsTest {
         setContent { TestTheme(colors = TOLD_APART) { painted = given.map { it.orTheme() } } }
         val text = TOLD_APART.textPrimary
         val expected = listOf(
-            PopoverColors(container = OWN_PURPLE, title = text, border = text.asALine()),
-            PopoverColors(container = OWN_PURPLE, title = OWN_AMBER, border = OWN_AMBER.asALine()),
-            PopoverColors(container = OWN_PURPLE, title = text, border = OWN_TEAL)
+            PopoverColors(container = OWN_PURPLE, title = text, border = text.asALine(), content = text),
+            PopoverColors(
+                container = OWN_PURPLE,
+                title = OWN_AMBER,
+                border = OWN_AMBER.asALine(),
+                content = OWN_AMBER
+            ),
+            PopoverColors(container = OWN_PURPLE, title = text, border = OWN_TEAL, content = text)
         )
         assertEquals(expected, painted)
     }
@@ -114,6 +124,29 @@ class PopoverColorsTest {
         assertEquals(TOLD_APART.divider, onBackground.border)
         assertEquals(TOLD_APART.divider, onSurface.border)
         assertTrue(TOLD_APART.background != TOLD_APART.surface, "the two grounds are one colour: one is not told")
+    }
+
+    /**
+     * What a popover holds is written in the colour it is given, a line in it a share of that colour, and its title in
+     * that colour too where it has none of its own.
+     */
+    @Test
+    fun what_a_popover_holds_is_written_in_the_colour_it_is_given() = runComposeUiTest {
+        lateinit var paint: PopoverColors
+        var line = Color.Unspecified
+        var ink = Color.Unspecified
+        setContent {
+            TestTheme(colors = TOLD_APART) {
+                paint = PopoverColors(container = OWN_PURPLE, content = OWN_AMBER).orTheme()
+                PopoverSurface(title = null, style = PantrixTheme.style(PopoverStyle), colors = paint) {
+                    line = lineWhereItStands()
+                    ink = LocalPantrixContentColor.current
+                }
+            }
+        }
+        assertEquals(OWN_AMBER, paint.title)
+        assertEquals(OWN_AMBER, ink)
+        assertEquals(OWN_AMBER.asALine(), line)
     }
 
     @Test

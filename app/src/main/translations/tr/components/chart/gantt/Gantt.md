@@ -24,8 +24,8 @@ Anlar ekranın saatiyle (`LocalPantrixClock`) okunur ve temanın diliyle yazıl�
 > **Pointing at a task.** A pointer over a task's row points at it, its name's part of the row too; a finger does by a tap, and a tap on the task it points at lets go of it. With the keyboard the chart is one stop for Tab: the arrows up and down go from task to task, Home and End to the first and the last, and Escape lets go. The task's bar is ringed, the tooltip shown for it, and it is told to `state`, as a selection whose `x` is the task's key. A press, Enter or Space on it calls `onSelect`.
 **Bir görevi göstermek.** Bir görevin satırının üstündeki imleç onu gösterir, satırın ad kısmında da; parmak bir dokunuşla gösterir, gösterdiği göreve bir dokunuş daha onu bırakır. Klavyede grafik Tab için tek duraktır: yukarı ve aşağı oklar görevden göreve gider, Home ve End ilkine ve sonuncusuna, Escape bırakır. Görevin çubuğu halkalanır, tooltip onun için gösterilir ve `state`'e, `x`'i görevin anahtarı olan bir seçim olarak bildirilir. Üstünde bir basış, Enter ya da Space `onSelect`'i çağırır.
 
-> **To a screen reader** the chart is its `description`, and where the line at `today` is drawn, the word for today and its day; then each task with its group and its row where it has them, its name, when it starts and ends, and how much of it is done, in the order of the tasks.
-**Ekran okuyucuya** grafik önce `description`'ıdır, `today`'deki çizgi çiziliyorsa bugünün adı ve günü; sonra görevlerin sırasıyla her görev: varsa grubu ve satırı, adı, ne zaman başlayıp bittiği ve ne kadarının bittiği.
+> **To a screen reader** the chart is its `description`, and where the line at `today` is drawn, the word for today and its day; then each task with its group and its row where it has them, its name, when it starts and ends, and how much of it is done, in the order of the tasks. What the keys go to is said as they go to it. Looked at closer, the chart says which part of it is in view, and what is out of view is not read.
+**Ekran okuyucuya** grafik önce `description`'ıdır, `today`'deki çizgi çiziliyorsa bugünün adı ve günü; sonra görevlerin sırasıyla her görev: varsa grubu ve satırı, adı, ne zaman başlayıp bittiği ve ne kadarının bittiği. Tuşların gittiği yer, gidildikçe söylenir. Yakından bakılan grafik hangi kısmının göründüğünü söyler; görünmeyen okunmaz.
 
 > **Its size.** The chart is as wide as it is given room, and as tall as its modifier says; given no height, it is as tall as its rows need: thirty-two dp a lane, a group's header among them, under them a line of writing for the marks of time, and over them one for the word for today where it is written.
 **Boyutu.** Grafik kendisine verilen yer kadar geniştir ve modifier'ının söylediği kadar yüksektir; yükseklik verilmediyse satırlarının gerektirdiği kadar yüksektir: grup başlıkları da içinde şerit başına otuz iki dp, altlarında zaman işaretleri için bir satır yazı, bugünün adı yazılıyorsa üstlerinde onun için bir satır daha.
@@ -42,11 +42,20 @@ grafiğin anlarının nasıl yazıldığı ve hangi saate göre okunduğu. Veril
 > the moment the chart is read at: a line is drawn at it where it lies between the start of the first task and the end of the last. `null` draws none.
 grafiğin okunduğu an: ilk görevin başıyla son görevin sonu arasındaysa orada bir çizgi çizilir. `null` hiç çizmez.
 
+> whether the Saturdays and Sundays of the chart's time, by its clock, are shaded. None are where a day is narrower than two pixels.
+grafiğin zamanındaki cumartesilerin ve pazarların, grafiğin saatine göre, boyanıp boyanmayacağı. Bir gün iki pikselden darsa hiçbiri boyanmaz.
+
 > whether the tasks' names are written beside their rows. Without them the bars have the whole width, and the names stay in the tooltip and for a screen reader.
 görevlerin adlarının satırlarının yanına yazılıp yazılmadığı. Adlar olmadan çubuklar bütün genişliği alır; adlar tooltip'te ve ekran okuyucuda kalır.
 
 > what is shown for the task that is pointed at: its group and its row as the heading, where it has them, and under it its name, when it starts and ends, and how much of it is done. A task has no place to share and no line through it: `shared`, `crosshair` and `format` are not read. `null` shows none.
 gösterilen görev için gösterilen şey: varsa grubu ve satırı başlık olarak, altında adı, ne zaman başlayıp bittiği ve ne kadarının bittiği. Bir görevin paylaşılacak bir yeri ve içinden geçen bir çizgisi yoktur: `shared`, `crosshair` ve `format` okunmaz. `null` hiç göstermez.
+
+> what lets the reader look closer at a part of the chart's time, as a chart with axes is looked at closer along its places (see `ChartZoom`): a wheel with Ctrl, two fingers, plus and minus on the chart, and its buttons bring a part of the time into view, as wide as the chart; a drag of the mouse and the buttons move along it, and the arrows bring the task they go to into view. What lies past the part in view is cut off at the time's two ends; the names stay. The part is kept in `state`, as its `window`. A Gantt chart has no navigator: its `navigator` is not read, nor is its `fitValues`. `null`, the chart shows all its time.
+grafiğin zamanının bir kısmına, eksenli bir grafiğin yerlerine bakıldığı gibi yakından bakmayı sağlayan şey (bkz. `ChartZoom`): Ctrl ile tekerlek, iki parmak, grafikteyken artı ve eksi, ve düğmeleri zamanın bir kısmını grafiğin genişliğinde gösterir; fareyle sürükleme ve düğmeler zamanda ilerletir, oklar gittikleri görevi görünüre getirir. Görünen kısmın dışı zamanın iki ucunda kesilir; adlar kalır. Kısım `state`'te, `window` olarak tutulur. Gantt grafiğinin gezgin şeridi yoktur: `navigator` ve `fitValues` okunmaz. `null`, grafik bütün zamanını gösterir.
+
+> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button.
+grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur.
 
 > what the chart shows while it has no value to draw, in the place of the theme's words for it ("No data"), which a screen reader is then not told either. `null` writes the words.
 grafiğin çizecek değeri yokken gösterdiği şey: temanın bunun için yazdığı sözün ("Veri yok") yerine; o zaman ekran okuyucuya da o söz söylenmez. `null` sözü yazar.
@@ -65,15 +74,6 @@ bu grafiğin kendi geometrisi: burada verilen alanlar, gerisi temanınkiyle. Bir
 
 > this chart's own colours, where they are not the theme's.
 bu grafiğin kendi renkleri, temanınkiler olmadıkları yerde.
-
-> whether the Saturdays and Sundays of the chart's time, by its clock, are shaded. None are where a day is narrower than two pixels.
-grafiğin zamanındaki cumartesilerin ve pazarların, grafiğin saatine göre, boyanıp boyanmayacağı. Bir gün iki pikselden darsa hiçbiri boyanmaz.
-
-> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button.
-grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur.
-
-> what lets the reader look closer at a part of the chart's time, as a chart with axes is looked at closer along its places (see `ChartZoom`): a wheel with Ctrl, two fingers, plus and minus on the chart, and its buttons bring a part of the time into view, as wide as the chart; a drag of the mouse and the buttons move along it, and the arrows bring the task they go to into view. What lies past the part in view is cut off at the time's two ends; the names stay. The part is kept in `state`, as its `window`. A Gantt chart has no navigator: its `navigator` is not read, nor is its `fitValues`. `null`, the chart shows all its time.
-grafiğin zamanının bir kısmına, eksenli bir grafiğin yerlerine bakıldığı gibi yakından bakmayı sağlayan şey (bkz. `ChartZoom`): Ctrl ile tekerlek, iki parmak, grafikteyken artı ve eksi, ve düğmeleri zamanın bir kısmını grafiğin genişliğinde gösterir; fareyle sürükleme ve düğmeler zamanda ilerletir, oklar gittikleri görevi görünüre getirir. Görünen kısmın dışı zamanın iki ucunda kesilir; adlar kalır. Kısım `state`'te, `window` olarak tutulur. Gantt grafiğinin gezgin şeridi yoktur: `navigator` ve `fitValues` okunmaz. `null`, grafik bütün zamanını gösterir.
 
 > the chart's automation key: the chart is `Gantt_<tagKey>`, its rows together `Gantt_<tagKey>.Plot`, a task `Gantt_<tagKey>.Task_<number>`, counted from one, and the tooltip `Gantt_<tagKey>.Tooltip`. A press on a task is reported as a `Gantt` `select` event with the task's key. Nothing of its moments is reported.
 grafiğin otomasyon anahtarı: grafik `Gantt_<tagKey>`, satırları birlikte `Gantt_<tagKey>.Plot`, bir görev birden sayılarak `Gantt_<tagKey>.Task_<numara>`, tooltip de `Gantt_<tagKey>.Tooltip`'tir. Bir göreve basış, görevin anahtarıyla bir `Gantt` `select` olayı olarak bildirilir. Anlarından hiçbir şey bildirilmez.

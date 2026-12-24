@@ -21,6 +21,9 @@ Takvim Tab için tek bir duraktır: seçili günde, bugünde ya da ayın ilk gü
 > Days are `PantrixDate`s, with no library of dates: docs/guide/date-time/DATE_TIME_GUIDE.md turns them into an app's own.
 Günler `PantrixDate`'tir, bir tarih kütüphanesi gerekmez: docs/guide/date-time/DATE_TIME_GUIDE.md onları bir uygulamanın kendi türüne çevirir.
 
+> `IllegalArgumentException` where `maxDate` is before `minDate`, or `firstDayOfWeek` is not a day of the week.
+`IllegalArgumentException`, `maxDate` `minDate`'ten önceyse ya da `firstDayOfWeek` haftanın bir günü değilse.
+
 > the chosen day, or null while none is.
 seçili gün; hiçbiri seçili değilken null.
 

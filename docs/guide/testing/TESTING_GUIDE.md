@@ -173,6 +173,18 @@ CompositionLocalProvider(LocalPantrixClock provides PantrixClock(clock) { 3.hour
 | `readText()` | Düğümün gösterdiği metin: bir metin alanının tuttuğu, yoksa yazıları ve birleştirdiklerinin yazıları, satır satır |
 | `advanceTimeBy(milliseconds)`, `advanceTimeByFrame()` | Tutulan testin saatini (`mainClock.autoAdvance = false`) ilerletir ve Compose'un ana iş parçacığına gönderdiğini onunla teslim eder: Robolectric onu ancak döngüsü boşaltılınca koşturur |
 
+Bir overlay kendi penceresidir; Robolectric ise hiçbir pencereyi çizmez, hiçbirine odağı vermez ve yanındaki bir basışı hiçbirine söylemez. Android'in bir cihazda böyle bir pencereye söylediğini testte bunlar söyler:
+
+| API | Ne yapar |
+| :--- | :--- |
+| `untilShown()` | Testin son adımının açtığı bir dialog'un ya da sheet'in gelmesini bekler: penceresinin ilk çizimini yarım saniye bekler, o çizim testte hiç gelmez ve kontrolleri o zamana kadar yoktur. Bir menü, bir popover ve bir liste açılır açılmaz oradadır |
+| `pressOutsideThePopup()` | En yeni popup'a, yani bir menüye, bir popover'a ya da bir listeye, dışına basıldığını söyler: kapanmayı ister, başka hiçbir şeye basılmaz |
+| `pressBesideThePopup(tag, at)` | En yeni popup'ın yanındaki `tag` etiketli düğüme basar, popup da duyar: basışı geçiren bir popover için (`passesPresses`) |
+| `pressAsTheWindowDoes(tag, keyCode)` | `tag` etiketli düğümün penceresinde bir tuşa Android'in kendi penceresinin adımlarıyla basar; `performKeyInput` bu adımların yanından geçer. Escape bir menüyü ve bir dialog'u böyle kapatır, bir tuş ekranı dokunma kipinden böyle çıkarır |
+| `leaveTouchModeAsAKeyDoes()` | Kullanılmaya başlanan bir klavyenin yaptığı gibi bütün pencereleri dokunma kipinden çıkarır: yalnızca basılan bir şey de o zaman odağı alabilir ve halka çizilir |
+
+`pressAsTheWindowDoes` ve `leaveTouchModeAsAKeyDoes` yalnızca Robolectric içindir; cihazdaki bir test tuşa orada basar.
+
 Piksel ve renk yardımcıları modülde yoktur: piksellerde bir renk aramak bileşenin çizimine bağlıdır ve yalnızca Pantrix'in kendi testlerinde kalır.
 
 ### 3.6. Ekran Görüntüleri
@@ -372,7 +384,7 @@ Saat iki farkla okunur: koştuğu makinenin farkıyla yazılan bir test, cihazı
 
 *   **`waitForIdle` testin saatini ilerletir.** Saat kendiliğinden ilerlerken (`mainClock.autoAdvance`, varsayılan) bekleyen bir bulgu `waitForIdle`'da gelir. Saati elle süren bir testte gelmez: `assertNoFindings` saati kendisi ilerletir, elle yazılan bir bakış ilerletmez.
 *   **Tutulan bir saat kendiliğinden bir şey teslim etmez.** Robolectric, Compose'un ana iş parçacığına gönderdiğini ancak döngüsü boşaltılınca koşturur: `mainClock.autoAdvance = false`'tan sonra `advanceTimeBy(milliseconds)` ve `advanceTimeByFrame()` saati ilerletir ve onunla değişeni teslim eder.
-*   **Bir overlay'in penceresi bir kare geç gelir.** Bir dialog, bir sheet ya da bir popup kendi penceresidir ve içeriğini ilk karesinden sonra gösterir: test overlay'in düğümlerini bulmadan önce saati açılıştan yarım saniye ileri koşturur (`advanceTimeBy(500)`).
+*   **Bir overlay'in penceresi bir kare geç gelir.** Bir dialog, bir sheet ya da bir popup kendi penceresidir ve içeriğini ilk karesinden sonra gösterir: test overlay'in düğümlerini bulmadan önce `untilShown()` çağırır.
 *   **Cihazınkiyle aynı farkı kullanan bir saat testi bir şey göstermez.** UTC+3'teki bir makinede `{ 3.hours }` ile yazılan bir test, ekranın saatini okumayan bir grafikte de geçer. İki farkla okumak (İstanbul ve New York) bunu önler.
 *   **Temanın dışından verilen bir local temanınkine yenilir.** `PantrixTestTheme` panoyu ve huylarını, yazı ölçeğini ve dosya seçiciyi kendisi verir; bunları temanın dışından veren bir test değerini ekrana ulaştıramaz (`CompositionLocalProvider(LocalClipboard provides …) { PantrixTestTheme { … } }`). Parametreyle ya da temanın içinden verilirler. Dışarıdan verilen bir ekran yoğunluğu ve bir saat geçer: tema yalnızca yazı ölçeğini, saati de yalnızca `clock` verildiğinde değiştirir.
 *   **`setContent` bir testte bir kez çağrılır.** İkinci çağrı hata verir; değişen bir parametre `mutableStateOf` ile verilir.
@@ -398,12 +410,13 @@ Saat iki farkla okunur: koştuğu makinenin farkıyla yazılan bir test, cihazı
 | Tema: varsayılanlar, verilenler, pencere ve durumun korunması, pano ve onun üstünde odak alan bir metin alanı, seçici, saat, tanılama, bekleyen bulgu | `PantrixTestThemeTest` |
 | Eşdeğerler: analitik, dokunsal geri bildirim, seçicinin cevapları, saat, pano ve yazılamayan bir pano | `TestDoublesTest` |
 | Doğrulamalar: ad, metin, dokunma hedefi, kısayol, yapıştırma ve `shortcutRoot`'tan sonra pencerenin kökünde duyulan yapıştırma | `PantrixAssertionsTest` |
+| Overlay'lerin pencereleri: dışına basış, geçirilen bir basış, bir tuş, dokunma kipi | `WindowsTest` |
 | Etiketin metni | `ui/foundation/src/test/.../testing/TestTagTest.kt` |
 | Ekranın saati ve onu okuyanlar | `PantrixClockTest`, `TimeTextFieldTest`, `ElasticDatePickerTest`, `ChartScreenClockTest` |
 | Ekranın seçicisi | `FilePickerTest` |
 | Akışlar kataloğa ayak uydurur | `app`, `MaestroFlowsTest` |
 
-Test modülünün 36 testi 2026-11-27'de Robolectric altında geçti.
+Test modülünün 40 testi 2026-12-24'te Robolectric altında geçti.
 
 ### Emülatörde Görülenler
 
@@ -418,7 +431,7 @@ Test modülünün 36 testi 2026-11-27'de Robolectric altında geçti.
 
 ## 9. Bu Depoda Nerede
 
-*   Test modülü: `ui/testing/src/main/kotlin/com/pantrixui/android/testing/` (`PantrixTags.kt`, `PantrixTestTheme.kt`, `TestClipboard.kt`, `RecordingAnalytics.kt`, `RecordingHaptics.kt`, `TestFilePicker.kt`, `TestFileSaver.kt`, `TestShareSheet.kt`, `TestClock.kt`, `PantrixAssertions.kt`, `MainClock.kt`).
+*   Test modülü: `ui/testing/src/main/kotlin/com/pantrixui/android/testing/` (`PantrixTags.kt`, `PantrixTestTheme.kt`, `TestClipboard.kt`, `RecordingAnalytics.kt`, `RecordingHaptics.kt`, `TestFilePicker.kt`, `TestFileSaver.kt`, `TestShareSheet.kt`, `TestClock.kt`, `PantrixAssertions.kt`, `MainClock.kt`, `Windows.kt`).
 *   Temelin eklemeleri: `testing/TestTag.kt` (`pantrixTestTagOf`), `date/PantrixClock.kt`, `files/FilePicker.kt` (`LocalFilePicker`); otomasyon köprüsü `testing/AutomationBridge.kt`'dir (`pantrixAutomationRoot`).
 *   Maestro: akışlar `app/maestro/`'da; görev `build-logic/src/main/kotlin/com/pantrixui/android/plugins/maestro/`'da (`pantrix.demo.maestro`, `app`'te uygulanır).
 *   Demo: `app/src/main/kotlin/com/pantrixui/android/demo/samples/TestTagsSamples.kt`, `FilesSamples.kt`, `DatePickerSamples.kt`.

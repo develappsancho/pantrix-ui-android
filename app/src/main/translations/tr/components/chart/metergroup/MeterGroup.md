@@ -36,6 +36,9 @@ bir değerin lejantta nasıl yazıldığı. Verilmezse temanın diliyle sayı ol
 > where the names of the items stand, above the bar or under it. `null` shows none.
 parçaların adlarının durduğu yer: çubuğun üstü ya da altı. `null` hiçbirini göstermez.
 
+> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button. The legend stands under the bar in the file.
+grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur. Lejant dosyada çubuğun altında durur.
+
 > what the bar measures, in a few words, for a screen reader.
 çubuğun neyi ölçtüğü, birkaç sözcükle, ekran okuyucu için.
 
@@ -44,9 +47,6 @@ bu grubun kendi geometrisi: burada verilen alanlar, gerisi temanınkiyle.
 
 > this group's own colours, where they are not the theme's.
 bu grubun kendi renkleri, temanınkiler olmadıkları yerde.
-
-> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button. The legend stands under the bar in the file.
-grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur. Lejant dosyada çubuğun altında durur.
 
 > the group's automation key: the group is `MeterGroup_<tagKey>`, its bar `MeterGroup_<tagKey>.Bar` and the legend's entry of an item `MeterGroup_<tagKey>.Legend_<item's key>`.
 grubun otomasyon anahtarı: grup `MeterGroup_<tagKey>`, çubuğu `MeterGroup_<tagKey>.Bar` ve bir parçanın lejant kaydı `MeterGroup_<tagKey>.Legend_<item's key>` olur.

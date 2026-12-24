@@ -2,7 +2,7 @@ package com.pantrixui.android.components.chart.cartesian
 
 import androidx.compose.ui.geometry.Offset
 import com.pantrixui.android.components.chart.common.ChartDecimation
-import com.pantrixui.android.components.chart.common.DecimationAlgorithm
+import com.pantrixui.android.components.chart.common.ChartDecimationAlgorithm
 import kotlin.math.abs
 
 /**
@@ -29,8 +29,10 @@ internal fun <T> ChartDecimation?.thin(
     if (this == null) return points
     val most = mostFor(width)
     return when (algorithm) {
-        DecimationAlgorithm.MinMax -> thinned(points, most, at)
-        DecimationAlgorithm.Lttb -> if (points.size <= most) points else largestTriangles(points, width.toInt(), at)
+        ChartDecimationAlgorithm.MinMax -> thinned(points, most, at)
+
+        ChartDecimationAlgorithm.Lttb ->
+            if (points.size <= most) points else largestTriangles(points, width.toInt(), at)
     }
 }
 

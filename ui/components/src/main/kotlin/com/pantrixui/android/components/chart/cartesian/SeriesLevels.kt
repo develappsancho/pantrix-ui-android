@@ -1,6 +1,7 @@
 package com.pantrixui.android.components.chart.cartesian
 
 import androidx.compose.runtime.Immutable
+import com.pantrixui.android.components.chart.common.ChartMissing
 import kotlin.math.abs
 
 /**
@@ -24,7 +25,53 @@ internal class RunLevels(
 ) {
     /** Whether the series' marks start somewhere of their own in the plot: a range, the steps of a waterfall. */
     val floats: Boolean get() = run.bases != null || run.tallies != null
+
+    /**
+     * The stretches a line through the values is drawn in, in their order: counted once, and none before it is asked.
+     */
+    private val stretches: List<Stretch> by lazy(LazyThreadSafetyMode.NONE) {
+        stretchesOf(to.mapIndexed { index, level -> index.takeIf { level != null } }, connects).map(::stretchOf)
+    }
+
+    /** Whether the line goes on over the places that have no value. */
+    private val connects: Boolean get() = (run.series as? LineSeries<*>)?.missing == ChartMissing.Connect
+
+    /** The stretch that goes through the place [index]: the last that starts there or before it. */
+    fun stretchAt(index: Int): Stretch {
+        val after = firstIn(stretches.size) { stretches[it].first > index }
+        return stretches[(after - 1).coerceAtLeast(0)]
+    }
+
+    /** The stretch of the line that goes through [places]. */
+    private fun stretchOf(places: List<Int>): Stretch {
+        val furthest = places.maxBy { abs((to[it] ?: 0.0) - from[it]) }
+        return Stretch(
+            first = places.first(),
+            furthest = to[furthest] ?: 0.0,
+            standsAt = from[furthest],
+            leastFoot = places.minOf { from[it] },
+            mostFoot = places.maxOf { from[it] }
+        )
+    }
 }
+
+/**
+ * A stretch of a line, over places that follow one another, as its fill goes by it.
+ *
+ * @property first The first of its places.
+ * @property furthest The level of its point that is furthest from what it stands on.
+ * @property standsAt What that point stands on.
+ * @property leastFoot The lowest of what its points stand on.
+ * @property mostFoot The highest of it.
+ */
+@Immutable
+internal class Stretch(
+    val first: Int,
+    val furthest: Double,
+    val standsAt: Double,
+    val leastFoot: Double,
+    val mostFoot: Double
+)
 
 /**
  * The series of a chart as they stand in its plot: the levels each starts from and reaches, and the bars of a place

@@ -267,7 +267,6 @@ class ChartStackingTest {
                         data = FOUR_MONTHS,
                         x = { it.name },
                         values = values,
-                        stacked = true,
                         stacking = ChartStacking.Percent,
                         state = state,
                         tagKey = "visits"
@@ -277,7 +276,6 @@ class ChartStackingTest {
                         data = FOUR_MONTHS,
                         x = { it.name },
                         values = values,
-                        stacked = true,
                         stacking = ChartStacking.Percent,
                         state = state,
                         tagKey = "visits"

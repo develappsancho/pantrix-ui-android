@@ -120,8 +120,8 @@ The chart is given its items. Each `TreemapItem` is a tile, or a group whose own
 > **Renk.** Verilen her öğe temanın grafik renklerinden sırasına düşeni alır; bir grubun karoları grubun rengindedir. `color` ile bir öğeye ya da bir karoya kendi rengi verilir.
 **Colour.** Each item given takes the one of the theme's chart colours that falls to its place; a group's tiles are in the group's colour. `color` gives an item or a tile a colour of its own.
 
-> **Değere göre ton.** `scale` verilirse her karo, heatmap'in hücreleri gibi değerinin ölçekteki tonunda çizilir (`HeatmapScale`): büyük karo ölçeğin ucuna daha yakındır. Öğenin ve grubun rengi o zaman okunmaz; bloklar ve grupların adları kalır. Ölçek çubuğu `legend`'ın söylediği yerde durur.
-**Shaded by value.** Given a `scale`, every tile is drawn in its value's shade on the scale, as a heatmap's cells are (`HeatmapScale`): a large tile lies nearer the scale's end. The item's and the group's colours are not read then; the blocks and the groups' names stay. The scale bar stands where `legend` says.
+> **Değere göre ton.** `scale` verilirse her karo, heatmap'in hücreleri gibi değerinin ölçekteki tonunda çizilir (`ChartColorScale`): büyük karo ölçeğin ucuna daha yakındır. Öğenin ve grubun rengi o zaman okunmaz; bloklar ve grupların adları kalır. Ölçek çubuğu `legend`'ın söylediği yerde durur.
+**Shaded by value.** Given a `scale`, every tile is drawn in its value's shade on the scale, as a heatmap's cells are (`ChartColorScale`): a large tile lies nearer the scale's end. The item's and the group's colours are not read then; the blocks and the groups' names stay. The scale bar stands where `legend` says.
 
 > **Gösterilen karo.** Dokunulan ya da imlecin altındaki karo çerçevelenir ve tooltip grubunu, adını, değerini ve bütündeki payını yazar.
 **The tile pointed at.** The tile that is touched, or the one under the pointer, is ringed, and the tooltip writes its group, its name, its value and its share of the whole.

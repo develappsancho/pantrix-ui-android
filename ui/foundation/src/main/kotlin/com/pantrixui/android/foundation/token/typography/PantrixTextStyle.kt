@@ -10,8 +10,9 @@ import androidx.compose.ui.text.TextStyle
 /**
  * The style that text is set in where it is given none, for everything inside whatever provides it: what
  * `PantrixText`, `PantrixLink` and `PantrixAutoText` take when no style is given them. The theme starts it at its
- * scale's [PantrixTypography.label], the base text. A part of a screen that reads in another role,
- * a page of prose in the body's, provides that one with [ProvidePantrixTextStyle].
+ * scale's [PantrixTypography.label], the base text. What a card, a dialog and a popover hold is prose more often than
+ * not, and is set in its [PantrixTypography.body]. A part of a screen that reads in another role, a page of prose in
+ * the body's, provides that one with [ProvidePantrixTextStyle].
  *
  * Compose Foundation's own `BasicText` reads no such value: given no style it sets its text in `TextStyle.Default`,
  * the system's typeface at 14sp. A text of an app's own that is not one of Pantrix's takes this one itself:

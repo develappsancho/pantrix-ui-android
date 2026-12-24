@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.common.writtenIn
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentColorFor
 import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
@@ -173,6 +174,9 @@ public class DialogStyle(
  * @property scrim The dimming laid over the app behind the dialog, with its own alpha. The theme's `scrim`.
  * @property iconContainer The tile under the icon, where the style gives one. The primary role's `container`: a
  *   question of another tone gives that tone's, with its colour as [icon].
+ * @property content What the dialog holds is written in, where it gives no colour of its own. On the theme's own
+ *   grounds each thing in it keeps the theme's default; on a fill, the colour the theme pairs with it, and the
+ *   [title]'s where no role has that fill.
  */
 @Immutable
 public data class DialogColors(
@@ -181,7 +185,8 @@ public data class DialogColors(
     public val message: Color = Color.Unspecified,
     public val icon: Color = Color.Unspecified,
     public val scrim: Color = Color.Unspecified,
-    public val iconContainer: Color = Color.Unspecified
+    public val iconContainer: Color = Color.Unspecified,
+    public val content: Color = Color.Unspecified
 )
 
 /** These colours with the theme's where one is not set: what a dialog is drawn in. */
@@ -193,12 +198,14 @@ internal fun DialogColors?.orTheme(): DialogColors {
     // What reads on a fill the caller gave, where the theme pairs a colour with it. There is none on the theme's own
     // grounds, where a text has its own colours, and none on a fill no role has.
     val onGiven = if (own.container.isSpecified) theme.contentColorFor(own.container) else Color.Unspecified
+    val title = own.title.takeOrElse { onGiven.takeOrElse { theme.textPrimary } }
     return DialogColors(
         container = own.container.takeOrElse { theme.surface },
-        title = own.title.takeOrElse { onGiven.takeOrElse { theme.textPrimary } },
+        title = title,
         message = own.message.takeOrElse { onGiven.takeOrElse { theme.textSecondary } },
         icon = own.icon.takeOrElse { onGiven.takeOrElse { theme.primary.color } },
         scrim = own.scrim.takeOrElse { theme.scrim },
-        iconContainer = own.iconContainer.takeOrElse { theme.primary.container }
+        iconContainer = own.iconContainer.takeOrElse { theme.primary.container },
+        content = own.content.takeOrElse { theme.writtenIn(own.container, title) }
     )
 }

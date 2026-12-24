@@ -11,7 +11,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
@@ -19,6 +18,7 @@ import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.elements.form.FormField
 import com.pantrixui.android.components.elements.form.FormState
+import com.pantrixui.android.components.elements.form.boundTo
 import com.pantrixui.android.components.inputs.common.forAHandler
 import com.pantrixui.android.components.inputs.textfield.FieldInput
 import com.pantrixui.android.components.inputs.textfield.FieldLook
@@ -464,7 +464,7 @@ public fun PantrixAutoResizeTextField(
     val action = rememberFormAction(sync, form.takeIf { submits }, options.imeAction, onKeyboardAction)
     AutoResizeStateCore(
         state = sync.state,
-        modifier = modifier.focusRequester(field.focusRequester).onFocusChanged { sync.focusChanged(it.isFocused) },
+        modifier = modifier.boundTo(field).onFocusChanged { sync.focusChanged(it.isFocused) },
         enabled = enabled,
         readOnly = readOnly,
         error = field.error != null,

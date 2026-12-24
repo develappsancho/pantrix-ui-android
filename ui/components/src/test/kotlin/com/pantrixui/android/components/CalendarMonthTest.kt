@@ -59,9 +59,7 @@ class CalendarMonthTest {
         assertEquals(29, placesOf(monthOf(day(2024, 2, 1)), 1).filterNotNull().size)
     }
 
-    /**
-     * A calendar's columns are the week from its first day: Monday's, Sunday's, Saturday's, round to the day before.
-     */
+    /** The columns are the week from its first day, Monday's, Sunday's or Saturday's, round to the day before. */
     @Test
     fun the_columns_are_the_week_from_its_first_day() {
         assertEquals(listOf(1, 2, 3, 4, 5, 6, 7), weekFrom(1))

@@ -341,9 +341,9 @@ private enum class InvoiceState(val words: String, val tone: TagTone) {
 private class Invoice(val key: String, val number: String, val amount: String, val state: InvoiceState)
 
 private val INVOICES = listOf(
-    Invoice("1042", "Fatura #1042", "1 240 ₺", InvoiceState.Paid),
+    Invoice("1042", "Fatura #1042", "940 ₺", InvoiceState.Paid),
     Invoice("1043", "Fatura #1043", "860 ₺", InvoiceState.Due),
-    Invoice("1044", "Fatura #1044", "3 125 ₺", InvoiceState.Overdue),
+    Invoice("1044", "Fatura #1044", "325 ₺", InvoiceState.Overdue),
     Invoice("1045", "Fatura #1045", "410 ₺", InvoiceState.Draft)
 )
 

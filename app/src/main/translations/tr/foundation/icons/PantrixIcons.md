@@ -1,7 +1,10 @@
 # foundation/icons/PantrixIcons.kt
 
-> The icons a component library cannot do without, as `ImageVector`s: a select's chevron, a dialog's close, an alert's status marks. Without them those components are broken, not unstyled, and an alert whose tone only its colour tells says nothing to anyone who cannot see the colour (WCAG 1.4.1). A few more are for an app's own screens: `Inbox`, `Star`, `Folder`, `Person`, `Search` and `Copy`. `Eye` and `EyeOff` are a secure text field's: the button that shows what was typed, and hides it again. `Pause` and `Play` are a carousel's: the button that stops what turns by itself, and lets it turn again. `Download` is a chart's: the button that takes it out of the app as a file. `Upload` and `File` are a drop zone's: the zone that takes a file into the app, and a file it took. `Calendar` and `Clock` are a date's and a time's: the fields and the buttons that open a calendar and a time picker. `Image` and `ExternalLink` are a value's: a picture, and a link that opens outside the app. The last nine are an app's own: `ChevronUp` for the previous of a search's matches as `ChevronDown` is the next, `Code` for what is written in a language, `Settings`, `Sun` and `Moon` for a light and a dark appearance, `Clipboard` for a paste, `History` for what was opened before, `Delete` and `Share`.
-Bir bileşen kütüphanesinin onlarsız yapamayacağı ikonlar, `ImageVector` olarak: bir select'in oku, bir dialog'un kapatma ikonu, bir alert'in durum işaretleri. Onlar olmadan bu bileşenler stilsiz değil bozuktur, tonunu yalnızca rengi söyleyen bir alert de rengi göremeyene hiçbir şey söylemez (WCAG 1.4.1). Birkaçı da bir uygulamanın kendi ekranları içindir: `Inbox`, `Star`, `Folder`, `Person`, `Search` ve `Copy`. `Eye` ve `EyeOff` güvenli metin alanınındır: yazılanı gösteren ve yeniden gizleyen düğme. `Pause` ve `Play` carousel'indir: kendiliğinden ilerleyeni durduran ve yeniden ilerleten düğme. `Download` grafiğindir: onu uygulamadan dosya olarak çıkaran düğme. `Upload` ve `File` bırakma bölgesinindir: uygulamaya dosya alan bölge ve aldığı bir dosya. `Calendar` ve `Clock` bir tarihin ve bir saatindir: bir takvimi ve bir saat seçiciyi açan alanlar ve düğmeler. `Image` ve `ExternalLink` bir değerindir: bir resim, ve uygulamanın dışında açılan bir bağlantı. Son dokuzu bir uygulamanın kendisinindir: `ChevronDown` bir aramanın sonraki eşleşmesiyse önceki için `ChevronUp`, bir dilde yazılan için `Code`, `Settings`, açık ve koyu görünüm için `Sun` ve `Moon`, yapıştırma için `Clipboard`, önceden açılanlar için `History`, `Delete` ve `Share`.
+> The icons a component library cannot do without, as `ImageVector`s: a select's chevron, a dialog's close, an alert's status marks. Without them those components are broken, not unstyled, and an alert whose tone only its colour tells says nothing to anyone who cannot see the colour (WCAG 1.4.1). A few more are for an app's own screens: `Inbox`, `Star`, `Folder`, `Person`, `Search` and `Copy`. `Eye` and `EyeOff` are a secure text field's: the button that shows what was typed, and hides it again. `Pause` and `Play` are a carousel's: the button that stops what turns by itself, and lets it turn again. `Download` is a chart's: the button that takes it out of the app as a file. `Upload` and `File` are a drop zone's: the zone that takes a file into the app, and a file it took. `Calendar` and `Clock` are a date's and a time's: the fields and the buttons that open a calendar and a time picker. `Image` and `ExternalLink` are a value's: a picture, and a link that opens outside the app. The rest are an app's own: `ChevronUp` for the previous of a search's matches as `ChevronDown` is the next, `Code` for what is written in a language, `Settings`, `Sun` and `Moon` for a light and a dark appearance, `Clipboard` for a paste, `History` for what was opened before, `Delete` and `Share`.
+Bir bileşen kütüphanesinin onlarsız yapamayacağı ikonlar, `ImageVector` olarak: bir select'in oku, bir dialog'un kapatma ikonu, bir alert'in durum işaretleri. Onlar olmadan bu bileşenler stilsiz değil bozuktur, tonunu yalnızca rengi söyleyen bir alert de rengi göremeyene hiçbir şey söylemez (WCAG 1.4.1). Birkaçı da bir uygulamanın kendi ekranları içindir: `Inbox`, `Star`, `Folder`, `Person`, `Search` ve `Copy`. `Eye` ve `EyeOff` güvenli metin alanınındır: yazılanı gösteren ve yeniden gizleyen düğme. `Pause` ve `Play` carousel'indir: kendiliğinden ilerleyeni durduran ve yeniden ilerleten düğme. `Download` grafiğindir: onu uygulamadan dosya olarak çıkaran düğme. `Upload` ve `File` bırakma bölgesinindir: uygulamaya dosya alan bölge ve aldığı bir dosya. `Calendar` ve `Clock` bir tarihin ve bir saatindir: bir takvimi ve bir saat seçiciyi açan alanlar ve düğmeler. `Image` ve `ExternalLink` bir değerindir: bir resim, ve uygulamanın dışında açılan bir bağlantı. Gerisi uygulamanın kendisi içindir: `ChevronDown` bir aramanın sonraki eşleşmesiyse önceki için `ChevronUp`, bir dilde yazılan için `Code`, `Settings`, açık ve koyu görünüm için `Sun` ve `Moon`, yapıştırma için `Clipboard`, önceden açılanlar için `History`, `Delete` ve `Share`.
+
+> Nine are drawn filled as well, for the destination an app is at in a navigation bar or a rail, whose others are outlined: `Home`, `Bell`, `Grid`, `Inbox`, `Star`, `Folder`, `Person`, `Calendar` and `Settings`, each with `Filled` after its name. `all` lists the whole set.
+Dokuzu dolu da çizilir: bir navigation bar'da ya da rayda uygulamanın bulunduğu hedef için; ötekiler çizgiyle durur. `Home`, `Bell`, `Grid`, `Inbox`, `Star`, `Folder`, `Person`, `Calendar` ve `Settings`, her birinin adının ardında `Filled` ile. `all` bütün seti listeler.
 
 > Drawn on a 24-unit grid with a 2-unit stroke, round at its ends and corners, the geometry most icon sets use, so an app's own icons sit beside these without looking a different weight. Every path is black: `PantrixIcon` tints the whole icon in the colour it resolves, the content colour of where it sits unless it is given one.
 24 birimlik ızgarada, 2 birimlik, uçları ve köşeleri yuvarlak bir çizgiyle çizilir. Çoğu ikon setinin kullandığı geometri budur: bir uygulamanın kendi ikonları bunların yanında farklı bir ağırlıkta görünmeden durur. Her yol siyahtır: `PantrixIcon` ikonun tamamını bulduğu renge boyar. Bu renk, ikona renk verilmedikçe durduğu yerin içerik rengidir.
@@ -149,3 +152,42 @@ Atmak: bir çöp kutusu, kapağı ve tutamağı.
 
 > Sending to another app or person: three points, the first joined to the other two. Never mirrors.
 Başka bir uygulamaya ya da kişiye göndermek: ilki ötekilere bağlı üç nokta. Hiç aynalanmaz.
+
+> A house: where an app starts.
+Bir ev: uygulamanın başladığı yer.
+
+> `Home` filled, its door left open: the destination an app is at.
+`Home`, dolu, kapısı açık bırakılmış: uygulamanın bulunduğu hedef.
+
+> A bell: what the app has to tell, its notifications.
+Bir zil: uygulamanın söyleyecekleri, bildirimleri.
+
+> `Bell` filled: the destination an app is at.
+`Bell`, dolu: uygulamanın bulunduğu hedef.
+
+> Four squares: everything there is, side by side.
+Dört kare: olan her şey, yan yana.
+
+> `Grid` filled: the destination an app is at.
+`Grid`, dolu: uygulamanın bulunduğu hedef.
+
+> `Inbox` with its tray filled: the destination an app is at.
+`Inbox`, tepsisi dolu: uygulamanın bulunduğu hedef.
+
+> `Star` filled: what is marked already, or the destination an app is at.
+`Star`, dolu: işaretlenmiş olan, ya da uygulamanın bulunduğu hedef.
+
+> `Folder` filled: the destination an app is at.
+`Folder`, dolu: uygulamanın bulunduğu hedef.
+
+> `Person` filled: the destination an app is at.
+`Person`, dolu: uygulamanın bulunduğu hedef.
+
+> `Calendar` with its days filled: the destination an app is at.
+`Calendar`, günleri dolu: uygulamanın bulunduğu hedef.
+
+> `Settings` filled, its hole left open: the destination an app is at.
+`Settings`, dolu, deliği açık bırakılmış: uygulamanın bulunduğu hedef.
+
+> Every icon of this set, in the order it is documented: for a gallery, a picker or a test. An app that asks for it has all of them in its bundle, whichever it draws.
+Bu setin her ikonu, belgelendikleri sırayla: bir galeri, bir seçici ya da bir test için. Bunu isteyen bir uygulamanın paketinde, hangisini çizerse çizsin, hepsi olur.

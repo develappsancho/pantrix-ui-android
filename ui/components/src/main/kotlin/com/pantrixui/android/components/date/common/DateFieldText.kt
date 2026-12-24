@@ -76,7 +76,7 @@ internal fun DateFieldFormat.pattern(strings: PantrixStrings): String =
 
 /** The order of the parts in words, as a screen reader is told it: "Day, Month, Year". */
 internal fun DateFieldFormat.partsSaid(strings: PantrixStrings): String =
-    parts(strings.day, strings.month, strings.year).joinToString(", ")
+    parts(strings.day, strings.month, strings.year).joinToString(strings.listSeparator)
 
 private fun <T> DateFieldFormat.parts(
     day: T,

@@ -96,7 +96,7 @@ import kotlin.math.roundToInt
  * @param subtitle a line under the title in a smaller type, a count or a state, or null for none.
  * @param titleStyle the type the title is set in, in the row: the theme's `title` unless given. A larger one makes
  *   the bar as tall as its line needs. Its colour is the bar's unless the style has one of its own. The large title
- *   of a collapsing bar is the theme's `headline`, whatever this is.
+ *   of a collapsing bar is set in [expandedTitleStyle], whatever this is.
  * @param subtitleStyle the type the subtitle is set in, in the row and in a collapsing bar's band: the theme's
  *   `footnote` unless given. Its colour is the bar's unless the style has one of its own.
  * @param navigationIcon what stands before the title: a [PantrixBackButton], or a button that opens a drawer. Null
@@ -115,6 +115,9 @@ import kotlin.math.roundToInt
  *   the subtitle in `textSecondary`.
  * @param insets the room the bar keeps clear at its edges, the status bar's and a cutout's, as a `PantrixScaffold`
  *   hands its top bar. The bar's fill runs behind them.
+ * @param expandedTitleStyle the type the large title of a collapsing bar is set in, in the band under the row: the
+ *   theme's `headline` unless given. The band is as tall as its line needs, and its colour is the bar's unless the
+ *   style has one of its own. A bar without a [state] has no such title.
  * @param tagKey the bar's automation key, the same in every language: the bar is tagged `TopBar_<tagKey>`, and the
  *   large title of a collapsing one `TopBar_<tagKey>.Title_large`.
  */
@@ -214,6 +217,7 @@ public fun PantrixTopBar(
     style: TopBarStyle? = null,
     colors: TopBarColors? = null,
     insets: PaddingValues = PaddingValues(),
+    expandedTitleStyle: TextStyle = PantrixTheme.typography.headline,
     tagKey: String? = null
 ) {
     val paint = colors.orTheme()
@@ -243,7 +247,14 @@ public fun PantrixTopBar(
         },
         band = state?.let { collapsing ->
             { resolved, tag, place ->
-                TitleBand(lines = lines, style = resolved, state = collapsing, tag = tag, modifier = place)
+                TitleBand(
+                    lines = lines,
+                    titleStyle = expandedTitleStyle,
+                    style = resolved,
+                    state = collapsing,
+                    tag = tag,
+                    modifier = place
+                )
             }
         }
     )
@@ -505,18 +516,19 @@ private fun Titles(
  * What TalkBack reads is the title in the row, which is there all the time. The lines here say nothing and are hidden
  * from it, or it would meet the title twice.
  *
- * The large title is the theme's headline, whatever type the row's title was given: it is the band's own. The
- * subtitle is the row's, in the type and the colour it has there.
+ * The large title is set in [titleStyle], whatever type the row's title was given: it is the band's own. The subtitle
+ * is the row's, in the type and the colour it has there.
  */
 @Composable
 private fun TitleBand(
     lines: TitleLines,
+    titleStyle: TextStyle,
     style: TopBarStyle,
     state: PantrixTopBarState,
     tag: String?,
     modifier: Modifier
 ) {
-    val large = PantrixTheme.typography.headline
+    val color = titleStyle.color.takeOrElse { lines.titleColor }
     Layout(
         content = {
             Column(
@@ -525,7 +537,7 @@ private fun TitleBand(
                     .graphicsLayer { alpha = state.bandTitleAlpha() }
                     .clearAndSetSemantics { hideFromAccessibility() }
             ) {
-                PantrixText(text = lines.title, style = large, color = lines.titleColor, maxLines = 1)
+                PantrixText(text = lines.title, style = titleStyle, color = color, maxLines = 1)
                 lines.subtitle?.let {
                     PantrixText(text = it, style = lines.subtitleStyle, color = lines.subtitleColor, maxLines = 1)
                 }

@@ -37,6 +37,7 @@ import com.pantrixui.android.components.data.common.CopyColors
 import com.pantrixui.android.components.data.common.CopyLook
 import com.pantrixui.android.components.data.common.digitsWidth
 import com.pantrixui.android.components.data.common.forLines
+import com.pantrixui.android.components.data.common.rememberTabRoom
 import com.pantrixui.android.components.data.common.signsWidth
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.text.PantrixText
@@ -381,9 +382,10 @@ private fun rememberLook(
     val type = remember(code) { code.forLines() }
     val digits = digitsWidth(last, type, options.lineNumbers)
     val signed = signsWidth(signs, type)
+    val tabs = rememberTabRoom(type)
     val first = options.firstLineNumber
-    return remember(style, paint, type, tag, tagKey, options.softWrap, digits, first, signed) {
-        CodeLook(style, paint, type, tag, tagKey, options.softWrap, digits, first, signed)
+    return remember(style, paint, type, tag, tagKey, options.softWrap, digits, first, tabs, signed) {
+        CodeLook(style, paint, type, tag, tagKey, options.softWrap, digits, first, tabs, signed)
     }
 }
 
@@ -438,6 +440,7 @@ private fun HeaderRow(
                 PantrixText(
                     text = title,
                     modifier = Modifier.weight(1f, fill = false),
+                    style = PantrixTheme.typography.label,
                     color = paint.text,
                     maxLines = 1
                 )

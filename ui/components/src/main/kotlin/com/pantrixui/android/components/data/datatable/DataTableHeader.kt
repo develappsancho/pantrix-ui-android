@@ -5,7 +5,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +26,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -41,6 +47,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -64,11 +71,13 @@ import com.pantrixui.android.foundation.a11y.focusRing
 import com.pantrixui.android.foundation.analytics.LocalPantrixAnalytics
 import com.pantrixui.android.foundation.analytics.PantrixAnalytics
 import com.pantrixui.android.foundation.icons.PantrixIcons
+import com.pantrixui.android.foundation.platform.PantrixPointerIcons
 import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithColor
 import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.iconsize.toDp
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -76,8 +85,8 @@ import kotlin.math.roundToInt
  *
  * @param all how many of the rows are chosen, or null for a table that has no box to choose them all with.
  * @param hasRows whether there is a row to choose.
- * @param onResize called with a column's key and how much wider its end was made, in pixels: by the keyboard, or by
- *   a screen reader.
+ * @param resizing how a column is made wider: told its key and how much wider its end was made, in pixels, by a drag,
+ *   by the keyboard, or by a screen reader.
  */
 @Composable
 internal fun <T> HeaderRow(
@@ -86,7 +95,7 @@ internal fun <T> HeaderRow(
     all: ToggleableState?,
     hasRows: Boolean,
     actions: TableActions<T>,
-    onResize: (columnKey: String, by: Float) -> Unit
+    resizing: Resizing
 ) {
     val look = frame.look
     val density = LocalDensity.current
@@ -117,7 +126,7 @@ internal fun <T> HeaderRow(
                         val width = placed.width.toDp()
                         GripSpan(width.value, least.value, max(max(width, frame.geometry.viewport.toDp()), least).value)
                     }
-                    Grip(look, column, span, onResize, Modifier.matchParentSize())
+                    Grip(look, column, span, resizing, Modifier.matchParentSize())
                 }
             }
         }
@@ -349,6 +358,17 @@ private fun SortArrow(
 }
 
 /**
+ * How a column is made wider or narrower.
+ *
+ * @property byPointer Whether a mouse leads, which drags the end of a header.
+ * @property by Makes a column wider by so many pixels, or narrower.
+ */
+internal class Resizing(
+    val byPointer: Boolean,
+    val by: (columnKey: String, by: Float) -> Unit
+)
+
+/**
  * How wide a column is and may be made, in dp: what the end of its header tells a screen reader.
  *
  * @property least The column's least width.
@@ -365,37 +385,50 @@ private data class GripSpan(
  * The end of a header, by which its column is made wider or narrower. It lies over the room at the cell's end and
  * not over the name.
  *
- * A finger does not drag it: a strip this narrow is not a finger's to catch, and it shows no mark at rest. A keyboard
- * comes to it after the column's name, and the arrow keys along the row make the column a step wider or narrower: a
- * mark as tall as the header then stands in it, in the focus ring's colour. A screen reader is told the column's
- * width as a value that can be set, so that it offers its own way of changing one.
+ * A mouse drags it: it shows a short mark that darkens under the pointer and in its grip. Under a finger there
+ * is no mark and nothing to drag, since a strip this narrow is not a finger's to catch.
+ *
+ * A keyboard comes to it after the column's name, and the arrow keys along the row make the column a step wider or
+ * narrower: the mark is then as tall as the header, in the focus ring's colour. A screen reader is told the
+ * column's width as a value that can be set, so that it offers its own way of changing one.
  */
 @Composable
 private fun Grip(
     look: TableLook,
     column: DataTableColumn<*>,
     span: GripSpan,
-    onResize: (columnKey: String, by: Float) -> Unit,
+    resizing: Resizing,
     modifier: Modifier
 ) {
     val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
     val density = LocalDensity.current
+    val pointer = resizing.byPointer
     val source = remember { MutableInteractionSource() }
+    val hovered by source.collectIsHoveredAsState()
+    val dragged by source.collectIsDraggedAsState()
     val focused by source.collectIsFocusedAsState()
+    val resize by rememberUpdatedState(resizing.by)
+    // A column grows towards the row's end, which is the left where the row is read from the right.
+    val grip = rememberDraggableState { moved -> resize(column.key, if (rightToLeft) -moved else moved) }
     val name = PantrixTheme.strings.columnWidth(column.header)
     val said = PantrixTheme.strings.number(span.width.roundToInt())
-    val color = look.paint.headerRing
+    val color = look.paint.gripMark(focused = focused, held = hovered || dragged, pointer = pointer)
     Box(modifier = modifier, contentAlignment = Alignment.CenterEnd) {
         Box(
             modifier = Modifier
                 .pantrixTestTag(look.tagOf("Resize", column.key))
                 .width(GRIP_WIDTH)
                 .fillMaxHeight()
+                .thenIf(pointer) {
+                    hoverable(source)
+                        .pointerHoverIcon(PantrixPointerIcons.ResizeHorizontal)
+                        .draggable(state = grip, orientation = Orientation.Horizontal, interactionSource = source)
+                }
                 .onKeyEvent { event ->
                     val wider = event.widens(rightToLeft)
                     if (wider != null && event.type == KeyEventType.KeyDown) {
                         val step = with(density) { GRIP_STEP.toPx() }
-                        onResize(column.key, if (wider) step else -step)
+                        resize(column.key, if (wider) step else -step)
                     }
                     wider != null
                 }
@@ -405,18 +438,32 @@ private fun Grip(
                     stateDescription = said
                     progressBarRangeInfo = ProgressBarRangeInfo(span.width, span.least..span.most)
                     setProgress { to ->
-                        onResize(column.key, (to - span.width) * density.density)
+                        resize(column.key, (to - span.width) * density.density)
                         true
                     }
                 }
-                .thenIf(focused) {
-                    drawBehind {
-                        val mark = Size(GRIP_MARK.toPx(), size.height)
-                        drawRect(color, Offset((size.width - mark.width) / 2, 0f), mark)
-                    }
+                .drawBehind {
+                    val tall = if (focused) size.height else min(GRIP_MARK_HEIGHT.toPx(), size.height)
+                    val mark = Size(GRIP_MARK.toPx(), tall)
+                    drawRect(color, Offset((size.width - mark.width) / 2, (size.height - mark.height) / 2), mark)
                 }
         )
     }
+}
+
+/**
+ * What the mark at a header's end is drawn in: the focus ring's colour with the focus, the header's own under a
+ * pointer and in its grip, the line's at rest where a pointer leads, and nothing under a finger.
+ */
+private fun DataTablePaint.gripMark(
+    focused: Boolean,
+    held: Boolean,
+    pointer: Boolean
+): Color = when {
+    focused -> headerRing
+    held -> headerInk
+    pointer -> divider
+    else -> Color.Transparent
 }
 
 /**
@@ -466,8 +513,9 @@ internal fun Unreported(control: @Composable () -> Unit) {
 /** The room between a header's name and its arrow. */
 private val ARROW_GAP = 4.dp
 
-/** How wide the end of a header is that holds the focus, and the mark drawn in it while it does. */
+/** How wide the end of a header is that a pointer catches, and the mark drawn in it. */
 private val GRIP_WIDTH = 8.dp
+private val GRIP_MARK_HEIGHT = 16.dp
 private val GRIP_MARK = 2.dp
 
 /** How much wider or narrower one press of an arrow key makes a column. */

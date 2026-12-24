@@ -424,7 +424,8 @@ public final class com/pantrixui/android/foundation/date/PantrixTimePoint$Absolu
 }
 
 public final class com/pantrixui/android/foundation/date/PantrixTimePoint$Companion {
-	public final fun parseDateMath (Ljava/lang/String;)Lcom/pantrixui/android/foundation/date/PantrixTimePoint;
+	public final fun parseDateMath (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/pantrixui/android/foundation/date/PantrixTimePoint;
+	public static synthetic fun parseDateMath$default (Lcom/pantrixui/android/foundation/date/PantrixTimePoint$Companion;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/pantrixui/android/foundation/date/PantrixTimePoint;
 }
 
 public final class com/pantrixui/android/foundation/date/PantrixTimePoint$DefaultImpls {
@@ -676,9 +677,13 @@ public final class com/pantrixui/android/foundation/files/PantrixFileType$Compan
 public final class com/pantrixui/android/foundation/icons/PantrixIcons {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/pantrixui/android/foundation/icons/PantrixIcons;
+	public final fun getAll ()Ljava/util/List;
 	public final fun getArrowBack ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getArrowForward ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getBell ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getBellFilled ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendar ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getCalendarFilled ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getChevronBack ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getChevronDown ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -699,9 +704,15 @@ public final class com/pantrixui/android/foundation/icons/PantrixIcons {
 	public final fun getFirstPage ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFitScreen ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFolder ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getFolderFilled ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGrid ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGridFilled ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHistory ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getHome ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getHomeFilled ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getImage ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getInbox ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getInboxFilled ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getInfo ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getLastPage ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMenu ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -710,13 +721,16 @@ public final class com/pantrixui/android/foundation/icons/PantrixIcons {
 	public final fun getMoreHorizontal ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPause ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPerson ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getPersonFilled ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlay ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlus ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRefresh ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSettings ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getSettingsFilled ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getShare ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getStar ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getStarFilled ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSuccess ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSun ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getUpload ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -794,9 +808,6 @@ public final class com/pantrixui/android/foundation/l10n/PantrixLocaleKt {
 public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/foundation/l10n/PantrixStrings$Companion;
-	public fun <init> ()V
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIIIIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun characterCount (II)Ljava/lang/String;
 	public final fun clock (IILjava/lang/Integer;)Ljava/lang/String;
 	public static synthetic fun clock$default (Lcom/pantrixui/android/foundation/l10n/PantrixStrings;IILjava/lang/Integer;ILjava/lang/Object;)Ljava/lang/String;
@@ -804,231 +815,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun columnWidth (Ljava/lang/String;)Ljava/lang/String;
 	public final fun compact (Ljava/lang/Number;II)Ljava/lang/String;
 	public static synthetic fun compact$default (Lcom/pantrixui/android/foundation/l10n/PantrixStrings;Ljava/lang/Number;IIILjava/lang/Object;)Ljava/lang/String;
-	public final fun component1 ()Ljava/lang/String;
-	public final fun component10 ()Ljava/lang/String;
-	public final fun component100 ()Ljava/util/List;
-	public final fun component101 ()Ljava/util/List;
-	public final fun component102 ()Ljava/lang/String;
-	public final fun component103 ()Ljava/lang/String;
-	public final fun component104 ()Ljava/lang/String;
-	public final fun component105 ()Ljava/lang/String;
-	public final fun component106 ()Ljava/lang/String;
-	public final fun component107 ()Ljava/lang/String;
-	public final fun component108 ()Ljava/lang/String;
-	public final fun component109 ()Ljava/lang/String;
-	public final fun component11 ()Ljava/lang/String;
-	public final fun component110 ()Ljava/lang/String;
-	public final fun component111 ()Ljava/lang/String;
-	public final fun component112 ()Ljava/lang/String;
-	public final fun component113 ()Ljava/lang/String;
-	public final fun component114 ()Ljava/lang/String;
-	public final fun component115 ()Ljava/lang/String;
-	public final fun component116 ()Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;
-	public final fun component117 ()Ljava/lang/String;
-	public final fun component118 ()Ljava/lang/String;
-	public final fun component119 ()Ljava/lang/String;
-	public final fun component12 ()Ljava/lang/String;
-	public final fun component120 ()Ljava/lang/String;
-	public final fun component121 ()Ljava/lang/String;
-	public final fun component122 ()Ljava/lang/String;
-	public final fun component123 ()Ljava/lang/String;
-	public final fun component124 ()Ljava/lang/String;
-	public final fun component125 ()Ljava/lang/String;
-	public final fun component126 ()Ljava/lang/String;
-	public final fun component127 ()Ljava/lang/String;
-	public final fun component128 ()Ljava/lang/String;
-	public final fun component129 ()Ljava/lang/String;
-	public final fun component13 ()Ljava/lang/String;
-	public final fun component130 ()Ljava/lang/String;
-	public final fun component131 ()Ljava/lang/String;
-	public final fun component132 ()Ljava/lang/String;
-	public final fun component133 ()Ljava/lang/String;
-	public final fun component134 ()Ljava/lang/String;
-	public final fun component135 ()Ljava/lang/String;
-	public final fun component136 ()Ljava/lang/String;
-	public final fun component137 ()Ljava/lang/String;
-	public final fun component138 ()Ljava/lang/String;
-	public final fun component139 ()Ljava/lang/String;
-	public final fun component14 ()Ljava/lang/String;
-	public final fun component140 ()Ljava/lang/String;
-	public final fun component141 ()Ljava/lang/String;
-	public final fun component142 ()Ljava/lang/String;
-	public final fun component143 ()Ljava/lang/String;
-	public final fun component144 ()Ljava/lang/String;
-	public final fun component145 ()Ljava/lang/String;
-	public final fun component146 ()Ljava/lang/String;
-	public final fun component147 ()Ljava/lang/String;
-	public final fun component148 ()Ljava/lang/String;
-	public final fun component149 ()Ljava/lang/String;
-	public final fun component15 ()Ljava/lang/String;
-	public final fun component150 ()Ljava/lang/String;
-	public final fun component151 ()Ljava/lang/String;
-	public final fun component152 ()Ljava/lang/String;
-	public final fun component153 ()Ljava/lang/String;
-	public final fun component154 ()Ljava/lang/String;
-	public final fun component155 ()Ljava/lang/String;
-	public final fun component156 ()Ljava/lang/String;
-	public final fun component157 ()Ljava/lang/String;
-	public final fun component158 ()Ljava/lang/String;
-	public final fun component159 ()Ljava/lang/String;
-	public final fun component16 ()Ljava/lang/String;
-	public final fun component160 ()Ljava/lang/String;
-	public final fun component161 ()Ljava/lang/String;
-	public final fun component162 ()Ljava/lang/String;
-	public final fun component163 ()Ljava/lang/String;
-	public final fun component164 ()Ljava/lang/String;
-	public final fun component165 ()Ljava/lang/String;
-	public final fun component166 ()Ljava/lang/String;
-	public final fun component167 ()Ljava/lang/String;
-	public final fun component168 ()Ljava/lang/String;
-	public final fun component169 ()Ljava/lang/String;
-	public final fun component17 ()Ljava/lang/String;
-	public final fun component170 ()Ljava/lang/String;
-	public final fun component171 ()Ljava/lang/String;
-	public final fun component172 ()Ljava/lang/String;
-	public final fun component173 ()Ljava/lang/String;
-	public final fun component174 ()Ljava/lang/String;
-	public final fun component175 ()Ljava/lang/String;
-	public final fun component176 ()Ljava/lang/String;
-	public final fun component177 ()Ljava/lang/String;
-	public final fun component178 ()Ljava/lang/String;
-	public final fun component179 ()Ljava/lang/String;
-	public final fun component18 ()Ljava/lang/String;
-	public final fun component180 ()Ljava/lang/String;
-	public final fun component181 ()Ljava/lang/String;
-	public final fun component182 ()Ljava/lang/String;
-	public final fun component183 ()Ljava/lang/String;
-	public final fun component184 ()Ljava/lang/String;
-	public final fun component185 ()Ljava/lang/String;
-	public final fun component186 ()Ljava/lang/String;
-	public final fun component187 ()Ljava/lang/String;
-	public final fun component188 ()Ljava/lang/String;
-	public final fun component189 ()Ljava/lang/String;
-	public final fun component19 ()Ljava/lang/String;
-	public final fun component190 ()Ljava/lang/String;
-	public final fun component191 ()Ljava/lang/String;
-	public final fun component192 ()Ljava/lang/String;
-	public final fun component193 ()Ljava/lang/String;
-	public final fun component194 ()Ljava/lang/String;
-	public final fun component195 ()Ljava/lang/String;
-	public final fun component196 ()Ljava/lang/String;
-	public final fun component197 ()Ljava/lang/String;
-	public final fun component198 ()Ljava/lang/String;
-	public final fun component199 ()Ljava/lang/String;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun component20 ()Ljava/lang/String;
-	public final fun component200 ()Ljava/lang/String;
-	public final fun component201 ()Ljava/lang/String;
-	public final fun component202 ()Ljava/lang/String;
-	public final fun component203 ()Ljava/lang/String;
-	public final fun component204 ()Ljava/lang/String;
-	public final fun component205 ()Ljava/lang/String;
-	public final fun component206 ()Ljava/lang/String;
-	public final fun component207 ()Ljava/lang/String;
-	public final fun component208 ()Ljava/lang/String;
-	public final fun component209 ()Ljava/lang/String;
-	public final fun component21 ()Ljava/lang/String;
-	public final fun component210 ()Ljava/lang/String;
-	public final fun component211 ()Ljava/lang/String;
-	public final fun component212 ()Ljava/lang/String;
-	public final fun component213 ()Ljava/lang/String;
-	public final fun component214 ()Ljava/lang/String;
-	public final fun component215 ()Ljava/lang/String;
-	public final fun component216 ()Ljava/lang/String;
-	public final fun component217 ()Ljava/lang/String;
-	public final fun component218 ()Ljava/lang/String;
-	public final fun component219 ()Ljava/lang/String;
-	public final fun component22 ()Ljava/lang/String;
-	public final fun component220 ()Ljava/lang/String;
-	public final fun component221 ()Ljava/lang/String;
-	public final fun component222 ()Ljava/lang/String;
-	public final fun component223 ()Ljava/lang/String;
-	public final fun component23 ()Ljava/lang/String;
-	public final fun component24 ()Ljava/lang/String;
-	public final fun component25 ()Ljava/lang/String;
-	public final fun component26 ()Ljava/lang/String;
-	public final fun component27 ()Ljava/lang/String;
-	public final fun component28 ()Ljava/lang/String;
-	public final fun component29 ()Ljava/lang/String;
-	public final fun component3 ()Ljava/lang/String;
-	public final fun component30 ()Ljava/lang/String;
-	public final fun component31 ()Ljava/lang/String;
-	public final fun component32 ()Ljava/lang/String;
-	public final fun component33 ()Ljava/lang/String;
-	public final fun component34 ()Ljava/lang/String;
-	public final fun component35 ()Ljava/lang/String;
-	public final fun component36 ()Ljava/lang/String;
-	public final fun component37 ()Ljava/lang/String;
-	public final fun component38 ()Ljava/lang/String;
-	public final fun component39 ()Ljava/lang/String;
-	public final fun component4 ()Ljava/lang/String;
-	public final fun component40 ()Ljava/lang/String;
-	public final fun component41 ()Ljava/lang/String;
-	public final fun component42 ()Ljava/lang/String;
-	public final fun component43 ()Ljava/lang/String;
-	public final fun component44 ()Ljava/lang/String;
-	public final fun component45 ()Ljava/lang/String;
-	public final fun component46 ()Ljava/lang/String;
-	public final fun component47 ()Ljava/lang/String;
-	public final fun component48 ()Ljava/lang/String;
-	public final fun component49 ()Ljava/lang/String;
-	public final fun component5 ()Ljava/lang/String;
-	public final fun component50 ()Ljava/lang/String;
-	public final fun component51 ()Ljava/lang/String;
-	public final fun component52 ()Ljava/lang/String;
-	public final fun component53 ()Ljava/lang/String;
-	public final fun component54 ()Ljava/lang/String;
-	public final fun component55 ()Ljava/lang/String;
-	public final fun component56 ()Ljava/lang/String;
-	public final fun component57 ()Ljava/lang/String;
-	public final fun component58 ()Ljava/lang/String;
-	public final fun component59 ()Ljava/lang/String;
-	public final fun component6 ()Ljava/lang/String;
-	public final fun component60 ()Ljava/lang/String;
-	public final fun component61 ()Ljava/lang/String;
-	public final fun component62 ()Ljava/lang/String;
-	public final fun component63 ()Ljava/lang/String;
-	public final fun component64 ()Ljava/lang/String;
-	public final fun component65 ()Ljava/lang/String;
-	public final fun component66 ()Ljava/lang/String;
-	public final fun component67 ()Ljava/lang/String;
-	public final fun component68 ()Ljava/lang/String;
-	public final fun component69 ()Ljava/lang/String;
-	public final fun component7 ()Ljava/lang/String;
-	public final fun component70 ()Ljava/lang/String;
-	public final fun component71 ()Ljava/lang/String;
-	public final fun component72 ()Ljava/util/List;
-	public final fun component73 ()Ljava/lang/String;
-	public final fun component74 ()Ljava/lang/String;
-	public final fun component75 ()Ljava/lang/String;
-	public final fun component76 ()Ljava/lang/String;
-	public final fun component77 ()Ljava/lang/String;
-	public final fun component78 ()Ljava/lang/String;
-	public final fun component79 ()Ljava/lang/String;
-	public final fun component8 ()Ljava/lang/String;
-	public final fun component80 ()Ljava/lang/String;
-	public final fun component81 ()Ljava/lang/String;
-	public final fun component82 ()Ljava/lang/String;
-	public final fun component83 ()Ljava/lang/String;
-	public final fun component84 ()Ljava/lang/String;
-	public final fun component85 ()Ljava/lang/String;
-	public final fun component86 ()Ljava/lang/String;
-	public final fun component87 ()Ljava/lang/String;
-	public final fun component88 ()Ljava/lang/String;
-	public final fun component89 ()Ljava/lang/String;
-	public final fun component9 ()Ljava/lang/String;
-	public final fun component90 ()Ljava/lang/String;
-	public final fun component91 ()Ljava/lang/String;
-	public final fun component92 ()Ljava/lang/String;
-	public final fun component93 ()Ljava/lang/String;
-	public final fun component94 ()Ljava/lang/String;
-	public final fun component95 ()Ljava/lang/String;
-	public final fun component96 ()Ljava/lang/String;
-	public final fun component97 ()Ljava/lang/String;
-	public final fun component98 ()Ljava/lang/String;
-	public final fun component99 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/pantrixui/android/foundation/l10n/PantrixStrings;
-	public static synthetic fun copy$default (Lcom/pantrixui/android/foundation/l10n/PantrixStrings;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIIIIIILjava/lang/Object;)Lcom/pantrixui/android/foundation/l10n/PantrixStrings;
+	public final fun copy (Lkotlin/jvm/functions/Function1;)Lcom/pantrixui/android/foundation/l10n/PantrixStrings;
 	public final fun date (III)Ljava/lang/String;
 	public final fun dateBetween (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun dateFormat (Ljava/lang/String;)Ljava/lang/String;
@@ -1147,6 +934,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getMatchPositionTemplate ()Ljava/lang/String;
 	public final fun getMegabytesTemplate ()Ljava/lang/String;
 	public final fun getMillionsTemplate ()Ljava/lang/String;
+	public final fun getMinusSign ()Ljava/lang/String;
 	public final fun getMinute ()Ljava/lang/String;
 	public final fun getMinuteLetters ()Ljava/lang/String;
 	public final fun getMinutesShort ()Ljava/lang/String;
@@ -1157,6 +945,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getMonthYearTemplate ()Ljava/lang/String;
 	public final fun getMoreActions ()Ljava/lang/String;
 	public final fun getMoreTemplate ()Ljava/lang/String;
+	public final fun getNamedTemplate ()Ljava/lang/String;
 	public final fun getNeedsUpdating ()Ljava/lang/String;
 	public final fun getNextMatch ()Ljava/lang/String;
 	public final fun getNextMonth ()Ljava/lang/String;
@@ -1227,6 +1016,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getSelectRow ()Ljava/lang/String;
 	public final fun getSelectRowTemplate ()Ljava/lang/String;
 	public final fun getSelectedCountTemplate ()Ljava/lang/String;
+	public final fun getSentenceSeparator ()Ljava/lang/String;
 	public final fun getSetEndToNow ()Ljava/lang/String;
 	public final fun getSetStartToNow ()Ljava/lang/String;
 	public final fun getShareOfFirstTemplate ()Ljava/lang/String;
@@ -1263,6 +1053,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getUndo ()Ljava/lang/String;
 	public final fun getUnsaved ()Ljava/lang/String;
 	public final fun getUpdate ()Ljava/lang/String;
+	public final fun getValueRangeTemplate ()Ljava/lang/String;
 	public final fun getWeekToDate ()Ljava/lang/String;
 	public final fun getWeekdayNames ()Ljava/util/List;
 	public final fun getWholeWord ()Ljava/lang/String;
@@ -1289,6 +1080,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun month (I)Ljava/lang/String;
 	public final fun monthYear (II)Ljava/lang/String;
 	public final fun more (I)Ljava/lang/String;
+	public final fun named (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun number (I)Ljava/lang/String;
 	public final fun overLimit (I)Ljava/lang/String;
 	public final fun page (I)Ljava/lang/String;
@@ -1313,6 +1105,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun timeFrom (Ljava/lang/String;)Ljava/lang/String;
 	public final fun timeUntil (Ljava/lang/String;)Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
+	public final fun valueRange (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun weekday (I)Ljava/lang/String;
 }
 
@@ -1321,6 +1114,464 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings$Companio
 	public final fun getArabic ()Lcom/pantrixui/android/foundation/l10n/PantrixStrings;
 	public final fun getEnglish ()Lcom/pantrixui/android/foundation/l10n/PantrixStrings;
 	public final fun getTurkish ()Lcom/pantrixui/android/foundation/l10n/PantrixStrings;
+}
+
+public final class com/pantrixui/android/foundation/l10n/PantrixStrings$Words {
+	public static final field $stable I
+	public final fun getAbsoluteTime ()Ljava/lang/String;
+	public final fun getAm ()Ljava/lang/String;
+	public final fun getApply ()Ljava/lang/String;
+	public final fun getAutoRefresh ()Ljava/lang/String;
+	public final fun getBack ()Ljava/lang/String;
+	public final fun getBillionsTemplate ()Ljava/lang/String;
+	public final fun getBreadcrumb ()Ljava/lang/String;
+	public final fun getBytesTemplate ()Ljava/lang/String;
+	public final fun getCancel ()Ljava/lang/String;
+	public final fun getCaretDown ()Ljava/lang/String;
+	public final fun getCaretLeft ()Ljava/lang/String;
+	public final fun getCaretRight ()Ljava/lang/String;
+	public final fun getCaretUp ()Ljava/lang/String;
+	public final fun getCharacterCountTemplate ()Ljava/lang/String;
+	public final fun getChart ()Ljava/lang/String;
+	public final fun getChooseFiles ()Ljava/lang/String;
+	public final fun getChooseTime ()Ljava/lang/String;
+	public final fun getChooseYear ()Ljava/lang/String;
+	public final fun getClear ()Ljava/lang/String;
+	public final fun getClose ()Ljava/lang/String;
+	public final fun getClosingValue ()Ljava/lang/String;
+	public final fun getCodeEditor ()Ljava/lang/String;
+	public final fun getCodeEditorKeysTemplate ()Ljava/lang/String;
+	public final fun getCollapsed ()Ljava/lang/String;
+	public final fun getColumnWidthTemplate ()Ljava/lang/String;
+	public final fun getCommands ()Ljava/lang/String;
+	public final fun getCommonlyUsed ()Ljava/lang/String;
+	public final fun getCopied ()Ljava/lang/String;
+	public final fun getCopy ()Ljava/lang/String;
+	public final fun getCurrentPage ()Ljava/lang/String;
+	public final fun getDateBetweenTemplate ()Ljava/lang/String;
+	public final fun getDateFormatTemplate ()Ljava/lang/String;
+	public final fun getDateFromTemplate ()Ljava/lang/String;
+	public final fun getDateQuickSelect ()Ljava/lang/String;
+	public final fun getDateTemplate ()Ljava/lang/String;
+	public final fun getDateUntilTemplate ()Ljava/lang/String;
+	public final fun getDay ()Ljava/lang/String;
+	public final fun getDayLetters ()Ljava/lang/String;
+	public final fun getDayMonthTemplate ()Ljava/lang/String;
+	public final fun getDayNotAllowed ()Ljava/lang/String;
+	public final fun getDecimalSeparator ()Ljava/lang/String;
+	public final fun getDiagnostics ()Ljava/lang/String;
+	public final fun getDiffAddedTemplate ()Ljava/lang/String;
+	public final fun getDiffChange ()Ljava/lang/String;
+	public final fun getDiffNoChanges ()Ljava/lang/String;
+	public final fun getDiffRemovedTemplate ()Ljava/lang/String;
+	public final fun getDiffSummaryTemplate ()Ljava/lang/String;
+	public final fun getDiffUnchangedLinesTemplate ()Ljava/lang/String;
+	public final fun getDigits ()Ljava/lang/String;
+	public final fun getDropToAdd ()Ljava/lang/String;
+	public final fun getEndDate ()Ljava/lang/String;
+	public final fun getExpanded ()Ljava/lang/String;
+	public final fun getExportChart ()Ljava/lang/String;
+	public final fun getFilesAddedTemplate ()Ljava/lang/String;
+	public final fun getFilesRejectedTemplate ()Ljava/lang/String;
+	public final fun getFindingCountTemplate ()Ljava/lang/String;
+	public final fun getFirstPage ()Ljava/lang/String;
+	public final fun getFitToView ()Ljava/lang/String;
+	public final fun getFlowFromTemplate ()Ljava/lang/String;
+	public final fun getFlowToTemplate ()Ljava/lang/String;
+	public final fun getFullDateTemplate ()Ljava/lang/String;
+	public final fun getGigabytesTemplate ()Ljava/lang/String;
+	public final fun getGoToPage ()Ljava/lang/String;
+	public final fun getGroupSeparator ()Ljava/lang/String;
+	public final fun getHidePassword ()Ljava/lang/String;
+	public final fun getHighestValue ()Ljava/lang/String;
+	public final fun getHour ()Ljava/lang/String;
+	public final fun getHourLetters ()Ljava/lang/String;
+	public final fun getHoursShort ()Ljava/lang/String;
+	public final fun getInRange ()Ljava/lang/String;
+	public final fun getIndent ()Ljava/lang/String;
+	public final fun getIndeterminate ()Ljava/lang/String;
+	public final fun getInvalidDate ()Ljava/lang/String;
+	public final fun getInvalidInput ()Ljava/lang/String;
+	public final fun getInvalidRegularExpression ()Ljava/lang/String;
+	public final fun getItemCountTemplate ()Ljava/lang/String;
+	public final fun getItemPositionTemplate ()Ljava/lang/String;
+	public final fun getJsonUnreadableTemplate ()Ljava/lang/String;
+	public final fun getKilobytesTemplate ()Ljava/lang/String;
+	public final fun getLastPage ()Ljava/lang/String;
+	public final fun getLastTime ()Ljava/lang/String;
+	public final fun getLevelTemplate ()Ljava/lang/String;
+	public final fun getListEndTemplate ()Ljava/lang/String;
+	public final fun getListOrEndTemplate ()Ljava/lang/String;
+	public final fun getListOrPairTemplate ()Ljava/lang/String;
+	public final fun getListPairTemplate ()Ljava/lang/String;
+	public final fun getListSeparator ()Ljava/lang/String;
+	public final fun getListWidth ()Ljava/lang/String;
+	public final fun getLoading ()Ljava/lang/String;
+	public final fun getLongDateTemplate ()Ljava/lang/String;
+	public final fun getLongMonthNames ()Ljava/util/List;
+	public final fun getLongMonthYearTemplate ()Ljava/lang/String;
+	public final fun getLowestValue ()Ljava/lang/String;
+	public final fun getMatchCase ()Ljava/lang/String;
+	public final fun getMatchCountTemplate ()Ljava/lang/String;
+	public final fun getMatchPositionTemplate ()Ljava/lang/String;
+	public final fun getMegabytesTemplate ()Ljava/lang/String;
+	public final fun getMillionsTemplate ()Ljava/lang/String;
+	public final fun getMinusSign ()Ljava/lang/String;
+	public final fun getMinute ()Ljava/lang/String;
+	public final fun getMinuteLetters ()Ljava/lang/String;
+	public final fun getMinutesShort ()Ljava/lang/String;
+	public final fun getMonth ()Ljava/lang/String;
+	public final fun getMonthLetters ()Ljava/lang/String;
+	public final fun getMonthNames ()Ljava/util/List;
+	public final fun getMonthToDate ()Ljava/lang/String;
+	public final fun getMonthYearTemplate ()Ljava/lang/String;
+	public final fun getMoreActions ()Ljava/lang/String;
+	public final fun getMoreTemplate ()Ljava/lang/String;
+	public final fun getNamedTemplate ()Ljava/lang/String;
+	public final fun getNeedsUpdating ()Ljava/lang/String;
+	public final fun getNextMatch ()Ljava/lang/String;
+	public final fun getNextMonth ()Ljava/lang/String;
+	public final fun getNextPage ()Ljava/lang/String;
+	public final fun getNextSlide ()Ljava/lang/String;
+	public final fun getNextTime ()Ljava/lang/String;
+	public final fun getNextTimeWindow ()Ljava/lang/String;
+	public final fun getNoData ()Ljava/lang/String;
+	public final fun getNoMatches ()Ljava/lang/String;
+	public final fun getNoOptions ()Ljava/lang/String;
+	public final fun getNoRows ()Ljava/lang/String;
+	public final fun getNoSuchDay ()Ljava/lang/String;
+	public final fun getNoSuchTime ()Ljava/lang/String;
+	public final fun getNotOnScreen ()Ljava/lang/String;
+	public final fun getNotSorted ()Ljava/lang/String;
+	public final fun getNowTime ()Ljava/lang/String;
+	public final fun getNowTimeExplained ()Ljava/lang/String;
+	public final fun getOff ()Ljava/lang/String;
+	public final fun getOn ()Ljava/lang/String;
+	public final fun getOpenCalendar ()Ljava/lang/String;
+	public final fun getOpeningValue ()Ljava/lang/String;
+	public final fun getOptional ()Ljava/lang/String;
+	public final fun getOrDropHere ()Ljava/lang/String;
+	public final fun getOthers ()Ljava/lang/String;
+	public final fun getOthersTemplate ()Ljava/lang/String;
+	public final fun getOverLimitTemplate ()Ljava/lang/String;
+	public final fun getPageOfTemplate ()Ljava/lang/String;
+	public final fun getPageTemplate ()Ljava/lang/String;
+	public final fun getPagination ()Ljava/lang/String;
+	public final fun getPaneSize ()Ljava/lang/String;
+	public final fun getPauseSlides ()Ljava/lang/String;
+	public final fun getPerPage ()Ljava/lang/String;
+	public final fun getPercentTemplate ()Ljava/lang/String;
+	public final fun getPeriod ()Ljava/lang/String;
+	public final fun getPlaySlides ()Ljava/lang/String;
+	public final fun getPm ()Ljava/lang/String;
+	public final fun getPreviousMatch ()Ljava/lang/String;
+	public final fun getPreviousMonth ()Ljava/lang/String;
+	public final fun getPreviousPage ()Ljava/lang/String;
+	public final fun getPreviousSlide ()Ljava/lang/String;
+	public final fun getPreviousTimeWindow ()Ljava/lang/String;
+	public final fun getQuickSelect ()Ljava/lang/String;
+	public final fun getRangeEnd ()Ljava/lang/String;
+	public final fun getRangeInView ()Ljava/lang/String;
+	public final fun getRangeStart ()Ljava/lang/String;
+	public final fun getRangeTemplate ()Ljava/lang/String;
+	public final fun getRecentlyUsed ()Ljava/lang/String;
+	public final fun getRedo ()Ljava/lang/String;
+	public final fun getRefresh ()Ljava/lang/String;
+	public final fun getRefreshEvery ()Ljava/lang/String;
+	public final fun getRegularExpression ()Ljava/lang/String;
+	public final fun getRelativeTime ()Ljava/lang/String;
+	public final fun getRemoveTemplate ()Ljava/lang/String;
+	public final fun getReplace ()Ljava/lang/String;
+	public final fun getReplaceAll ()Ljava/lang/String;
+	public final fun getRequired ()Ljava/lang/String;
+	public final fun getResetZoom ()Ljava/lang/String;
+	public final fun getRowDetails ()Ljava/lang/String;
+	public final fun getRowDetailsTemplate ()Ljava/lang/String;
+	public final fun getRowRangeTemplate ()Ljava/lang/String;
+	public final fun getScrollBack ()Ljava/lang/String;
+	public final fun getScrollForward ()Ljava/lang/String;
+	public final fun getSearch ()Ljava/lang/String;
+	public final fun getSearchCommands ()Ljava/lang/String;
+	public final fun getSearching ()Ljava/lang/String;
+	public final fun getSecondsShort ()Ljava/lang/String;
+	public final fun getSelectAllRows ()Ljava/lang/String;
+	public final fun getSelectRow ()Ljava/lang/String;
+	public final fun getSelectRowTemplate ()Ljava/lang/String;
+	public final fun getSelectedCountTemplate ()Ljava/lang/String;
+	public final fun getSentenceSeparator ()Ljava/lang/String;
+	public final fun getSetEndToNow ()Ljava/lang/String;
+	public final fun getSetStartToNow ()Ljava/lang/String;
+	public final fun getShareOfFirstTemplate ()Ljava/lang/String;
+	public final fun getShareOfPreviousTemplate ()Ljava/lang/String;
+	public final fun getShortWeekdayNames ()Ljava/util/List;
+	public final fun getShowDates ()Ljava/lang/String;
+	public final fun getShowFullPath ()Ljava/lang/String;
+	public final fun getShowPassword ()Ljava/lang/String;
+	public final fun getSlidePositionTemplate ()Ljava/lang/String;
+	public final fun getSortOrderTemplate ()Ljava/lang/String;
+	public final fun getSortedAscending ()Ljava/lang/String;
+	public final fun getSortedDescending ()Ljava/lang/String;
+	public final fun getStartDate ()Ljava/lang/String;
+	public final fun getStatusBar ()Ljava/lang/String;
+	public final fun getSupportingPaneWidth ()Ljava/lang/String;
+	public final fun getThisMonth ()Ljava/lang/String;
+	public final fun getThisWeek ()Ljava/lang/String;
+	public final fun getThisYear ()Ljava/lang/String;
+	public final fun getThousandsTemplate ()Ljava/lang/String;
+	public final fun getTimeBetweenTemplate ()Ljava/lang/String;
+	public final fun getTimeFormatTemplate ()Ljava/lang/String;
+	public final fun getTimeFromTemplate ()Ljava/lang/String;
+	public final fun getTimeTense ()Ljava/lang/String;
+	public final fun getTimeUnit ()Ljava/lang/String;
+	public final fun getTimeUntilTemplate ()Ljava/lang/String;
+	public final fun getTimeValue ()Ljava/lang/String;
+	public final fun getTimeWords ()Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;
+	public final fun getTimeZone ()Ljava/lang/String;
+	public final fun getToday ()Ljava/lang/String;
+	public final fun getTooLong ()Ljava/lang/String;
+	public final fun getTotal ()Ljava/lang/String;
+	public final fun getTrillionsTemplate ()Ljava/lang/String;
+	public final fun getTwelveHourTemplate ()Ljava/lang/String;
+	public final fun getUndo ()Ljava/lang/String;
+	public final fun getUnsaved ()Ljava/lang/String;
+	public final fun getUpdate ()Ljava/lang/String;
+	public final fun getValueRangeTemplate ()Ljava/lang/String;
+	public final fun getWeekToDate ()Ljava/lang/String;
+	public final fun getWeekdayNames ()Ljava/util/List;
+	public final fun getWholeWord ()Ljava/lang/String;
+	public final fun getYear ()Ljava/lang/String;
+	public final fun getYearLetters ()Ljava/lang/String;
+	public final fun getYearToDate ()Ljava/lang/String;
+	public final fun getYesterday ()Ljava/lang/String;
+	public final fun getZoomIn ()Ljava/lang/String;
+	public final fun getZoomOut ()Ljava/lang/String;
+	public final fun setAbsoluteTime (Ljava/lang/String;)V
+	public final fun setAm (Ljava/lang/String;)V
+	public final fun setApply (Ljava/lang/String;)V
+	public final fun setAutoRefresh (Ljava/lang/String;)V
+	public final fun setBack (Ljava/lang/String;)V
+	public final fun setBillionsTemplate (Ljava/lang/String;)V
+	public final fun setBreadcrumb (Ljava/lang/String;)V
+	public final fun setBytesTemplate (Ljava/lang/String;)V
+	public final fun setCancel (Ljava/lang/String;)V
+	public final fun setCaretDown (Ljava/lang/String;)V
+	public final fun setCaretLeft (Ljava/lang/String;)V
+	public final fun setCaretRight (Ljava/lang/String;)V
+	public final fun setCaretUp (Ljava/lang/String;)V
+	public final fun setCharacterCountTemplate (Ljava/lang/String;)V
+	public final fun setChart (Ljava/lang/String;)V
+	public final fun setChooseFiles (Ljava/lang/String;)V
+	public final fun setChooseTime (Ljava/lang/String;)V
+	public final fun setChooseYear (Ljava/lang/String;)V
+	public final fun setClear (Ljava/lang/String;)V
+	public final fun setClose (Ljava/lang/String;)V
+	public final fun setClosingValue (Ljava/lang/String;)V
+	public final fun setCodeEditor (Ljava/lang/String;)V
+	public final fun setCodeEditorKeysTemplate (Ljava/lang/String;)V
+	public final fun setCollapsed (Ljava/lang/String;)V
+	public final fun setColumnWidthTemplate (Ljava/lang/String;)V
+	public final fun setCommands (Ljava/lang/String;)V
+	public final fun setCommonlyUsed (Ljava/lang/String;)V
+	public final fun setCopied (Ljava/lang/String;)V
+	public final fun setCopy (Ljava/lang/String;)V
+	public final fun setCurrentPage (Ljava/lang/String;)V
+	public final fun setDateBetweenTemplate (Ljava/lang/String;)V
+	public final fun setDateFormatTemplate (Ljava/lang/String;)V
+	public final fun setDateFromTemplate (Ljava/lang/String;)V
+	public final fun setDateQuickSelect (Ljava/lang/String;)V
+	public final fun setDateTemplate (Ljava/lang/String;)V
+	public final fun setDateUntilTemplate (Ljava/lang/String;)V
+	public final fun setDay (Ljava/lang/String;)V
+	public final fun setDayLetters (Ljava/lang/String;)V
+	public final fun setDayMonthTemplate (Ljava/lang/String;)V
+	public final fun setDayNotAllowed (Ljava/lang/String;)V
+	public final fun setDecimalSeparator (Ljava/lang/String;)V
+	public final fun setDiagnostics (Ljava/lang/String;)V
+	public final fun setDiffAddedTemplate (Ljava/lang/String;)V
+	public final fun setDiffChange (Ljava/lang/String;)V
+	public final fun setDiffNoChanges (Ljava/lang/String;)V
+	public final fun setDiffRemovedTemplate (Ljava/lang/String;)V
+	public final fun setDiffSummaryTemplate (Ljava/lang/String;)V
+	public final fun setDiffUnchangedLinesTemplate (Ljava/lang/String;)V
+	public final fun setDigits (Ljava/lang/String;)V
+	public final fun setDropToAdd (Ljava/lang/String;)V
+	public final fun setEndDate (Ljava/lang/String;)V
+	public final fun setExpanded (Ljava/lang/String;)V
+	public final fun setExportChart (Ljava/lang/String;)V
+	public final fun setFilesAddedTemplate (Ljava/lang/String;)V
+	public final fun setFilesRejectedTemplate (Ljava/lang/String;)V
+	public final fun setFindingCountTemplate (Ljava/lang/String;)V
+	public final fun setFirstPage (Ljava/lang/String;)V
+	public final fun setFitToView (Ljava/lang/String;)V
+	public final fun setFlowFromTemplate (Ljava/lang/String;)V
+	public final fun setFlowToTemplate (Ljava/lang/String;)V
+	public final fun setFullDateTemplate (Ljava/lang/String;)V
+	public final fun setGigabytesTemplate (Ljava/lang/String;)V
+	public final fun setGoToPage (Ljava/lang/String;)V
+	public final fun setGroupSeparator (Ljava/lang/String;)V
+	public final fun setHidePassword (Ljava/lang/String;)V
+	public final fun setHighestValue (Ljava/lang/String;)V
+	public final fun setHour (Ljava/lang/String;)V
+	public final fun setHourLetters (Ljava/lang/String;)V
+	public final fun setHoursShort (Ljava/lang/String;)V
+	public final fun setInRange (Ljava/lang/String;)V
+	public final fun setIndent (Ljava/lang/String;)V
+	public final fun setIndeterminate (Ljava/lang/String;)V
+	public final fun setInvalidDate (Ljava/lang/String;)V
+	public final fun setInvalidInput (Ljava/lang/String;)V
+	public final fun setInvalidRegularExpression (Ljava/lang/String;)V
+	public final fun setItemCountTemplate (Ljava/lang/String;)V
+	public final fun setItemPositionTemplate (Ljava/lang/String;)V
+	public final fun setJsonUnreadableTemplate (Ljava/lang/String;)V
+	public final fun setKilobytesTemplate (Ljava/lang/String;)V
+	public final fun setLastPage (Ljava/lang/String;)V
+	public final fun setLastTime (Ljava/lang/String;)V
+	public final fun setLevelTemplate (Ljava/lang/String;)V
+	public final fun setListEndTemplate (Ljava/lang/String;)V
+	public final fun setListOrEndTemplate (Ljava/lang/String;)V
+	public final fun setListOrPairTemplate (Ljava/lang/String;)V
+	public final fun setListPairTemplate (Ljava/lang/String;)V
+	public final fun setListSeparator (Ljava/lang/String;)V
+	public final fun setListWidth (Ljava/lang/String;)V
+	public final fun setLoading (Ljava/lang/String;)V
+	public final fun setLongDateTemplate (Ljava/lang/String;)V
+	public final fun setLongMonthNames (Ljava/util/List;)V
+	public final fun setLongMonthYearTemplate (Ljava/lang/String;)V
+	public final fun setLowestValue (Ljava/lang/String;)V
+	public final fun setMatchCase (Ljava/lang/String;)V
+	public final fun setMatchCountTemplate (Ljava/lang/String;)V
+	public final fun setMatchPositionTemplate (Ljava/lang/String;)V
+	public final fun setMegabytesTemplate (Ljava/lang/String;)V
+	public final fun setMillionsTemplate (Ljava/lang/String;)V
+	public final fun setMinusSign (Ljava/lang/String;)V
+	public final fun setMinute (Ljava/lang/String;)V
+	public final fun setMinuteLetters (Ljava/lang/String;)V
+	public final fun setMinutesShort (Ljava/lang/String;)V
+	public final fun setMonth (Ljava/lang/String;)V
+	public final fun setMonthLetters (Ljava/lang/String;)V
+	public final fun setMonthNames (Ljava/util/List;)V
+	public final fun setMonthToDate (Ljava/lang/String;)V
+	public final fun setMonthYearTemplate (Ljava/lang/String;)V
+	public final fun setMoreActions (Ljava/lang/String;)V
+	public final fun setMoreTemplate (Ljava/lang/String;)V
+	public final fun setNamedTemplate (Ljava/lang/String;)V
+	public final fun setNeedsUpdating (Ljava/lang/String;)V
+	public final fun setNextMatch (Ljava/lang/String;)V
+	public final fun setNextMonth (Ljava/lang/String;)V
+	public final fun setNextPage (Ljava/lang/String;)V
+	public final fun setNextSlide (Ljava/lang/String;)V
+	public final fun setNextTime (Ljava/lang/String;)V
+	public final fun setNextTimeWindow (Ljava/lang/String;)V
+	public final fun setNoData (Ljava/lang/String;)V
+	public final fun setNoMatches (Ljava/lang/String;)V
+	public final fun setNoOptions (Ljava/lang/String;)V
+	public final fun setNoRows (Ljava/lang/String;)V
+	public final fun setNoSuchDay (Ljava/lang/String;)V
+	public final fun setNoSuchTime (Ljava/lang/String;)V
+	public final fun setNotOnScreen (Ljava/lang/String;)V
+	public final fun setNotSorted (Ljava/lang/String;)V
+	public final fun setNowTime (Ljava/lang/String;)V
+	public final fun setNowTimeExplained (Ljava/lang/String;)V
+	public final fun setOff (Ljava/lang/String;)V
+	public final fun setOn (Ljava/lang/String;)V
+	public final fun setOpenCalendar (Ljava/lang/String;)V
+	public final fun setOpeningValue (Ljava/lang/String;)V
+	public final fun setOptional (Ljava/lang/String;)V
+	public final fun setOrDropHere (Ljava/lang/String;)V
+	public final fun setOthers (Ljava/lang/String;)V
+	public final fun setOthersTemplate (Ljava/lang/String;)V
+	public final fun setOverLimitTemplate (Ljava/lang/String;)V
+	public final fun setPageOfTemplate (Ljava/lang/String;)V
+	public final fun setPageTemplate (Ljava/lang/String;)V
+	public final fun setPagination (Ljava/lang/String;)V
+	public final fun setPaneSize (Ljava/lang/String;)V
+	public final fun setPauseSlides (Ljava/lang/String;)V
+	public final fun setPerPage (Ljava/lang/String;)V
+	public final fun setPercentTemplate (Ljava/lang/String;)V
+	public final fun setPeriod (Ljava/lang/String;)V
+	public final fun setPlaySlides (Ljava/lang/String;)V
+	public final fun setPm (Ljava/lang/String;)V
+	public final fun setPreviousMatch (Ljava/lang/String;)V
+	public final fun setPreviousMonth (Ljava/lang/String;)V
+	public final fun setPreviousPage (Ljava/lang/String;)V
+	public final fun setPreviousSlide (Ljava/lang/String;)V
+	public final fun setPreviousTimeWindow (Ljava/lang/String;)V
+	public final fun setQuickSelect (Ljava/lang/String;)V
+	public final fun setRangeEnd (Ljava/lang/String;)V
+	public final fun setRangeInView (Ljava/lang/String;)V
+	public final fun setRangeStart (Ljava/lang/String;)V
+	public final fun setRangeTemplate (Ljava/lang/String;)V
+	public final fun setRecentlyUsed (Ljava/lang/String;)V
+	public final fun setRedo (Ljava/lang/String;)V
+	public final fun setRefresh (Ljava/lang/String;)V
+	public final fun setRefreshEvery (Ljava/lang/String;)V
+	public final fun setRegularExpression (Ljava/lang/String;)V
+	public final fun setRelativeTime (Ljava/lang/String;)V
+	public final fun setRemoveTemplate (Ljava/lang/String;)V
+	public final fun setReplace (Ljava/lang/String;)V
+	public final fun setReplaceAll (Ljava/lang/String;)V
+	public final fun setRequired (Ljava/lang/String;)V
+	public final fun setResetZoom (Ljava/lang/String;)V
+	public final fun setRowDetails (Ljava/lang/String;)V
+	public final fun setRowDetailsTemplate (Ljava/lang/String;)V
+	public final fun setRowRangeTemplate (Ljava/lang/String;)V
+	public final fun setScrollBack (Ljava/lang/String;)V
+	public final fun setScrollForward (Ljava/lang/String;)V
+	public final fun setSearch (Ljava/lang/String;)V
+	public final fun setSearchCommands (Ljava/lang/String;)V
+	public final fun setSearching (Ljava/lang/String;)V
+	public final fun setSecondsShort (Ljava/lang/String;)V
+	public final fun setSelectAllRows (Ljava/lang/String;)V
+	public final fun setSelectRow (Ljava/lang/String;)V
+	public final fun setSelectRowTemplate (Ljava/lang/String;)V
+	public final fun setSelectedCountTemplate (Ljava/lang/String;)V
+	public final fun setSentenceSeparator (Ljava/lang/String;)V
+	public final fun setSetEndToNow (Ljava/lang/String;)V
+	public final fun setSetStartToNow (Ljava/lang/String;)V
+	public final fun setShareOfFirstTemplate (Ljava/lang/String;)V
+	public final fun setShareOfPreviousTemplate (Ljava/lang/String;)V
+	public final fun setShortWeekdayNames (Ljava/util/List;)V
+	public final fun setShowDates (Ljava/lang/String;)V
+	public final fun setShowFullPath (Ljava/lang/String;)V
+	public final fun setShowPassword (Ljava/lang/String;)V
+	public final fun setSlidePositionTemplate (Ljava/lang/String;)V
+	public final fun setSortOrderTemplate (Ljava/lang/String;)V
+	public final fun setSortedAscending (Ljava/lang/String;)V
+	public final fun setSortedDescending (Ljava/lang/String;)V
+	public final fun setStartDate (Ljava/lang/String;)V
+	public final fun setStatusBar (Ljava/lang/String;)V
+	public final fun setSupportingPaneWidth (Ljava/lang/String;)V
+	public final fun setThisMonth (Ljava/lang/String;)V
+	public final fun setThisWeek (Ljava/lang/String;)V
+	public final fun setThisYear (Ljava/lang/String;)V
+	public final fun setThousandsTemplate (Ljava/lang/String;)V
+	public final fun setTimeBetweenTemplate (Ljava/lang/String;)V
+	public final fun setTimeFormatTemplate (Ljava/lang/String;)V
+	public final fun setTimeFromTemplate (Ljava/lang/String;)V
+	public final fun setTimeTense (Ljava/lang/String;)V
+	public final fun setTimeUnit (Ljava/lang/String;)V
+	public final fun setTimeUntilTemplate (Ljava/lang/String;)V
+	public final fun setTimeValue (Ljava/lang/String;)V
+	public final fun setTimeWords (Lcom/pantrixui/android/foundation/l10n/PantrixTimeWords;)V
+	public final fun setTimeZone (Ljava/lang/String;)V
+	public final fun setToday (Ljava/lang/String;)V
+	public final fun setTooLong (Ljava/lang/String;)V
+	public final fun setTotal (Ljava/lang/String;)V
+	public final fun setTrillionsTemplate (Ljava/lang/String;)V
+	public final fun setTwelveHourTemplate (Ljava/lang/String;)V
+	public final fun setUndo (Ljava/lang/String;)V
+	public final fun setUnsaved (Ljava/lang/String;)V
+	public final fun setUpdate (Ljava/lang/String;)V
+	public final fun setValueRangeTemplate (Ljava/lang/String;)V
+	public final fun setWeekToDate (Ljava/lang/String;)V
+	public final fun setWeekdayNames (Ljava/util/List;)V
+	public final fun setWholeWord (Ljava/lang/String;)V
+	public final fun setYear (Ljava/lang/String;)V
+	public final fun setYearLetters (Ljava/lang/String;)V
+	public final fun setYearToDate (Ljava/lang/String;)V
+	public final fun setYesterday (Ljava/lang/String;)V
+	public final fun setZoomIn (Ljava/lang/String;)V
+	public final fun setZoomOut (Ljava/lang/String;)V
 }
 
 public final class com/pantrixui/android/foundation/l10n/PantrixStringsKt {
@@ -1875,6 +2126,17 @@ public final class com/pantrixui/android/foundation/token/motion/PantrixMotionKt
 	public static final fun rememberSystemMotion (Landroidx/compose/runtime/Composer;I)Lcom/pantrixui/android/foundation/token/motion/PantrixMotion;
 }
 
+public final class com/pantrixui/android/foundation/token/opacity/PantrixOpacity {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/pantrixui/android/foundation/token/opacity/PantrixOpacity;
+	public final fun getDisabledOnFill ()F
+	public final fun getHover ()F
+	public final fun getLineOnFill ()F
+	public final fun getPress ()F
+	public final fun getQuietOnFill ()F
+	public final fun getSwitchOff ()F
+}
+
 public final class com/pantrixui/android/foundation/token/shadow/PantrixShadow {
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/foundation/token/shadow/PantrixShadow$Companion;
@@ -2019,6 +2281,7 @@ public final class com/pantrixui/android/foundation/token/shape/PantrixShapesKt 
 }
 
 public final class com/pantrixui/android/foundation/token/shape/ShapeRole : java/lang/Enum, com/pantrixui/android/foundation/token/shape/ShapeSpec {
+	public static final field ExtraLarge Lcom/pantrixui/android/foundation/token/shape/ShapeRole;
 	public static final field ExtraSmall Lcom/pantrixui/android/foundation/token/shape/ShapeRole;
 	public static final field Full Lcom/pantrixui/android/foundation/token/shape/ShapeRole;
 	public static final field Large Lcom/pantrixui/android/foundation/token/shape/ShapeRole;
@@ -2093,15 +2356,19 @@ public final class com/pantrixui/android/foundation/token/style/ComponentTokenOv
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/foundation/token/style/ComponentTokenOverrides$Companion;
 	public fun <init> ()V
-	public fun <init> (Ljava/util/Map;Ljava/util/Map;)V
-	public synthetic fun <init> (Ljava/util/Map;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun dimension-u2uoSUM (Ljava/lang/String;)F
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun flag (Ljava/lang/String;)Ljava/lang/Boolean;
 	public final fun getDimensions ()Ljava/util/Map;
+	public final fun getFlags ()Ljava/util/Map;
+	public final fun getMillis ()Ljava/util/Map;
 	public final fun getShapes ()Ljava/util/Map;
 	public final fun hasOverridesFor (Ljava/lang/String;)Z
 	public fun hashCode ()I
 	public final fun iconSize (Ljava/lang/String;)Lcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;
+	public final fun millis (Ljava/lang/String;)Ljava/lang/Integer;
 	public final fun shape (Ljava/lang/String;)Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;
 	public fun toString ()Ljava/lang/String;
 }

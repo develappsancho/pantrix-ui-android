@@ -102,11 +102,11 @@ Bir yerde yan yana duran iki çubuğun arası. Bunun için fazla ince olan çubu
 > The widest a bar is, however much room its place has: a chart of three places is not three slabs.
 Bir çubuğun en fazla ne kadar geniş olduğu, yerinin ne kadar yeri olursa olsun: üç yerli bir grafik üç kalas değildir.
 
-> How round the corners of a bar's end are, the end away from nought.
-Bir çubuğun ucunun, sıfırdan uzak ucunun, köşelerinin ne kadar yuvarlak olduğu.
+> How round the corners of a bar's end are, the end away from nought. A funnel's, a Sankey's, a Gantt's, a heatmap's and a treemap's tiles, a meter group's parts and a status tracker's blocks take it too.
+Bir çubuğun ucunun, sıfırdan uzak ucunun, köşelerinin ne kadar yuvarlak olduğu. Huninin, Sankey'in, Gantt'ın, heatmap'in ve treemap'in karoları, ölçüm grubunun parçaları ve durum izleyicinin blokları da onu alır.
 
-> Between two slices of a pie that lie side by side, the same from the pie's middle to its rim.
-Bir pastanın yan yana duran iki dilimi arasında; pastanın ortasından kenarına kadar aynı genişlikte.
+> Between two slices of a pie that lie side by side, the same from the pie's middle to its rim. It parts a polar chart's, a gauge's and a meter group's parts and the tiles of a heatmap and a treemap too.
+Bir pastanın yan yana duran iki dilimi arasında; pastanın ortasından kenarına kadar aynı genişlikte. Polar grafiğin, göstergenin ve ölçüm grubunun parçalarını, heatmap'in ve treemap'in karolarını da ayırır.
 
 > How far the slice of a pie that is pointed at stands out past the pie's rim. The pie keeps this much room about itself, so that the slice has where to stand.
 Bir pastanın gösterilen diliminin, pastanın kenarından ne kadar dışarı taştığı. Pasta çevresinde bu kadar yer bırakır: dilimin duracağı yer olsun.

@@ -64,6 +64,7 @@ import com.pantrixui.android.components.navigation.sidebar.SidebarGroup
 import com.pantrixui.android.components.navigation.sidebar.SidebarItem
 import com.pantrixui.android.components.navigation.sidebar.SidebarSlotScope
 import com.pantrixui.android.components.navigation.sidebar.SidebarStyle
+import com.pantrixui.android.components.navigation.sidebar.initialOf
 import com.pantrixui.android.foundation.a11y.PantrixPlatform
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.icons.PantrixIcons
@@ -72,12 +73,16 @@ import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeBy
 import com.pantrixui.android.testing.advanceTimeByFrame
+import com.pantrixui.android.testing.pressAsTheWindowDoes
+import com.pantrixui.android.testing.pressOutsideThePopup
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -122,13 +127,13 @@ class SidebarRailTest {
 
     /**
      * A row's icon is the rail's own size, in the row's colour, in the middle of its square. A top-level row that has
-     * no icon is drawn as a chevron: the rail has nothing else to draw for it.
+     * no icon shows the first letter of its label there, which is read out as the whole label.
      */
     @Test
-    fun a_row_s_icon_is_the_rail_s_size_and_a_row_without_one_is_a_chevron() = runComposeUiTest {
-        val plain = SidebarItem("plain", "Plain")
+    fun a_row_s_icon_is_the_rail_s_size_and_a_row_without_one_is_its_first_letter() = runComposeUiTest {
+        val plain = SidebarItem("plain", "inbox")
         setContent {
-            TestTheme {
+            TestTheme(locale = PantrixLocale.Turkish) {
                 Row {
                     Rail(groups = listOf(SidebarGroup(OVERVIEW, PROJECTS, plain)))
                     REFERENCES.forEach { (name, icon) ->
@@ -143,7 +148,20 @@ class SidebarRailTest {
             }
         }
         assertSamePixels(drawnAs("folder"), drawnAs(item("projects")), "a row's icon")
-        assertSamePixels(drawnAs("chevron"), drawnAs(item("plain")), "a row without an icon")
+        onNodeWithTag(item("plain")).assertContentDescriptionEquals("inbox")
+        val letter = assertNotNull(drawnAs(item("plain")).boundsOf(LIGHT_THEME.textSecondary), "the letter")
+        assertEquals(SQUARE.value / 2, letter.center.x.toFloat(), 1.5f, "the letter's middle")
+        assertTrue(letter.height > ICON.value / 2 && letter.height <= ICON.value, "the letter is $letter")
+    }
+
+    /** The letter is a capital of the theme's language, and what takes two characters to write is not cut in two. */
+    @Test
+    fun a_row_s_first_letter_is_a_capital_of_the_language() {
+        assertEquals("İ", initialOf("istekler", PantrixLocale.Turkish))
+        assertEquals("I", initialOf("issues", PantrixLocale.English))
+        assertEquals("R", initialOf("  Reports", PantrixLocale.English))
+        assertEquals("\uD83D\uDE80", initialOf("\uD83D\uDE80 Launch", PantrixLocale.English))
+        assertEquals("", initialOf(" ", PantrixLocale.English))
     }
 
     /**
@@ -277,14 +295,14 @@ class SidebarRailTest {
         }
         onNodeWithTag(item("projects")).requestFocus()
         waitForIdle()
-        onNodeWithTag("Tooltip_projects").assertIsDisplayed()
-        assertTrue(bounds("Tooltip_projects").left >= bounds(SIDEBAR).right, "the tooltip is over the rail")
+        onNodeWithTag("$SIDEBAR.Tooltip_projects").assertIsDisplayed()
+        assertTrue(bounds("$SIDEBAR.Tooltip_projects").left >= bounds(SIDEBAR).right, "the tooltip is over the rail")
         onNodeWithTag(section("quality")).requestFocus()
         waitForIdle()
-        onNodeWithTag("Tooltip_quality").assertDoesNotExist()
+        onNodeWithTag("$SIDEBAR.Tooltip_quality").assertDoesNotExist()
         onNodeWithTag("Sidebar_panel.Section_quality").requestFocus()
         waitForIdle()
-        onNodeWithTag("Tooltip_quality").assertIsDisplayed()
+        onNodeWithTag("Sidebar_panel.Tooltip_quality").assertIsDisplayed()
     }
 
     /**
@@ -358,7 +376,8 @@ class SidebarRailTest {
         // The section holds where the app is now, and wears the fill for it.
         assertEquals(LIGHT_THEME.primary.container, drawnAs(section("quality"))[INSIDE, INSIDE])
         val told = mapOf("destination" to "networks", "collapsed" to "true")
-        assertEquals(listOf(Told("Sidebar", "select", SIDEBAR, told)), analytics.events.map { it.told() })
+        val opened = Told("Sidebar", "expand", SIDEBAR, mapOf("section" to "quality"))
+        assertEquals(listOf(opened, Told("Sidebar", "select", SIDEBAR, told)), analytics.events.map { it.told() })
     }
 
     /**
@@ -716,7 +735,13 @@ class SidebarRailTest {
         assertEquals(listOf("funnels"), asked)
         onNodeWithTag(panel("analytics")).assertDoesNotExist()
         val told = mapOf("destination" to "funnels", "collapsed" to "true")
-        assertEquals(listOf(Told("Sidebar", "select", SIDEBAR, told)), analytics.events.map { it.told() })
+        val events = analytics.events.map { it.told() }
+        assertEquals(Told("Sidebar", "select", SIDEBAR, told), events.last())
+        // Every press of a section says what it did, whoever pressed it: a finger, or a screen reader's own action.
+        val quality = mapOf("section" to "quality")
+        assertEquals(Told("Sidebar", "expand", SIDEBAR, quality), events[0])
+        assertEquals(Told("Sidebar", "collapse", SIDEBAR, quality), events[1])
+        assertEquals(Told("Sidebar", "expand", SIDEBAR, quality), events[2])
     }
 
     /**
@@ -1276,8 +1301,8 @@ private val BILLING = SidebarItem(
 private val SETTINGS = SidebarItem("settings", "Settings", PantrixIcons.Menu)
 private val GROUPS = listOf(SidebarGroup(OVERVIEW, PROJECTS), SidebarGroup(QUALITY, ANALYTICS, BILLING))
 
-/** A row's icon and the one a row without an icon is drawn as, to draw beside a rail and compare with its rows. */
-private val REFERENCES = listOf("folder" to PantrixIcons.Folder, "chevron" to PantrixIcons.ChevronForward)
+/** A row's icon, to draw beside a rail and compare with its row. */
+private val REFERENCES = listOf("folder" to PantrixIcons.Folder)
 
 private const val SIDEBAR = "Sidebar_main"
 private const val PAGE = "Page_main"

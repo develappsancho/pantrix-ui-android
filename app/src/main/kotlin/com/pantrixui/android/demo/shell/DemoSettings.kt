@@ -1,6 +1,7 @@
 package com.pantrixui.android.demo.shell
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,11 +9,13 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.pantrixui.android.demo.catalog.Bilingual
 import com.pantrixui.android.demo.catalog.DemoLanguage
 import com.pantrixui.android.demo.theme.TypographyStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import kotlinx.coroutines.flow.drop
 
 /** Uygulamanın teması: sistemin açık ya da koyu modunu izler, ya da ondan bağımsız olarak biridir. */
 enum class ThemeMode(val title: Bilingual) {
@@ -26,8 +29,8 @@ enum class ThemeMode(val title: Bilingual) {
  * için görünüşü. Hepsi uygulamanın tamamına uygulanır ([com.pantrixui.android.demo.theme.AppTheme]): bir ayar
  * değiştirilir, sonra istenen sayfa açılıp öyle görülür.
  *
- * Üst bar'daki düğmeler ve "Ayarlar" sayfası aynı nesneyi değiştirir. Ekran dönünce kaybolmaz ([Saver]); uygulama
- * kapanınca kaybolur, bir yere yazılmaz.
+ * Üst bar'daki düğmeler ve "Ayarlar" sayfası aynı nesneyi değiştirir. Ekran dönünce kaybolmaz ([Saver]); etkinlik
+ * onlara bir yer verdiyse uygulama kapanınca da kaybolmaz ([DemoSettingsStore]).
  */
 @Stable
 class DemoSettings(
@@ -88,11 +91,23 @@ class DemoSettings(
     }
 }
 
-/** Uygulamanın ayarları, ekran dönünce de aynı kalan. Dil cihazın dilinden başlar: Türkçe ya da İngilizce. */
+/**
+ * Uygulamanın ayarları, ekran dönünce de aynı kalan. Dil cihazın dilinden başlar: Türkçe ya da İngilizce.
+ *
+ * [store] verilirse ayarlar oradaki kayıttan başlar ve her değişiklik oraya yazılır: uygulama bir daha açılınca son
+ * bırakıldığı gibidir. Dönen bir ekranda geçerli olan saklanan durumdur; ikisi aynıdır.
+ */
 @Composable
-fun rememberDemoSettings(): DemoSettings {
+fun rememberDemoSettings(store: DemoSettingsStore?): DemoSettings {
     val system = DemoLanguage.ofSystem()
-    return rememberSaveable(saver = DemoSettings.Saver) { DemoSettings(language = system) }
+    val settings = rememberSaveable(saver = DemoSettings.Saver) { demoSettingsOf(store?.read(), system) }
+    if (store != null) {
+        LaunchedEffect(settings, store, system) {
+            // İlk değer kayıttan okunandır: yalnızca değişen yazılır.
+            snapshotFlow { settings.record(system) }.drop(1).collect(store::write)
+        }
+    }
+    return settings
 }
 
 /**

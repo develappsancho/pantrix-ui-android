@@ -36,12 +36,13 @@ import com.pantrixui.android.foundation.l10n.PantrixStrings
  * @property xName What the values along the chart are called: their axis' title, or the letter they go by.
  * @property yName The same of the values up it.
  * @property sizeName The same of the points' sizes.
+ * @property strings The theme's language: how a number is written, and how what is said is joined.
  */
 @Immutable
 internal class ScatterReading(
     private val axes: ScatterAxesGiven,
     private val tooltip: ((Double) -> String)?,
-    private val strings: PantrixStrings
+    val strings: PantrixStrings
 ) {
     val xName: String = axes.x?.title ?: "x"
     val yName: String = axes.y?.title ?: "y"
@@ -80,7 +81,7 @@ internal class ScatterReading(
 internal data class ScatterAxesGiven(
     val x: ChartAxis?,
     val y: ChartAxis?,
-    val size: ChartAxis?
+    val size: BubbleSizes?
 ) {
     /** Which of the plot's lines are drawn: both grids and a line under the plot, unless the axes say otherwise. */
     val lines: PlotLines
@@ -200,8 +201,9 @@ internal class ScatterParts(
 
     /** What the point [at] is to a screen reader: its series, what it is called, and each of its values by name. */
     fun said(at: ScatterAt): String {
-        val whose = listOfNotNull(at.run.series.name, at.dot.label).joinToString(", ")
-        return "$whose: " + rows(at).joinToString(", ") { "${it.name} ${it.text}" }
+        val strings = reading.strings
+        val whose = listOfNotNull(at.run.series.name, at.dot.label).joinToString(strings.listSeparator)
+        return strings.named(whose, rows(at).joinToString(strings.listSeparator) { "${it.name} ${it.text}" })
     }
 
     /** The legend's entries: every series with its mark in its colour, and faint where it is taken out. */
@@ -291,23 +293,6 @@ internal class ScatterHolder {
 }
 
 /**
- * What a screen reader is told the chart is: its [description], and after it each mark that has a label, with the
- * value it stands at, or the two it goes between.
- */
-internal fun ScatterParts.told(description: String): String = (listOf(description) + marks.mapNotNull(::said))
-    .joinToString(". ")
-
-/** What [mark] is to a screen reader: its label and where it stands. Null for a mark with no label. */
-private fun ScatterParts.said(mark: ChartMark): String? = mark.label?.let { label ->
-    val along = when (mark) {
-        is ChartReferenceLine -> listOf(mark.x)
-        is ChartReferenceBand -> listOf(mark.x1, mark.x2)
-    }
-    val at = mark.levels.map(reading::y) + along.mapNotNull { (it as? Number)?.toDouble() }.map(reading::x)
-    if (at.isEmpty()) label else "$label: " + at.joinToString(DASH)
-}
-
-/**
  * The two axes for the points that are drawn and the marks that stand at their values, with room at their ends for
  * what the largest of the points reaches past what the plot keeps free about itself, which is [free] pixels. Of a
  * chart looked at closer, the parts in view: [across] of the one along the foot, and [up] of the one up the side.
@@ -346,6 +331,3 @@ internal const val MOST_TOLD = 200
 
 /** What stands between a point's name and its series' in a tooltip's heading: a dot at mid height. */
 private const val BETWEEN = " \u00B7 "
-
-/** What stands between the two ends of a band as they are said: a dash, with room about it. */
-private const val DASH = " \u2013 "

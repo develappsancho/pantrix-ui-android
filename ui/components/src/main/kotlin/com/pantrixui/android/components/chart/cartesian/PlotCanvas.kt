@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -39,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.pantrixui.android.components.chart.common.ChartEmpty
@@ -51,6 +54,7 @@ import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.common.ChartTooltipCard
 import com.pantrixui.android.components.chart.common.ChartWriting
 import com.pantrixui.android.components.chart.common.ChartZoom
+import com.pantrixui.android.components.chart.common.SaidByKeys
 import com.pantrixui.android.components.chart.common.Swatch
 import com.pantrixui.android.components.chart.common.ValuesInMotion
 import com.pantrixui.android.components.chart.common.drawNoData
@@ -123,7 +127,8 @@ internal fun Density.plotMetrics(style: ChartStyle): PlotMetrics = PlotMetrics(
 
 /**
  * The plot: the grid, the axes and the series, drawn where the chart laid them out, and what points at them. One
- * stop for Tab, and to a screen reader the chart's [description].
+ * stop for Tab, and to a screen reader the chart's [description], with the places in view where a part of them is: a
+ * chart that has a navigator has them said there.
  */
 @Composable
 internal fun PlotCanvas(
@@ -139,6 +144,8 @@ internal fun PlotCanvas(
     val source = remember { MutableInteractionSource() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val hand = remember(scene.holder) { PlotHand(scene.holder, chart, pointing) }
+    val seen by remember(chart, scene.holder) { derivedStateOf { chart.seenIn(scene.holder.geometry) } }
+    val part = seen.takeUnless { pointing.zoom?.navigator == true }
     SideEffect {
         hand.chart = chart
         hand.pointing = pointing
@@ -165,6 +172,7 @@ internal fun PlotCanvas(
             .semantics {
                 contentDescription = description
                 role = Role.Image
+                part?.let { stateDescription = chart.reading.strings.inView(it) }
             }
             .drawBehind {
                 val geometry = scene.holder.geometry ?: return@drawBehind
@@ -175,6 +183,7 @@ internal fun PlotCanvas(
             }
     ) {
         if (empty != null && chart.empty) ChartEmpty({ scene.holder.geometry?.onScreen?.center }, look, empty)
+        SaidByKeys(source) { hand.goneTo?.let { chart.saidAt(it, pointing.shared) } }
     }
 }
 
@@ -337,7 +346,7 @@ internal fun PlotStrips(
         key(index) {
             val points = remember(chart, index) { chart.pointsAt(index, series = null) }
             val said = remember(chart, index) {
-                spoken(chart.reading.places[index], chart.rowsAt(index, series = null))
+                chart.reading.strings.spoken(chart.reading.places[index], chart.rowsAt(index, series = null))
             }
             Box(
                 Modifier

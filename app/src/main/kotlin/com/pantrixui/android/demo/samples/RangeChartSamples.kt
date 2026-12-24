@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
+import com.pantrixui.android.components.chart.cartesian.ChartOrientation
 import com.pantrixui.android.components.chart.cartesian.ChartReferenceLine
 import com.pantrixui.android.components.chart.cartesian.LineSeries
 import com.pantrixui.android.components.chart.cartesian.PantrixChart
@@ -43,7 +44,7 @@ import com.pantrixui.android.demo.navigation.DemoComponent
  * - **Tooltip ve ekran okuyucu.** İki değer aralarında bir çizgiyle yazılır: "9 – 17". Bir basış, noktanın
  *   `value`'sunda üst değeri, `from`'unda alt değeri alır.
  * - **Değer etiketleri.** `labels` iki değeri aralığın iki ucuna yazar: üsttekini üstüne, alttakini altına.
- * - **Yatay.** `horizontal = true` yerleri grafiğin yanından aşağı dizer, aralıklar boyunca uzanır: bir çizelgedeki
+ * - **Yatay.** `orientation = ChartOrientation.Horizontal` yerleri grafiğin yanından aşağı dizer, aralıklar boyunca uzanır: bir çizelgedeki
  *   vardiyalar gibi. Değerler grafiğin altına yazılır.
  * - **Başka serilerle.** Bandın üstünde bir çizgi (sınırlarının içinde bir tahmin) ya da tek grafikte iki aralık
  *   isteyen grafik bir `PantrixChart`'tır: aralık için bir `RangeSeries`, çizgi için bir `LineSeries` alır.
@@ -135,7 +136,7 @@ internal fun RangeChartLabels() {
 }
 
 /**
- * Aynı vardiyalar yatay (`horizontal = true`): ekipler grafiğin yanından aşağı dizilir, her vardiya başladığı
+ * Aynı vardiyalar yatay (`orientation = ChartOrientation.Horizontal`): ekipler grafiğin yanından aşağı dizilir, her vardiya başladığı
  * saatten bittiği saate soldan sağa uzanır, bir çizelgedeki gibi. Saatler grafiğin altına yazılır; öğle arası
  * çizgisi grafiği yukarıdan aşağı keser.
  */
@@ -150,7 +151,7 @@ internal fun RangeChartHorizontal() {
         high = { it.end },
         name = "Vardiya",
         kind = RangeKind.Bar,
-        horizontal = true,
+        orientation = ChartOrientation.Horizontal,
         labels = ChartDataLabels(format = hour),
         yAxis = ChartAxis(values = listOf(0.0, 6.0, 12.0, 18.0, 24.0), format = hour),
         marks = listOf(ChartReferenceLine(y = 12, label = "Öğle arası")),

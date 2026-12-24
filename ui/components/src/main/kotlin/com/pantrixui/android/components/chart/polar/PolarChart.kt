@@ -22,12 +22,12 @@ import com.pantrixui.android.components.chart.common.ChartPoint
 import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartTooltip
+import com.pantrixui.android.components.chart.common.RadialGrid
 import com.pantrixui.android.components.chart.common.chartOf
 import com.pantrixui.android.components.chart.common.drawsPatterns
 import com.pantrixui.android.components.chart.common.orTheme
 import com.pantrixui.android.components.chart.common.rememberChartState
 import com.pantrixui.android.components.chart.export.ChartExport
-import com.pantrixui.android.components.chart.radar.RadarGrid
 import com.pantrixui.android.components.chart.radial.RadialBox
 import com.pantrixui.android.components.chart.radial.RadialFrame
 import com.pantrixui.android.foundation.date.LocalPantrixClock
@@ -120,8 +120,8 @@ public class PolarSeries<T>(
  * sector is shaded, the tooltip shown for it, and it is told to [state]. A press, Enter or Space on it calls
  * [onSelect].
  *
- * **To a screen reader** the chart is its [description], then each sector with the values the series have there,
- * in the sectors' order; the legend's entries are switches.
+ * **To a screen reader** the chart is its [description], then each sector with the values the series have there, in the
+ * sectors' order; the legend's entries are switches. What the keys go to is said as they go to it.
  *
  * **Its size.** The chart is as wide as it is given room. A height on its modifier is the whole chart's, the
  * legend's with it; given none, it is as tall as the chart's style says and a legend above or under it adds its
@@ -149,8 +149,14 @@ public class PolarSeries<T>(
  * @param yAxis the axis of the values, out from the chart's middle: its ends, about how many values it marks, how
  *   a value is written, whether the marked values are written (`labels`) and whether a ring is drawn at each
  *   (`grid`). It starts at nought unless `startFromZero` or `min` says otherwise. `null` draws nothing of it.
+ * @param grid how the rings are drawn: round, or straight from one side of a sector to the next, a web, whose bars
+ *   end straight on its lines and are read against them. A chart of fewer than three sectors has round rings
+ *   either way.
  * @param legend where the names of the series stand. `null` shows none.
  * @param tooltip what is shown for the sector that is pointed at. `null` shows none.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button.
  * @param empty what the chart shows while it has no value to draw, in the place of the theme's words for it ("No
  *   data"), which a screen reader is then not told either. `null` writes the words.
  * @param state what the reader has hidden and what they point at: the chart's own where none is given.
@@ -160,12 +166,6 @@ public class PolarSeries<T>(
  *   the press where the sector's values are pointed at together.
  * @param style this chart's own geometry: the fields set here, with the theme's for the rest.
  * @param colors this chart's own colours, where they are not the theme's.
- * @param grid how the rings are drawn: round, or straight from one side of a sector to the next, a web, whose bars
- *   end straight on its lines and are read against them. A chart of fewer than three sectors has round rings
- *   either way.
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button.
  * @param tagKey the chart's automation key: the chart is `PolarChart_<tagKey>`, its plot `PolarChart_<tagKey>.Plot`,
  *   a sector of it `PolarChart_<tagKey>.Point_<number>` counted from one, the legend's entry of a series
  *   `PolarChart_<tagKey>.Legend_<series' key>` and the tooltip `PolarChart_<tagKey>.Tooltip`. A press on a value is
@@ -212,16 +212,16 @@ public fun PantrixPolarChart(
     hole: Float = 0f,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
+    grid: RadialGrid = RadialGrid.Circle,
     legend: ChartLegend? = ChartLegend(),
     tooltip: ChartTooltip? = ChartTooltip(),
+    export: ChartExport? = null,
     empty: (@Composable () -> Unit)? = null,
     state: ChartState = rememberChartState(),
     description: String? = null,
     onSelect: ((ChartPoint) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    grid: RadarGrid = RadarGrid.Circle,
-    export: ChartExport? = null,
     tagKey: String? = null
 ) {
     require(hole in 0f..MOST_HOLE) { "A polar chart's hole is from nought to nine tenths of its radius: $hole" }
@@ -250,7 +250,7 @@ public fun PantrixPolarChart(
             legend = legend.takeIf { entries != null },
             tooltip = tooltip,
             hole = hole,
-            round = grid == RadarGrid.Circle,
+            round = grid == RadialGrid.Circle,
             component = "PolarChart",
             empty = empty,
             export = export
@@ -260,7 +260,7 @@ public fun PantrixPolarChart(
         description = description ?: strings.chartOf(model.runs.map { it.series.name }),
         onSelect = onSelect,
         modifier = modifier
-    ) { drawn -> drawPolar(drawn, fills, round = grid == RadarGrid.Circle) }
+    ) { drawn -> drawPolar(drawn, fills, round = grid == RadialGrid.Circle) }
 }
 
 /** The most of a polar chart's radius that its hole takes: bars shorter than a tenth of it are no chart. */

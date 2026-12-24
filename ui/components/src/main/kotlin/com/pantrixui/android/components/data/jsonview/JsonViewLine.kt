@@ -66,6 +66,7 @@ import com.pantrixui.android.components.data.common.CopyLook
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.selection.disclosure
 import com.pantrixui.android.components.elements.selection.rememberPartTestTagAsWritten
+import com.pantrixui.android.components.elements.selection.walkingShowsTheFocus
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.foundation.a11y.focusRing
@@ -278,6 +279,7 @@ private fun Modifier.walkedBy(
         }
     }
     val ringed = focusRing(source, RectangleShape, look.paint.ring, PantrixTheme.platform.focusRingWidth, inset = true)
+        .walkingShowsTheFocus()
         .onKeyEvent { event -> event.type == KeyEventType.KeyDown && onKey(event.key) }
         .focusRequester(requester)
         // Where the focus came by itself, Tab comes again: to this line.

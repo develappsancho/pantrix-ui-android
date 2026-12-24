@@ -10,13 +10,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.cartesian.BarSeries
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
@@ -176,11 +174,6 @@ internal fun ComposeUiTest.saidOf(tag: String): String =
         .fetchSemanticsNode()
         .config[SemanticsProperties.ContentDescription]
         .joinToString(" ")
-
-/** Where the node tagged [tag] is, in the tests' root. */
-@OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.boundsOf(tag: String): DpRect =
-    onNodeWithTag(tag, useUnmergedTree = true).getUnclippedBoundsInRoot()
 
 /**
  * A point of the plot, in the plot's own pixels: over the middle of the strip of the place [number], [down] of the

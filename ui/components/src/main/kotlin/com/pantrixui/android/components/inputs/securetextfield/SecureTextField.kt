@@ -51,6 +51,7 @@ import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.components.elements.form.FormField
 import com.pantrixui.android.components.elements.form.FormState
+import com.pantrixui.android.components.elements.form.boundTo
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.inputs.common.forAHandler
 import com.pantrixui.android.components.inputs.textfield.FieldButton
@@ -71,6 +72,7 @@ import com.pantrixui.android.components.inputs.textfield.rememberFieldText
 import com.pantrixui.android.components.inputs.textfield.rememberFormAction
 import com.pantrixui.android.components.inputs.textfield.rememberLimited
 import com.pantrixui.android.components.inputs.textfield.typed
+import com.pantrixui.android.components.inputs.textfield.wholeInView
 import com.pantrixui.android.components.inputs.textfield.wideAsATouchTarget
 import com.pantrixui.android.components.inputs.textfield.withAnActionToSubmit
 import com.pantrixui.android.foundation.a11y.focusRing
@@ -384,7 +386,7 @@ public fun PantrixSecureTextField(
     SecureTextFieldCore(
         state = sync.state,
         // The button that shows the text is inside the field: the focus has not left while it is on that.
-        modifier = modifier.focusRequester(field.focusRequester).onFocusChanged { sync.focusChanged(it.hasFocus) },
+        modifier = modifier.boundTo(field).onFocusChanged { sync.focusChanged(it.hasFocus) },
         enabled = enabled,
         readOnly = readOnly,
         error = field.error != null,
@@ -512,7 +514,8 @@ internal fun SecureFieldEngine(
                 .focusRequester(focusRequester)
                 // The limit is told by the input transformation that keeps it.
                 .fieldSemantics(announced, input.contentType, parts.contentDescription, maxLength = null)
-                .saysDotsForAHiddenText(state, mode != TextObfuscationMode.Visible, input.obfuscationCharacter),
+                .saysDotsForAHiddenText(state, mode != TextObfuscationMode.Visible, input.obfuscationCharacter)
+                .wholeInView(singleLine = true),
             enabled = enabled,
             readOnly = readOnly,
             inputTransformation = input.inputTransformation,

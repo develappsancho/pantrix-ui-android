@@ -45,7 +45,7 @@ import kotlin.test.assertTrue
  * time, the lowest priority first and of two alike the later one, a button with an icon drawn as its icon before it
  * folds into the menu, where each is a row with its tag in the bar; a menu's button is one row there that shows its
  * rows in the menu's place; the menu's own rows stand whatever the room; the bar is one stop of Tab, walked by the
- * arrows, Home and End; and TalkBack hears it by its name.
+ * arrows, Home and End; and a screen reader hears it by its name.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)

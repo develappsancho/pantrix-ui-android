@@ -234,4 +234,25 @@ class DocumentationTest {
         assertEquals(mapOf("count" to "the number to show."), said.named)
         assertEquals(listOf("A badge."), said.blocks)
     }
+
+    /** What is thrown is kept apart from what the parameters are, each with its type as code. */
+    @Test
+    fun what_is_thrown_is_read_with_its_type() {
+        val said = of(
+            """
+            /**
+             * A span of days.
+             *
+             * @param end its last day.
+             * @throws IllegalArgumentException where [end] comes before
+             *   the first.
+             * @return the span.
+             */
+            """
+        )
+        assertEquals(listOf("`IllegalArgumentException` where `end` comes before the first."), said.throws)
+        assertEquals(mapOf("end" to "its last day."), said.named)
+        assertEquals("the span.", said.returns)
+        assertEquals(listOf("`ILLEGALARGUMENTEXCEPTION` WHERE `END` COMES BEFORE THE FIRST."), said.translated(String::uppercase).throws)
+    }
 }

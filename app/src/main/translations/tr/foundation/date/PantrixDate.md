@@ -9,6 +9,9 @@ Pantrix bir tarih kütüphanesi almaz. Birini kullanan bir bileşen, onu tarih g
 > The calendar is the one in use now, the Gregorian, and is taken back before its start as it is forwards: a year before the first is written as nought, then as less than nought.
 Takvim bugün kullanılan miladi takvimdir; başlangıcından öncesine de ileriye uzandığı gibi uzanır: birinci yıldan önceki yıl sıfır, ondan öncekiler sıfırdan küçük yazılır.
 
+> `IllegalArgumentException` where the month or the day is not one of the calendar's.
+`IllegalArgumentException`, ay ya da gün takvimdekilerden biri değilse.
+
 > The year, as it is written.
 Yıl, yazıldığı gibi.
 
@@ -51,6 +54,9 @@ Cihazın saatinin şu an gösterdiği gün. Bir ekran bunun yerine `rememberToda
 > The day ISO 8601 writes as `text`: `2026-10-17`, with four digits of year or more and a sign before a year less than nought, as `toString` writes it.
 ISO 8601'in `text` olarak yazdığı gün: `2026-10-17`; yıl en az dört haneli, sıfırdan küçük bir yılın önünde işaretiyle, `toString`'in yazdığı gibi.
 
+> `IllegalArgumentException` where `text` is not written so, or is not a day of the calendar.
+`IllegalArgumentException`, `text` böyle yazılmamışsa ya da takvimin bir günü değilse.
+
 > How many days the month `month` of `year` has: 28 to 31, the 29th of February in a leap year.
 `year` yılının `month` ayının kaç gün olduğu: 28'den 31'e; artık yılda Şubat'ın 29'u da vardır.
 
@@ -59,6 +65,9 @@ ISO 8601'in `text` olarak yazdığı gün: `2026-10-17`; yıl en az dört haneli
 
 > A stretch of days from `start` to `end`, both of them in it: a stay, a leave, the days a report is of. A stretch of one day starts and ends on it.
 `start`'tan `end`'e bir gün aralığı, ikisi de içinde: bir konaklama, bir izin, bir raporun kapsadığı günler. Tek günlük bir aralık o günde başlar ve biter.
+
+> `IllegalArgumentException` where `end` comes before `start`.
+`IllegalArgumentException`, `end` `start`'tan önce geliyorsa.
 
 > Whether `date` is one of the stretch's days, its first and its last among them.
 `date`'in aralığın günlerinden biri olup olmadığı; ilk ve son günü de bunlara dahildir.

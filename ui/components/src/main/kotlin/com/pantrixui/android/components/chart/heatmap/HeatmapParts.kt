@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntSize
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLook
 import com.pantrixui.android.components.chart.common.ChartPoint
@@ -68,7 +69,7 @@ internal class HeatmapWords(
 @Stable
 internal class HeatmapParts(
     val model: HeatmapModel,
-    val scale: HeatmapScale,
+    val scale: ChartColorScale,
     override val look: ChartLook,
     val words: HeatmapWords,
     val plain: Set<Any> = emptySet()
@@ -101,7 +102,9 @@ internal class HeatmapParts(
 
     override fun headingOf(index: Int): String? = model.cellOf(index)?.let { words.column(model, it.first) }
 
-    override fun said(index: Int): String? = pointAt(index)?.let { "${it.label}, ${it.name}: ${it.text}" }
+    override fun said(index: Int): String? = pointAt(index)?.let {
+        words.strings.named(listOf(it.label, it.name).joinToString(words.strings.listSeparator), it.text)
+    }
 
     override fun reported(index: Int): String = "${index + 1}"
 

@@ -69,6 +69,9 @@ On a narrow screen the table becomes a list of records, and each project is draw
 > "Anahtar yok"
 "No keys"
 
+> "%${project.sampling}"
+"${project.sampling}%"
+
 > "${project.retentionDays} gün"
 "${project.retentionDays}d"
 
@@ -230,6 +233,9 @@ On a narrow screen the table becomes a list of records, and each project is draw
 
 > "İLETİ"
 "MESSAGE"
+
+> "%$share"
+"$share%"
 
 > "${crash.location} ($owner.kt:184)"
 "${crash.location} ($owner.kt:184)"

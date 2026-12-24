@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -530,14 +531,15 @@ class TimePickerTest {
 
     /** Minutes are 1 to 60 apart. */
     @Test
-    fun minutes_are_one_to_sixty_apart() {
-        // An activity takes its content once: each step is shown in one of its own.
-        listOf(0, 61).forEach { step ->
-            runComposeUiTest {
-                assertFailsWith<IllegalArgumentException> {
-                    setContent { TestTheme { Picker(selected = null, onSelect = {}, minuteStep = step) } }
-                }
-            }
+    fun minutes_are_one_apart_at_the_least() = asksForAnotherStepThan(0)
+
+    /** The other end, in a test of its own: a content that failed cannot be set again on every platform. */
+    @Test
+    fun minutes_are_sixty_apart_at_the_most() = asksForAnotherStepThan(61)
+
+    private fun asksForAnotherStepThan(step: Int) = runComposeUiTest {
+        assertFailsWith<IllegalArgumentException> {
+            setContent { TestTheme { Picker(selected = null, onSelect = {}, minuteStep = step) } }
         }
     }
 
@@ -711,6 +713,30 @@ class TimePickerTest {
         waitForIdle()
         assertEquals(MIDDLE, middleOf(hour(20)))
         assertEquals(MIDDLE, middleOf(minute(40)))
+    }
+
+    /**
+     * Nothing chosen, a column starts at the first value it takes, not at hours that cannot be chosen: nine in the top
+     * row where the times start at nine. Where the first is among the last, the column is at its end.
+     */
+    @Test
+    fun a_column_with_nothing_chosen_starts_at_the_first_value_it_takes() = runComposeUiTest {
+        var from by mutableStateOf(PantrixTime(9, 0))
+        var is24Hour by mutableStateOf(true)
+        show {
+            key(from, is24Hour) { Picker(selected = null, onSelect = {}, minTime = from, is24Hour = is24Hour) }
+        }
+        assertEquals(TOP_ROW, middleOf(hour(9)))
+        assertEquals(TOP_ROW, middleOf(minute(0)))
+        from = PantrixTime(22, 30)
+        waitForIdle()
+        assertEquals(MIDDLE, middleOf(hour(23)))
+        assertEquals(TOP_ROW, middleOf(minute(0)))
+        from = PantrixTime(14, 0)
+        is24Hour = false
+        waitForIdle()
+        assertEquals(TOP_ROW, middleOf(hour(2)))
+        assertEquals(MIDDLE, middleOf(period("pm")))
     }
 
     private fun ComposeUiTest.key(

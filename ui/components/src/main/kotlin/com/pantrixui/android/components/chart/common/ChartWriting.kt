@@ -36,15 +36,12 @@ internal class ChartWriting(
     private val measurer: TextMeasurer,
     private val type: TextStyle
 ) {
-    private val laid = HashMap<String, TextLayoutResult>()
-    private val styled = HashMap<Triple<String, FontWeight?, Boolean>, TextLayoutResult>()
+    private val laid = LatelyUsed<String, TextLayoutResult>(MOST_KEPT)
+    private val styled = LatelyUsed<Triple<String, FontWeight?, Boolean>, TextLayoutResult>(MOST_KEPT)
 
     /** [text] on one line, in the type the chart writes in. */
-    fun layout(text: String): TextLayoutResult {
-        // What is kept is what the chart shows now: a chart whose places change all the time keeps no heap of them.
-        if (laid.size > MOST_KEPT) laid.clear()
-        return laid.getOrPut(text) { measurer.measure(text, type, softWrap = false, maxLines = 1) }
-    }
+    fun layout(text: String): TextLayoutResult =
+        laid.of(text) { measurer.measure(text, type, softWrap = false, maxLines = 1) }
 
     /**
      * [text] on one line in the chart's type at [weight], or the axis' own where that is null: [smaller], as the
@@ -54,13 +51,10 @@ internal class ChartWriting(
         text: String,
         weight: FontWeight?,
         smaller: Boolean
-    ): TextLayoutResult {
-        if (styled.size > MOST_KEPT) styled.clear()
-        return styled.getOrPut(Triple(text, weight, smaller)) {
-            val size = if (smaller) type.fontSize * SECOND_LINE_SHARE else type.fontSize
-            val own = type.merge(TextStyle(fontWeight = weight ?: type.fontWeight, fontSize = size))
-            measurer.measure(text, own, softWrap = false, maxLines = 1)
-        }
+    ): TextLayoutResult = styled.of(Triple(text, weight, smaller)) {
+        val size = if (smaller) type.fontSize * SECOND_LINE_SHARE else type.fontSize
+        val own = type.merge(TextStyle(fontWeight = weight ?: type.fontWeight, fontSize = size))
+        measurer.measure(text, own, softWrap = false, maxLines = 1)
     }
 
     /**
@@ -78,6 +72,34 @@ internal class ChartWriting(
         val name = styledName(text) ?: return layout(text).size
         val sizes = lines(name).map { it.size }
         return IntSize(sizes.maxOf { it.width }, sizes.sumOf { it.height })
+    }
+}
+
+/**
+ * What was made for the last keys that were asked for, at least [most] of them and at most twice as many: a chart whose
+ * places change all the time keeps no heap of what it wrote, and what it writes now is never let go of with what it
+ * wrote before.
+ *
+ * It is kept in two halves. What is asked for goes into the newer; once that is full it becomes the older, and what was
+ * in the older and has not been asked for since is gone.
+ */
+internal class LatelyUsed<K, V : Any>(private val most: Int) {
+    private var newer = HashMap<K, V>()
+    private var older = HashMap<K, V>()
+
+    /** What is kept for [key], or what [make] makes where nothing is. */
+    fun of(
+        key: K,
+        make: () -> V
+    ): V {
+        newer[key]?.let { return it }
+        val value = older[key] ?: make()
+        if (newer.size >= most) {
+            older = newer
+            newer = HashMap()
+        }
+        newer[key] = value
+        return value
     }
 }
 
@@ -100,7 +122,7 @@ private const val AS_FAR_FROM_BOTH = 0.179f
 /** How large the second line of a place's name is written, of the chart's type. */
 private const val SECOND_LINE_SHARE = 0.85f
 
-/** How many pieces of writing are kept at the most: the names of the places, and the values written at their marks. */
+/** How many pieces of writing are kept at the least: the names of the places, and the values written at their marks. */
 private const val MOST_KEPT = 2048
 
 /**
@@ -108,7 +130,7 @@ private const val MOST_KEPT = 2048
  * as "Chart: Desktop, Mobile", and "Chart" alone where it shows nothing.
  */
 internal fun PantrixStrings.chartOf(names: List<String>): String =
-    if (names.isEmpty()) chart else chart + ": " + names.joinToString(", ")
+    if (names.isEmpty()) chart else named(chart, names.joinToString(listSeparator))
 
 /** What a chart with no value to show writes: [said], in [ink], in the middle of the chart at [middle]. */
 internal fun DrawScope.drawNoData(

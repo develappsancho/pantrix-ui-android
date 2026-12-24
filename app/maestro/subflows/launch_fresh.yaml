@@ -1,0 +1,14 @@
+# Starts the demo as it is on a device that has never opened it: at its overview, with the settings it opens with. The
+# demo keeps its settings from one start to the next, and a flow must not find what a person or another flow has chosen.
+#
+# The app's data is cleared, which takes a moment. Clearing it closes the app that was open, and a second after that
+# Android kills what still runs of it (ActivityTaskManager's "Destroy timeout of remove-task"): an app started again by
+# then is killed as it starts, and the screen stays blank. So it is cleared first, and started once that second is over:
+# the start clears it again, and closes nothing by then.
+appId: ${APP_ID}
+---
+- clearState
+- evalScript: ${(() => { const over = Date.now() + 1500; while (Date.now() < over) {} })()}
+- launchApp:
+    stopApp: true
+    clearState: true

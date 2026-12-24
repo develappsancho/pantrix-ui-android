@@ -88,6 +88,9 @@ import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.RecordingHaptics
 import com.pantrixui.android.testing.advanceTimeByFrame
+import com.pantrixui.android.testing.leaveTouchModeAsAKeyDoes
+import com.pantrixui.android.testing.pressAsTheWindowDoes
+import com.pantrixui.android.testing.pressOutsideThePopup
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

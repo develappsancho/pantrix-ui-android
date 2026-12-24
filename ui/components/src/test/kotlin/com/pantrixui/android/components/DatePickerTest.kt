@@ -60,10 +60,12 @@ import com.pantrixui.android.components.overlay.popover.PantrixPopover
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.date.PantrixDate
 import com.pantrixui.android.foundation.date.PantrixDateRange
+import com.pantrixui.android.foundation.diagnostics.PantrixFindings
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.platform.HapticType
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.RecordingHaptics
+import com.pantrixui.android.testing.advanceTimeBy
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -288,6 +290,22 @@ class DatePickerTest {
         val first = onNodeWithTag(day(2026, 10, 1)).getUnclippedBoundsInRoot()
         assertEquals(calendar.top + 12.dp + 48.dp + 4.dp + 36.dp, first.top)
         assertEquals(true, configOf(ROOT)[SemanticsProperties.IsTraversalGroup], "read as one group")
+    }
+
+    /** In a calendar narrower than seven days of 48dp the days get smaller, and the arrows keep a finger's 48dp. */
+    @Test
+    fun the_arrows_of_a_narrow_calendar_keep_their_touch_target() = runComposeUiTest {
+        val findings = PantrixFindings()
+        setContent {
+            TestTheme(diagnostics = findings) { Box(Modifier.width(300.dp)) { Calendar() } }
+        }
+        waitForIdle()
+        advanceTimeBy(1_000)
+        val day = onNodeWithTag(day(2026, 10, 1)).getUnclippedBoundsInRoot()
+        assertTrue(day.height < 40.dp, "a day is ${day.height} tall")
+        val title = onNodeWithTag(TITLE).getUnclippedBoundsInRoot()
+        assertEquals(48.dp, title.height)
+        assertEquals(emptyList(), findings.all.map { it.toString() })
     }
 
     /**

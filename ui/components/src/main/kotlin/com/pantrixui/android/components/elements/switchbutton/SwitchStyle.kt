@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
+import com.pantrixui.android.foundation.token.opacity.PantrixOpacity
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
@@ -120,7 +121,8 @@ public class SwitchStyle(
                     thumbSizeOn = overrides.dimension("switch.thumbSizeOn"),
                     thumbSizePressed = overrides.dimension("switch.thumbSizePressed"),
                     strokeWidth = overrides.dimension("switch.strokeWidth"),
-                    thumbShadow = overrides.dimension("switch.thumbShadow")
+                    thumbShadow = overrides.dimension("switch.thumbShadow"),
+                    thumbAlwaysLight = overrides.flag("switch.thumbAlwaysLight")
                 )
             } else {
                 null
@@ -177,7 +179,7 @@ internal fun SwitchColors?.orTheme(thumbAlwaysLight: Boolean): SwitchColors {
     val own = this ?: SwitchColors()
     // The strong edge, and not a box's soft one: a switch that is off has to be seen before it is turned on.
     val mark = theme.borderStrong
-    val off = mark.copy(alpha = OFF_TINT)
+    val off = mark.copy(alpha = PantrixOpacity.SwitchOff)
     return SwitchColors(
         checkedTrack = own.checkedTrack.takeOrElse { theme.primary.color },
         checkedThumb = own.checkedThumb.takeOrElse {
@@ -198,9 +200,3 @@ internal fun SwitchColors?.orTheme(thumbAlwaysLight: Boolean): SwitchColors {
         border = own.border.takeOrElse { mark }
     )
 }
-
-/**
- * How much of the border colour fills a track that is off: enough to see the track where it has no edge, and little
- * enough for a thumb of that colour to stand out from it at 3:1 in both themes.
- */
-private const val OFF_TINT = 0.18f

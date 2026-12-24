@@ -111,8 +111,8 @@ A scale of two colours, like a temperature: the fewest visits in the `low` colou
 > Bir hücreye basmak
 Pressing a cell
 
-> `onSelect`, basılan hücreyi verir: bir hücreye bas ya da klavyeyle bir hücreye gidip Enter'a bas, kartın altındaki satır basılanı yazar. Ölçeğin kendi rengi var (`HeatmapScale.color`) ve ölçek çubuğu yok (`legend = null`).
-`onSelect` gives the cell that is pressed: press a cell, or go to one with the keyboard and press Enter, and the line under the card writes what was pressed. The scale has a colour of its own (`HeatmapScale.color`), and there is no scale bar (`legend = null`).
+> `onSelect`, basılan hücreyi verir: bir hücreye bas ya da klavyeyle bir hücreye gidip Enter'a bas, kartın altındaki satır basılanı yazar. Ölçeğin kendi rengi var (`ChartColorScale.color`) ve ölçek çubuğu yok (`legend = null`).
+`onSelect` gives the cell that is pressed: press a cell, or go to one with the keyboard and press Enter, and the line under the card writes what was pressed. The scale has a colour of its own (`ChartColorScale.color`), and there is no scale bar (`legend = null`).
 
 > Dışa aktarma
 Export
@@ -126,8 +126,8 @@ The file has the cells and the names at their sides; the scale of colours stands
 > Eşik bantları ve gölgesiz sütun
 Threshold bands and a plain column
 
-> Bir elde tutma ızgarası: her satır bir aylık kohort, ilk sütun kohortun büyüklüğü, sonrakiler haftalar sonra geri dönenlerin payı. `HeatmapScale(bands)` payları üç banda böler, her bandın kendi rengi ve adı var: hedefte, izle, aşım; açıklama bantları adlarıyla yazar. `plainColumns` büyüklük sütununu gölgelemez: hücreleri grafiğin zemininde durur, sayıları yazılır ve ölçeğin en küçüğüne ve en büyüğüne katılmaz.
-A retention grid: each row a month's cohort, the first column how large it was, the rest the share that came back weeks later. `HeatmapScale(bands)` cuts the shares into three bands, each with a colour and a name of its own: on target, watch, breach; the legend writes the bands by their names. `plainColumns` leaves the size column unshaded: its cells stand on the chart's ground, their figures written, and they are left out of the scale's least and most.
+> Bir elde tutma ızgarası: her satır bir aylık kohort, ilk sütun kohortun büyüklüğü, sonrakiler haftalar sonra geri dönenlerin payı. `ChartColorScale(bands)` payları üç banda böler, her bandın kendi rengi ve adı var: hedefte, izle, aşım; açıklama bantları adlarıyla yazar. `plainColumns` büyüklük sütununu gölgelemez: hücreleri grafiğin zemininde durur, sayıları yazılır ve ölçeğin en küçüğüne ve en büyüğüne katılmaz.
+A retention grid: each row a month's cohort, the first column how large it was, the rest the share that came back weeks later. `ChartColorScale(bands)` cuts the shares into three bands, each with a colour and a name of its own: on target, watch, breach; the legend writes the bands by their names. `plainColumns` leaves the size column unshaded: its cells stand on the chart's ground, their figures written, and they are left out of the scale's least and most.
 
 > Hücrelerden bir ızgara: her hücre, değerinin ne kadar olduğunu söyleyen bir tonda. İki adı ve bir sayısı olan şeye yakışır: haftanın günlerinin saatleri, birkaç yılın ayları, bir listenin ötekiyle karşılaştırılması. Neyin çok, neyin az olduğu bir bakışta görülür; aynı sayıların tablosunu ise okumak gerekir.
 A grid of cells: each cell in a shade that says how much its value is. It suits what has two names and a number: the hours of the days of a week, the months of several years, one list set against another. What is much and what is little is seen at a glance; a table of the same numbers has to be read.
@@ -135,11 +135,11 @@ A grid of cells: each cell in a shade that says how much its value is. It suits 
 > Grafiğe verisi ve bir veriyi okumanın üç yolu verilir: durduğu kolon (`x`), satırı (`y`) ve değeri (`value`). Kolonlar ve satırlar verinin adlandırdıklarıdır, ilk adlandırıldıkları sırayla. Değeri olmayan veri hücre doldurmaz; hiçbir verinin doldurmadığı hücre soluk çizilir.
 The chart is given its data and three ways to read a datum: the column it stands in (`x`), its row (`y`) and its value (`value`). The columns and the rows are those the data name, in the order they are first named. A datum with no value fills no cell; a cell that no datum fills is drawn faint.
 
-> **Ölçek.** `HeatmapScale` bir değerin tona nasıl çevrileceğini söyler: iki ucu (`min`, `max`; verilmezse değerlerin en küçüğü ve en büyüğü), kaç tonu olduğu (`steps`; sıfırsa her değerin kendi tonu) ve rengi (`color`). Tek renkte ton, rengin grafiğin durduğu zeminin üstündeki payıdır: açık temada da koyu temada da okunur. `low` verilirse ölçek en küçüğün rengi `low`'dan `color`'a gider; aradaki tonlar iki rengin Oklab'da karışımıdır, her adım bir öncekiyle aynı ölçüde değişir.
-**Scale.** `HeatmapScale` says how a value becomes a shade: its two ends (`min`, `max`; left out, the least and the most of the values), how many shades it has (`steps`; at nought each value has its own) and its colour (`color`). With one colour, a shade is a share of the colour on what the chart stands on: it reads in a light theme and a dark one. Given `low`, the scale goes from the least's colour `low` to `color`; the shades between are the two colours mixed in Oklab, each step changing as much as the one before.
+> **Ölçek.** `ChartColorScale` bir değerin tona nasıl çevrileceğini söyler: iki ucu (`min`, `max`; verilmezse değerlerin en küçüğü ve en büyüğü), kaç tonu olduğu (`steps`; sıfırsa her değerin kendi tonu) ve rengi (`color`). Tek renkte ton, rengin grafiğin durduğu zeminin üstündeki payıdır: açık temada da koyu temada da okunur. `low` verilirse ölçek en küçüğün rengi `low`'dan `color`'a gider; aradaki tonlar iki rengin Oklab'da karışımıdır, her adım bir öncekiyle aynı ölçüde değişir.
+**Scale.** `ChartColorScale` says how a value becomes a shade: its two ends (`min`, `max`; left out, the least and the most of the values), how many shades it has (`steps`; at nought each value has its own) and its colour (`color`). With one colour, a shade is a share of the colour on what the chart stands on: it reads in a light theme and a dark one. Given `low`, the scale goes from the least's colour `low` to `color`; the shades between are the two colours mixed in Oklab, each step changing as much as the one before.
 
-> **Bantlar.** `HeatmapScale(bands)` ölçeği adı ve rengi olan bantlara böler (`HeatmapBand`): bir değer, eriştiği son bandın rengini alır; açıklama her bandın adını renginin yanına yazar.
-**Bands.** `HeatmapScale(bands)` cuts the scale into bands with a name and a colour (`HeatmapBand`): a value takes the colour of the last band it reaches; the legend writes each band's name beside its colour.
+> **Bantlar.** `ChartColorScale(bands)` ölçeği adı ve rengi olan bantlara böler (`ChartColorBand`): bir değer, eriştiği son bandın rengini alır; açıklama her bandın adını renginin yanına yazar.
+**Bands.** `ChartColorScale(bands)` cuts the scale into bands with a name and a colour (`ChartColorBand`): a value takes the colour of the last band it reaches; the legend writes each band's name beside its colour.
 
 > **Gölgesiz sütun.** `plainColumns`'taki sütunların hücreleri gölgelenmez: zeminde durur, değeri yazılır ve ölçeğe katılmaz; bir elde tutma ızgarasında kohortun büyüklüğü gibi.
 **A plain column.** The cells of the columns in `plainColumns` are not shaded: they stand on the ground, their values written, and are no part of the scale, as a cohort's size in a retention grid.

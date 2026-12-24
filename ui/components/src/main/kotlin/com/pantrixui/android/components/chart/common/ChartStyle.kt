@@ -59,10 +59,12 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  * @property barGap Between two bars that stand side by side at a place. Bars too thin for it stand closer.
  * @property barMaxWidth The widest a bar is, however much room its place has: a chart of three places is not three
  *   slabs.
- * @property barRadius How round the corners of a bar's end are, the end away from nought.
+ * @property barRadius How round the corners of a bar's end are, the end away from nought. A funnel's, a Sankey's, a
+ *   Gantt's, a heatmap's and a treemap's tiles, a meter group's parts and a status tracker's blocks take it too.
  * @property barBandShare How much of a place's band its bars take, more than nought and one at the most: the rest is
  *   the room between one place's bars and the next's. Bars are no wider than [barMaxWidth] all the same.
- * @property sliceGap Between two slices of a pie that lie side by side, the same from the pie's middle to its rim.
+ * @property sliceGap Between two slices of a pie that lie side by side, the same from the pie's middle to its rim. It
+ *   parts a polar chart's, a gauge's and a meter group's parts and the tiles of a heatmap and a treemap too.
  * @property selectedSliceOffset How far the slice of a pie that is pointed at stands out past the pie's rim. The pie
  *   keeps this much room about itself, so that the slice has where to stand.
  * @property gaugeWidth How thick the arc of a gauge is. An arc is no thicker than half its radius.
@@ -347,7 +349,8 @@ public class ChartStyle(
                     navigatorHeight = overrides.dimension("chart.navigatorHeight"),
                     markLineWidth = overrides.dimension("chart.markLineWidth"),
                     nodeWidth = overrides.dimension("chart.nodeWidth"),
-                    nodeGap = overrides.dimension("chart.nodeGap")
+                    nodeGap = overrides.dimension("chart.nodeGap"),
+                    patterns = overrides.flag("chart.patterns")
                 )
             } else {
                 null

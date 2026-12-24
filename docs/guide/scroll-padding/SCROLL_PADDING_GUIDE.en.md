@@ -196,6 +196,7 @@ In the inner lambda `isAttached` is checked: the request is asked again on every
 *   **A screen reader's focus is not the keyboard focus.** TalkBack and VoiceOver do the scrolling with their own actions when they reach an item. Not listened to.
 *   **It does not promise the place to the pixel.** Compose carries what it brings a long way a few pixels past its target and leaves it there: the item stands away from the bar by the padding **or a little more**.
 *   **In a lazy list it can ask for more.** If the list's `contentPadding` is less than what is said (3.2).
+*   **A lazy list cannot be told once.** A modifier given to the list itself stands outside the scroller: it hears an item's asking as the list begins to scroll for it, and all it could do is to scroll the same list a second time and cut the first scroll short. The only place inside that is the list's own is its items; Compose has no setting a list takes, and `LocalBringIntoViewSpec` reaches every scroller inside (section 2). A scope that wraps the items was not written either: the box it puts between breaks `animateItem` and items of several roots, and the scope of a grid cannot be implemented from outside.
 
 ## 6. Testing
 
@@ -225,6 +226,7 @@ Google's Compose 1.13, `foundation` and `ui`:
 *   `LazyList` and `LazyGrid`: read `LocalBringIntoViewSpec` in the composition and wrap it for sticky headers (`StickyHeaderBringIntoViewSpec`); the content padding is not in the reckoning. It was seen in a test too: a `LazyColumn` with a `contentPadding` brings the item to its own edge.
 *   `LocalBringIntoViewSpec`: its declaration carries `@ExperimentalFoundationApi`; every scroller not given the rule by hand reads it from its own node (`ContentInViewNode.requireBringIntoViewSpec`).
 *   `BringIntoViewModifierNode` and `DelegatableNode.bringIntoView`: they carry no experimental mark.
+*   `LazyList` in Compose 1.13: the caller's modifier comes before the scroller (`scrollableArea`), outside it; the scroller's rule (`bringIntoViewSpec`) is read from the local in the composition, and `LazyColumn` has no parameter that takes it. `BringIntoViewResponderNode` hands an asking to the scroller and to the one above it at the same time. `LazyListScope` is an open interface, `LazyGridScope` and `LazyStaggeredGridScope` are `sealed`.
 *   `FocusTargetModifierNode.getFocusedRect` and `TextFieldDecoratorModifier`: what is kept in view while the area shrinks is the rectangle the focus target itself tells; a text field tells its cursor's (`focusProperties.focusRect`).
 
 ### Not Verified
@@ -246,5 +248,5 @@ Google's Compose 1.13, `foundation` and `ui`:
 | Tests | `ScrollPaddingTest`, `FocusRingInViewTest` (`ui/foundation/src/test/.../a11y`) |
 | The demo's page | `app/src/main/kotlin/com/pantrixui/android/demo/page/ComponentPage.kt` (`ComponentPage`) |
 | A list's page | `ui/components/src/main/kotlin/com/pantrixui/android/components/container/page/PageScaffold.kt` (`ListBody`), `LazyPageScope` (`PageAction.kt`) |
-| The demo's sideways-scrolling frame | `app/shared/.../demo/page/HorizontalScrollFrame.kt` |
+| The demo's sideways-scrolling frame | `app/.../demo/page/HorizontalScrollFrame.kt` |
 | The example in the demo | "Focus in a list that scrolls beneath the bars" on the `Scaffold` page |

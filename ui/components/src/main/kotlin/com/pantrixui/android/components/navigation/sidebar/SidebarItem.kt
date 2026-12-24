@@ -2,7 +2,7 @@ package com.pantrixui.android.components.navigation.sidebar
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.pantrixui.android.components.navigation.common.NavigationBadge
+import com.pantrixui.android.components.elements.badge.ItemBadge
 
 /**
  * One row of a [PantrixSidebar]: a destination, or a section with the destinations inside it.
@@ -10,12 +10,13 @@ import com.pantrixui.android.components.navigation.common.NavigationBadge
  * @property key What the sidebar's `selected` holds and its `onSelect` reports, and what its `expanded` holds for a
  *   section. It is the same in every language, so a translated screen still knows where it is.
  * @property label The visible text, and the row's name for TalkBack.
- * @property icon Drawn before the label, in the label's colour, or null for none. TalkBack passes over it.
+ * @property icon Drawn before the label, in the label's colour, or null for none. TalkBack passes over it. On the
+ *   rail, where the icon is the row, a row without one shows the first letter of its label.
  * @property children The destinations inside this row. A row that has any is a section and no destination itself:
  *   a press opens and closes it. A sidebar is two levels and no more, so a child's own children are not drawn.
  * @property detail A number or a state beside the label, "87 open", "48.2M requests", or null for none. It is drawn
- *   in what a rail's section opens, where there is room for it. The column is a list of places to go, and a run of
- *   figures down its side would read as data.
+ *   in what a rail's section opens, where there is room for it, and nowhere for a destination that is in no section.
+ *   The column is a list of places to go, and a run of figures down its side would read as data.
  * @property enabled Whether the row can be pressed. One that cannot is written in the disabled text's colour. A
  *   section that cannot be pressed stays open or closed as the sidebar's `expanded` has it, and each destination
  *   inside it follows its own.
@@ -34,7 +35,7 @@ public class SidebarItem(
     public val children: List<SidebarItem> = emptyList(),
     public val detail: String? = null,
     public val enabled: Boolean = true,
-    public val badge: NavigationBadge? = null,
+    public val badge: ItemBadge? = null,
     public val tagKey: String? = null
 ) {
     override fun equals(other: Any?): Boolean {

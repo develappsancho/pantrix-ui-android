@@ -17,11 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.surface.PantrixSurface
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.elements.text.PantrixText
-import com.pantrixui.android.components.navigation.common.NavigationBadge
 import com.pantrixui.android.components.navigation.common.NavigationColors
 import com.pantrixui.android.components.navigation.common.NavigationIndicator
 import com.pantrixui.android.components.navigation.common.NavigationItem
+import com.pantrixui.android.components.navigation.common.NavigationLabels
 import com.pantrixui.android.components.navigation.navigationbar.NavigationBarStyle
 import com.pantrixui.android.components.navigation.navigationbar.PantrixNavigationBar
 import com.pantrixui.android.demo.catalog.DemoExample
@@ -45,7 +46,7 @@ import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
  *   döndürür. `selected` null ise hiçbir hedef işaretlenmez.
  * - **Hap ya da yalnızca renk.** Bulunulan hedef ikonunun arkasındaki bir hapla işaretlenir; `NavigationBarStyle`'ın
  *   `indicator` alanı `NavigationIndicator.None` ise yalnızca rengiyle.
- * - **Rozet.** `NavigationBadge` hedefin ikonuna bir sayı ya da bir nokta koyar. Rozetin üstü ikonun üstüyle aynı
+ * - **Rozet.** `ItemBadge` hedefin ikonuna bir sayı ya da bir nokta koyar. Rozetin üstü ikonun üstüyle aynı
  *   hizadadır: bar'ın dışına taşmaz. Sayı bir rozetinki gibi sınırlanır: "99+".
  * - **Seçiliyken başka ikon.** `NavigationItem.selectedIcon` uygulama o hedefteyken `icon`'un yerine çizilir.
  * - **Basılamayan hedef.** `enabled = false` hedefi temanın devre dışı yazı rengiyle çizer; hedef basış almaz.
@@ -56,8 +57,13 @@ import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
  *   rengi ayrı ayrı alır. `PantrixNavigationRail` aynı renkleri ve aynı hedef listesini alır.
  * - **Sistem çubuğu.** `insets` bar'ın alt kenarda ve yanlarda boş bıraktığı paydır: dolgu payın arkasına uzanır,
  *   hedefler dışında kalır.
- * - **Etiketsiz hedef.** `showLabels = false` ikonları yalnız bırakır. Hedefin adı TalkBack'e söylenir; bir fare
- *   üstünde beklerken, klavyenin odağındayken ya da uzun basınca bar'ın üstünde bir tooltip'te görünür.
+ * - **Etiketler.** `labels` hangi hedefin adını yazdığını söyler: verilmezse hepsi (`NavigationLabels.Always`).
+ *   `Selected` yalnızca bulunulan hedefin adını yazar; ötekiler ikonlarıyla durur, hiçbir hedefin yeri değişmez. `Never`
+ *   ikonları yalnız bırakır.
+ * - **Etiketsiz hedef.** Adı TalkBack'e söylenir ve bir fare üstünde beklerken, klavyenin odağındayken ya da uzun
+ *   basınca bar'ın üstünde bir tooltip'te görünür.
+ * - **Klavye.** Takılı bir klavyede her hedef Tab'ın bir durağıdır. Sol ve sağ oklar odağı hedeften hedefe taşır ve bir
+ *   şey seçmez: seçen Enter ya da boşluk tuşudur.
  * - **Ekran okuyucu.** Bir hedef sekme olarak okunur: adı, rozetinin söylediği ve seçili olup olmadığı. "Gelen kutusu,
  *   3 okunmamış".
  * - **Otomasyon.** `tagKey` verilen bar'ın hedefleri onun içinde adlandırılır: `NavigationBar_main.Item_inbox`.
@@ -67,9 +73,10 @@ import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
     api = [
         "PantrixNavigationBar",
         "NavigationItem",
-        "NavigationBadge",
+        "ItemBadge",
         "NavigationIndicator",
         "NavigationBarStyle",
+        "NavigationLabels",
         "NavigationColors"
     ]
 )
@@ -112,7 +119,7 @@ internal fun NavigationBarThreeDestinations() {
 }
 
 /**
- * Posta uygulamasının üç hedefi. "Gelen kutusu"ndaki rozet okunmamışları sayar: `NavigationBadge(contentDescription,
+ * Posta uygulamasının üç hedefi. "Gelen kutusu"ndaki rozet okunmamışları sayar: `ItemBadge(contentDescription,
  * count)`. Hedef açılınca sayı sıfırlanır ve rozet kalkar: sayacak bir şey kalmadığında `badge` null verilir.
  * "Yıldızlı"nın `selectedIcon`'u vardır: seçiliyken yıldızın yerine o çizilir. Bir uygulama oraya ikonun dolu hâlini
  * verir; `PantrixIcons`'ta dolu hâller olmadığı için burada başka bir ikon duruyor.
@@ -149,7 +156,7 @@ internal fun NavigationBarBadge() {
                         label = "Gelen kutusu",
                         icon = PantrixIcons.Inbox,
                         badge = if (unread > 0) {
-                            NavigationBadge(contentDescription = "$unread okunmamış", count = unread)
+                            ItemBadge(contentDescription = "$unread okunmamış", count = unread)
                         } else {
                             null
                         }
@@ -344,8 +351,8 @@ internal fun NavigationBarInsets() {
 }
 
 /**
- * `showLabels = false` hedefleri yalnızca ikonlarıyla bırakır: bar yine 64dp'dir, ikonlar ortasında durur. Bir hedefin
- * adı TalkBack'e söylenir; bir hedefe uzun bas, adı bar'ın üstünde bir tooltip'te görünür. Bir fare üstünde
+ * `labels = NavigationLabels.Never` hedefleri yalnızca ikonlarıyla bırakır: bar yine 64dp'dir, ikonlar ortasında durur.
+ * Bir hedefin adı TalkBack'e söylenir; bir hedefe uzun bas, adı bar'ın üstünde bir tooltip'te görünür. Bir fare üstünde
  * beklerken ve klavyenin odağı hedefteyken de görünür.
  *
  * Etiketsiz bir bar, ikonları herkesin tanıdığı hedefler içindir: adını bilmeden tanınmayan bir ikonun yanında etiket
@@ -360,8 +367,36 @@ internal fun NavigationBarIconsOnly() {
             items = FIVE,
             selected = where,
             onSelect = { where = it },
-            showLabels = false,
+            labels = NavigationLabels.Never,
             tagKey = "icons_only"
+        )
+    }
+}
+
+/**
+ * `labels = NavigationLabels.Selected` yalnızca bulunulan hedefin adını yazar: ikonu yukarı çıkar, adı altında belirir.
+ * Ötekiler ikonlarıyla durur; hiçbir hedef büyüyüp küçülmez. Adı yazılmayan bir hedefe uzun bas: adı bir tooltip'te
+ * görünür, TalkBack de onu söyler.
+ *
+ * Bulunulan hedefin ikonu doludur: `selectedIcon`'a `PantrixIcons`'ın dolu biçimleri verildi. Takılı bir klavyeyle bar'a
+ * gelip oklarla gez, Enter ile seç.
+ */
+@DemoExample(DemoComponent.NavigationBar, "Yalnızca bulunulan hedefin adı")
+@Composable
+internal fun NavigationBarSelectedLabel() {
+    var where by rememberSaveable { mutableStateOf("home") }
+    PantrixSurface(modifier = Modifier.fillMaxWidth(), border = PantrixTheme.colors.divider) {
+        PantrixNavigationBar(
+            items = listOf(
+                NavigationItem("home", "Ana sayfa", PantrixIcons.Home, selectedIcon = PantrixIcons.HomeFilled),
+                NavigationItem("all", "Hepsi", PantrixIcons.Grid, selectedIcon = PantrixIcons.GridFilled),
+                NavigationItem("alerts", "Bildirimler", PantrixIcons.Bell, selectedIcon = PantrixIcons.BellFilled),
+                NavigationItem("profile", "Profil", PantrixIcons.Person, selectedIcon = PantrixIcons.PersonFilled)
+            ),
+            selected = where,
+            onSelect = { where = it },
+            labels = NavigationLabels.Selected,
+            tagKey = "selected_label"
         )
     }
 }
@@ -373,7 +408,7 @@ private val FIVE = listOf(
         key = "folders",
         label = "Klasörler",
         icon = PantrixIcons.Folder,
-        badge = NavigationBadge(contentDescription = "Yeni dosyalar var")
+        badge = ItemBadge(contentDescription = "Yeni dosyalar var")
     ),
     NavigationItem(key = "search", label = "Ara", icon = PantrixIcons.Search),
     NavigationItem(key = "calendar", label = "Takvim", icon = PantrixIcons.Calendar, enabled = false),
@@ -381,6 +416,6 @@ private val FIVE = listOf(
         key = "profile",
         label = "Profil",
         icon = PantrixIcons.Person,
-        badge = NavigationBadge(contentDescription = "128 bildirim", count = 128)
+        badge = ItemBadge(contentDescription = "128 bildirim", count = 128)
     )
 )

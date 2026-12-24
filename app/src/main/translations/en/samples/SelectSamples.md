@@ -510,8 +510,8 @@ A theme draws no ground: the part's ground is the `PantrixSurface` inside the th
 > Bir listeden tek bir seçim: bir ülke, bir para birimi, bir plan. Kutusu bir metin alanının kutusudur: etiketi üstünde, yardım ya da hata metni altında, sonunda bir ok. Kutuya basınca liste kutunun altında, kutuyla aynı genişlikte açılır.
 One choice out of a list: a country, a currency, a plan. Its box is a text field's box: its label above, its supporting or error text below, a chevron at its end. A press on the box opens the list under the box, as wide as the box.
 
-> Seçim bileşenin değil çağıranındır: `selected` verilir, `onSelect` yenisini ister. Bir seçeneğe basmak seçer ve listeyi kapatır; dışına basmak, geri hareketi ve Escape yalnızca kapatır.
-The choice is the caller's and not the component's: `selected` is given, and `onSelect` asks for a new one. A press on an option chooses it and closes the list; a press outside it, the back gesture and Escape only close it.
+> Seçim bileşenin değil çağıranındır: `selected` verilir, `onSelect` yenisini ister. Bir seçeneğe basmak seçer ve listeyi kapatır; dışına basmak, geri hareketi, Escape ve kutunun kaydırılıp görünmez olması yalnızca kapatır.
+The choice is the caller's and not the component's: `selected` is given, and `onSelect` asks for the new one. Pressing an option chooses it and closes the list; pressing outside, the back gesture, Escape and the box being scrolled out of view only close it.
 
 > Okunacak kadar kısa ya da aranmaya değer bir liste içindir. Hepsi birden görünmesi gereken iki üç seçenek için radyo grubu ya da segment düğmesi, işler için menü, birden çok değer için `PantrixMultiSelect` kullanılır.
 It is for a list short enough to read, or one worth searching. For two or three options that should all be in view at once, a radio group or a segment button is used; for actions, a menu; for more than one value, `PantrixMultiSelect`.

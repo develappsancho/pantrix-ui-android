@@ -62,6 +62,7 @@ import com.pantrixui.android.foundation.adaptive.WindowPosture
 import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.TestScope
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
 import kotlin.math.roundToInt
 
 /** Bir örneğin iki görünüşü: kendisi ve onu çizen kod. */
@@ -218,12 +219,16 @@ internal fun ExampleCard(
             PantrixHorizontalDivider()
             when (view) {
                 ExampleView.Preview -> {
-                    ExamplePreview(
-                        example = example,
-                        window = window,
-                        event = event,
-                        onEvent = { event = it }
-                    )
+                    // Örnek kartın içinde ama bir ekranda durur gibi çizilir: stili verilmeyen bir yazısı bir kartınki
+                    // gibi `body` değil, bir sayfadaki gibi `label`'dır.
+                    ProvidePantrixTextStyle(PantrixTheme.typography.label) {
+                        ExamplePreview(
+                            example = example,
+                            window = window,
+                            event = event,
+                            onEvent = { event = it }
+                        )
+                    }
                 }
 
                 ExampleView.Code -> {

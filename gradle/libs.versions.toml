@@ -8,7 +8,7 @@ android-minSdk = "24"
 #noinspection OldTargetApi
 android-targetSdk = "36"
 kotlin = "2.5.0"
-# Google's Compose: 1.13.1. Pantrix UI's Compose Multiplatform library builds on 1.13.0 (0.4.0).
+# Google's Compose: 1.13.1. Pantrix UI's Compose Multiplatform library builds on 1.13.0 (1.0.0).
 composeBom = "2026.12.00"
 androidx-activity = "1.13.1"
 # The activity and Compose bring an older lifecycle, whose lint checks AGP 9.5's lint cannot load: the demo asks for 2.11.1,
@@ -27,6 +27,8 @@ androidx-navigationevent = "1.2.0"
 # Navigation 3, which the demo's pages are shown with: the Google library the JetBrains copy of Pantrix UI's Compose
 # Multiplatform demo stands on, at the version that demo's Android build gets. The library itself does not use it.
 androidx-navigation3 = "1.2.2"
+# androidx.test: the test process, which has touch mode to set. The version Compose's own tests come with.
+androidx-testMonitor = "1.8.0"
 # The demo's back stack is saved as its keys' serial form, and the analytics sample writes its events as JSON.
 kotlinx-serialization = "1.13.0"
 # The MCP server of :ai:mcp: the protocol's Kotlin SDK, and an SLF4J provider that says nothing, for the logger the
@@ -42,7 +44,7 @@ kotlinter = "6.0.0"
 kover = "0.9.11"
 # Pantrix UI's Compose Multiplatform library, the one this library follows (docs/JETPACK_COMPOSE_LIBRARY.md, 6): the
 # commit whose files the parity check reads. Nothing of that library is a dependency of this project.
-pantrix-cmpCommit = "59c25b16"
+pantrix-cmpCommit = "3a3cef7b"
 
 [libraries]
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -53,6 +55,7 @@ androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 androidx-compose-ui-test = { module = "androidx.compose.ui:ui-test" }
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+androidx-test-monitor = { module = "androidx.test:monitor", version.ref = "androidx-testMonitor" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-activity = { module = "androidx.activity:activity", version.ref = "androidx-activity" }

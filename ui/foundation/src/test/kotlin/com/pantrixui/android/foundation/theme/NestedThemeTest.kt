@@ -562,7 +562,7 @@ class NestedThemeTest {
         val LAYOUTS = PantrixLayouts(compact = PantrixLayout(margin = 20.dp, gutter = 12.dp))
         val OVERRIDES = ComponentTokenOverrides(shapes = mapOf("button.shape" to ShapeRole.Full))
         val PRESET_OVERRIDES = ComponentTokenOverrides(shapes = mapOf("card.shape" to ShapeRole.Small))
-        val OWN_STRINGS = PantrixStrings.Turkish.copy(loading = "Bekleyin")
+        val OWN_STRINGS = PantrixStrings.Turkish.copy { loading = "Bekleyin" }
         val ANALYTICS = PantrixAnalytics { }
         val HAPTICS = PantrixHaptics { }
     }

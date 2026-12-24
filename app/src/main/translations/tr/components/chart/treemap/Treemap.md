@@ -21,8 +21,8 @@ Bir karoya, yeri varsa, adı ve değeri yazılır, renginin üstünde daha iyi o
 > **Pointing at a tile.** A pointer over a tile points at it; a finger does by a tap, and a tap on the tile it points at lets go of it. With the keyboard the chart is one stop for Tab: an arrow goes to the nearest tile the way it points, Home and End to the largest tile and the last, and Escape lets go. The tile is ringed, the tooltip shown for it, and it is told to `state`, as a selection whose `x` is the item's key. A press, Enter or Space on it calls `onSelect`.
 **Bir karoyu göstermek.** Bir karonun üstündeki imleç onu gösterir; parmak bir dokunuşla gösterir, gösterdiği karoya bir dokunuş da onu bırakır. Klavyeyle grafik Tab için tek bir duraktır: bir ok, gösterdiği yöndeki en yakın karoya gider; Home ve End en büyük ve son karoya, Escape bırakır. Karo çerçevelenir, tooltip onun için gösterilir ve `state`'e, `x`'i öğenin anahtarı olan bir seçim olarak söylenir. Üstünde bir basış, Enter ya da Space `onSelect`'i çağırır.
 
-> **To a screen reader** the chart is its `description`, then each tile with its group, its name, its value and its share of the whole, the largest block first. A chart of more than two hundred tiles is told by its description alone.
-**Ekran okuyucu için** grafik `description`'ıdır, sonra en büyük bloktan başlayarak grubu, adı, değeri ve bütündeki payıyla her karo. İki yüzden çok karosu olan bir grafik yalnızca açıklamasıyla anlatılır.
+> **To a screen reader** the chart is its `description`, then each tile with its group, its name, its value and its share of the whole, the largest block first. A chart of more than two hundred tiles is told by its description alone. What the keys go to is said as they go to it.
+**Ekran okuyucu için** grafik `description`'ıdır, sonra en büyük bloktan başlayarak grubu, adı, değeri ve bütündeki payıyla her karo. İki yüzden çok karosu olan bir grafik yalnızca açıklamasıyla anlatılır. Tuşların gittiği yer, gidildikçe söylenir.
 
 > **Its size.** The chart is as wide as it is given room, and as tall as its modifier says or, given no height, as the chart's style says.
 **Boyutu.** Grafik kendisine verilen yer kadar geniştir; modifier'ının söylediği kadar, yükseklik verilmezse grafiğin stilinin söylediği kadar yüksektir.
@@ -36,11 +36,20 @@ karolar ve karo grupları. Anahtarları karoları birbirinden ayırır; aynı an
 > the chart's modifier. A height here is the chart's.
 grafiğin modifier'ı. Buradaki bir yükseklik grafiğindir.
 
+> what shades the tiles by their values, as a heatmap's scale does its cells: where it names no ends, they are the least and the most of the tiles' values. `null`, each tile has its own colour or its group's.
+karoları değerlerine göre tonlayan şey, heatmap'in ölçeğinin hücrelerini tonladığı gibi: uç vermezse uçları karoların değerlerinin en küçüğü ve en büyüğüdür. `null` ise her karo kendi rengindedir ya da grubunun.
+
 > what is written in the tiles: each tile's name, and under it its value, written as `format` says or short where it says nothing. `null` writes nothing in them.
 karolara yazılan: her karonun adı ve altında, `format`'ın söylediği gibi ya da bir şey söylemiyorsa kısa yazılan değeri. `null` karolara hiçbir şey yazmaz.
 
+> where the scale of shades stands, where the treemap has a `scale`: without one there is nothing for it to show. `null` shows none.
+ton ölçeğinin durduğu yer, treemap'in bir `scale`'i olduğunda: olmadan gösterecek bir şey yoktur. `null` hiç göstermez.
+
 > what is shown for the tile that is pointed at: its group as the heading, where it lies in one, and under it its name and its value with its share of the whole. A tile has no place to share and no line through it: `shared` and `crosshair` are not read. `null` shows none.
 gösterilen karo için gösterilen: bir grupta duruyorsa başlık olarak grubu, altında da adı ve bütündeki payıyla değeri. Bir karonun paylaşacağı bir yeri ve içinden geçen bir çizgisi yoktur: `shared` ve `crosshair` okunmaz. `null` hiç göstermez.
+
+> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button. The scale of shades stands under the tiles in the file.
+grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur. Renklerin ölçeği dosyada karoların altında durur.
 
 > what the chart shows while it has no value to draw, in the place of the theme's words for it ("No data"), which a screen reader is then not told either. `null` writes the words.
 grafiğin çizecek değeri yokken gösterdiği şey: temanın bunun için yazdığı sözün ("Veri yok") yerine; o zaman ekran okuyucuya da o söz söylenmez. `null` sözü yazar.
@@ -59,15 +68,6 @@ bu grafiğin kendi geometrisi: burada verilen alanlar, gerisi için temanınkile
 
 > this chart's own colours, where they are not the theme's.
 bu grafiğin kendi renkleri, temanınkiler olmadıkları yerde.
-
-> what shades the tiles by their values, as a heatmap's scale does its cells: where it names no ends, they are the least and the most of the tiles' values. `null`, each tile has its own colour or its group's.
-karoları değerlerine göre tonlayan şey, heatmap'in ölçeğinin hücrelerini tonladığı gibi: uç vermezse uçları karoların değerlerinin en küçüğü ve en büyüğüdür. `null` ise her karo kendi rengindedir ya da grubunun.
-
-> where the scale of shades stands, where the treemap has a `scale`: without one there is nothing for it to show. `null` shows none.
-ton ölçeğinin durduğu yer, treemap'in bir `scale`'i olduğunda: olmadan gösterecek bir şey yoktur. `null` hiç göstermez.
-
-> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button. The scale of shades stands under the tiles in the file.
-grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur. Renklerin ölçeği dosyada karoların altında durur.
 
 > the chart's automation key: the chart is `Treemap_<tagKey>`, its tiles together `Treemap_<tagKey>.Plot`, a tile `Treemap_<tagKey>.Tile_<number>`, counted from one as the tiles are laid out, the scale `Treemap_<tagKey>.Legend` and the tooltip `Treemap_<tagKey>.Tooltip`. A press on a tile is reported as a `Treemap` `select` event with the item's key. Nothing of the values is reported.
 grafiğin otomasyon anahtarı: grafik `Treemap_<tagKey>`, karolarının tamamı `Treemap_<tagKey>.Plot`, bir karo, karoların dizildiği sırayla birden sayılarak, `Treemap_<tagKey>.Tile_<number>`, ölçek `Treemap_<tagKey>.Legend` ve tooltip `Treemap_<tagKey>.Tooltip` olur. Bir karoya basış, öğenin anahtarıyla bir `Treemap` `select` olayı olarak bildirilir. Değerlerden hiçbir şey bildirilmez.

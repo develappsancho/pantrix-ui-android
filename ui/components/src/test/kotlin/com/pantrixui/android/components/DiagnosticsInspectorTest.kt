@@ -11,6 +11,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -26,6 +27,7 @@ import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.token.color.Light
 import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.testing.advanceTimeBy
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.roundToInt
@@ -91,6 +93,21 @@ class DiagnosticsInspectorTest {
         onNodeWithTag(CLEAR).performClick()
         assertEquals(emptyList(), findings.all)
         onNodeWithTag(BUTTON).assertDoesNotExist()
+    }
+
+    /** The findings keep a sheet's own room at its two sides, as its title does. */
+    @Test
+    fun the_findings_stand_clear_of_the_sheet_s_sides() = runComposeUiTest {
+        val findings = PantrixFindings()
+        setContent { Inspected(findings, name = " ") }
+        mainClock.advanceTimeBy(A_SECOND)
+        onNodeWithTag(BUTTON).performClick()
+        untilShown()
+        val sheet = onNodeWithTag(LIST).getUnclippedBoundsInRoot()
+        listOf(FINDING, CLEAR).forEach { tag ->
+            val part = onNodeWithTag(tag).getUnclippedBoundsInRoot()
+            assertEquals(16.dp to 16.dp, part.left - sheet.left to sheet.right - part.right, tag)
+        }
     }
 
     /** Where the danger role's colour is drawn within [around]: the outline, and nothing where there is none. */

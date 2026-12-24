@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,9 +52,7 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -68,6 +67,7 @@ import com.pantrixui.android.components.elements.selection.disclosure
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
+import com.pantrixui.android.components.navigation.common.walkedByArrows
 import com.pantrixui.android.foundation.a11y.focusRing
 import com.pantrixui.android.foundation.adaptive.BoxWithPantrixWindow
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
@@ -83,6 +83,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
 import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
+import java.util.Locale
 
 /**
  * The column of destinations down the side of an app, with the sections of the app it holds.
@@ -95,8 +96,8 @@ import com.pantrixui.android.foundation.token.style.toShape
  * [collapsed], it is a rail of icons. A destination's icon then carries its name, which a tooltip shows, and a
  * section opens what it holds beside the rail ([flyout]): a card, as a mouse rests on the section and at a press
  * without one, or a column of its own that moves the page over. Either goes once a destination in it is chosen, and
- * it is where a row's [SidebarItem.detail] is written. A top-level row without an icon is drawn as a chevron on the
- * rail: give every one an icon.
+ * it is where a row's [SidebarItem.detail] is written. A top-level row without an icon stands on the rail as the first
+ * letter of its label: an icon says more.
  *
  * By default the sidebar takes the rail by itself where its column would crowd the page ([adaptive]): an unfolded
  * foldable, a tablet held upright and a narrow window get the rail, a wide window the column. The header and the
@@ -128,6 +129,9 @@ import com.pantrixui.android.foundation.token.style.toShape
  * the rail's edge: a closed section still says where the app is. A section says to TalkBack whether it is open, and a
  * closed one composes nothing of what it holds. A row is never lower than Android's touch target, and grows with a
  * larger type. Rows that do not fit scroll, with Pantrix's scroll bar along the sidebar's end while they move.
+ *
+ * Each row is a stop of Tab's, and the up and the down arrow take the focus from one row to the next, the pinned
+ * ones after the rest, without choosing it: Enter or Space does. What a section of the rail opens is walked the same.
  *
  * @param groups the rows, in groups, in order. A line is drawn between one group and the next.
  * @param selected the key of the destination the app is showing, or null where it shows none of them.
@@ -417,11 +421,14 @@ private fun SidebarLayout(
                 ProvidePantrixContentColor(paint.slots) { scope.header() }
                 PantrixDivider(color = paint.divider)
             }
-            Rows(parts.groups, place, look, actions, Modifier.weight(1f))
-            if (parts.pinned.isNotEmpty()) {
-                PantrixDivider(color = paint.divider)
-                Column(modifier = Modifier.fillMaxWidth().padding(vertical = PantrixTheme.spacing.sm)) {
-                    parts.pinned.forEach { item -> key(item.key) { TopLevelRow(item, place, look, actions) } }
+            // The rows that scroll and the pinned ones under them are walked as one by the arrow keys.
+            Column(modifier = Modifier.weight(1f).walkedByArrows(Orientation.Vertical)) {
+                Rows(parts.groups, place, look, actions, Modifier.weight(1f))
+                if (parts.pinned.isNotEmpty()) {
+                    PantrixDivider(color = paint.divider)
+                    Column(modifier = Modifier.fillMaxWidth().padding(vertical = PantrixTheme.spacing.sm)) {
+                        parts.pinned.forEach { item -> key(item.key) { TopLevelRow(item, place, look, actions) } }
+                    }
                 }
             }
             parts.footer?.let { footer ->
@@ -494,13 +501,14 @@ internal data class SidebarPlace(
 
 /**
  * What a press on a row asks for: of the caller, after telling the theme's analytics, and of the sidebar itself for
- * the column a rail's section opens.
+ * the column a rail's section opens. [told] tells the analytics alone, of a rail's section that opened or closed.
  */
 @Stable
 internal class SidebarActions(
     val toggle: (SidebarItem) -> Unit,
     val select: (String) -> Unit,
-    val panel: (String) -> Unit
+    val panel: (String) -> Unit,
+    val told: (section: String, open: Boolean) -> Unit
 )
 
 /**
@@ -540,7 +548,8 @@ private fun rememberSidebarActions(
                 report("select", mapOf("destination" to key, "collapsed" to rail.toString()))
                 now.onSelect(key)
             },
-            panel = { key -> panel(key) }
+            panel = { key -> panel(key) },
+            told = { section, open -> report(if (open) "expand" else "collapse", mapOf("section" to section)) }
         )
     }
 }
@@ -590,7 +599,7 @@ private fun GroupTitle(
 ) {
     val spacing = PantrixTheme.spacing
     val language = PantrixTheme.locale.languageTag
-    val shown = remember(title, language) { title.toUpperCase(Locale(language)) }
+    val shown = remember(title, language) { title.uppercase(Locale.forLanguageTag(language)) }
     PantrixText(
         text = shown,
         style = look.title,

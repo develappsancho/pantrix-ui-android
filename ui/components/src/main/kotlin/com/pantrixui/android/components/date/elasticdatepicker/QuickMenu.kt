@@ -47,7 +47,6 @@ import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.platform.numberKeyboardOptions
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.iconsize.toDp
-import com.pantrixui.android.foundation.token.typography.LocalPantrixTextStyle
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -229,7 +228,7 @@ private fun QuickSelect(
     val strings = PantrixTheme.strings
     val start = remember(model.range) { quickOf(model.range) }
     var last by remember(model.range) { mutableStateOf(start.last) }
-    var typed by remember(model.range) { mutableStateOf(start.amount.toString()) }
+    var typed by remember(model.range, strings.digits) { mutableStateOf(strings.number(start.amount)) }
     var unit by remember(model.range) { mutableStateOf(start.unit) }
     val amount = typed.toIntOrNull()?.takeIf { it > 0 }
     val enabled = model.options.enabled
@@ -249,7 +248,7 @@ private fun QuickSelect(
             amount = {
                 PantrixTextField(
                     value = typed,
-                    onValueChange = { text -> typed = text.filter(Char::isDigit).take(AMOUNT_DIGITS) },
+                    onValueChange = { text -> typed = strings.amountTyped(text) },
                     enabled = enabled,
                     showCharacterCount = false,
                     keyboardOptions = remember { numberKeyboardOptions(ImeAction.Done) },
@@ -508,7 +507,7 @@ private fun RecentlyUsed(
  */
 @Composable
 private fun linkRow(): Dp =
-    with(LocalDensity.current) { LocalPantrixTextStyle.current.lineHeight.toDp() } + PantrixTheme.spacing.sm
+    with(LocalDensity.current) { PantrixTheme.typography.label.lineHeight.toDp() } + PantrixTheme.spacing.sm
 
 /**
  * A range of the quick menu as a link that hands it over, in a [row] of its own: at least that tall, and as tall as
@@ -527,7 +526,7 @@ private fun RangeLink(
         text = words,
         onClick = onClick,
         modifier = Modifier.heightIn(min = row),
-        style = LocalPantrixTextStyle.current,
+        style = PantrixTheme.typography.label,
         color = Color.Unspecified,
         enabled = enabled,
         tagKey = tagKey,
@@ -608,6 +607,5 @@ private val LINE = 1.dp
 /** Between the four controls of the quick select. */
 private const val GAPS = 3
 
-private const val AMOUNT_DIGITS = 4
 private const val DEFAULT_AMOUNT = 15
 private const val SECTION_LEVEL = 3

@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -28,9 +30,11 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import com.pantrixui.android.components.chart.cartesian.ChartSlot
 import com.pantrixui.android.components.chart.cartesian.ZoomButtons
+import com.pantrixui.android.components.chart.cartesian.inView
 import com.pantrixui.android.components.chart.common.ChartEmpty
 import com.pantrixui.android.components.chart.common.ChartLegend
 import com.pantrixui.android.components.chart.common.ChartLegendPosition
@@ -42,6 +46,7 @@ import com.pantrixui.android.components.chart.common.ChartTooltipCard
 import com.pantrixui.android.components.chart.common.ChartWithTools
 import com.pantrixui.android.components.chart.common.ChartWriting
 import com.pantrixui.android.components.chart.common.ChartZoom
+import com.pantrixui.android.components.chart.common.SaidByKeys
 import com.pantrixui.android.components.chart.common.ValuesInMotion
 import com.pantrixui.android.components.chart.common.WindowHand
 import com.pantrixui.android.components.chart.common.checkChartContrast
@@ -163,7 +168,7 @@ internal fun TileBox(
                 // caller shows their own there.
                 val empty = frame.empty?.takeIf { parts.indexes.isEmpty() }
                 val noData = PantrixTheme.strings.noData.takeIf { parts.indexes.isEmpty() && frame.empty == null }
-                val told = listOfNotNull(description, noData).joinToString(". ")
+                val told = listOfNotNull(description, noData).joinToString(PantrixTheme.strings.sentenceSeparator)
                 val scene = TileScene(holder, writing, moving, noData)
                 val pin = frame.tooltip?.pin ?: false
                 TileCanvas(parts, scene, TilePointing(state, onSelect, report, pin), told, empty, frame.zoom)
@@ -220,7 +225,7 @@ private fun TileParts.picture(
 
 /**
  * The rectangles, drawn where the chart laid them out, and what points at them. One stop for Tab, and to a screen
- * reader the chart's [description].
+ * reader the chart's [description], with the part in view where the chart is looked at closer.
  */
 @Composable
 @Suppress("LongParameterList") // The chart, what draws it, what points at it, what it says, and what looks closer.
@@ -237,6 +242,8 @@ private fun TileCanvas(
     val source = remember { MutableInteractionSource() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val hand = remember(scene.holder) { TileHand(scene.holder, parts, pointing) }
+    val strings = PantrixTheme.strings
+    val seen by remember(scene.holder) { derivedStateOf { scene.holder.geometry?.window?.said } }
     val window = remember(scene.holder) {
         WindowHand({ scene.holder.geometry?.window?.box }, false, pointing.state, zoom, pointing.report, rtl)
     }
@@ -269,6 +276,7 @@ private fun TileCanvas(
             .semantics {
                 contentDescription = description
                 role = Role.Image
+                seen?.let { stateDescription = strings.inView(it) }
             }
             .drawBehind {
                 val geometry = scene.holder.geometry ?: return@drawBehind
@@ -279,6 +287,7 @@ private fun TileCanvas(
     ) {
         // In the middle of the box, where the words would be.
         if (empty != null) ChartEmpty({ null }, look, empty)
+        SaidByKeys(source) { hand.goneTo?.let { parts.said(parts.indexOf(it)) } }
     }
 }
 

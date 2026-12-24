@@ -529,10 +529,7 @@ class AutoResizeTextFieldTest {
         }
     }
 
-    /**
-     * The field follows what it is given, each by itself: another way to show the text, another state and another
-     * value.
-     */
+    /** The field follows what it is given: another way to show the text, another state, another value. */
     @Test
     fun a_state_a_value_and_a_transformation_that_change_are_fitted() = runComposeUiTest {
         var state by mutableStateOf(TextFieldState(SHORT))
@@ -860,6 +857,7 @@ class AutoResizeTextFieldTest {
         field("form").performTextInput("345")
         waitForIdle()
         assertEquals("12", bound.value)
+        assertEquals(held, field("value").textLayout().layoutInput.text.text)
     }
 
     /** The field [key]. */

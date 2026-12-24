@@ -425,7 +425,7 @@ private fun rememberTaking(
                 strings.filesAdded(taken).takeIf { taken > 0 },
                 strings.filesRejected(refused).takeIf { refused > 0 }
             )
-            if (said.isNotEmpty()) currentTell(News(said.joinToString(". ")))
+            if (said.isNotEmpty()) currentTell(News(said.joinToString(strings.sentenceSeparator)))
         }
     }
 }
@@ -447,17 +447,20 @@ private const val FILES = "files"
 private const val VIA_PICKER = "picker"
 private const val VIA_DROP = "drop"
 
-/** What a drop zone in these colours is read by while it can be used: its words and its action, on its fill. */
+/**
+ * What a drop zone in these colours is read by while it can be used: its words on its fill, and its action while
+ * nothing is over it. While something is, the action keeps its place and is not seen.
+ */
 private fun FileDropPaint.readablePairs(
     over: Boolean,
     enabled: Boolean
-): List<ContrastPair> {
-    if (!enabled) return emptyList()
-    // What the zone is drawn in while nothing is over it, and while something is.
-    val fill = if (over) overContainer else container
-    val ink = if (over) overContent else content
-    return listOf(
-        ContrastPair("content on container", ink, fill, ContrastNeed.Text),
-        ContrastPair("action on container", action, fill, ContrastNeed.Text)
+): List<ContrastPair> = when {
+    !enabled -> emptyList()
+
+    over -> listOf(ContrastPair("content on container", overContent, overContainer, ContrastNeed.Text))
+
+    else -> listOf(
+        ContrastPair("content on container", content, container, ContrastNeed.Text),
+        ContrastPair("action on container", action, container, ContrastNeed.Text)
     )
 }

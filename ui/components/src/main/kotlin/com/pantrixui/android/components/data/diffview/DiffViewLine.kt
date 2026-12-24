@@ -60,6 +60,7 @@ import com.pantrixui.android.components.data.common.CodeNote
 import com.pantrixui.android.components.data.common.CodeWidth
 import com.pantrixui.android.components.data.common.NotePlace
 import com.pantrixui.android.components.data.common.SidewaysScroll
+import com.pantrixui.android.components.data.common.withTabs
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
@@ -298,10 +299,11 @@ private fun Cell(
     val bar = if (mark?.showBar == false) null else mark?.bar?.of(theme) ?: role
     val band = role.takeIf { cell.paint == null }
     val code = remember(look.paint.code, band) { if (band == null) look.paint.code else look.paint.code.on(band) }
-    val words = remember(cell, code) { cell.written(code) }
+    val words = remember(cell, code, look.tabs) { cell.written(code).withTabs(look.tabs) }
     val ink = cell.paint?.content ?: code.text
     val quiet = cell.paint?.content ?: code.lineNumber
-    val said = listOfNotNull(cell.said, mark?.description).joinToString(", ").ifEmpty { null }
+    val said = listOfNotNull(cell.said, mark?.description)
+        .joinToString(PantrixTheme.strings.listSeparator).ifEmpty { null }
     Column(modifier = Modifier.fillMaxWidth().marked(band, bar, look.style.barWidth)) {
         Layout(
             content = {

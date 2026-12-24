@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import com.pantrixui.android.components.chart.common.ChartColorBand
 import com.pantrixui.android.components.chart.common.ChartLegend
 import com.pantrixui.android.components.chart.common.ChartLegendAlignment
 import com.pantrixui.android.components.chart.common.ChartLegendPosition
@@ -61,7 +62,7 @@ internal fun HeatmapBandsLegend(
 /** A band of the legend: a swatch of its colour, and its name. */
 @Composable
 private fun BandEntry(
-    band: HeatmapBand,
+    band: ChartColorBand,
     shades: HeatmapShades
 ) {
     val style = shades.look.style

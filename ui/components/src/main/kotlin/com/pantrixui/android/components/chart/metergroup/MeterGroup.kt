@@ -49,6 +49,7 @@ import com.pantrixui.android.components.chart.common.rememberChartReport
 import com.pantrixui.android.components.chart.common.rememberChartWriting
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.PictureLegend
+import com.pantrixui.android.foundation.l10n.PantrixStrings
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
@@ -128,12 +129,12 @@ public class MeterItem(
  * @param max how much the whole bar is: more than nought.
  * @param format how a value is written in the legend. Left out, it is written as a number in the theme's language.
  * @param legend where the names of the items stand, above the bar or under it. `null` shows none.
- * @param description what the bar measures, in a few words, for a screen reader.
- * @param style this group's own geometry: the fields set here, with the theme's for the rest.
- * @param colors this group's own colours, where they are not the theme's.
  * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
  *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
  *   button. The legend stands under the bar in the file.
+ * @param description what the bar measures, in a few words, for a screen reader.
+ * @param style this group's own geometry: the fields set here, with the theme's for the rest.
+ * @param colors this group's own colours, where they are not the theme's.
  * @param tagKey the group's automation key: the group is `MeterGroup_<tagKey>`, its bar `MeterGroup_<tagKey>.Bar`
  *   and the legend's entry of an item `MeterGroup_<tagKey>.Legend_<item's key>`.
  */
@@ -173,10 +174,10 @@ public fun PantrixMeterGroup(
     max: Number = 100,
     format: ((Double) -> String)? = null,
     legend: ChartLegend? = ChartLegend(),
+    export: ChartExport? = null,
     description: String? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    export: ChartExport? = null,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("MeterGroup", tagKey = tagKey)
@@ -186,7 +187,7 @@ public fun PantrixMeterGroup(
     val look = remember(resolved, paint, tag, patterns) { ChartLook(resolved, paint, tag, patterns = patterns) }
     val strings = PantrixTheme.strings
     val meter = remember(items, max, format, strings, paint, patterns) {
-        Meter(items, max.toDouble(), paint::of, patterns) { format?.invoke(it) ?: strings.decimal(it) }
+        Meter(items, max.toDouble(), paint::of, patterns, strings) { format?.invoke(it) ?: strings.decimal(it) }
     }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // The legend's entries are no switches in a group.
@@ -246,6 +247,7 @@ internal data class MeterPart(
  * @property max How much the whole bar is.
  * @property colorOf The colour of an item at a place, which names its own or none.
  * @property patterns Whether the items take textures in turn.
+ * @property strings The theme's language: how what is written and said is joined.
  * @property write How a value is written.
  */
 @Immutable
@@ -254,6 +256,7 @@ internal class Meter(
     val max: Double,
     private val colorOf: (Int, Color) -> Color,
     private val patterns: Boolean,
+    private val strings: PantrixStrings,
     private val write: (Double) -> String
 ) {
     init {
@@ -273,7 +276,8 @@ internal class Meter(
 
     /** What an item says of itself: its name, and its value after it where it has one. */
     private fun said(item: MeterItem): String =
-        item.value?.toDouble()?.takeIf { it.isFinite() }?.let { "${item.name}: ${write(it)}" } ?: item.name
+        item.value?.toDouble()?.takeIf { it.isFinite() }?.let { strings.named(item.name, write(it)) }
+            ?: item.name
 
     /** The legend's entries: each item's name and value beside a patch of its colour. */
     val entries: List<LegendEntry> = items.mapIndexed { index, item ->
@@ -286,7 +290,7 @@ internal class Meter(
         description: String,
         withItems: Boolean
     ): String = if (withItems && items.isNotEmpty()) {
-        "$description: ${items.joinToString(", ") { said(it) }}"
+        strings.named(description, items.joinToString(strings.listSeparator) { said(it) })
     } else {
         description
     }

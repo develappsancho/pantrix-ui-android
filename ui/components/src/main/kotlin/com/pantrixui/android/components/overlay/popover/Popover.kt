@@ -12,11 +12,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.WrittenOn
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
@@ -37,6 +39,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.shadow.ShadowSpec
 import com.pantrixui.android.foundation.token.shadow.toShadow
 import com.pantrixui.android.foundation.token.style.toShape
+import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
 
 /**
  * A layer beside an element, holding more about it than the element itself can show: what a status means, what a
@@ -66,8 +69,8 @@ import com.pantrixui.android.foundation.token.style.toShape
  * Its corners, its widths and its shadow are its style's ([PopoverStyle]).
  *
  * @param visible whether the popover is shown. It enters and leaves with the theme's motion.
- * @param onDismissRequest called for a press outside, Escape and back while [dismissible]. The popover stays until
- *   [visible] is false.
+ * @param onDismissRequest called for a press outside, Escape, back and an anchor that is scrolled out of view, while
+ *   [dismissible]. The popover stays until [visible] is false.
  * @param anchor what the popover is placed beside: the control that opens it, laid out where this is called and as
  *   that place asks. The popover is placed against its layout box, the room of its touch target included.
  * @param modifier applied to the popover itself, inside its layer. Not to the anchor.
@@ -76,16 +79,21 @@ import com.pantrixui.android.foundation.token.style.toShape
  * @param alignment how the popover lines up with the anchor along that side.
  * @param title a heading at the top of the popover, which stays in view while what is under it scrolls, and what a
  *   screen reader announces as the popover appears. Give one to a popover of more than a line.
- * @param dismissible whether a press outside, Escape, back and a screen reader's dismiss action ask to close. Turn it
- *   off only for a popover that something in [content] closes.
+ * @param dismissible whether a press outside, Escape, back, a screen reader's dismiss action and an anchor scrolled out
+ *   of view ask to close. Turn it off only for a popover that something in [content] closes.
  * @param style this call's own style: over every enclosing one and under the density. Only the fields it sets change.
  * @param colors this call's own colours. Only the ones it sets change; the rest stay the theme's.
  * @param presentation how the popover is shown: beside its anchor, by default; as a sheet from the bottom of the
  *   window, the [title] its heading and [content] under it with the popover's own padding at its sides; or the one in
  *   a narrow window and the other in a wider one. Chosen as it opens, it stays until it has closed.
+ * @param passesPresses whether a press outside the popover goes on to what it lands on as well as asking to close, as
+ *   it does outside a layer of a web page: with several popovers side by side, a filter bar's, one press goes from one
+ *   to the next. False keeps the press: the first one outside only closes. Shown as a sheet, a popover passes none: a
+ *   sheet is modal.
  * @param tagKey a locale-independent key for automation: the popover's tag is `Popover_<tagKey>`, on the popover as
  *   it is drawn, and on the sheet where it is shown as one.
- * @param content what the popover holds, in a column under the title.
+ * @param content what the popover holds, in a column under the title. A text in it that is given no style is set in the
+ *   theme's `body`.
  */
 @PantrixComponent(
     name = "Popover",
@@ -145,6 +153,7 @@ public fun PantrixPopover(
     style: PopoverStyle? = null,
     colors: PopoverColors? = null,
     presentation: OverlayPresentation = OverlayPresentation.Popover,
+    passesPresses: Boolean = false,
     tagKey: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -160,7 +169,7 @@ public fun PantrixPopover(
         style = style,
         colors = colors,
         tagKey = tagKey,
-        passesPresses = false,
+        passesPresses = passesPresses,
         padding = Dp.Unspecified,
         presentation = presentation,
         content = content
@@ -172,7 +181,8 @@ public fun PantrixPopover(
  * asked to close and what is under the press is pressed as well, as a press outside a layer of a web page is. A control
  * that opens several popovers side by side, as a date picker's ends do, takes one press to go from one to the next. The
  * popover still has the keyboard while it is shown. [padding] is the room inside its edge, or the style's where it is
- * unspecified. Shown as a sheet ([presentation]), it passes no press: a sheet is modal.
+ * unspecified. Shown as a sheet ([presentation]), it passes no press: a sheet is modal. A popover that grows while it
+ * is open says how tall it gets, [tallest], and opens on the side that has the room for it.
  */
 @Composable
 internal fun PantrixPopover(
@@ -190,6 +200,7 @@ internal fun PantrixPopover(
     passesPresses: Boolean,
     padding: Dp,
     presentation: OverlayPresentation = OverlayPresentation.Popover,
+    tallest: Dp = Dp.Unspecified,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val resolved = PantrixTheme.style(PopoverStyle, style)
@@ -221,6 +232,7 @@ internal fun PantrixPopover(
         dismissible = dismissible,
         paneTitle = title,
         passesPresses = passesPresses,
+        tallest = tallest,
         modifier = modifier
             .pantrixTestTag(tag)
             .checkedAsAPopover(paint, title),
@@ -241,16 +253,12 @@ internal fun PantrixPopover(
         title = title,
         modifier = modifier,
         dismissible = dismissible,
-        colors = SheetColors(container = paint.container, title = paint.title),
+        colors = SheetColors(container = paint.container, title = paint.title, content = paint.content),
         tagKey = tagKey,
         paneTitle = title,
         component = "Popover"
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = inside),
-            verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
-            content = content
-        )
+        PopoverContent(Modifier.padding(horizontal = inside), content)
     }
 }
 
@@ -282,18 +290,26 @@ internal fun PopoverSurface(
                 PantrixText(
                     text = title,
                     modifier = Modifier.padding(bottom = spacing.sm),
-                    style = PantrixTheme.typography.body,
+                    // As large as what is under it, and told from it by its weight, as an alert's title is.
+                    style = PantrixTheme.typography.body.copy(fontWeight = FontWeight.SemiBold),
                     color = colors.title,
                     role = TextRole.Heading(level = TITLE_HEADING_LEVEL)
                 )
             }
             // What is left under the title is all the room this column is given, so it scrolls in it.
-            Column(
-                modifier = Modifier.verticalScroll(scroll),
-                verticalArrangement = Arrangement.spacedBy(spacing.sm),
-                content = content
-            )
+            WrittenOn(colors.container, colors.content) { PopoverContent(Modifier.verticalScroll(scroll), content) }
         }
+    }
+}
+
+/** What a popover holds, one thing under another, a text of no style in the theme's body. */
+@Composable
+private fun PopoverContent(
+    modifier: Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)) {
+        ProvidePantrixTextStyle(PantrixTheme.typography.body) { content() }
     }
 }
 

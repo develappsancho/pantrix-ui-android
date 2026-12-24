@@ -108,3 +108,18 @@ tags:
     env:
       VIEW: "SegmentButton_view_tabsunderlinedlabels"
       CODE: "CodeBlock_copy_tabsunderlinedlabels"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_tabswithslots"
+      CODE: "CodeBlock_copy_tabswithslots"
+# A tab with a word beside its label
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Tabs_slots.Tab_chat"
+- tapOn:
+    id: "Tabs_slots.Tab_chat"
+- assertVisible:
+    id: "Tabs_slots.Tab_chat"
+    selected: true

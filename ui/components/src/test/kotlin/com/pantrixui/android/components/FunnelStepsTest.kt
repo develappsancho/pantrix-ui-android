@@ -70,7 +70,7 @@ class FunnelStepsTest {
     ): FunnelParts = FunnelParts(
         model = FunnelModel(values.mapIndexed { place, value -> FunnelStage("s$place", "S$place", value) }),
         look = look,
-        words = FunnelWords(PantrixStrings(), null, labels),
+        words = FunnelWords(PantrixStrings.English, null, labels),
         drawn = FunnelDrawn(bars = true, horizontal = horizontal, standing = standing, loss = loss)
     )
 

@@ -51,6 +51,7 @@ import com.pantrixui.android.components.chart.common.rememberChartWriting
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.drawWords
 import com.pantrixui.android.components.elements.text.PantrixText
+import com.pantrixui.android.foundation.l10n.PantrixStrings
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
@@ -151,13 +152,13 @@ public class GaugeSegment(
  * @param center what stands in the gauge in place of the reading as it is written: the reading with a unit under
  *   it, an icon. It has the room the arc leaves in its middle, or the room between the arc's two ends where the
  *   gauge has a needle.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button. What stands in the middle, [center], is not in the file; the reading the gauge writes there of itself is.
  * @param description what the gauge measures, in a few words, for a screen reader: the first thing it says of the
  *   gauge.
  * @param style this gauge's own geometry: the fields set here, with the theme's for the rest.
  * @param colors this gauge's own colours, where they are not the theme's.
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button. What stands in the middle, [center], is not in the file; the reading the gauge writes there of itself is.
  * @param tagKey the gauge's automation key: the gauge is `Gauge_<tagKey>`.
  */
 @PantrixComponent(
@@ -205,10 +206,10 @@ public fun PantrixGauge(
     needle: Boolean = false,
     format: ((Double) -> String)? = null,
     center: (@Composable () -> Unit)? = null,
+    export: ChartExport? = null,
     description: String? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    export: ChartExport? = null,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("Gauge", tagKey = tagKey)
@@ -236,7 +237,7 @@ public fun PantrixGauge(
     val whole = modifier
         .pantrixTestTag(tag).checkChartContrast(look.paint)
         .semantics {
-            contentDescription = reading.said(description).ifEmpty { strings.chart }
+            contentDescription = reading.said(description, strings).ifEmpty { strings.chart }
             role = Role.Image
         }
     ChartWithTools(tools, resolved.labelGap, whole) { laid ->
@@ -376,12 +377,16 @@ internal class GaugeReading(
     private val name: String? = value?.let { dial.bands.at(share) }?.let { dial.segments[it.index].name }
 
     /**
-     * What a screen reader is told: what the gauge measures, then the reading with the name of its segment. Empty
-     * where the gauge has neither a description nor a reading.
+     * What a screen reader is told in the language of [strings]: what the gauge measures, then the reading with the
+     * name of its segment. Empty where the gauge has neither a description nor a reading.
      */
-    fun said(description: String?): String {
-        val read = text?.let { written -> name?.let { "$written, $it" } ?: written }
-        return listOfNotNull(description, read).joinToString(": ")
+    fun said(
+        description: String?,
+        strings: PantrixStrings
+    ): String {
+        val read = text?.let { written -> name?.let { written + strings.listSeparator + it } ?: written }
+        val both = description != null && read != null
+        return if (both) strings.named(description, read) else description ?: read.orEmpty()
     }
 }
 

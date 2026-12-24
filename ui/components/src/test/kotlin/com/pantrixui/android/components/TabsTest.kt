@@ -869,7 +869,7 @@ class TabsTest {
         assertNotEquals(item, TabItem(label = "Inbox", icon = PantrixIcons.Inbox, enabled = false))
         assertNotEquals<Any>(item, "Inbox")
         val named = "TabItem(label=Sent, icon=null, enabled=true, badge=null, closes=false, unsaved=false, " +
-            "tagKey=null)"
+            "leading=null, trailing=null, tagKey=null)"
         assertEquals(named, TabItem("Sent").toString())
     }
 

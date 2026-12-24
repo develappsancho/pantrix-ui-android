@@ -5,3 +5,8 @@
 # No platform concept: a shortcut is written as Android writes it (the owner, 2026-11-05).
 PantrixKeycaps*.png # Android writes a shortcut's keys as Ctrl, Alt and Shift alone; the other scene shows Apple's marks in a row of their own too
 PantrixCommandPalette*.png # Android writes a command's shortcut as Ctrl, Alt and Shift; the other scene shows a Mac's marks
+
+# What this library has not, or Compose draws otherwise.
+PantrixNavigationBarUpright*.png # A bar stands upright only in iOS's vertical bar: there is no such scene here
+PantrixFileDrop*.png # Compose for Android cuts a long name in its middle itself, a letter shorter than the other library's own cut
+PantrixDatePicker*.png # The row of the month and its arrows does not shrink with a narrow calendar, so that the arrows keep the 48dp Android asks: 5dp taller at 360dp. The other library has the same fault written in its open items

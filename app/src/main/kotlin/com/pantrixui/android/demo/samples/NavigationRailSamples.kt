@@ -11,19 +11,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.surface.PantrixSurface
+import com.pantrixui.android.components.elements.avatar.PantrixAvatar
 import com.pantrixui.android.components.elements.badge.BadgeTone
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
+import com.pantrixui.android.components.elements.segmentbutton.PantrixSegmentButton
+import com.pantrixui.android.components.elements.segmentbutton.SegmentOption
 import com.pantrixui.android.components.elements.text.PantrixText
-import com.pantrixui.android.components.navigation.common.NavigationBadge
 import com.pantrixui.android.components.navigation.common.NavigationColors
 import com.pantrixui.android.components.navigation.common.NavigationIndicator
 import com.pantrixui.android.components.navigation.common.NavigationItem
+import com.pantrixui.android.components.navigation.common.NavigationLabels
 import com.pantrixui.android.components.navigation.navigationrail.NavigationRailStyle
 import com.pantrixui.android.components.navigation.navigationrail.PantrixNavigationRail
 import com.pantrixui.android.demo.catalog.DemoExample
@@ -46,7 +52,13 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * - **Durum ekranındır.** `selected` bulunulan hedefin anahtarıdır, `onSelect` basılanınkini bildirir; bulunulan hedefe
  *   yeniden basmak da bildirilir. `selected` null ise hiçbir hedef işaretlenmez.
  * - **Başlık.** `header` hedeflerin üstünde, rayın ortasında durur: menüyü açan bir düğme ya da ekranın ana işi.
- * - **Kayan hedefler.** Hedefler raydan uzunsa kendi içinde kayar; başlık yerinde kalır.
+ * - **Alt yuva.** `footer` rayın dibinde durur: uygulamanın bir hedefi olmayan şey, ayarları ya da oturum açan kişi.
+ * - **Hiza.** `alignment` hedeflerin, başlıkla alt yuvanın arasındaki yerin üstünde mi, ortasında mı, altında mı
+ *   duracağını söyler.
+ * - **Etiketler.** `labels = NavigationLabels.Selected` yalnızca bulunulan hedefin adını yazar, `Never` hiçbirininkini.
+ * - **Klavye.** Takılı bir klavyede her hedef Tab'ın bir durağıdır; yukarı ve aşağı oklar odağı hedeften hedefe taşır,
+ *   bir şey seçmez.
+ * - **Kayan hedefler.** Hedefler raydan uzunsa kendi içinde kayar; başlık ve alt yuva yerinde kalır.
  * - **Boy.** Ray kendisine verilen yerin boyu kadardır ve o yerin bir sonu olmalıdır: bir scaffold'un yan bar'ının
  *   vardır, kayan bir sayfanın içinde boyu belli bir kutu gerekir.
  * - **Hap ya da yalnızca renk.** Bulunulan hedef ikonunun arkasındaki hapla işaretlenir; `NavigationRailStyle`'ın
@@ -64,9 +76,10 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
     api = [
         "PantrixNavigationRail",
         "NavigationItem",
-        "NavigationBadge",
+        "ItemBadge",
         "NavigationIndicator",
         "NavigationRailStyle",
+        "NavigationLabels",
         "NavigationColors"
     ]
 )
@@ -127,7 +140,7 @@ internal fun NavigationRailHeader() {
                         key = "inbox",
                         label = "Gelen",
                         icon = PantrixIcons.Inbox,
-                        badge = if (unread > 0) NavigationBadge("$unread okunmamış", count = unread) else null
+                        badge = if (unread > 0) ItemBadge("$unread okunmamış", count = unread) else null
                     ),
                     NavigationItem(key = "profile", label = "Profil", icon = PantrixIcons.Person)
                 ),
@@ -156,6 +169,46 @@ internal fun NavigationRailHeader() {
                 color = PantrixTheme.colors.textSecondary
             )
         }
+    }
+}
+
+/**
+ * `footer` rayın dibinde durur: burada oturum açan kişi. `alignment` hedefleri aradaki yerin ortasına ya da altına
+ * koyar: bir tableti iki elle tutan birinin başparmağına yakın. Yukarıdaki düğmelerle yerlerini değiştir; başlık ve alt
+ * yuva yerinde kalır.
+ *
+ * `labels = NavigationLabels.Selected` ile yalnızca bulunulan hedefin adı yazılır. Ötekine uzun bas: adı rayın
+ * yanındaki bir tooltip'te görünür.
+ */
+@DemoExample(DemoComponent.NavigationRail, "Ortada duran hedefler ve alt yuva")
+@Composable
+internal fun NavigationRailFooter() {
+    var where by rememberSaveable { mutableStateOf("home") }
+    var alignment by remember { mutableStateOf(Alignment.CenterVertically) }
+    PantrixSegmentButton(
+        options = listOf(
+            SegmentOption(value = Alignment.Top, label = "Üstte", tagKey = "top"),
+            SegmentOption(value = Alignment.CenterVertically, label = "Ortada", tagKey = "center"),
+            SegmentOption(value = Alignment.Bottom, label = "Altta", tagKey = "bottom")
+        ),
+        selected = alignment,
+        onSelect = { alignment = it },
+        tagKey = "rail_alignment"
+    )
+    PantrixSurface(modifier = Modifier.fillMaxWidth().height(440.dp), border = PantrixTheme.colors.divider) {
+        PantrixNavigationRail(
+            items = listOf(
+                NavigationItem("home", "Ana sayfa", PantrixIcons.Home, selectedIcon = PantrixIcons.HomeFilled),
+                NavigationItem("alerts", "Bildirim", PantrixIcons.Bell, selectedIcon = PantrixIcons.BellFilled),
+                NavigationItem("files", "Dosyalar", PantrixIcons.Folder, selectedIcon = PantrixIcons.FolderFilled)
+            ),
+            selected = where,
+            onSelect = { where = it },
+            footer = { PantrixAvatar(contentDescription = "Ada Yılmaz", initials = "Ada Yılmaz") },
+            alignment = alignment,
+            labels = NavigationLabels.Selected,
+            tagKey = "footer"
+        )
     }
 }
 
@@ -359,7 +412,7 @@ private val SEVEN = listOf(
         key = "starred",
         label = "Yıldızlı",
         icon = PantrixIcons.Star,
-        badge = NavigationBadge(
+        badge = ItemBadge(
             contentDescription = "18.400 yıldızlı ileti",
             count = 18_400L,
             tone = BadgeTone.Neutral,
@@ -370,7 +423,7 @@ private val SEVEN = listOf(
         key = "folders",
         label = "Klasörler",
         icon = PantrixIcons.Folder,
-        badge = NavigationBadge(contentDescription = "Yeni dosyalar var")
+        badge = ItemBadge(contentDescription = "Yeni dosyalar var")
     ),
     NavigationItem(key = "search", label = "Ara", icon = PantrixIcons.Search),
     NavigationItem(key = "calendar", label = "Takvim", icon = PantrixIcons.Calendar, enabled = false),
@@ -378,13 +431,13 @@ private val SEVEN = listOf(
         key = "profile",
         label = "Profil",
         icon = PantrixIcons.Person,
-        badge = NavigationBadge(contentDescription = "128 bildirim", count = 128)
+        badge = ItemBadge(contentDescription = "128 bildirim", count = 128)
     ),
     NavigationItem(
         key = "inbox",
         label = "Gelen",
         icon = PantrixIcons.Inbox,
-        badge = NavigationBadge(
+        badge = ItemBadge(
             contentDescription = "142 okunmamış",
             count = 142,
             tone = BadgeTone.Info,

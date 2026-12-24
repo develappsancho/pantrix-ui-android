@@ -127,8 +127,8 @@ import kotlin.time.Duration.Companion.milliseconds
  *   olmadığını onların yerine yazar.
  * - **Genişliği değişen kolonlar.** `resizable = true` olan kolonun başlığının sonu fareyle sürüklenir. Klavye oraya
  *   kolonun adından sonra Tab ile gelir ve satır boyunca ok tuşları kolonu genişletir ya da daraltır; ekran okuyucuya
- *   genişlik, değiştirilebilen bir değer olarak söylenir. Parmak onu sürüklemez: o dar şerit bir parmağın tutacağı
- *   yer değildir.
+ *   genişlik, değiştirilebilen bir değer olarak söylenir. Parmak onu sürüklemez, o dar şerit bir parmağın tutacağı yer
+ *   değildir; telefona ya da tablete bağlanan bir fare sürükler.
  * - **Kolonları seçtirme.** Hangi kolonların hangi sırayla görüneceği `columns` listesinin kendisidir: bir kolonu
  *   gizleyen ya da yerini değiştiren ekran tabloya başka bir liste verir.
  * - **Başlıkların yazısı.** `headerTextStyle` başlıkların yazı stilidir. Başlıklar yazıldıkları gibi yazılır: küçük,

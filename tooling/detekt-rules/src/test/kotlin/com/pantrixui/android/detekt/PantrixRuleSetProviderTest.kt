@@ -17,7 +17,7 @@ class PantrixRuleSetProviderTest {
     // A configuration finds a rule by its id: an id other than its class's name is a rule nobody can turn on.
     @Test
     fun `each rule's id is its class's name`() {
-        assertEquals(16, rules().size)
+        assertEquals(17, rules().size)
         rules().forEach { (id, rule) -> assertEquals(rule::class.simpleName, id) }
     }
 

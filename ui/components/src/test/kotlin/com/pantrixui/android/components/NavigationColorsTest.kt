@@ -13,8 +13,8 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.badge.BadgeColors
 import com.pantrixui.android.components.elements.badge.BadgeTone
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.navigation.common.DestinationPaint
-import com.pantrixui.android.components.navigation.common.NavigationBadge
 import com.pantrixui.android.components.navigation.common.NavigationColors
 import com.pantrixui.android.components.navigation.common.NavigationIndicator
 import com.pantrixui.android.components.navigation.common.NavigationItem
@@ -334,13 +334,13 @@ class NavigationColorsTest {
                 key = "starred",
                 label = "Starred",
                 icon = PantrixIcons.Star,
-                badge = NavigationBadge(contentDescription = null, count = 3, tone = BadgeTone.Success)
+                badge = ItemBadge(contentDescription = null, count = 3, tone = BadgeTone.Success)
             ),
             NavigationItem(
                 key = "inbox",
                 label = "Inbox",
                 icon = PantrixIcons.Inbox,
-                badge = NavigationBadge(contentDescription = null, colors = BadgeColors(container = OWN_TEAL))
+                badge = ItemBadge(contentDescription = null, colors = BadgeColors(container = OWN_TEAL))
             ),
             NavigationItem(key = "profile", label = "Profile", icon = PantrixIcons.Person)
         )

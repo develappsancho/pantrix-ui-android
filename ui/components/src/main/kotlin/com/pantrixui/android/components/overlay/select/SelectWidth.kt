@@ -68,10 +68,15 @@ internal fun <T> widthOfOptions(
     ) {
         {
             val written = Written(measurer, this)
-            val shown = options.map { it.label } + listOfNotNull(words.placeholder)
-            val boxNeeds = (shown.maxOfOrNull { written.width(it, inTheBox) } ?: 0) + aroundAChoice(box, boxIcon)
+            // A mark of an option's own stands before it in the box as well, and counts as an icon: how wide it is
+            // cannot be told before it is composed. A line under a label goes on in a second, and asks for nothing.
+            val shown = options.map { option ->
+                written.width(option.label, inTheBox) + if (option.leading == null) 0 else beforeALabel(listIcon, list)
+            } + listOfNotNull(words.placeholder?.let { written.width(it, inTheBox) })
+            val boxNeeds = (shown.maxOrNull() ?: 0) + aroundAChoice(box, boxIcon)
             val rows = options.maxOfOrNull { option ->
-                written.width(option.label, inARow) + if (option.icon == null) 0 else beforeALabel(listIcon, list)
+                val marked = option.icon != null || option.leading != null
+                written.width(option.label, inARow) + if (marked) beforeALabel(listIcon, list) else 0
             }
             // A list of several has a box to tick before each label, and a list of one a tick after the chosen one.
             val mark = beforeALabel(if (kind.several) tickBox else listIcon, list)

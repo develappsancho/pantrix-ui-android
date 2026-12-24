@@ -56,7 +56,9 @@ import com.pantrixui.android.components.data.codeblock.of
 import com.pantrixui.android.components.data.codeblock.written
 import com.pantrixui.android.components.data.common.CodeWidth
 import com.pantrixui.android.components.data.common.SidewaysScroll
+import com.pantrixui.android.components.data.common.TabRoom
 import com.pantrixui.android.components.data.common.scrollsSideways
+import com.pantrixui.android.components.data.common.withTabs
 import com.pantrixui.android.components.elements.scrollbar.ScrollBar
 import com.pantrixui.android.components.elements.scrollbar.scrollBars
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
@@ -75,6 +77,7 @@ import kotlin.math.roundToInt
  *   it, so that the lines the field holds stand where the drawn ones would.
  * @property rowPx How tall a line is, in pixels.
  * @property digits How wide the widest line number is, or nothing where the lines carry no numbers.
+ * @property tabs How a tab is laid out, four spaces wide ([rememberTabRoom]).
  * @property signs How wide the widest sign a line's mark puts before its number is, or nothing where no mark has one.
  * @property softWrap Whether a line too long for the editor goes on under itself, a row at a time, rather than
  *   scrolling sideways.
@@ -89,6 +92,7 @@ internal class EditorLook(
     val digits: Dp,
     val tag: String?,
     val tagKey: String?,
+    val tabs: TabRoom = TabRoom.Own,
     val signs: Dp = 0.dp,
     val softWrap: Boolean = false
 ) {
@@ -234,11 +238,12 @@ private fun DrawnLine(
     // A line with a mark of its own is written in the one colour the theme pairs with the mark's band, and stays on
     // that band with the caret on it.
     val band = marks.lines[index]?.tone?.of(theme)
-    val written = remember(text, before, look.paint, band) {
+    val written = remember(text, before, look.paint, band, look.tabs) {
         val shown = text.take(LONG_LINE)
         // A line too long to show whole is read as far as it is shown: a minified file is one line of megabytes.
         val tokens = highlights?.tokensOf(index, shown).orEmpty()
         CodeLine(shown, tokens).written(if (band == null) look.paint.code else look.paint.code.on(band))
+            .withTabs(look.tabs)
     }
     val laid = remember { LaidOut() }
     DisposableEffect(engine, index) {
@@ -393,7 +398,7 @@ private suspend fun PointerInputScope.pressesOn(
                 } else {
                     val rows = floor(change.position.y / look.rowPx).toInt()
                     val line = (index + rows).coerceIn(0, engine.state.lineCount - 1)
-                    val text = AnnotatedString(engine.state.line(line).take(LONG_LINE))
+                    val text = AnnotatedString(engine.state.line(line).take(LONG_LINE)).withTabs(look.tabs)
                     val at = Offset(codeX(change.position.x), 0f)
                     engine.state.lineStart(line) + measurer.measure(text, look.type).getOffsetForPosition(at)
                 }

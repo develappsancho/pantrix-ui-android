@@ -1,6 +1,5 @@
 package com.pantrixui.android.components.overlay.dialog
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.WrittenOn
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.text.PantrixText
@@ -48,6 +48,7 @@ import com.pantrixui.android.foundation.token.shadow.toShadow
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.takeOrElse
 import com.pantrixui.android.foundation.token.style.toShape
+import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
 
 /**
  * A decision or a message that stops the app until the user deals with it.
@@ -73,11 +74,11 @@ import com.pantrixui.android.foundation.token.style.toShape
  * @param visible whether the dialog is shown. It enters and leaves with the theme's motion.
  * @param onDismissRequest called for back, Escape and a click on the scrim while [dismissible]. The dialog stays until
  *   [visible] is false.
- * @param title what the dialog is about, as a short question or statement: "Delete this file?". Null or blank for
- *   none: no line is kept for it, and a screen reader announces no name when the dialog appears.
  * @param actions end-aligned buttons, which wrap onto another line when they do not fit. They keep their own test
  *   tags.
  * @param modifier applied to the dialog itself. The margin it keeps to the window is no part of it.
+ * @param title what the dialog is about, as a short question or statement: "Delete this file?". Null or blank for
+ *   none: no line is kept for it, and a screen reader announces no name when the dialog appears.
  * @param message the explanation under the title. It scrolls with [content] when the window is short.
  * @param icon a decorative icon above the title, which then centres.
  * @param dismissible whether back, Escape and a click on the scrim ask to close. Turn it off only when the user must
@@ -86,7 +87,8 @@ import com.pantrixui.android.foundation.token.style.toShape
  * @param colors this call's own colours. Only the ones it sets change; the rest stay the theme's.
  * @param tagKey a locale-independent key for automation: the dialog's tag is `Dialog_<tagKey>`, on the dialog as it
  *   is drawn.
- * @param content anything else the dialog holds, under the message: a form field, a list of choices.
+ * @param content anything else the dialog holds, under the message: a form field, a list of choices. A text in it
+ *   that is given no style is set in the theme's `body`, as the message is.
  */
 @PantrixComponent(
     name = "Dialog",
@@ -143,14 +145,13 @@ PantrixDialog(
 }
 """
 )
-@SuppressLint("ModifierParameter") // The title comes before it, as in Pantrix UI's Compose Multiplatform library.
 @Composable
 public fun PantrixDialog(
     visible: Boolean,
     onDismissRequest: () -> Unit,
-    title: String? = null,
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
+    title: String? = null,
     message: String? = null,
     icon: ImageVector? = null,
     dismissible: Boolean = true,
@@ -315,7 +316,7 @@ internal fun DialogCard(
                     verticalArrangement = Arrangement.spacedBy(spacing.lg)
                 ) {
                     if (message != null) PantrixText(text = message, style = typography.body, color = colors.message)
-                    content?.invoke(this)
+                    DialogContent(colors, content)
                 }
             }
             if (actions != null) {
@@ -329,6 +330,18 @@ internal fun DialogCard(
                 }
             }
         }
+    }
+}
+
+/** What a dialog holds under its message, where it holds anything, a text of no style in the theme's body. */
+@Composable
+private fun ColumnScope.DialogContent(
+    colors: DialogColors,
+    content: (@Composable ColumnScope.() -> Unit)?
+) {
+    if (content == null) return
+    WrittenOn(colors.container, colors.content) {
+        ProvidePantrixTextStyle(PantrixTheme.typography.body) { content() }
     }
 }
 

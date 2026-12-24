@@ -54,6 +54,17 @@ class ImageParityTest {
     }
 
     @Test
+    fun `an image that is not drawn here is a difference`() {
+        val images = mapOf("PantrixBarUpright.png" to ImageDifference.NotHere, "PantrixBar.png" to null)
+        val report = ImageParity.report(images, KnownImageDifferences.parse(""))
+        assertTrue(report.fails)
+        assertEquals(1, report.same)
+        assertTrue(report.text(":ui:components").contains("PantrixBarUpright.png: in the other library, and not here"))
+        val known = ImageParity.report(images, KnownImageDifferences.parse("PantrixBarUpright*.png # no upright bar"))
+        assertFalse(known.fails)
+    }
+
+    @Test
     fun `a known difference says why`() {
         assertFailsWith<IllegalArgumentException> { KnownImageDifferences.parse("PantrixLink.png") }
         val known = KnownImageDifferences.parse("# a comment\n\nPantrixLink*.png # why")

@@ -26,6 +26,7 @@ import com.pantrixui.android.components.data.graph.GraphGround
 import com.pantrixui.android.components.data.graph.GraphLink
 import com.pantrixui.android.components.data.graph.GraphLinkShape
 import com.pantrixui.android.components.data.graph.GraphNode
+import com.pantrixui.android.components.data.graph.GraphPanning
 import com.pantrixui.android.components.data.graph.GraphStyle
 import com.pantrixui.android.components.data.graph.PantrixGraph
 import com.pantrixui.android.components.data.graph.PantrixGraphZoom
@@ -72,7 +73,7 @@ import kotlin.math.roundToInt
     api = [
         "PantrixGraph", "GraphNode", "GraphLink", "GraphDirection", "GraphGround", "GraphLinkShape", "GraphStyle",
         "GraphColors", "GraphState", "rememberGraphState", "GraphNodeScope", "GraphNodeScope.GraphFoldButton",
-        "PantrixGraphZoom", "expandedToLevel"
+        "PantrixGraphZoom", "GraphPanning", "expandedToLevel"
     ]
 )
 internal object GraphDemo
@@ -248,6 +249,9 @@ internal fun GraphPipeline() {
 /**
  * Bin beş yüz kart: yalnızca görünenler ve kenarlarındakiler oluşturulur, yerleşim ana iş parçacığının dışında
  * hesaplanır. Grafik açılırken sığdırılır; düğme rastgele bir kartı seçer ve görünüme getirir.
+ *
+ * Bu grafik kayan bir sayfanın içinde: `panning = GraphPanning.TwoFingers` ile üstüne düşen tek parmak sayfayı
+ * kaydırır, grafiği iki parmak taşır. Bağlı bir fare ve klavye onu yine tek başına taşır.
  */
 @DemoExample(DemoComponent.Graph, "Binlerce kart")
 @Composable
@@ -271,6 +275,7 @@ internal fun GraphLarge() {
             state = graph,
             selectedKey = chosen,
             onSelect = { chosen = it },
+            panning = GraphPanning.TwoFingers,
             tagKey = "large"
         ) { node -> PantrixText(text = node.label, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) }
     }

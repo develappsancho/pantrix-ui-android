@@ -64,7 +64,7 @@ class FunnelOptionsTest {
     ): FunnelParts = FunnelParts(
         model = FunnelModel(values.mapIndexed { place, value -> FunnelStage("s$place", "S$place", value) }),
         look = look,
-        words = FunnelWords(PantrixStrings(), null, ChartDataLabels(), rate),
+        words = FunnelWords(PantrixStrings.English, null, ChartDataLabels(), rate),
         drawn = drawn
     )
 
@@ -184,7 +184,7 @@ class FunnelOptionsTest {
         val own = FunnelParts(
             FunnelModel(listOf(FunnelStage("s0", "S0", 10, pattern = ChartPattern.Dots))),
             look,
-            FunnelWords(PantrixStrings(), null, ChartDataLabels(), FunnelRate.Both)
+            FunnelWords(PantrixStrings.English, null, ChartDataLabels(), FunnelRate.Both)
         )
         assertEquals(Swatch(patch = true, pattern = ChartPattern.Dots), own.swatchOf(own.rowsOf(0)[0], 0))
         val previous = funnel(200, 100, 50, rate = FunnelRate.Previous)
@@ -241,7 +241,7 @@ class FunnelFitTest {
         ),
         look = look,
         words = FunnelWords(
-            strings = PantrixStrings(),
+            strings = PantrixStrings.English,
             format = null,
             labels = ChartDataLabels(format = { "v".repeat(value) }),
             rate = FunnelRate.Previous

@@ -27,14 +27,14 @@ Dialog'un gösterilip gösterilmediği. Temanın hareketiyle girer ve çıkar.
 > called for back, Escape and a click on the scrim while `dismissible`. The dialog stays until `visible` is false.
 `dismissible` iken geri tuşunda, Escape'te ve scrim'e basılınca çağrılır. Dialog, `visible` false olana kadar kalır.
 
-> what the dialog is about, as a short question or statement: "Delete this file?". Null or blank for none: no line is kept for it, and a screen reader announces no name when the dialog appears.
-Dialog'un ne hakkında olduğu, kısa bir soru ya da cümle olarak: "Bu dosya silinsin mi?". Olmayacaksa null ya da boş: ona satır ayrılmaz ve dialog açılınca ekran okuyucu bir ad duyurmaz.
-
 > end-aligned buttons, which wrap onto another line when they do not fit. They keep their own test tags.
 Sona yaslı, sığmadıklarında alt satıra geçen düğmeler. Kendi test etiketlerini korurlar.
 
 > applied to the dialog itself. The margin it keeps to the window is no part of it.
 Dialog'un kendisine uygulanır. Pencereyle arasında bıraktığı boşluk dialog'un parçası değildir.
+
+> what the dialog is about, as a short question or statement: "Delete this file?". Null or blank for none: no line is kept for it, and a screen reader announces no name when the dialog appears.
+Dialog'un ne hakkında olduğu, kısa bir soru ya da cümle olarak: "Bu dosya silinsin mi?". Olmayacaksa null ya da boş: ona satır ayrılmaz ve dialog açılınca ekran okuyucu bir ad duyurmaz.
 
 > the explanation under the title. It scrolls with `content` when the window is short.
 Başlığın altındaki açıklama. Pencere kısaysa `content` ile birlikte kayar.
@@ -54,5 +54,5 @@ Bu çağrının kendi renkleri. Yalnızca verdikleri değişir, gerisi temanınk
 > a locale-independent key for automation: the dialog's tag is `Dialog_<tagKey>`, on the dialog as it is drawn.
 Otomasyon için, dilden bağımsız bir anahtar: dialog'un test etiketi `Dialog_<tagKey>` olur ve çizildiği hâliyle dialog'un kendisine verilir.
 
-> anything else the dialog holds, under the message: a form field, a list of choices.
-Dialog'un taşıdığı başka her şey, mesajın altında: bir form alanı, bir seçenek listesi.
+> anything else the dialog holds, under the message: a form field, a list of choices. A text in it that is given no style is set in the theme's `body`, as the message is.
+Dialog'un taşıdığı başka her şey, mesajın altında: bir form alanı, bir seçenek listesi. İçindeki, stili verilmeyen bir metin, mesaj gibi temanın `body`'siyle yazılır.

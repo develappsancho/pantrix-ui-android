@@ -20,6 +20,7 @@ import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.overlay.common.OverlayPresentation
 import com.pantrixui.android.components.overlay.select.PantrixSelect
 import com.pantrixui.android.components.overlay.select.SelectOption
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test

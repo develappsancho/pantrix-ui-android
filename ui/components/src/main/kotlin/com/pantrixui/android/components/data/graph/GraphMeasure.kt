@@ -174,16 +174,21 @@ internal fun SubcomposeMeasureScope.measureGraph(
     val unsized = measureUnsized(shape, hold, call)
     val shown = hold.motion.to
     val width = if (constraints.hasBoundedWidth) constraints.maxWidth else unbounded(shown?.width, state, pens)
-    val height = if (constraints.hasBoundedHeight) constraints.maxHeight else unbounded(shown?.height, state, pens)
+    val zoomRow = if (call.zoomButtons) measureZoom(hold, call.look) else null
+    val foot = if (zoomRow == null) 0f else zoomRow.height + pens.zoomRoom
+    val height = if (constraints.hasBoundedHeight) {
+        constraints.maxHeight
+    } else {
+        unbounded(shown?.height, state, pens) + foot.roundToInt()
+    }
     if (shown == null) return layout(width, height) {}
-    state.laidOut(shown, Size(width.toFloat(), height.toFloat()))
+    state.laidOut(shown, Size(width.toFloat(), height.toFloat()), foot)
     val pan = state.pan
     val zoom = state.zoom
     val view = state.groundIn(Size(width.toFloat(), height.toFloat()))
     val area = view.inflate(maxOf(view.width, view.height) * MARGIN)
     val cards = measureCards(shown, area, hold, call, unsized)
     val labels = measureLabels(shown, area, hold, call, pens)
-    val zoomRow = if (call.zoomButtons) measureZoom(hold, call.look) else null
     hold.contents.keepOnly(cards.size + labels.size + unsized.size + 1)
     return layout(width, height) {
         labels.forEach { (placeable, corner, alpha) -> placeScaled(placeable, corner, pan, zoom, alpha) }

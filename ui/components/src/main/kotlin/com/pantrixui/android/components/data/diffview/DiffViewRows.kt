@@ -24,6 +24,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -32,10 +33,14 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.data.common.AsTallAsItsLines
 import com.pantrixui.android.components.data.common.CodeWidth
 import com.pantrixui.android.components.data.common.MANY_LINES
+import com.pantrixui.android.components.data.common.SelectableCode
 import com.pantrixui.android.components.data.common.SidewaysScroll
 import com.pantrixui.android.components.data.common.TALLEST
+import com.pantrixui.android.components.data.common.TabRoom
 import com.pantrixui.android.components.data.common.digitsWidth
 import com.pantrixui.android.components.data.common.forLines
+import com.pantrixui.android.components.data.common.rememberTabRoom
+import com.pantrixui.android.components.data.common.scrolledByKeys
 import com.pantrixui.android.components.data.common.scrollsSideways
 import com.pantrixui.android.components.data.common.signsWidth
 import com.pantrixui.android.components.data.common.windowRoom
@@ -44,7 +49,6 @@ import com.pantrixui.android.components.elements.scrollbar.scrollBar
 import com.pantrixui.android.components.elements.scrollbar.scrollBars
 import com.pantrixui.android.components.elements.scrollbar.span
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
-import com.pantrixui.android.components.elements.text.SelectableIf
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.diagnostics.ContrastNeed
 import com.pantrixui.android.foundation.diagnostics.ContrastPair
@@ -59,6 +63,7 @@ import kotlinx.coroutines.launch
  * @property softWrap Whether a line too long for its column goes on under itself.
  * @property digits How wide the widest line number is, or nothing where the lines carry no numbers.
  * @property sign How wide the wider of the two signs is, − and +.
+ * @property tabs How a tab is laid out, four spaces wide ([rememberTabRoom]).
  * @property unified Whether the two texts are set out in one column.
  * @property reading The direction the app is written in, for the view's own words: a row of folded lines, the titles.
  */
@@ -73,6 +78,7 @@ internal class DiffLook(
     val softWrap: Boolean,
     val digits: Dp,
     val sign: Dp,
+    val tabs: TabRoom,
     val unified: Boolean,
     val reading: LayoutDirection
 ) {
@@ -111,9 +117,10 @@ internal fun rememberDiffLook(
     val type = remember(code) { code.forLines() }
     val digits = digitsWidth(content.lastNumber, type, options.lineNumbers)
     val sign = signsWidth(SIGNS, type)
+    val tabs = rememberTabRoom(type)
     val reading = LocalLayoutDirection.current
-    return remember(style, paint, type, tag, tagKey, options.softWrap, digits, sign, unified, reading) {
-        DiffLook(style, paint, type, tag, tagKey, options.softWrap, digits, sign, unified, reading)
+    return remember(style, paint, type, tag, tagKey, options.softWrap, digits, sign, tabs, unified, reading) {
+        DiffLook(style, paint, type, tag, tagKey, options.softWrap, digits, sign, tabs, unified, reading)
     }
 }
 
@@ -151,6 +158,7 @@ internal fun DiffRows(
     // A list with nothing to scroll takes no drag and no wheel: in a page that scrolls they are the page's.
     val scrolls by remember(list) { derivedStateOf { list.canScrollForward || list.canScrollBackward } }
     val room = if (rows.size > MANY_LINES) windowRoom(look.style.borderWidth) else TALLEST
+    val lineHeight = with(LocalDensity.current) { look.type.lineHeight.toDp() } + look.style.linePadding * 2
     val keys = rememberChangeKeys(state, content.changes.size, look.tag)
     val open = rememberOpen(look.tag) { fold -> opened = opened + fold.from }
     ShownChange(state, content.changes.size)
@@ -159,10 +167,11 @@ internal fun DiffRows(
             modifier = Modifier
                 .onPreviewKeyEvent(keys)
                 .scrollBars(bars.first, bars.second, look.paint.code.lineNumber, topRoom = 0.dp)
+                .scrolledByKeys(look.tagOf("Lines", "window"), look.paint.ring, lineHeight, list, scroll)
                 .scrollsSideways(scroll, pastItsEnds = false)
                 .limiting(scroll, width, look)
         ) {
-            SelectableIf(options.selectable) {
+            SelectableCode(options.selectable) {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth().then(AsTallAsItsLines(room)),
                     state = list,

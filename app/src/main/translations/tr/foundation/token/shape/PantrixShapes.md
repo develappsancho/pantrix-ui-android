@@ -18,8 +18,8 @@ Varsayılanı 8dp: `ShapeRole.Medium`.
 > 12dp by default: `ShapeRole.Large`.
 Varsayılanı 12dp: `ShapeRole.Large`.
 
-> 16dp by default.
-Varsayılanı 16dp.
+> 16dp by default: `ShapeRole.ExtraLarge`.
+Varsayılanı 16dp: `ShapeRole.ExtraLarge`.
 
 > Square corners, on every brand.
 Kare köşeler, her markada.

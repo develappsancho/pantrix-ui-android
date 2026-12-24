@@ -15,6 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -349,6 +354,68 @@ class ScrollPaddingTest {
         waitForIdle()
         assertNear(px(BAR), boundsOf(item(0)).left, "the first item, clear of the start")
         assertEquals(emptyList(), handedOn, "by a lazy row whose content padding is what its items tell of")
+    }
+
+    /** A grid's cells are as a list's items are: each row of them stands clear of the bar. */
+    @Test
+    fun a_cell_of_a_lazy_grid_is_shown_inside_the_content_padding_it_tells_of() = runComposeUiTest {
+        val bar = PaddingValues(bottom = BAR)
+        setContent {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier.testTag(LIST).height(SHOWN).width(ITEM * 2),
+                contentPadding = bar
+            ) {
+                items(COUNT * 2) { index -> Plain(tag = item(index), modifier = Modifier.scrollPadding(bar)) }
+            }
+        }
+        // The third row is half in view: its second cell brings it above the bar, and so does the last row's.
+        onNodeWithTag(item(5)).requestFocus()
+        waitForIdle()
+        assertNear(px(SHOWN - BAR), boundsOf(item(5)).bottom, "a cell of the third row, above the bar")
+        onNodeWithTag(LIST).performScrollToIndex(COUNT * 2 - 1)
+        waitForIdle()
+        onNodeWithTag(item(COUNT * 2 - 1)).requestFocus()
+        waitForIdle()
+        assertNear(px(SHOWN - BAR), boundsOf(item(COUNT * 2 - 1)).bottom, "the last cell, above the bar")
+    }
+
+    /** A list that starts at its foot, as a conversation does, keeps what goes up clear of what covers its head. */
+    @Test
+    fun an_item_of_a_list_from_the_foot_up_is_shown_inside_the_padding() = runComposeUiTest {
+        val bar = PaddingValues(top = BAR)
+        setContent {
+            LazyColumn(
+                modifier = Modifier.testTag(LIST).height(SHOWN),
+                contentPadding = bar,
+                reverseLayout = true
+            ) {
+                items(COUNT) { index -> Plain(tag = item(index), modifier = Modifier.scrollPadding(bar)) }
+            }
+        }
+        // The first stands at the foot; the third is half in view at the head, behind the bar.
+        onNodeWithTag(item(2)).requestFocus()
+        waitForIdle()
+        assertNear(px(BAR), boundsOf(item(2)).top, "the third item, under the bar")
+    }
+
+    /** What is in a page of a pager is a page's own, and asks its own scroller: the pager does not turn for it. */
+    @Test
+    fun what_takes_the_focus_in_a_page_does_not_turn_the_pager() = runComposeUiTest {
+        val bar = PaddingValues(bottom = BAR)
+        val pager = PagerState(currentPage = 1) { 3 }
+        setContent {
+            HorizontalPager(state = pager, modifier = Modifier.width(SHOWN)) { page ->
+                Column(Modifier.height(SHOWN).verticalScroll(rememberScrollState()).scrollPadding(bar).padding(bar)) {
+                    repeat(COUNT) { index -> Plain(tag = "page_${page}_${item(index)}") }
+                }
+            }
+        }
+        onNodeWithTag("page_1_${item(3)}").requestFocus()
+        waitForIdle()
+        assertNear(px(SHOWN - BAR), boundsOf("page_1_${item(3)}").bottom, "in its page, above the bar")
+        assertEquals(1, pager.currentPage)
+        assertEquals(0f, pager.currentPageOffsetFraction)
     }
 
     /**

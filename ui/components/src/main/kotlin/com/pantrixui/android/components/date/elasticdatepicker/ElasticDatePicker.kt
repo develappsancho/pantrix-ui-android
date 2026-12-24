@@ -386,10 +386,10 @@ internal fun ElasticDatePicker(
         "A week starts on one of its days, 1 for Monday to 7 for Sunday: ${options.firstDayOfWeek}"
     }
     val strings = PantrixTheme.strings
-    val now = clock.now()
     val week = options.firstDayOfWeek ?: PantrixTheme.locale.firstDayOfWeek
     val draft = remember(range) { ElasticDraft() }
     val open = remember { mutableStateOf<ElasticOpen?>(null) }
+    val now = nowAsItPasses(clock, step = stepOf(range, isOpen = open.value != null))
     val presses = remember { FieldPresses(open) }
     val refreshing = remember { mutableStateOf(false) }
     val model = ElasticModel(

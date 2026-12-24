@@ -96,6 +96,7 @@ internal fun FindBar(
                     text = countOf(engine, strings),
                     // Said as the selection steps from one match to the next.
                     modifier = Modifier.widthIn(min = COUNT_LEAST).semantics { liveRegion = LiveRegionMode.Polite },
+                    style = PantrixTheme.typography.label,
                     color = PantrixTheme.colors.textSecondary
                 )
                 Steps(acts, strings)

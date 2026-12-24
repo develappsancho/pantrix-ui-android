@@ -111,8 +111,8 @@ A label that has no room is left out; the value stays in the tooltip and for the
 > Yatay
 Horizontal
 
-> Aynı çeyrek yatay (`horizontal = true`): kalemler grafiğin yanından aşağı dizilir ve her çubuk üstündekinin bittiği yerden başlar. Kalemlerin adları uzun ya da kalemler çok olduğunda yatay şelale daha kolay okunur: dar bir telefon ekranında da.
-The same quarter, horizontal (`horizontal = true`): the items are set down the side of the chart, and each bar starts where the one above it ended. Where the items have long names, or are many, a horizontal waterfall is easier to read: on a narrow phone screen too.
+> Aynı çeyrek yatay (`orientation = ChartOrientation.Horizontal`): kalemler grafiğin yanından aşağı dizilir ve her çubuk üstündekinin bittiği yerden başlar. Kalemlerin adları uzun ya da kalemler çok olduğunda yatay şelale daha kolay okunur: dar bir telefon ekranında da.
+The same quarter laid out horizontally (`orientation = ChartOrientation.Horizontal`): the items go down the chart's side and each bar starts where the one above it ended. A horizontal waterfall is easier to read where the items have long names or are many: on a phone's narrow screen as well.
 
 > Kendi renklerin
 Your own colours
@@ -132,8 +132,8 @@ A press is handed the step and the level it starts from: the point's `value` is 
 > Uzun yazılış
 The long form
 
-> Kısa yazılışın açtığı grafik: tek bir `WaterfallSeries` taşıyan bir `PantrixChart`. Kısa yazılışın `horizontal = true`'su uzun yazılışta `orientation = ChartOrientation.Horizontal`'dır; seri anahtarını ve adını kendisi taşır. Şelaleyi başka şeylerle bir arada isteyen ekran bu yazılışı kullanır: burada kapanış hedefini gösteren bir çizgi.
-The chart the short form stands for: a `PantrixChart` with one `WaterfallSeries`. The short form's `horizontal = true` is `orientation = ChartOrientation.Horizontal` in the long form, and the series carries its key and its name itself. A screen that wants the waterfall together with other things writes it this way: here a line for the closing target.
+> Kısa yazılışın açtığı grafik: tek bir `WaterfallSeries` taşıyan bir `PantrixChart`. Uzun yazılışta seri anahtarını ve adını kendisi taşır; `orientation` iki yazılışta da aynıdır. Şelaleyi başka şeylerle bir arada isteyen ekran bu yazılışı kullanır: burada kapanış hedefini gösteren bir çizgi.
+The chart the short form stands for: a `PantrixChart` with one `WaterfallSeries`. In the long form the series carries its key and its name itself; `orientation` is the same in both. A screen that wants the waterfall together with other things writes it this way: here a line for the closing target.
 
 > Bir miktarın adım adım nasıl oluştuğunu gösteren grafik: her çubuk bir öncekinin bittiği yerden başlar; satırın eklediği kadar yukarı, götürdüğü kadar aşağı gider. Bir dönemin nakit akışı, bir bütçenin kalemleri, bir stokun giriş ve çıkışları içindir.
 A chart that shows how an amount comes about, step by step: each bar starts where the one before it ended, and goes up by what the row adds and down by what it takes away. It is for a period's cash flow, the items of a budget, what comes into a stock and goes out of it.
@@ -159,8 +159,8 @@ It is the short way of writing a `PantrixChart` with a single `WaterfallSeries`.
 > **Değer etiketleri.** `labels` her çubuğun neyi gösterdiğini ucuna yazar: yukarı gidenin üstüne, aşağı gidenin altına.
 **Value labels.** `labels` writes what each bar stands for at its end: over one that goes up, under one that goes down.
 
-> **Yatay.** `horizontal = true` kalemleri grafiğin yanından aşağı dizer; her çubuk üstündekinin bittiği yerden başlar, ekleyen sağa, götüren sola gider (sağdan sola okunan dilde tersi). Değerler grafiğin altına yazılır.
-**Horizontal.** `horizontal = true` sets the items down the side of the chart; each bar starts where the one above it ended, and one that adds goes right, one that takes away left (the other way about in a language read from the right). The values are written under the chart.
+> **Yatay.** `orientation = ChartOrientation.Horizontal` kalemleri grafiğin yanından aşağı dizer; her çubuk üstündekinin bittiği yerden başlar, ekleyen sağa, götüren sola gider (sağdan sola okunan dilde tersi). Değerler grafiğin altına yazılır.
+**Horizontal.** `orientation = ChartOrientation.Horizontal` sets the items down the side of the chart; each bar starts where the one above it ended, and one that adds goes right, one that takes away left (the other way about in a language read from the right). The values are written under the chart.
 
 > **Otomasyon.** Grafik, olduğu `PantrixChart` gibi etiketlenir: `Chart_<tagKey>`. Tek serisinin anahtarı `steps`'tir.
 **Automation.** The chart is tagged as the `PantrixChart` it is: `Chart_<tagKey>`. Its one series has the key `steps`.

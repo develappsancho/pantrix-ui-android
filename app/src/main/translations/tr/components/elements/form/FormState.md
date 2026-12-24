@@ -45,11 +45,11 @@ Her şeyi doğrular ve her alanı dokunulmuş sayar: hatalar görünür olur.
 > Touching on submit is what makes "press submit on an empty form" show all the errors at once rather than one per attempt.
 Gönderirken dokunulmuş saymak, "boş bir formda gönder'e basmak" hataların her denemede birer birer değil, hepsinin birden görünmesini sağlar.
 
-> Moves focus to the first field in error. Returns false when there is nothing to focus.
-Odağı hatalı ilk alana taşır. Odaklanacak bir şey yoksa false döner.
+> Moves focus to the first field in error and brings it into view. Returns false when there is nothing to focus.
+Odağı hatalı ilk alana taşır ve onu görünür yere getirir. Odaklanacak bir şey yoksa false döner.
 
-> Scrolling a long form to the problem is the difference between a fixable error and a user staring at a submit button that does nothing. Skips fields whose component is not currently composed — requesting focus on a detached FocusRequester throws.
-Uzun bir formu sorunun olduğu yere kaydırmak, düzeltilebilir bir hatayla hiçbir şey yapmayan bir gönder düğmesine bakakalan bir kullanıcı arasındaki farktır. Bileşeni şu an kompozisyonda olmayan alanları atlar: bağlı olmayan bir FocusRequester'dan odak istemek hata fırlatır.
+> Scrolling a long form to the problem is the difference between a fixable error and a user staring at a submit button that does nothing. A control that takes no focus where the app is used by touch, a select or a check box, is brought into view all the same. Skips fields whose component is not currently composed — requesting focus on a detached FocusRequester throws.
+Uzun bir formu sorunun olduğu yere kaydırmak, düzeltilebilir bir hatayla hiçbir şey yapmayan bir gönder düğmesine bakakalan bir kullanıcı arasındaki farktır. Uygulamanın dokunarak kullanıldığı yerde odak almayan bir denetim, bir seçici ya da bir onay kutusu, yine de görünür yere getirilir. Bileşeni şu an kompozisyonda olmayan alanları atlar: bağlı olmayan bir FocusRequester'dan odak istemek hata fırlatır.
 
 > Validates, then runs `block` if everything passed.
 Doğrular, her şey geçtiyse `block`'u çalıştırır.

@@ -1,6 +1,9 @@
 package com.pantrixui.android.components.chart.statustracker
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -70,7 +73,10 @@ internal class TrackerHand(var pointing: TrackerPointing) {
 
     /** What this hand last pointed at, and whether the keys went there: a hand lets go only of its own. */
     private var mine: ChartSelection? = null
-    private var byKeys: Boolean = false
+    private var byKeys: Boolean by mutableStateOf(false)
+
+    /** What the keys have gone to and still point at, which a screen reader is told: null where nothing is. */
+    val goneTo: ChartSelection? get() = state.selection?.takeIf { byKeys && it == mine }
 
     private val state: ChartState get() = pointing.state
 

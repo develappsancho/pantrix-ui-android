@@ -173,6 +173,18 @@ CompositionLocalProvider(LocalPantrixClock provides PantrixClock(clock) { 3.hour
 | `readText()` | The text the node shows: what a text field holds, or else its texts and the texts of what it merges, line by line |
 | `advanceTimeBy(milliseconds)`, `advanceTimeByFrame()` | Move the test's clock while it is held (`mainClock.autoAdvance = false`) and deliver what Compose posted to the main thread with it: Robolectric runs that only when its looper is drained |
 
+An overlay is a window of its own, and Robolectric draws no window, gives none the focus and tells none of a press beside it. What Android tells such a window on a device, these tell it in a test:
+
+| API | What it does |
+| :--- | :--- |
+| `untilShown()` | Lets a dialog or a sheet the test's last step opened come in: it waits half a second for its window's first draw, which never comes in a test, and its controls are not there until then. A menu, a popover and a list are there as soon as they are opened |
+| `pressOutsideThePopup()` | Tells the newest popup, a menu, a popover or a list, that a press landed outside it: it asks to close, and nothing else is pressed |
+| `pressBesideThePopup(tag, at)` | Presses the node tagged `tag` beside the newest popup, which hears of it: for a popover that lets the press through (`passesPresses`) |
+| `pressAsTheWindowDoes(tag, keyCode)` | Presses a key in the window of the node tagged `tag` by the steps Android's own window takes, which `performKeyInput` passes by: Escape closes a menu and a dialog this way, and a key takes the screen out of touch mode |
+| `leaveTouchModeAsAKeyDoes()` | Takes every window out of touch mode, as a keyboard that comes into use does: what is only pressed can have the focus then, and the ring is drawn |
+
+`pressAsTheWindowDoes` and `leaveTouchModeAsAKeyDoes` are for Robolectric alone; a test on a device presses the key there.
+
 Pixel and colour helpers are not in the module: looking for a colour in pixels depends on the component's drawing, and stays only in Pantrix's own tests.
 
 ### 3.6. Screenshots
@@ -372,7 +384,7 @@ The clock is read with two offsets: a test written with the offset of the machin
 
 *   **`waitForIdle` advances the test's clock.** While the clock advances by itself (`mainClock.autoAdvance`, the default), a finding that waits comes in `waitForIdle`. In a test that drives the clock by hand it does not come: `assertNoFindings` advances the clock itself, a look written by hand does not.
 *   **A held clock delivers nothing by itself.** Robolectric runs what Compose posts to the main thread only when its looper is drained: after `mainClock.autoAdvance = false`, `advanceTimeBy(milliseconds)` and `advanceTimeByFrame()` move the clock and deliver what changed with it.
-*   **An overlay's window comes a frame late.** A dialog, a sheet or a popup is a window of its own, which shows its content after its first frame: the test lets the clock run half a second past the opening (`advanceTimeBy(500)`) before it finds the overlay's nodes.
+*   **An overlay's window comes a frame late.** A dialog, a sheet or a popup is a window of its own, which shows its content after its first frame: the test calls `untilShown()` before it finds the overlay's nodes.
 *   **A clock test that uses the same offset as the device's shows nothing.** On a machine at UTC+3, a test written with `{ 3.hours }` passes on a chart that does not read the screen's clock too. Reading with two offsets (Istanbul and New York) prevents this.
 *   **A local given from outside the theme loses to the theme's.** `PantrixTestTheme` gives the clipboard and its traits, the font scale and the file picker itself; a test that gives these from outside the theme does not get its value to the screen (`CompositionLocalProvider(LocalClipboard provides …) { PantrixTestTheme { … } }`). They are given by parameter, or from inside the theme. A screen density and a clock given from outside do get through: the theme changes only the font scale, and the clock only when `clock` is given.
 *   **`setContent` is called once in a test.** A second call gives an error; a changing parameter is given with `mutableStateOf`.
@@ -398,12 +410,13 @@ The clock is read with two offsets: a test written with the offset of the machin
 | The theme: the defaults, what is given, the window and keeping the state, the clipboard and a text field that takes the focus over it, the picker, the clock, the diagnostics, the finding that waits | `PantrixTestThemeTest` |
 | The doubles: analytics, haptic feedback, the picker's answers, the clock, the clipboard and an unwritable clipboard | `TestDoublesTest` |
 | The assertions: the name, the text, the touch target, the shortcut, the paste, and the paste heard on a window's root after `shortcutRoot` | `PantrixAssertionsTest` |
+| The overlays' windows: a press outside, a press let through, a key, touch mode | `WindowsTest` |
 | The tag's text | `ui/foundation/src/test/.../testing/TestTagTest.kt` |
 | The screen's clock and its readers | `PantrixClockTest`, `TimeTextFieldTest`, `ElasticDatePickerTest`, `ChartScreenClockTest` |
 | The screen's picker | `FilePickerTest` |
 | The flows keep up with the catalogue | `app`, `MaestroFlowsTest` |
 
-The test module's 36 tests passed under Robolectric on 2026-11-27.
+The test module's 40 tests passed under Robolectric on 2026-12-24.
 
 ### Seen on the Emulator
 
@@ -418,7 +431,7 @@ The test module's 36 tests passed under Robolectric on 2026-11-27.
 
 ## 9. Where It Is in This Repository
 
-*   The test module: `ui/testing/src/main/kotlin/com/pantrixui/android/testing/` (`PantrixTags.kt`, `PantrixTestTheme.kt`, `TestClipboard.kt`, `RecordingAnalytics.kt`, `RecordingHaptics.kt`, `TestFilePicker.kt`, `TestFileSaver.kt`, `TestShareSheet.kt`, `TestClock.kt`, `PantrixAssertions.kt`, `MainClock.kt`).
+*   The test module: `ui/testing/src/main/kotlin/com/pantrixui/android/testing/` (`PantrixTags.kt`, `PantrixTestTheme.kt`, `TestClipboard.kt`, `RecordingAnalytics.kt`, `RecordingHaptics.kt`, `TestFilePicker.kt`, `TestFileSaver.kt`, `TestShareSheet.kt`, `TestClock.kt`, `PantrixAssertions.kt`, `MainClock.kt`, `Windows.kt`).
 *   Foundation's additions: `testing/TestTag.kt` (`pantrixTestTagOf`), `date/PantrixClock.kt`, `files/FilePicker.kt` (`LocalFilePicker`); the automation bridge is `testing/AutomationBridge.kt` (`pantrixAutomationRoot`).
 *   Maestro: the flows in `app/maestro/`; the task in `build-logic/src/main/kotlin/com/pantrixui/android/plugins/maestro/` (`pantrix.demo.maestro`, applied in `app`).
 *   The demo: `app/src/main/kotlin/com/pantrixui/android/demo/samples/TestTagsSamples.kt`, `FilesSamples.kt`, `DatePickerSamples.kt`.

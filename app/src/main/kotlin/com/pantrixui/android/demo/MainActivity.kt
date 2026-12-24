@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.pantrixui.android.demo.navigation.DemoLinks
+import com.pantrixui.android.demo.shell.SharedPreferencesSettings
+import com.pantrixui.android.demo.shell.rememberDemoSettings
 
 /**
  * Örnek uygulamanın tek etkinliği: kenardan kenara çizilen bir pencerede [App].
@@ -21,7 +23,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         // Kaydedilmiş bir durumdan dönen etkinlik, onu açan bağlantının sayfasını yığınıyla birlikte zaten taşır.
         if (savedInstanceState == null) intent.dataString?.let(DemoLinks::open)
-        setContent { App() }
+        val store = SharedPreferencesSettings(this)
+        setContent { App(rememberDemoSettings(store)) }
     }
 
     override fun onNewIntent(intent: Intent) {

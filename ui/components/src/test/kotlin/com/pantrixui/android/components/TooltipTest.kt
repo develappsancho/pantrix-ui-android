@@ -104,6 +104,9 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.testing.RecordingHaptics
 import com.pantrixui.android.testing.advanceTimeBy
 import com.pantrixui.android.testing.advanceTimeByFrame
+import com.pantrixui.android.testing.pressAsTheWindowDoes
+import com.pantrixui.android.testing.pressOutsideThePopup
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

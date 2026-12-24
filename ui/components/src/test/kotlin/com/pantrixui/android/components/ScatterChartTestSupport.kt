@@ -19,6 +19,7 @@ import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.common.rememberChartState
+import com.pantrixui.android.components.chart.scatter.BubbleSizes
 import com.pantrixui.android.components.chart.scatter.PantrixScatterChart
 import com.pantrixui.android.components.chart.scatter.ScatterSeries
 
@@ -87,7 +88,7 @@ internal fun Study(
     width: Dp = SCATTER_WIDTH,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
-    sizeAxis: ChartAxis? = null,
+    sizes: BubbleSizes? = null,
     marks: List<ChartMark> = emptyList(),
     legend: ChartLegend? = ChartLegend(),
     tooltip: ChartTooltip? = ChartTooltip(),
@@ -103,7 +104,7 @@ internal fun Study(
             modifier = modifier,
             xAxis = xAxis,
             yAxis = yAxis,
-            sizeAxis = sizeAxis,
+            sizes = sizes,
             marks = marks,
             legend = legend,
             tooltip = tooltip,

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.WrittenOn
 import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.foundation.a11y.focusRing
@@ -50,12 +50,12 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
-import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
 import com.pantrixui.android.foundation.token.shadow.PantrixShadow
 import com.pantrixui.android.foundation.token.shadow.ShadowSpec
 import com.pantrixui.android.foundation.token.shadow.pantrixShadow
 import com.pantrixui.android.foundation.token.shadow.toShadow
 import com.pantrixui.android.foundation.token.style.toShape
+import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
 
 /** How a [PantrixCard] stands off what it sits on. */
 public enum class CardVariant {
@@ -107,7 +107,7 @@ public enum class CardVariant {
  * @param interactionSource the card's interactions, hoisted. The card keeps a source of its own when this is null.
  * @param tagKey the card's automation key: the card is `Card_<tagKey>`.
  * @param content the card's body, in a column whose children stand `spacing.sm` apart. A child given a weight takes
- *   the room a card's height leaves.
+ *   the room a card's height leaves. A text in it that is given no style is set in the theme's `body`.
  */
 @PantrixComponent(
     name = "Card",
@@ -253,7 +253,7 @@ public fun PantrixCard(
             .cardClick(click, enabled, source, pantrixPressIndicationWithColor(pressColor))
             .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
     ) {
-        CompositionLocalProvider(LocalPantrixContentColor provides contentColor) {
+        WrittenOn(fill = own.container, written = contentColor) {
             media?.invoke()
             CardBody(contentPadding = contentPadding, header = header, footer = footer, content = content)
         }
@@ -274,7 +274,7 @@ private fun CardBody(
         verticalArrangement = if (footer != null) FooterAtFoot(spacing.sm) else Arrangement.spacedBy(spacing.sm)
     ) {
         header?.invoke()
-        content()
+        ProvidePantrixTextStyle(PantrixTheme.typography.body) { content() }
         if (footer != null) {
             // Aligned to the end, not stretched to it: a row that filled the width would make every card with a
             // footer as wide as the space it is in, whatever it holds.

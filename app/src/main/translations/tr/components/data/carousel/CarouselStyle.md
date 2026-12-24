@@ -21,8 +21,8 @@ Slaytlarla altındakilerin arası. Altındakiler slaytların üstünde duruyorsa
 > What says where the carousel is.
 Carousel'in nerede olduğunu neyin söylediği.
 
-> Where the two buttons are shown: nowhere unless asked for, as a swipe turns the slides.
-İki düğmenin nerede gösterildiği: istenmedikçe hiçbir yerde, çünkü slaytları kaydırma çevirir.
+> Where the two buttons are shown: while the carousel is not used by touch, unless told otherwise.
+İki düğmenin ne zaman göründüğü: başka bir şey söylenmedikçe, carousel dokunarak kullanılmadığı sürece.
 
 > Whether those stand under the slides or over them.
 Bunların slaytların altında mı, üstünde mi durduğu.
@@ -42,11 +42,14 @@ Hiçbir şey. Nerede olunduğunu slaytlar kendisi söyler ya da çağıranın ya
 > Where a carousel shows its two buttons, which turn it back a slide and on a slide.
 Bir carousel'in iki düğmesini nerede gösterdiği. Bu düğmeler onu bir slayt geri ve bir slayt ileri çevirir.
 
-> Beside what says where the carousel is: the slides are turned by the buttons too.
-Carousel'in nerede olduğunu söyleyenin yanında: slaytları düğmeler de çevirir.
+> Always, beside what says where the carousel is.
+Her zaman, carousel'in nerede olduğunu söyleyenin yanında.
 
-> Nowhere, the default: the slides are turned by a swipe, by the dots, by the arrow keys, and by what the caller puts beside them.
-Hiçbir yerde, varsayılan: slaytlar kaydırmayla, noktalarla, ok tuşlarıyla ve çağıranın yanlarına koyduğu şeyle çevrilir.
+> While the carousel is not used by touch, the default: with a mouse, which has no swipe, the buttons are how the slides are turned. A phone or a tablet shows them while a mouse points at the carousel, or while a keyboard that is connected to it is what was used last.
+Carousel dokunarak kullanılmadığı sürece; varsayılan budur. Kaydırması olmayan bir fareyle slaytları düğmeler çevirir. Bir telefon ya da tablet onları, bir fare carousel'i gösterirken ya da en son takılı bir klavye kullanıldıysa gösterir.
+
+> Nowhere: the slides are turned by a swipe, by the arrow keys, and by what the caller puts beside them.
+Hiçbir yerde: slaytlar kaydırmayla, ok tuşlarıyla ve çağıranın yanlarına koyduğu şeyle çevrilir.
 
 > Where what says where a carousel is, and its buttons, stand.
 Carousel'in nerede olduğunu söyleyen şeyin ve düğmelerinin nerede durduğu.

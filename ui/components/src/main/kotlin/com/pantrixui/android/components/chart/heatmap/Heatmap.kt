@@ -1,13 +1,12 @@
 package com.pantrixui.android.components.chart.heatmap
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartColors
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLegend
@@ -25,100 +24,6 @@ import com.pantrixui.android.components.chart.tile.TileBox
 import com.pantrixui.android.components.chart.tile.TileFrame
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
-
-/**
- * How a [PantrixHeatmap] turns a value into a shade: the two ends of its scale, how many shades it has, and its
- * colours. A [PantrixTreemap][com.pantrixui.android.components.chart.treemap.PantrixTreemap] given one shades its
- * tiles by it.
- *
- * ```
- * HeatmapScale(min = 0.0, max = 100.0, steps = 5)
- * HeatmapScale(low = Color(0xFFFFF3B0), color = Color(0xFFB3261E))
- * ```
- *
- * A cell is drawn in [color], the more of it the further its value is along the scale: a little of it for the
- * least, and all of it for the most. The colour lies on what the chart stands on, so that a scale reads in a light
- * theme and in a dark one. Given a [low] colour, the scale goes from it to [color] instead: the two are mixed in
- * Oklab, where each step along looks as large as the next, and the least is drawn in [low] itself. Such a scale is
- * the same in a light theme and a dark one: the two colours are the caller's to choose for both. A value under
- * [min] is drawn as the least, and one over [max] as the most.
- *
- * Two scales are the same where all six are.
- *
- * @property min The value the lightest shade stands for. Left out, it is the least of the chart's values.
- * @property max The value the full colour stands for. Left out, it is the most of them.
- * @property steps How many shades the scale has: with five, the scale is cut into five even ranges and every value
- *   of a range has that range's shade. Nought, every value has a shade of its own.
- * @property color The colour of the most. Left out, it is the first of the theme's chart colours.
- * @property low The colour of the least. Left out, the least is a little of [color] on what the chart stands on.
- * @property bands Ranges of a colour and a name each, in place of the shades: on target, watch, breach. A value has
- *   the colour of the last band whose [HeatmapBand.from] it reaches, and of the first where it reaches none, and the
- *   legend writes each band's name by its colour. Given bands, the five above say nothing. Empty for the shades.
- */
-@Immutable
-public class HeatmapScale(
-    public val min: Double? = null,
-    public val max: Double? = null,
-    public val steps: Int = 0,
-    public val color: Color = Color.Unspecified,
-    public val low: Color = Color.Unspecified,
-    public val bands: List<HeatmapBand> = emptyList()
-) {
-    init {
-        require(steps >= 0) { "A scale has no fewer shades than none: $steps" }
-        require(min == null || max == null || min < max) { "A scale goes from its least up to its most: $min to $max" }
-        require(listOfNotNull(min, max).all(Double::isFinite)) { "A scale ends at a number: $min to $max" }
-        require(bands.zipWithNext().all { (one, next) -> one.from < next.from }) {
-            "A scale's bands go up from one to the next: ${bands.map { it.from }}"
-        }
-    }
-
-    private val all: List<Any?> get() = listOf(min, max, steps, color, low, bands)
-
-    override fun equals(other: Any?): Boolean = this === other || (other is HeatmapScale && all == other.all)
-
-    override fun hashCode(): Int = all.hashCode()
-
-    override fun toString(): String =
-        "HeatmapScale(min=$min, max=$max, steps=$steps, color=$color, low=$low, bands=$bands)"
-}
-
-/**
- * A range of a [HeatmapScale] cut into bands: the values from [from] up to the next band's, in [color], called
- * [name] in the legend. A band's colour is the caller's to choose for the light theme and the dark one, as a
- * project's state is drawn: on target in the success role, watch in the warning role, breach in the danger role.
- *
- * ```
- * HeatmapScale(
- *     bands = listOf(
- *         HeatmapBand(from = 0.0, color = colors.success.container, name = "On target"),
- *         HeatmapBand(from = 0.95, color = colors.warning.container, name = "Watch"),
- *         HeatmapBand(from = 0.99, color = colors.danger.container, name = "Breach")
- *     )
- * )
- * ```
- *
- * @property from The least value of the band.
- * @property color What a cell of the band is filled with.
- * @property name What the legend calls the band.
- */
-@Immutable
-public class HeatmapBand(
-    public val from: Double,
-    public val color: Color,
-    public val name: String
-) {
-    init {
-        require(from.isFinite()) { "A band starts at a number: $from" }
-    }
-
-    override fun equals(other: Any?): Boolean =
-        this === other || (other is HeatmapBand && from == other.from && color == other.color && name == other.name)
-
-    override fun hashCode(): Int = listOf(from, color, name).hashCode()
-
-    override fun toString(): String = "HeatmapBand(from=$from, color=$color, name=$name)"
-}
 
 /**
  * A heatmap: a grid of cells, each in a shade that says how much its value is. It suits what has two names and a
@@ -140,8 +45,9 @@ public class HeatmapBand(
  * ringed, the tooltip shown for it, and it is told to [state], as a selection whose `x` is the datum's place among
  * [data], counted from nought. A press, Enter or Space on it calls [onSelect].
  *
- * **To a screen reader** the chart is its [description], then each cell with its column, its row and its value,
- * row after row. A chart of more than two hundred cells is told by its description alone.
+ * **To a screen reader** the chart is its [description], then each cell with its column, its row and its value, row
+ * after row. A chart of more than two hundred cells is told by its description alone. What the keys go to is said as
+ * they go to it.
  *
  * **Its size.** The chart is as wide as it is given room. A height on its modifier is the whole chart's, the
  * scale's with it; given none, the cells are as tall as the chart's style says and a scale above or under them
@@ -161,7 +67,6 @@ public class HeatmapBand(
  * )
  * ```
  *
- * @param T what a datum is.
  * @param data the data, a datum for each cell that has a value.
  * @param x the column a datum stands in: a name, an hour, anything that is equal to itself.
  * @param y its row, in the same way.
@@ -171,6 +76,10 @@ public class HeatmapBand(
  *   (`label`). Nothing else of it is read. `null` writes none.
  * @param yAxis the rows: whether their names are written beside the cells, and how. `null` writes none.
  * @param scale how a value becomes a shade.
+ * @param plainColumns the columns whose cells are not shaded, as [x] names them: a figure that is no part of the
+ *   scale, as how large each cohort of a retention grid was. Their cells stand on what the chart stands on, with their
+ *   values written in them whether the chart writes its values or not, and their values are left out of the scale's
+ *   least and most.
  * @param labels the values written in the cells, each in the one of black and white that reads better on its
  *   shade, where the cell has room for it. `null` writes none.
  * @param legend where the scale of shades stands. `null` shows none. A scale has nothing to take out of the chart:
@@ -178,6 +87,9 @@ public class HeatmapBand(
  * @param tooltip what is shown for the cell that is pointed at: its column as the heading, and under it its row
  *   and its value, written as `format` says. A cell has no place to share and no line through it: `shared` and
  *   `crosshair` are not read. `null` shows none.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button. The scale of shades stands under the cells in the file.
  * @param empty what the chart shows while it has no value to draw, in the place of the theme's words for it ("No
  *   data"), which a screen reader is then not told either. `null` writes the words.
  * @param state what the reader points at: the chart's own where none is given.
@@ -188,18 +100,12 @@ public class HeatmapBand(
  * @param style this chart's own geometry: the fields set here, with the theme's for the rest. Two cells are a
  *   `sliceGap` apart, and their corners as round as `barRadius` says.
  * @param colors this chart's own colours, where they are not the theme's.
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button. The scale of shades stands under the cells in the file.
- * @param plainColumns the columns whose cells are not shaded, as [x] names them: a figure that is no part of the
- *   scale, as how large each cohort of a retention grid was. Their cells stand on what the chart stands on, with their
- *   values written in them whether the chart writes its values or not, and their values are left out of the scale's
- *   least and most.
  * @param tagKey the chart's automation key: the chart is `Heatmap_<tagKey>`, its cells together
  *   `Heatmap_<tagKey>.Plot`, a cell `Heatmap_<tagKey>.Cell_<number>`, counted from one row after row among the
  *   cells that are filled, the scale `Heatmap_<tagKey>.Legend` and the tooltip `Heatmap_<tagKey>.Tooltip`. A press
  *   on a cell is reported as a `Heatmap` `select` event with the datum's number. Nothing of the values is
  *   reported.
+ * @param T what a datum is.
  */
 @PantrixComponent(
     name = "Heatmap",
@@ -229,7 +135,7 @@ PantrixHeatmap(
     x = { it.subject },
     y = { it.student },
     value = { it.score },
-    scale = HeatmapScale(min = 0.0, max = 100.0, steps = 5),
+    scale = ChartColorScale(min = 0.0, max = 100.0, steps = 5),
     labels = ChartDataLabels(),
     tagKey = "scores"
 )
@@ -245,18 +151,18 @@ public fun <T> PantrixHeatmap(
     modifier: Modifier = Modifier,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
-    scale: HeatmapScale = HeatmapScale(),
+    scale: ChartColorScale = ChartColorScale(),
+    plainColumns: Set<Any> = emptySet(),
     labels: ChartDataLabels? = null,
     legend: ChartLegend? = ChartLegend(),
     tooltip: ChartTooltip? = ChartTooltip(),
+    export: ChartExport? = null,
     empty: (@Composable () -> Unit)? = null,
     state: ChartState = rememberChartState(),
     description: String? = null,
     onSelect: ((ChartPoint) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    export: ChartExport? = null,
-    plainColumns: Set<Any> = emptySet(),
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("Heatmap", tagKey = tagKey)

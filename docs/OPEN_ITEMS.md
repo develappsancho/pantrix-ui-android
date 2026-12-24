@@ -45,7 +45,7 @@ yarım kalan ya da doğrulanamayan bir şey.
         böylece 1.2.0'a çıkıyor. Bugünkü kütüphane de aynı sürümü istiyor.
     *   Öneri: değişiklik günlüğü bunu söylüyor; etkinlik 1.2.0'ı getirdiğinde bağımlılık sürümü onunla eşitlenir.
 
-*   [ ] **Compose 1.13'ün kullanımdan kaldırdığı API'ler sürüm derlemesinde uyarı veriyor (2026-11-26, 12.5'te
+*   [x] **Compose 1.13'ün kullanımdan kaldırdığı API'ler sürüm derlemesinde uyarı veriyor (2026-11-26, 12.5'te
     görüldü).**
     *   Nerede: metin alanları (`inputs/textfield/TextField.kt`, `TextFit.kt`, `textarea`, `filledtextarea`,
         `filledtextfield`, `autoresizetextfield`, `filledautoresizetextfield`): `VisualTransformation`,
@@ -60,18 +60,27 @@ yarım kalan ya da doğrulanamayan bir şey.
         `outputTransformation` alıyor, şifre alanının noktaları da onunla çiziliyor. Kalanlar: tek satırlı bir alanın
         satır sonlarını boşluk olarak çizen `OnOneLine` (`inputs/textfield/TextField.kt`), `Sidebar.kt`'nin
         `toUpperCase(LocaleList)`'i ve `TestClipboard.kt`'nin `NativeClipboard`'ı.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): `toUpperCase(LocaleList)` yerine `uppercase`, `NativeClipboard` yerine
+        `android.content.ClipboardManager` yazıldı. Tek satırlı bir değer alanının satır sonlarını boşluk olarak çizen
+        `OnOneLine` kalıyor: Compose'un değer alan `BasicTextField`'ının başka bir yolu yok, 1.0.0'da bugünkü
+        kütüphanede de aynısı var. Uyarısı gerekçesiyle bastırıldı.
 
-*   [ ] **Değişiklik günlüğünde detekt kuralları yok (2026-11-27).**
+*   [x] **Değişiklik günlüğünde detekt kuralları yok (2026-11-27).**
     *   Nerede: `CHANGELOG.md` ve `CHANGELOG.tr.md`'nin `Unreleased`'ı.
     *   Ne: README `com.pantrixui.android:detekt-rules`'u yayımlanan bir modül olarak sayıyor; günlük annotations,
         foundation, components, material3, testing ve (12.7'de) mcp'yi anlatıyor, detekt kurallarını anmıyor.
     *   Öneri: `Unreleased`'a bir `#### detekt rules` bölümü: `PantrixUIRule`'un kuralları ve bir uygulamanın uydukları.
-*   [ ] **Adaptive kuralların görseli taşınmadı (2026-11-27).**
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): iki günlükte `Detekt kuralları` bölümü: bir uygulamada açık gelen üç
+        kural ve açılmadıkça kapalı duranlar.
+*   [x] **Adaptive kuralların görseli taşınmadı (2026-11-27).**
     *   Nerede: `docs/guide/adaptive/adaptive-rules.md`.
     *   Ne: Compose Multiplatform kütüphanesinin kuralları bir görselle (`adaptive-rules.png`, kaynağı
         `adaptive-rules.html`) özetleniyor; o görsel dört platformu anlatıyordu. 12.7'de kurallar Android için yeniden
         yazıldı, görsel ve kaynağı taşınmadı.
     *   Öneri: HTML'i Android'in kurallarıyla yeniden yazıp görseli aynı yolla üretmek; sahibinin kararı.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): görsel Android'in kurallarıyla Türkçe ve İngilizce yapıldı
+        (`docs/guide/adaptive-rules/adaptive-rules.png` ve `.en.png`, kaynakları yanlarındaki HTML). Kurallar bugünkü
+        kütüphanedeki gibi kendi klasörüne geçti ve İngilizcesi yazıldı.
 
 ## 2. Eşitlik
 
@@ -88,7 +97,7 @@ yarım kalan ya da doğrulanamayan bir şey.
         görüntüsünü bugünkü kütüphanenin aynı adlı Android görüntüsüyle (`ui/<modül>/screenshots/androidHostTest`,
         izlenen commit'ten `git show` ile) piksel piksel karşılaştırıyor; fark, `parity/known-image-differences.txt`
         gerekçesiyle söylemiyorsa düşürüyor. Aşamanın 23 sahnesinin 46 görüntüsü piksel piksel aynı, dosya yok.
-*   [ ] **Görüntü denetimi, bugünkü kütüphanede olup burada olmayan bir sahneyi görmüyor (2026-11-25).**
+*   [x] **Görüntü denetimi, bugünkü kütüphanede olup burada olmayan bir sahneyi görmüyor (2026-11-25).**
     *   Nerede: `build-logic/.../parity/CheckImageParityTask.kt`.
     *   Ne: denetim bu modülün görüntülerinden yola çıkıyor; bitmiş bir paketin bileşeninin sahnesi burada hiç yoksa
         (0.2.1'le gelen `PantrixKeycaps`'inki yazılmasaydı) bir şey söylemiyor. Önizlemeleri `ComponentPreviewsTest`,
@@ -98,6 +107,9 @@ yarım kalan ya da doğrulanamayan bir şey.
         bulgu olsun.
     *   Örnek (2026-11-26, 3. aşama): bugünkü kütüphanenin `PantrixNavigationBarUpright`'ı burada yok, çünkü dikey bar
         düştü (bilinen farklar); denetim bunu da kendiliğinden söylemezdi.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): `checkImageParity` artık öteki kütüphanenin Android görüntülerinden
+        burada karşılığı olmayanları da bulgu sayıyor (`ImageDifference.NotHere`). Bilerek olmayan
+        `PantrixNavigationBarUpright` nedeniyle `known-image-differences.txt`'de.
 *   [x] **İki sahne, 5. aşamanın bileşenlerinin yerine bir benzerini çiziyor (2026-11-26, 3. aşama).** Kapandı
     (2026-11-26, 5. aşama): iki sahne ve durum çubuğunun önizlemesi asıl `PantrixListItem` ve `PantrixTag`'i çiziyor;
     dört görüntü bugünkülerle piksel piksel aynı, `parity/known-image-differences.txt`'in iki satırı silindi.
@@ -111,7 +123,7 @@ yarım kalan ya da doğrulanamayan bir şey.
 
 ## 3. Temel
 
-*   [ ] **Sistem ayarları değişince okunmuyor (2026-11-05).**
+*   [x] **Sistem ayarları değişince okunmuyor (2026-11-05).**
     *   Nerede: `ui/foundation/.../platform/PlatformDetection.kt` (`systemIsInHighContrast`, `systemReduceMotion`,
         `systemDifferentiatesWithoutColor`), onları okuyan `rememberPantrixPlatform` ve temanın hareketi; bugünkü
         kütüphanenin `PlatformDetection.android.kt`'si de aynı.
@@ -121,6 +133,8 @@ yarım kalan ya da doğrulanamayan bir şey.
         kalınlaştığı ancak uygulama yeniden açılınca görüldü; açıkken değiştirmek denenmedi.
     *   Öneri: bir `ContentObserver` ile ayarın adresini (`Settings.Secure.getUriFor`) izleyip değeri bir duruma koymak,
         iki kütüphanede birlikte; ya da rehberde yeniden açılınca geçerli olduğunu söylemek. Sahibinin kararı.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): üç ayar bir `ContentObserver` ile izleniyor (1.0.0'da iki kütüphanede
+        birlikte); `SystemSettingsTest`.
 *   [x] **KDoc'taki rehber başvuruları bu projede yok (2026-11-05).** Kapandı (2026-11-27, 12.7): 26'sı uygulamalar
     için, 6'sı deponun kendisi için 32 rehber `docs/guide/` altında yazıldı; kodun ve demo'nun andığı her rehber var.
     *   Nerede: foundation'ın KDoc'u, bugünkü kütüphanenin rehberlerine (`docs/guide/<anahtar>/…`) başvuruyor.
@@ -200,7 +214,7 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Ne: `TestShareSheet` ve `SharedText` modülü 34,0 KB'a çıkardı, bütçe 33,3 KB (694 bayt fazla; ilk ölçümde 568).
         Bugünkü kütüphane aynı ikiliyle kendi bütçesini 0.2.1'de yükseltti.
     *   Öneri: `./gradlew :ui:testing:updateBundleSize`; bütçeyi yükseltmek sahibinin kararı.
-*   [ ] **Bugünkü kütüphanenin metin alanı testlerinden altısı Android'de tutmuyordu (2026-11-25, 2. aşamada).**
+*   [x] **Bugünkü kütüphanenin metin alanı testlerinden altısı Android'de tutmuyordu (2026-11-25, 2. aşamada).**
     *   Nerede: bugünkü kütüphanenin `ui/components/src/commonTest`'i: `SecureTextFieldTest`'in iki,
         `FilledSecureTextFieldTest`'in iki, `SecureTextFieldFormTest`'in bir testi ve `FilledTextFieldTest`'in
         `a_large_font_scale_makes_the_box_taller_and_keeps_the_room_around_its_lines`'ı; aynı dosyada kullanılmayan
@@ -212,6 +226,8 @@ yarım kalan ya da doğrulanamayan bir şey.
         silindi. `commonTest`'in detekt görevi olmadığından ölü sabiti orada kimse görmüyor.
     *   Öneri: bugünkü kütüphanede `ONE_INK`'i silmek; altı testin beklentisini platformdan bağımsız yazmak (klavye
         kipini istemek, satır yüksekliğini yoğunluktan okumak) ya da olduğu gibi bırakmak, sahibinin kararı.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): burada yapılacak bir şey yok, testler Android'e göre yazıldı. O
+        kütüphanenin 1.0.0'ında `commonTest`'in satırlarını ktlint 120 sütunda tutuyor.
 *   [x] **Bileşenler 12.4'ün 2. aşamasıyla bütçesini aştı (2026-11-25).** Kapandı (2026-11-25): sahibinin kararıyla
     `updateBundleSize`, 1265064 bayt (1235,4 KB); 2. aşamanın teslimine girdi.
     *   Nerede: `ui/components/size-budget.txt`.
@@ -241,13 +257,15 @@ yarım kalan ya da doğrulanamayan bir şey.
         bileşen (veri bileşenleri: kod düzenleyici, tablo, JSON ve fark görünümleri, grafik ve diğerleri, ortak
         kodlarıyla ve önizlemeleriyle).
     *   Öneri: `./gradlew :ui:components:updateBundleSize`; bütçeyi yükseltmek sahibinin kararı.
-*   [ ] **Bölme tutamacının şeridine gelen ilk fare hareketi alttaki bölmeyle paylaşılıyor (2026-11-26, 3. aşama).**
+*   [x] **Bölme tutamacının şeridine gelen ilk fare hareketi alttaki bölmeyle paylaşılıyor (2026-11-26, 3. aşama).**
     *   Nerede: `container/common/PaneHandle.kt` (`SharingNode`); bugünkü kütüphanenin Android'inde ve iOS'unda da.
     *   Ne: şerit işaretçinin türünü ilk olayda bilmez, dokunuş sayar ve olayı bölmeyle paylaşır; bölme bir sonraki
         harekette bırakılır. Testi şeride iki hareketle giriyor.
     *   Öneri: bölmelerin odasının son işaretçi türünü ilk geçişte yazması, iki kütüphanede birlikte; ya da olduğu gibi
         bırakmak, zararı bir karelik hover.
-*   [ ] **`PantrixSheet` ve `PantrixDialog` `modifier`'dan önce `title` alıyor (2026-11-26, 3. aşama).**
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): sahibi bugünkü kütüphanede olduğu gibi bırakmayı seçti (2026-12-23);
+        burada da aynı.
+*   [x] **`PantrixSheet` ve `PantrixDialog` `modifier`'dan önce `title` alıyor (2026-11-26, 3. aşama).**
     *   Nerede: `overlay/sheet/Sheet.kt`, `overlay/dialog/Dialog.kt`; bugünkü kütüphanede de aynı.
     *   Ne: Android lint'i (`ModifierParameter`) `modifier`'ı ilk isteğe bağlı parametre ister. İmza bugünkü
         kütüphaneninki olduğu için kural gerekçesiyle bastırıldı. Lint'in bu aşamada bastırılan öteki bulguları da
@@ -255,7 +273,9 @@ yarım kalan ya da doğrulanamayan bir şey.
         ve bugünkü kütüphanenin ortak testlerinden gelenler (`RememberReturnType`, test yardımcılarının sırası).
     *   Öneri: iki kütüphanede birlikte, bir sonraki kıran sürümde `modifier`'ı öne almak ya da olduğu gibi bırakmak;
         sahibinin kararı.
-*   [ ] **Bugünkü kütüphanenin Android'inde klavyeyle açılan seçim listesi ilk satırda başlıyor (2026-11-26, 3.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): 1.0.0'da iki kütüphanede birlikte `title` `modifier`'dan sonraya geçti;
+        bastırmalar kalktı.
+*   [x] **Bugünkü kütüphanenin Android'inde klavyeyle açılan seçim listesi ilk satırda başlıyor (2026-11-26, 3.
     aşamada).**
     *   Nerede: bugünkü kütüphanenin `overlay/menu/Menu.kt`'si, `walkedByTheKeyboard`; seçimin ve çoklu seçimin
         listesi, menünün satırları.
@@ -266,7 +286,8 @@ yarım kalan ya da doğrulanamayan bir şey.
         yol yok. Burada `walkedByTheKeyboard`, odak satırlara ilk girdiğinde onu yürüyüşün başladığı satıra taşıyor.
     *   Öneri: aynı düzeltmeyi bugünkü kütüphaneye almak ve klavyeli bir emülatörde (`adb shell input keyevent`)
         denemek.
-*   [ ] **Bugünkü kütüphanenin Android'inde klavyeyle açılan saat seçicisinde odak dakikaya gidebiliyor (2026-11-26, 4.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): bugünkü kütüphane düzeltmeyi 1.0.0'da aldı.
+*   [x] **Bugünkü kütüphanenin Android'inde klavyeyle açılan saat seçicisinde odak dakikaya gidebiliyor (2026-11-26, 4.
     aşamada).**
     *   Nerede: bugünkü kütüphanenin `date/timepicker/TimeColumn.kt`'si, `rememberColumnScroll`; saat alanlarının
         seçicisi, bir popover'da ya da bir pencereye ilk yerleşen bir sayfada `PantrixTimePicker`.
@@ -278,6 +299,7 @@ yarım kalan ya da doğrulanamayan bir şey.
         iki derlemeyle görüldü: klavye kullanımdayken Alt+↓ ile 20:05'te açılan seçicide düzeltmesiz halka 05'te,
         düzeltmeyle 20'de. İlk karede sütunun sıçraması da kalktı.
     *   Öneri: aynı düzeltmeyi bugünkü kütüphaneye almak; ekran görüntüleri değişmez.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): bugünkü kütüphane düzeltmeyi 1.0.0'da aldı.
 *   [ ] **Dokunuşla açılan aranabilir listenin "alan dokunuşu bekler" testi Robolectric'te tutmuyor (2026-11-26).**
     *   Nerede: `SelectSearchTest` (test bırakıldı); bugünkü kütüphanenin `SelectOnAndroidTest`'i aynı notu taşır.
     *   Ne: Robolectric yeni bir pencereyi ilk yerleşiminde dokunma kipinde saymıyor; Android ona varsayılan odağı
@@ -285,13 +307,15 @@ yarım kalan ya da doğrulanamayan bir şey.
         başlar ve alan bir dokunuşu bekler (bugünkü kütüphanenin cihaz denemesi).
     *   Öneri: aşamanın cihaz adımında emülatörde görmek; Robolectric bir pencereyi dokunma kipinde başlatabilirse testi
         geri almak.
-*   [ ] **Dokunma kipinde bir seçimin kutusu odak almıyor (2026-11-26).**
+*   [x] **Dokunma kipinde bir seçimin kutusu odak almıyor (2026-11-26).**
     *   Nerede: `PantrixSelect` ve `PantrixMultiSelect`'in form alanına bağlı aşırı yüklemeleri; bugünkü kütüphanede de
         aynı.
     *   Ne: kutu bir tıklanabilir; Android'de dokunma kipinde odak almaz. Hatalı alanına odak gönderen bir form, onu
         dokunarak kullanan birinde seçime hiçbir şey yapmaz; metin alanları odağı alır. Testler klavye kipinde.
     *   Öneri: dokunma kipinde odak yerine kutuyu görünüme getirmek ya da olduğu gibi bırakmak; sahibinin kararı.
-*   [ ] **Bugünkü kütüphanenin tarih testlerinden üçü Android'de tutmuyordu, biri 120 sütunu aşıyor (2026-11-26, 4.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): formun gönderilmesi, odak almayan ilk hatalı alanı görünüme getiriyor
+        (1.0.0'da iki kütüphanede birlikte); `FormInTouchModeTest`.
+*   [x] **Bugünkü kütüphanenin tarih testlerinden üçü Android'de tutmuyordu, biri 120 sütunu aşıyor (2026-11-26, 4.
     aşamada).**
     *   Nerede: bugünkü kütüphanenin `ui/components/src/commonTest`'i: `TimePickerTest`'in
         `minutes_are_one_to_sixty_apart`'ı, `ElasticDatePickerTest`'in alana ve yanına basan testleri
@@ -306,20 +330,27 @@ yarım kalan ya da doğrulanamayan bir şey.
         orada kimse görmüyor.
     *   Öneri: bugünkü kütüphanede birincisini her değer için ayrı bir testle yazmak ve satırı bölmek; basanlar
         masaüstünün yolunu sınıyor, olduğu gibi kalabilir.
-*   [ ] **Dolgulu tarih ve saat alanlarının durum alan aşırı yüklemesinin testi yok (2026-11-26, 4. aşama).**
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): burada yapılacak bir şey yok, testler Android'e göre yazıldı. Uzun
+        satırı o kütüphanede artık ktlint görüyor.
+*   [x] **Dolgulu tarih ve saat alanlarının durum alan aşırı yüklemesinin testi yok (2026-11-26, 4. aşama).**
     *   Nerede: `PantrixDateFilledTextField(state = …)` ve `PantrixTimeFilledTextField(state = …)`
         (`date/datefilledtextfield`, `date/timefilledtextfield`); bugünkü kütüphanede de.
     *   Ne: Kover'a göre ikisinin gövdesi hiç koşmuyor (106 ve 81 satır); çerçevesiz alanların durumlu aşırı yüklemesi
         sınanıyor. Tarih paketinin satır kapsaması bu yüzden %94,4.
     *   Öneri: iki kütüphanede de birer test: durumun yazılan tarihi ve saati alması, `clear`'ı.
-*   [ ] **Bağlı katmanın kendi Escape'i Android'de duyulmuyor (2026-11-26).**
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): iki aşırı yüklemenin testleri yazıldı: durumun yazılanı alması ve
+        `clear`.
+*   [x] **Bağlı katmanın kendi Escape'i Android'de duyulmuyor (2026-11-26).**
     *   Nerede: `overlay/anchored/AnchoredOverlay.kt`'nin `OverlayContent`'i; bugünkü kütüphanenin Android'i.
     *   Ne: kapatılabilen bir katmanın penceresi Escape'i geri gibi kökünde, içeriği duymadan alır
         (`PopupLayout.dispatchKeyEvent`); içeriğin `onKeyEvent`'indeki Escape oraya hiç varmaz. Testler tuşu Compose'a
         doğrudan verdiği için bu yolu görüyordu; artık pencerenin yoluyla basılıyor (`pressAsTheWindowDoes`).
     *   Öneri: Escape dalını silmek ya da pencereye bağlı olmayan bir katman için bırakmak.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): dal bilerek duruyor: cihazda Escape'i pencere alır, ama bir uygulamanın
+        testinde `performKeyInput` tuşu doğrudan Compose'a verir ve katmanı yalnızca bu dal kapatır. KDoc'u bunu
+        söylüyor. Pencerenin yolunu `pressAsTheWindowDoes` sınıyor.
 
-*   [ ] **Android hep dokunmayla kullanılıyor sayıldığından bir klavye ve bir fare veri bileşenlerinde eksik kalıyor
+*   [x] **Android hep dokunmayla kullanılıyor sayıldığından bir klavye ve bir fare veri bileşenlerinde eksik kalıyor
     (2026-11-26, 5. aşama).**
     *   Nerede: `data/codeblock`, `data/datatable`, `data/diffview`, `data/codeeditor`, `data/carousel`; bugünkü
         kütüphanenin Android'inde de aynısı (oradaki `isTouch`).
@@ -331,14 +362,19 @@ yarım kalan ya da doğrulanamayan bir şey.
         (aşağıdaki madde).
     *   Öneri: karar platformdan değil, giriş kipinden (`LocalInputModeManager`, klavye kipi) ve işaretçinin türünden
         okunsun; iki kütüphanede birlikte. Sahibinin kararı.
-*   [ ] **Tablonun odağı geri getirdiği sütun adı seçim kutusunun 2dp altında kalıyor (2026-11-26, 5. aşama).**
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): karar platformdan değil, bileşeni gösteren fareden ve klavye kipinden
+        okunuyor (`common/Lead.kt`): tablonun başlık ucu, şeridi ve kaydırma çubukları, carousel'in düğmeleri, tuşla
+        kaydırma, düzenleyicinin söylediği tuşlar. `LeadTest`, `KeyboardLeadsTest`.
+*   [x] **Tablonun odağı geri getirdiği sütun adı seçim kutusunun 2dp altında kalıyor (2026-11-26, 5. aşama).**
     *   Nerede: `data/datatable/DataTableScroll.kt` (`SidewaysIntoViewNode`), `DataTableHeader.kt`;
         `DataTableTest.the_box_stays_at_the_strip_s_start_while_the_names_scroll`.
     *   Ne: kutunun arkasından odakla geri getirilen ilk sütunun başlığı 48dp'de değil 46dp'de duruyor; masaüstünde
         48dp. Başlığın 2dp'si kutunun altında. Nedeni bulunamadı (Android'deki görünüre getirme zinciri, başlığın odak
         halkası ya da kaydırmanın kendisi). Test şimdilik 46..48dp'yi kabul ediyor.
     *   Öneri: zinciri Android'de izlemek; bugünkü kütüphanenin Android'inde de aynı mı, bakmak.
-*   [ ] **Koddaki bir sekme cihazda bir karakter kadar dar (2026-11-26, 5. aşama, emülatörde görüldü).**
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): ortada bir kusur yok. Ad tam 48dp'ye geliyor; test animasyon bitmeden
+        ölçüyordu. Test animasyonun sonunu bekliyor ve 48dp istiyor.
+*   [x] **Koddaki bir sekme cihazda bir karakter kadar dar (2026-11-26, 5. aşama, emülatörde görüldü).**
     *   Nerede: `data/codeblock`, `data/codeeditor`, `data/diffview` (`common/CodeTabs.kt`'nin sözü); bugünkü
         kütüphanenin Android'inde de aynısı.
     *   Ne: bir sekme Android'in kendi duraklarına dizilir: metin düzeninin (`android.text.Layout`) 20 piksellik
@@ -346,7 +382,9 @@ yarım kalan ya da doğrulanamayan bir şey.
         girintisiz görünüyor. Masaüstünde, iOS'ta ve web'de bir sekme dört boşluk genişliğinde.
     *   Öneri: Android'de de dört boşluk genişliği (bir sekmenin yerine çizimde boşluklar, ya da dört boşlukluk bir
         yer tutucu); iki kütüphanede birlikte. Sahibinin kararı.
-*   [ ] **Bugünkü kütüphanenin veri testlerinden bir kısmı gelmedi (2026-11-26, 5. aşama).**
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): bir sekme dört boşluk genişliğinde ve sekme olarak kopyalanıyor
+        (1.0.0'da iki kütüphanede birlikte); `CodeTabsTest`.
+*   [x] **Bugünkü kütüphanenin veri testlerinden bir kısmı gelmedi (2026-11-26, 5. aşama).**
     *   Nerede: bugünkü kütüphanenin `jvmTest`'i (`CodeBlockDesktopTest`, `CodeEditorDesktopTest`,
         `CodeEditorWrapDesktopTest`, `JsonViewDesktopTest`, `PaginationDesktopTest`), `webTest`'i
         (`CodeEditorOnTheWebTest`, `PaginationOnTheWebTest`) ve `commonTest`'inin masaüstü kipindeki testleri.
@@ -359,8 +397,11 @@ yarım kalan ya da doğrulanamayan bir şey.
         kaydırmalı aşağı ok `CodeEditorKeyboardTest` olarak geldi. Başlık ucunun genişliği sürüklemenin yerine ekran
         okuyucunun ayarıyla (`SetProgress`) sınanıyor.
     *   Öneri: yukarıdaki dokunma maddesi kapanırsa (klavye kipinde durak, fareyle sürükleme) o testler de gelir.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): klavye ve fare maddesi kapandı, o testler de geldi: satırların durağı ve
+        halkası, şeridi ve başlık ucunu sürükleyen fare, kaydırma çubukları, dört boşlukluk sekme. Gelmeyenler yalnızca
+        masaüstünün ve tarayıcınındır.
 
-*   [ ] **Bugünkü kütüphanenin Android'inde duran bir fare, grafiğin klavyeyle gittiği yeri geri alıyor (2026-11-26, 6.
+*   [x] **Bugünkü kütüphanenin Android'inde duran bir fare, grafiğin klavyeyle gittiği yeri geri alıyor (2026-11-26, 6.
     aşamada).**
     *   Nerede: bugünkü kütüphanenin `chart/cartesian/PlotHand.kt`'si ve pastanın, dağılımın, dairesel grafiklerin,
         karolu grafiklerin ve durum izleyicisinin elleri (`hover`); burada `chart/common/StillMouse.kt`.
@@ -371,7 +412,8 @@ yarım kalan ya da doğrulanamayan bir şey.
         testlerden sekizi bu yüzden düşüyordu. Burada fare son yerinde, orada bulduğu şeyin üstündeyse hareket yeniden
         gönderilmiş sayılıyor; grafik altında değiştiyse fare yeni şeyi gösteriyor.
     *   Öneri: aynı düzeltmeyi bugünkü kütüphaneye almak (orada `OPEN_ITEMS.md`'nin 3. başlığı).
-*   [ ] **Bugünkü kütüphanenin grafik testlerinden ikisi yazı tiplerine ve yuvarlamaya bağlı; Android'in odağı tuşlarla
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): bugünkü kütüphane `StillMouse`'u aldı (1.0.0).
+*   [x] **Bugünkü kütüphanenin grafik testlerinden ikisi yazı tiplerine ve yuvarlamaya bağlı; Android'in odağı tuşlarla
     taşıması testleri değiştirdi (2026-11-26, 6. aşamada).**
     *   Nerede: bugünkü kütüphanenin `ui/components/src/commonTest`'i: `ChartExportKindsTest`, `ChartTest`,
         `ChartPointingTest`, `RadarChartTest`, `ScatterChartPointingTest`, `TreemapTest`, `ChartZoomToolsTest`,
@@ -390,8 +432,10 @@ yarım kalan ya da doğrulanamayan bir şey.
         testi (`ChartExportDesktopTest`) gelmedi; aynısını `ChartExportOnAndroidTest` Android'in bitmap'iyle sınıyor.
     *   Öneri: bugünkü kütüphanede ilk iki testi aynı biçimde yazmak ve Android host testlerinde `java.nio`'yu açmak
         (orada `OPEN_ITEMS.md`'nin 5. başlığı).
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): burada yapılacak bir şey yok, testler Android'e göre yazıldı. O
+        kütüphanenin derlemesi `java.nio`'yu Android host testlerine 1.0.0'da açtı.
 
-*   [ ] **Üstünde gezinen bir kalem tutamaçlarda yeniden boyutlandırma imleci almıyor (2026-11-27).**
+*   [x] **Üstünde gezinen bir kalem tutamaçlarda yeniden boyutlandırma imleci almıyor (2026-11-27).**
     *   Nerede: `container/common/PaneHandle.kt` (`PantrixTwoPane`, `PantrixListDetailScaffold`,
         `PantrixSupportingPaneScaffold`), `chart/cartesian/PlotNavigator.kt`.
     *   Ne: Compose UI 1.13.0'da `pointerHoverIcon` kalemi ve silgiyi dışarıda bırakır
@@ -400,13 +444,19 @@ yarım kalan ya da doğrulanamayan bir şey.
         söylüyordu: 12.7'de düzeltildi.
     *   Öneri: `PaneHandle`'a ve gezgine aynı imleçle `.stylusHoverIcon(…)`; testte `StylusHoverIconModifierElement`'in
         eşitliğiyle bir `showsStylusPointer` yardımcısı; değişiklik günlüğüne bir satır.
-*   [ ] **Takvimin ay düğmeleri cihazda 48dp'den alçak (2026-11-27).**
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): `PaneHandle` ve `PlotNavigator` aynı imleci kaleme de veriyor
+        (`stylusHoverIcon`); `showsStylusPointer` ile `TwoPaneHandleTest` ve `ChartTurnedZoomTest`. Emülatörde kalemle
+        denenmedi.
+*   [x] **Takvimin ay düğmeleri cihazda 48dp'den alçak (2026-11-27).**
     *   Nerede: `date/datepicker/` (ayın başlık satırı), demo'nun Date Picker sayfası.
     *   Ne: emülatörde (API 34, 411dp) temanın tanılaması, sayfadaki iki takvimin (`DatePicker_leave`,
         `DatePicker_arrival`) önceki ve sonraki ay düğmeleri için `SmallTouchTarget` bildirdi: 48×46dp. `DemoPagesTest`
         Robolectric'te o sayfada bulgu bulmuyor: satırın yüksekliği yazının cihazdaki ölçüsünden geliyor.
     *   Öneri: ay satırını en az dokunma hedefi kadar yapmak; takvim için tanılaması açık bir test (`assertNoFindings`),
         ve bir cihazda tanılamayla sayfalara bakmak.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): ayın başlık satırı hücrenin boyunda, dar bir takvimde de düğmelerin
+        dokunma hedefi 48dp; `the_arrows_of_a_narrow_calendar_keep_their_touch_target`. Aynı kusur bugünkü kütüphanenin
+        Android'inde de var, onun açık maddelerine yazıldı.
 
 ## 5. Demo
 
@@ -414,7 +464,7 @@ yarım kalan ya da doğrulanamayan bir şey.
     gelir.
     *   Tamamlandı (2026-11-27, 12.6): bugünkü demo'nun simgesi, `mipmap-anydpi-v26`'da uyarlanabilir; API 26'nın
         altında aynı iki katman üst üste (`mipmap-anydpi`). Şablonun yeşil simgeleri kalktı.
-*   [ ] **`ui/testing`, bir uygulamanın testine Pantrix'in katmanlarını Robolectric'te açmanın yolunu vermiyor
+*   [x] **`ui/testing`, bir uygulamanın testine Pantrix'in katmanlarını Robolectric'te açmanın yolunu vermiyor
     (2026-11-27, 12.6).**
     *   Nerede: `app/src/test/.../Windows.kt`; kütüphanede `ui/components/src/test/.../TestSupport.kt`.
     *   Ne: Robolectric'te bir diyalog ya da sheet penceresinin ilk çizimini bekler ve 500 ms sonra girer; bir açılır
@@ -428,6 +478,8 @@ yarım kalan ya da doğrulanamayan bir şey.
         Genel API olduğu için sahibinin kararı.
     *   12.7'de (2026-11-27): test rehberi overlay penceresinin yarım saniyesini ve dokunma kipini tuzak olarak yazdı;
         yardımcılar genel API olmadıkça madde açık kalır.
+    *   Kapandı (2026-12-24, 1.0.0'a eşitleme): beş yardımcı `ui/testing`'in genel API'si oldu (`Windows.kt`; sahibi,
+        2026-12-23), demo'nun ve kütüphanenin kopyaları kalktı, test rehberine ve beceriye yazıldı. `WindowsTest`.
 
 ## 6. Notlar
 

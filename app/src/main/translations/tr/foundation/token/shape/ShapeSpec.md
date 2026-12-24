@@ -18,6 +18,9 @@ Markanın `md`'si: Pantrix'in kendi ölçeğinde 8dp.
 > The brand's `lg`: 12dp on Pantrix's own scale.
 Markanın `lg`'si: Pantrix'in kendi ölçeğinde 12dp.
 
+> The brand's largest rounding, `xl`: 16dp on Pantrix's own scale.
+Markanın en büyük yuvarlaklığı, `xl`: Pantrix'in kendi ölçeğinde 16dp.
+
 > Fully round ends, `full`, the same on every brand.
 Tam yuvarlak uçlar, `full`: her markada aynı.
 

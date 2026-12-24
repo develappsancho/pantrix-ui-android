@@ -51,6 +51,9 @@ bir değerin nasıl yazıldığı: ölçüm ve ölçeğin iki ucu. Verilmezse te
 > what stands in the gauge in place of the reading as it is written: the reading with a unit under it, an icon. It has the room the arc leaves in its middle, or the room between the arc's two ends where the gauge has a needle.
 göstergede, yazıldığı hâliyle ölçümün yerinde duran: altında birimiyle ölçüm, bir ikon. Yayın ortasında bıraktığı yer onundur; göstergenin ibresi varsa yayın iki ucunun arasındaki yer.
 
+> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button. What stands in the middle, `center`, is not in the file; the reading the gauge writes there of itself is.
+grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur. Ortada duran, `center`, dosyada yoktur; göstergenin oraya kendi yazdığı değer vardır.
+
 > what the gauge measures, in a few words, for a screen reader: the first thing it says of the gauge.
 göstergenin neyi ölçtüğü, birkaç sözcükle, ekran okuyucu için: gösterge hakkında söylediği ilk şey.
 
@@ -59,9 +62,6 @@ bu göstergenin kendi geometrisi: burada verilen alanlar, gerisi temanınkiyle.
 
 > this gauge's own colours, where they are not the theme's.
 bu göstergenin kendi renkleri, temanınkiler olmadıkları yerde.
-
-> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button. What stands in the middle, `center`, is not in the file; the reading the gauge writes there of itself is.
-grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur. Ortada duran, `center`, dosyada yoktur; göstergenin oraya kendi yazdığı değer vardır.
 
 > the gauge's automation key: the gauge is `Gauge_<tagKey>`.
 göstergenin otomasyon anahtarı: gösterge `Gauge_<tagKey>` olur.

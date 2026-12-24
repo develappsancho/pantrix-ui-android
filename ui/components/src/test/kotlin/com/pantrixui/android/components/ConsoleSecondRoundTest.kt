@@ -1,5 +1,6 @@
 package com.pantrixui.android.components
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -39,6 +40,7 @@ import com.pantrixui.android.components.overlay.select.PantrixSelect
 import com.pantrixui.android.components.overlay.select.SelectOption
 import com.pantrixui.android.components.overlay.select.SelectStyle
 import com.pantrixui.android.foundation.token.typography.TypeRole
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -64,7 +66,7 @@ class ConsoleSecondRoundTest {
                     labels = null,
                     tooltip = null,
                     shape = FunnelShape.Steps,
-                    horizontal = true,
+                    orientation = Orientation.Horizontal,
                     style = ChartStyle(barRadius = 24.dp, gridWidth = 0.dp),
                     colors = ChartColors(series = listOf(BAR)),
                     tagKey = "steps"
@@ -147,9 +149,7 @@ class ConsoleSecondRoundTest {
             TestTheme {
                 Box(Modifier.fillMaxSize()) {
                     PantrixSelect(
-                        options = listOf(
-                            SelectOption(value = "viewer", label = "Viewer", supportingText = "Reads all")
-                        ),
+                        options = listOf(SelectOption("viewer", "Viewer", supportingText = "Reads all")),
                         selected = null,
                         onSelect = {},
                         modifier = Modifier.offset(16.dp, 16.dp).width(200.dp),

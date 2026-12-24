@@ -11,6 +11,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartColors
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLegend
@@ -19,7 +20,6 @@ import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.common.rememberChartState
-import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.components.chart.heatmap.PantrixHeatmap
 import com.pantrixui.android.components.chart.treemap.PantrixTreemap
 import com.pantrixui.android.components.chart.treemap.TreemapItem
@@ -66,7 +66,7 @@ internal fun Grid(
     width: Dp = TILES_WIDTH,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
-    scale: HeatmapScale = HeatmapScale(),
+    scale: ChartColorScale = ChartColorScale(),
     labels: ChartDataLabels? = null,
     legend: ChartLegend? = ChartLegend(),
     tooltip: ChartTooltip? = ChartTooltip(),
@@ -121,7 +121,7 @@ internal fun Boxes(
     items: List<TreemapItem> = TWO_BOXES,
     modifier: Modifier = Modifier,
     width: Dp = TILES_WIDTH,
-    scale: HeatmapScale? = null,
+    scale: ChartColorScale? = null,
     labels: ChartDataLabels? = ChartDataLabels(),
     legend: ChartLegend? = ChartLegend(),
     tooltip: ChartTooltip? = ChartTooltip(),

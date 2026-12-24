@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.elements.button.ButtonSize
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
@@ -32,7 +33,6 @@ import com.pantrixui.android.components.elements.divider.PantrixVerticalDivider
 import com.pantrixui.android.components.elements.segmentbutton.PantrixSegmentButton
 import com.pantrixui.android.components.elements.segmentbutton.SegmentOption
 import com.pantrixui.android.components.elements.text.PantrixText
-import com.pantrixui.android.components.navigation.common.NavigationBadge
 import com.pantrixui.android.components.navigation.sidebar.PantrixSidebar
 import com.pantrixui.android.components.navigation.sidebar.SidebarColors
 import com.pantrixui.android.components.navigation.sidebar.SidebarFlyout
@@ -68,7 +68,7 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
  *   sidebar altı satır boyunda kalır. false verilince birden çok bölüm açık kalabilir.
  * - **İkon rayı.** `collapsed` sidebar'ı ikonlardan bir raya indirir: bir hedefin adını ikonu taşır ve bir tooltip
  *   gösterir. Bir bölüm içindekileri rayın yanında açar (`flyout`): bir kartta ya da sayfayı yana iten bir sütunda.
- *   İkonu olmayan bir üst düzey satır rayda bir ok olarak çizilir: her birine ikon ver.
+ *   İkonu olmayan bir üst düzey satır rayda adının baş harfiyle durur.
  * - **Kendiliğinden daralır.** `adaptive` ile, ki varsayılandır, sidebar sütununun yanında sayfaya 840dp kalmıyorsa
  *   kendiliğinden raya iner.
  * - **Başlık, sabit hedefler, alt bilgi.** `header` satırların üstünde, `footerItems` ve `footer` altında durur;
@@ -680,7 +680,7 @@ private val NAMES: Map<String, String> = ((GROUPS + TITLED).flatMap { it.items }
     .associate { it.key to it.label }
 
 /**
- * Bir satırın sayısı (`SidebarItem.badge`, bir `NavigationBadge`): sütunda satırın sonunda, rayda ikonunun köşesinde.
+ * Bir satırın sayısı (`SidebarItem.badge`, bir `ItemBadge`): sütunda satırın sonunda, rayda ikonunun köşesinde.
  * Ekran okuyucu onu satırla birlikte, açıklamasıyla duyar.
  */
 @DemoExample(DemoComponent.Sidebar, "Satırın sayısı")
@@ -691,12 +691,12 @@ internal fun SidebarBadges() {
         groups = listOf(
             SidebarGroup(
                 SidebarItem("overview", "Genel bakış", PantrixIcons.Inbox),
-                SidebarItem("crashes", "Çökmeler", PantrixIcons.Warning, badge = NavigationBadge("87 yeni çökme", 87)),
+                SidebarItem("crashes", "Çökmeler", PantrixIcons.Warning, badge = ItemBadge("87 yeni çökme", 87)),
                 SidebarItem(
                     key = "network",
                     label = "Ağ",
                     icon = PantrixIcons.Refresh,
-                    badge = NavigationBadge("12 yeni hata", 12, compact = true)
+                    badge = ItemBadge("12 yeni hata", 12, compact = true)
                 )
             )
         ),

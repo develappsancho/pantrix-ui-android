@@ -49,6 +49,7 @@ import com.pantrixui.android.components.chart.common.ChartTooltipCard
 import com.pantrixui.android.components.chart.common.ChartWithTools
 import com.pantrixui.android.components.chart.common.ChartWriting
 import com.pantrixui.android.components.chart.common.LegendEntry
+import com.pantrixui.android.components.chart.common.SaidByKeys
 import com.pantrixui.android.components.chart.common.Swatch
 import com.pantrixui.android.components.chart.common.Texture
 import com.pantrixui.android.components.chart.common.ValuesInMotion
@@ -179,8 +180,8 @@ public class PieOthers(
  * slice stands out past the pie's rim, the tooltip is shown for it, and it is told to [state]. A press, Enter or
  * Space on it calls [onSelect].
  *
- * **To a screen reader** the pie is its [description], then each slice with its value and its share, in the
- * slices' order; the legend's entries are switches.
+ * **To a screen reader** the pie is its [description], then each slice with its value and its share, in the slices'
+ * order; the legend's entries are switches. What the keys go to is said as they go to it.
  *
  * **Its size.** The chart is as wide as it is given room. A height on its modifier is the whole chart's, the
  * legend's with it; given none, it is as tall as the chart's style says and a legend above or under it adds its
@@ -209,6 +210,12 @@ public class PieOthers(
  * @param modifier the chart's modifier. A height here is the chart's, the legend's with it.
  * @param hole how much of the pie's radius is cut out of its middle: nought for a whole pie, and six tenths for a
  *   ring with room to write in. No more than nine tenths.
+ * @param startAngle where the first slice begins, in degrees clockwise from twelve o'clock: 270 begins at nine
+ *   o'clock.
+ * @param sweepAngle how many degrees the slices take together: a whole turn, 360, or 180 for a half pie, from over
+ *   nought up to a whole turn.
+ * @param sort the order the slices lie in: as given, the largest first or the smallest first.
+ * @param others how the smallest slices are gathered into one. `null` gathers none.
  * @param center what stands in the hole of a ring: a total, a title. It has the largest box the hole holds, of a
  *   half ring in the half that is drawn. A whole pie has no place for it.
  * @param labels what is written about the slices: each slice's share of the whole, or its value as the labels'
@@ -222,6 +229,9 @@ public class PieOthers(
  * @param tooltip what is shown for the slice that is pointed at: its value, as the tooltip's `format` writes it or
  *   in the theme's language, and its share of the whole. `null` shows none. Whether a tooltip is `shared` and
  *   whether it has a `crosshair` say nothing to a pie.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button. What stands in the hole, [center], is not in the file.
  * @param empty what the chart shows while it has no value to draw, in the place of the theme's words for it ("No
  *   data"), which a screen reader is then not told either. `null` writes the words.
  * @param state what the reader has hidden and what they point at: the chart's own where none is given. A slice is
@@ -232,15 +242,6 @@ public class PieOthers(
  *   value, and what the pie writes for it.
  * @param style this chart's own geometry: the fields set here, with the theme's for the rest.
  * @param colors this chart's own colours, where they are not the theme's.
- * @param startAngle where the first slice begins, in degrees clockwise from twelve o'clock: 270 begins at nine
- *   o'clock.
- * @param sweepAngle how many degrees the slices take together: a whole turn, 360, or 180 for a half pie, from over
- *   nought up to a whole turn.
- * @param sort the order the slices lie in: as given, the largest first or the smallest first.
- * @param others how the smallest slices are gathered into one. `null` gathers none.
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button. What stands in the hole, [center], is not in the file.
  * @param tagKey the chart's automation key: the chart is `PieChart_<tagKey>`, the pie `PieChart_<tagKey>.Plot`, a
  *   slice `PieChart_<tagKey>.Slice_<number>` counted from one, the legend's entry of a slice
  *   `PieChart_<tagKey>.Legend_<slice's key>` and the tooltip `PieChart_<tagKey>.Tooltip`. A press on a slice is
@@ -283,21 +284,21 @@ public fun PantrixPieChart(
     slices: List<PieSlice>,
     modifier: Modifier = Modifier,
     hole: Float = 0f,
+    startAngle: Float = 0f,
+    sweepAngle: Float = 360f,
+    sort: PieSort = PieSort.Given,
+    others: PieOthers? = null,
     center: (@Composable () -> Unit)? = null,
     labels: ChartDataLabels? = null,
     legend: ChartLegend? = ChartLegend(),
     tooltip: ChartTooltip? = ChartTooltip(),
+    export: ChartExport? = null,
     empty: (@Composable () -> Unit)? = null,
     state: ChartState = rememberChartState(),
     description: String? = null,
     onSelect: ((ChartPoint) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    startAngle: Float = 0f,
-    sweepAngle: Float = 360f,
-    sort: PieSort = PieSort.Given,
-    others: PieOthers? = null,
-    export: ChartExport? = null,
     tagKey: String? = null
 ) {
     require(hole in 0f..MOST_HOLE) { "A pie's hole is from nought to nine tenths of its radius: $hole" }
@@ -351,13 +352,15 @@ private class PieFrame(
  * @property writing What is written on its slices.
  * @property moving Its values, on their way where they are changing.
  * @property sizes How large the words written about its slices are, where any are.
+ * @property gliding Where the words outside it are, on their way where its values are changing.
  */
 @Stable
 private class PieScene(
     val holder: PieHolder,
     val writing: ChartWriting,
     val moving: ValuesInMotion,
-    val sizes: PieLabelSizes?
+    val sizes: PieLabelSizes?,
+    val gliding: GlidingLabels = GlidingLabels()
 )
 
 /** The chart itself: its legend, the pie, the boxes a screen reader finds its slices by, and its tooltip. */
@@ -375,6 +378,7 @@ private fun PieBox(
     val legend = frame.legend
     val holder = remember { PieHolder() }
     val moving = rememberPieMotion(pie)
+    val gliding = remember { GlidingLabels() }
     val report = rememberChartReport(look.tag, component = "PieChart", what = "slice")
     val writing = rememberChartWriting()
     val sizes = remember(pie, writing) { pie.labelSizes(writing) }
@@ -414,7 +418,7 @@ private fun PieBox(
                 if (legendFirst) legendEntries()
                 PieCanvas(
                     pie = pie,
-                    scene = PieScene(holder, writing, moving, sizes),
+                    scene = PieScene(holder, writing, moving, sizes, gliding),
                     pointing = PiePointing(state, onSelect, report, frame.tooltip?.pin ?: false),
                     description = description,
                     empty = frame.empty,
@@ -485,7 +489,8 @@ private fun PieCanvas(
     val platform = PantrixTheme.platform
     // A pie with nothing to share out says so, in its middle and to a screen reader, unless its caller shows their
     // own there.
-    val noData = PantrixTheme.strings.noData.takeIf { pie.arcs.isEmpty() && empty == null }
+    val strings = PantrixTheme.strings
+    val noData = strings.noData.takeIf { pie.arcs.isEmpty() && empty == null }
     val source = remember { MutableInteractionSource() }
     val hand = remember(scene.holder) { PieHand(scene.holder, pie, pointing) }
     SideEffect {
@@ -502,7 +507,7 @@ private fun PieCanvas(
             .pointerInput(hand) { followPointer(hand) }
             .pointerInput(hand) { detectTapGestures { hand.press(it) } }
             .semantics {
-                contentDescription = listOfNotNull(description, noData).joinToString(". ")
+                contentDescription = listOfNotNull(description, noData).joinToString(strings.sentenceSeparator)
                 role = Role.Image
             }
             .drawBehind {
@@ -512,6 +517,7 @@ private fun PieCanvas(
             }
     ) {
         if (empty != null && pie.arcs.isEmpty()) ChartEmpty({ scene.holder.geometry?.center }, look, empty)
+        SaidByKeys(source) { hand.goneTo?.let { pie.said(pie.model.indexOf(it.x)) } }
     }
 }
 
@@ -538,7 +544,10 @@ private fun DrawScope.drawPieChart(
         drawPie(geometry, arcs, pointed, shown, Texture(look.paint.ground, pie::patternOf), pie::colorOf)
         // Written once the pie is whole: a slice that is still opening has no room to write on.
         val sizes = scene.sizes
-        if (shown >= 1f && sizes != null) drawPieLabels(geometry, arcs, sizes, pie, scene.writing)
+        if (shown >= 1f && sizes != null) {
+            val share = scene.moving.shareOf(SLICES, pie.amounts)
+            drawPieLabels(geometry, arcs, sizes, pie, scene.writing, scene.gliding, share, pointed)
+        }
     }
 }
 

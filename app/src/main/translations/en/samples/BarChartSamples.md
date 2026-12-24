@@ -153,8 +153,8 @@ Touch a month or move the pointer over it: its band is shaded and the tooltip wr
 > Yan yana ya da yığılı
 Side by side or stacked
 
-> Üç satış kanalı, her ay yan yana: her ayda hangisinin önde olduğu okunur. Anahtarı çevir: çubuklar üst üste biner (`stacked`) ve her ayın toplamı da okunur; kanalların payı renklerden görülür.
-Three sales channels, side by side each month: which of them leads in each month is read. Turn the switch: the bars go on one another (`stacked`) and each month's total is read too; the channels' shares are seen from the colours.
+> Üç satış kanalı, her ay yan yana: her ayda hangisinin önde olduğu okunur. Anahtarı çevir: çubuklar üst üste biner (`stacking`) ve her ayın toplamı da okunur; kanalların payı renklerden görülür.
+Three sales channels, side by side each month: which of them leads in each month is read. Turn the switch: the bars go on one another (`stacking`) and each month's total is read too; the channels' shares are seen from the colours.
 
 > Lejanttaki bir ada bas: kanal çıkar, kalan çubuklar genişler ya da yığın alçalır.
 Press a name in the legend: the channel goes, and the bars that stay widen or the stack gets shorter.
@@ -186,8 +186,8 @@ Places with long names: a shop's eight best-selling products. Where the names do
 > Yatay çubuklar
 Horizontal bars
 
-> Aynı sekiz ürün, yatay çubuklarla (`horizontal = true`): adlar grafiğin yanında, her biri kendi satırında, yatay yazılır; çubuklar soldan uzanır ve değerleri uçlarına yazılır (`labels`). Hedef çizgisi (`marks`) değer ekseninde durduğu için grafiği yukarıdan aşağı keser.
-The same eight products, as horizontal bars (`horizontal = true`): the names stand beside the chart, each on its own line, written across; the bars go from the left and their values are written at their ends (`labels`). The target line (`marks`) stands on the axis of values, so it cuts the chart from top to bottom.
+> Aynı sekiz ürün, yatay çubuklarla (`orientation = ChartOrientation.Horizontal`): adlar grafiğin yanında, her biri kendi satırında, yatay yazılır; çubuklar soldan uzanır ve değerleri uçlarına yazılır (`labels`). Hedef çizgisi (`marks`) değer ekseninde durduğu için grafiği yukarıdan aşağı keser.
+The same eight products, as horizontal bars (`orientation = ChartOrientation.Horizontal`): the names stand beside the chart, each on its own line, written across; the bars go from the left and their values are written at their ends (`labels`). The target line (`marks`) stands on the axis of values, so it cuts the chart from top to bottom.
 
 > Bir ürüne dokun ya da imleci üstüne getir: satırı gölgelenir ve tooltip değerini yazar. Bağlı bir klavyede grafiğe gelince aşağı ve yukarı oklar ürünler arasında gezer.
 Touch a product or move the pointer over it: its row is shaded and the tooltip writes its value. On a keyboard plugged in, on the chart, the down and up arrows go from product to product.
@@ -243,8 +243,8 @@ A bar chart of rows that are given once: at each place the rows name, a bar for 
 > Serilerinin hepsi çubuk olan ve hepsi aynı satırlardan okunan bir `PantrixChart`'ın kısa yazılışıdır. Eksenler, lejant, tooltip, durum, klavye ve ekran okuyucu "Chart" sayfasında anlatıldığı gibidir.
 It is the short way of writing a `PantrixChart` whose series are all bars and all read from the same rows. The axes, the legend, the tooltip, the state, the keyboard and the screen reader are as told on the "Chart" page.
 
-> **Yan yana ya da yığılı.** Bir yerin çubukları yan yana durur; `stacked` ile üst üste biner, `values`'ın sırasıyla. Yan yana, her yerde karşılaştırılan birkaç değere uyar; yığılı, bir bütünün parçalarına: bütün de okunur. Yığının tooltip'i değerlerin ardından toplamı yazar.
-**Side by side or stacked.** A place's bars stand side by side; with `stacked` they stand on one another, in the order of `values`. Side by side suits a few values compared at each place; stacked suits the parts of a whole: the whole reads as well. A stack's tooltip writes the total after the values.
+> **Yan yana ya da yığılı.** Bir yerin çubukları yan yana durur; `stacking` ile üst üste biner, `values`'ın sırasıyla. Yan yana, her yerde karşılaştırılan birkaç değere uyar; yığılı, bir bütünün parçalarına: bütün de okunur. Yığının tooltip'i değerlerin ardından toplamı yazar.
+**Side by side or stacked.** The bars of a place stand side by side; with a `stacking` they stand on one another, in the order of `values`. Side by side suits a few values compared at each place; stacked, the parts of a whole: the whole is read as well. A stack's tooltip writes the total after the values.
 
 > **Paylar.** `stacking = ChartStacking.Percent` her yığını yüzde yüz sayar: bütün değil, parçaların payı okunur. Eksen yüzde yazar, tooltip her değerin yanına payını ekler, etiket payı yazar.
 **Shares.** `stacking = ChartStacking.Percent` counts every stack as a hundred percent: the parts' shares read, not the whole. The axis writes percentages, the tooltip adds each value's share beside it, and a label writes the share.
@@ -255,8 +255,8 @@ It is the short way of writing a `PantrixChart` whose series are all bars and al
 > **Bant.** Her yerin, grafiğin genişliğinden bir bandı vardır ve çubukları o bandın ortasında durur. Bir çubuk, ne kadar yeri olursa olsun belli bir genişliği aşmaz (`ChartStyle.barMaxWidth`); dar yerde çubuklar incelir.
 **Band.** Each place has a band of the chart's width, and its bars stand in the middle of that band. A bar is no wider than a set width however much room it has (`ChartStyle.barMaxWidth`); where there is little room the bars get thinner.
 
-> **Yatay.** `horizontal = true` yerleri grafiğin yanından aşağı dizer, çubuklar soldan (sağdan sola okunan dilde sağdan) uzanır: bir sıralama ya da uzun adlı yerler için. Her ad kendi satırında, yatay yazılır; kutunun üçte birinden geniş ad kısaltılır. Değerler grafiğin altına, ikinci eksen üstüne yazılır. Oklardan aşağı ve yukarı yerler arasında, sağa ve sola değerler arasında gezer. Yakından bakılan yatay grafik (`zoom`) yerlerinde yukarı ve aşağı gider; gezgin şeridi grafiğin yanında, çizgilerin bittiği tarafta dikey durur.
-**Horizontal.** `horizontal = true` sets the places down the side of the chart, and the bars go from the left (from the right in a language read from the right): for a ranking, or for places with long names. Each name is written across, on its own line; a name wider than a third of the box is cut short. The values are written under the chart, a second axis over it. The arrows down and up go from place to place, right and left from value to value. A horizontal chart that is looked at closer (`zoom`) goes up and down its places; its navigator stands upright beside the chart, at the side lines end at.
+> **Yatay.** `orientation = ChartOrientation.Horizontal` yerleri grafiğin yanından aşağı dizer, çubuklar soldan (sağdan sola okunan dilde sağdan) uzanır: bir sıralama ya da uzun adlı yerler için. Her ad kendi satırında, yatay yazılır; kutunun üçte birinden geniş ad kısaltılır. Değerler grafiğin altına, ikinci eksen üstüne yazılır. Oklardan aşağı ve yukarı yerler arasında, sağa ve sola değerler arasında gezer. Yakından bakılan yatay grafik (`zoom`) yerlerinde yukarı ve aşağı gider; gezgin şeridi grafiğin yanında, çizgilerin bittiği tarafta dikey durur.
+**Horizontal.** `orientation = ChartOrientation.Horizontal` sets the places down the side of the chart, and the bars go from the left (from the right in a language read from the right): for a ranking, or for places with long names. Each name is written across, on its own line; a name wider than a third of the box is cut short. The values are written under the chart, a second axis over it. The arrows down and up go from place to place, right and left from value to value. A horizontal chart that is looked at closer (`zoom`) goes up and down its places; its navigator stands upright beside the chart, at the side lines end at.
 
 > **Gösterilen yer.** İmlecin ya da parmağın altındaki yerin bandı gölgelenir ve tooltip o yerin değerlerini gösterir. Tooltip serileri ayırıyorsa (`shared = false`) imlecin üstündeki çubuğun çevresine bir halka çizilir.
 **The place pointed at.** The band of the place under the pointer or the finger is shaded, and the tooltip shows the values of that place. Where the tooltip tells the series apart (`shared = false`) a ring is drawn around the bar under the pointer.

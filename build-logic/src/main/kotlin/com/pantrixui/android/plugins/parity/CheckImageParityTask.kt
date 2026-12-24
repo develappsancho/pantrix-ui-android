@@ -67,7 +67,7 @@ abstract class CheckImageParityTask : DefaultTask() {
             } else {
                 ImageParity.compare(ImageIO.read(image), ImageIO.read(ByteArrayInputStream(other)))
             }
-        }
+        } + (otherImages() - images.files.map { it.name }.toSet()).associateWith { ImageDifference.NotHere }
         val result = ImageParity.report(compared, known)
         val module = modulePath.get()
         val reportFile = report.get().asFile
@@ -87,20 +87,29 @@ abstract class CheckImageParityTask : DefaultTask() {
     }
 
     /** The other library's image [name] at the pinned commit, or null where it has none. */
-    private fun otherImage(name: String): ByteArray? {
-        val path = "${imagesPath.get()}/$name"
-        val process = ProcessBuilder("git", "-C", checkout.get(), "show", "${commit.get()}:$path")
+    private fun otherImage(name: String): ByteArray? = git("show", "${commit.get()}:${imagesPath.get()}/$name")
+
+    /** The names of the other library's images at the pinned commit: none where it has no such directory. */
+    private fun otherImages(): Set<String> =
+        git("ls-tree", "-r", "--name-only", commit.get(), "--", imagesPath.get())?.decodeToString().orEmpty().lines()
+            .filter { it.endsWith(IMAGE) }.map { it.substringAfterLast('/') }.toSet()
+
+    /** What git says in the other library's checkout to [command], or null where it fails. */
+    private fun git(vararg command: String): ByteArray? {
+        val process = ProcessBuilder("git", "-C", checkout.get(), *command)
             .redirectError(ProcessBuilder.Redirect.DISCARD)
             .start()
         val bytes = process.inputStream.use { it.readBytes() }
         if (!process.waitFor(GIT_SECONDS, TimeUnit.SECONDS)) {
             process.destroy()
-            throw GradleException("git show of $path in ${File(checkout.get())} did not end")
+            throw GradleException("git ${command.joinToString(" ")} in ${File(checkout.get())} did not end")
         }
         return bytes.takeIf { process.exitValue() == 0 }
     }
 
     private companion object {
+        const val IMAGE = ".png"
+
         /** Longer than `git show` of any image takes. */
         const val GIT_SECONDS = 30L
     }

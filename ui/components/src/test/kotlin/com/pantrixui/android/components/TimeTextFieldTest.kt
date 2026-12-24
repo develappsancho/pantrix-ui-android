@@ -59,6 +59,7 @@ import com.pantrixui.android.foundation.date.PantrixTime
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeBy
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -373,6 +374,23 @@ class TimeTextFieldTest {
         assertTrue(!onNodeWithTag("TimePicker_$KEY.Hour_14").isShownNow(), "Istanbul's is not")
     }
 
+    /** At an hour the field takes no time of, the picker opens at the first it takes: nine at three in the morning. */
+    @Test
+    fun the_picker_opens_at_the_first_hour_taken_where_now_is_not() = runComposeUiTest {
+        val midnightUtc = object : Clock {
+            override fun now(): Instant = Instant.parse("2026-10-23T00:05:00Z")
+        }
+        show {
+            CompositionLocalProvider(LocalPantrixClock provides PantrixClock(midnightUtc) { 3.hours }) {
+                Field(minTime = PantrixTime(9, 0), maxTime = PantrixTime(17, 0))
+            }
+        }
+        onNodeWithTag("TimeTextFieldClock_$KEY").performClick()
+        waitForIdle()
+        assertTrue(onNodeWithTag("TimePicker_$KEY.Hour_9").isShownNow(), "the first hour taken is on show")
+        assertTrue(!onNodeWithTag("TimePicker_$KEY.Hour_3").isShownNow(), "the hour it is now is not")
+    }
+
     /** Opened by the keys, the focus is on the hour it is now; Enter on a value chooses it and closes the picker. */
     @Test
     fun the_keys_open_the_picker_and_enter_closes_it() = runComposeUiTest {
@@ -499,6 +517,19 @@ class TimeTextFieldTest {
         onNodeWithTag("TimeFilledTextFieldClock_$KEY").performClick()
         untilShown()
         onNodeWithTag("TimePicker_$KEY").assertExistsNow()
+    }
+
+    /** On a state of the caller's the filled field gives it the time that is typed, and shows the one it is set to. */
+    @Test
+    fun the_filled_field_on_a_state_types_into_it_and_follows_it() = runComposeUiTest {
+        val state = TimeTextFieldState()
+        show { PantrixTimeFilledTextField(state = state, label = "Saat", is24Hour = true, tagKey = KEY) }
+        onNodeWithTag("TimeFilledTextField_$KEY").performTextInput("0745")
+        waitForIdle()
+        assertEquals(PantrixTime(7, 45), state.time)
+        runOnIdle { state.time = PantrixTime(19, 15) }
+        waitForIdle()
+        assertEquals("19:15", shown("TimeFilledTextField_$KEY"))
     }
 
     /** The pattern is the placeholder, said as the order of the parts; the button says what it does. */

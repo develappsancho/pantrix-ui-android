@@ -21,6 +21,9 @@ Alan yanlış yazılanı kutunun altına kendisi yazar: kullanıcı alandan çı
 > The calendar opens by its button, by Alt and ↓, and in a `readOnly` field by a press on the box, by Enter or by Space too: a read-only field takes a day from the calendar alone. It opens in what `presentation` says. A day pressed in it is the field's at once and closes it; Escape and a press outside close it and change nothing. Opened by the keyboard, the focus goes to its chosen day, or to today, and comes back to the field as it closes.
 Takvim düğmesiyle, Alt ve ↓ ile, `readOnly` bir alanda da kutuya basınca, Enter ya da Boşluk ile açılır: salt okunur bir alan günü yalnız takvimden alır. `presentation`'ın söylediğinde açılır. İçinde basılan bir gün hemen alanındır ve takvimi kapatır; Escape ve dışarı basmak onu kapatır ve hiçbir şeyi değiştirmez. Klavyeyle açılınca odak seçili güne, ya da bugüne gider; kapanınca alana döner.
 
+> `IllegalArgumentException` where `minDate` is after `maxDate`, or `firstDayOfWeek` is not one of 1 to 7.
+`IllegalArgumentException`, `minDate` `maxDate`'ten sonraysa ya da `firstDayOfWeek` 1 ile 7 arasında değilse.
+
 > the day the field shows, or null.
 alanın gösterdiği gün, ya da null.
 

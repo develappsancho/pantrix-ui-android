@@ -95,10 +95,10 @@ public enum class SankeyAlign {
     Justify,
 
     /** A column past the last of the nodes that flow into it: a node nothing flows out of too. */
-    Left,
+    Start,
 
     /** A column before the first of the nodes it flows into, and a node nothing flows into as late as it can be. */
-    Right,
+    End,
 
     /**
      * A column past the last of the nodes that flow into it, and a node nothing flows into a column before the
@@ -121,12 +121,13 @@ public enum class SankeyOrder {
  * flows as bands, each as wide as what flows: where the visitors of a site come from and what they go on to, what
  * a budget is made of and what it is spent on, where the energy of a plant ends up.
  *
- * The chart is given its [nodes] and the [links] between them, each link by the keys of its two nodes. The columns
- * come from the links: a node nothing flows into stands in the first, every other a column past the last of the
- * nodes that flow into it, and a node nothing flows out of in the last, as [align] has it by default. In a column the
- * nodes are put in the order that keeps their flows from crossing where that can be helped, or the order they are
- * given in where [order] says so. A node is as tall as the greater of what flows into it and what flows out of it;
- * one that no link names has no place in the chart.
+ * The chart is given its [nodes] and the [links] between them, each link by the keys of its two nodes. The columns come
+ * from the links: a node nothing flows into stands in the first, every other a column past the last of the nodes that
+ * flow into it, and a node nothing flows out of in the last, as [align] has it by default. In a column the nodes are
+ * put in the order that keeps their flows from crossing where that can be helped, or the order they are given in where
+ * [order] says so. A flow that goes past a column has room of its own among the nodes there, and passes beside them,
+ * and each node stands as level with what it is tied to as its column lets it be. A node is as tall as the greater of
+ * what flows into it and what flows out of it; one that no link names has no place in the chart.
  *
  * Two links between the same two nodes are one flow, of what they come to together. The links have to lead one
  * way: a link from a node to itself, links that lead back to where they started, and a link that names a node the
@@ -144,8 +145,8 @@ public enum class SankeyOrder {
  * key of the node it reaches, and a press on it calls [onSelect]. The keys go from node to node, and leave the flows
  * to the nodes' tooltips.
  *
- * **To a screen reader** the chart is its [description], then each node with what it counts for and, after it,
- * each of its flows: where it comes from or goes to, and how much.
+ * **To a screen reader** the chart is its [description], then each node with what it counts for and, after it, each of
+ * its flows: where it comes from or goes to, and how much. What the keys go to is said as they go to it.
  *
  * **Its size.** The chart is as wide as it is given room, and as tall as its modifier says or, given no height,
  * as the chart's style says. In a language read from the right the first column stands at the right.
@@ -162,10 +163,15 @@ public enum class SankeyOrder {
  * @param nodes the nodes. Their keys tell them apart, and two with one key are refused.
  * @param links what flows between the nodes: each from one node to another, by their keys.
  * @param modifier the chart's modifier. A height here is the chart's.
+ * @param align which column each node stands in, of those it could stand in.
+ * @param order the order the nodes of a column stand in: the one that keeps the flows from crossing, or as given.
  * @param names whether each node's name is written beside it, where it has room.
  * @param tooltip what is shown for the node that is pointed at: its name and what it counts for, and under them
  *   each flow into it and out of it, with the node at its other end. Its `format` writes the values; `shared` and
  *   `crosshair` are not read. `null` shows none.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button.
  * @param empty what the chart shows while it has no value to draw, in the place of the theme's words for it ("No
  *   data"), which a screen reader is then not told either. `null` writes the words.
  * @param state what the reader points at: the chart's own where none is given.
@@ -179,11 +185,6 @@ public enum class SankeyOrder {
  *   `nodeWidth` wide, two nodes of a column are a `nodeGap` apart, and a node's corners are as round as `barRadius`
  *   says.
  * @param colors this chart's own colours, where they are not the theme's.
- * @param align which column each node stands in, of those it could stand in.
- * @param order the order the nodes of a column stand in: the one that keeps the flows from crossing, or as given.
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button.
  * @param tagKey the chart's automation key: the chart is `Sankey_<tagKey>`, its nodes and flows together
  *   `Sankey_<tagKey>.Plot`, a node `Sankey_<tagKey>.Node_<number>`, counted from one, column by column and in each
  *   from the top down, and the tooltip `Sankey_<tagKey>.Tooltip`. A press on a node is reported as a `Sankey`
@@ -235,17 +236,17 @@ public fun PantrixSankeyChart(
     nodes: List<SankeyNode>,
     links: List<SankeyLink>,
     modifier: Modifier = Modifier,
+    align: SankeyAlign = SankeyAlign.Justify,
+    order: SankeyOrder = SankeyOrder.Untangled,
     names: Boolean = true,
     tooltip: ChartTooltip? = ChartTooltip(),
+    export: ChartExport? = null,
     empty: (@Composable () -> Unit)? = null,
     state: ChartState = rememberChartState(),
     description: String? = null,
     onSelect: ((ChartPoint) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    align: SankeyAlign = SankeyAlign.Justify,
-    order: SankeyOrder = SankeyOrder.Untangled,
-    export: ChartExport? = null,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("Sankey", tagKey = tagKey)

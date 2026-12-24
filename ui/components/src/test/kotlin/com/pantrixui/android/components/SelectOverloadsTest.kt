@@ -39,6 +39,7 @@ import com.pantrixui.android.components.overlay.select.PantrixSelect
 import com.pantrixui.android.components.overlay.select.SelectColors
 import com.pantrixui.android.components.overlay.select.SelectOption
 import com.pantrixui.android.components.overlay.select.SelectStyle
+import com.pantrixui.android.testing.pressAsTheWindowDoes
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test

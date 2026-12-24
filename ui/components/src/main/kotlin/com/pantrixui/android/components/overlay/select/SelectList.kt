@@ -606,7 +606,7 @@ private fun SelectSearch.lookOn(paint: SelectPaint): FieldLook = FieldLook(
         hoveredBorder = Color.Transparent,
         focusedBorder = Color.Transparent,
         text = paint.content,
-        placeholder = paint.quiet,
+        placeholder = paint.hint,
         icon = paint.quiet
     ),
     enabled = true,

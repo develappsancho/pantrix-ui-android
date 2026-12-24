@@ -90,6 +90,9 @@ Try it with a keyboard plugged in: Tab enters the group once and stops on the se
 > "Her ay yenilenir; istediğiniz zaman bırakabilirsiniz"
 "Renews every month; you can cancel at any time"
 
+> "yearly"
+"yearly"
+
 > "Yıllık"
 "Yearly"
 
@@ -149,6 +152,9 @@ Try it with a keyboard plugged in: Tab enters the group once and stops on the se
 
 > "L"
 "L"
+
+> "XL"
+"XL"
 
 > "XXL"
 "XXL"

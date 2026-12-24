@@ -292,22 +292,34 @@ class GraphTest {
         assertEquals(1f / GraphState.STEP, state.zoom, 1e-4f)
     }
 
-    /** In a room that sets no bound, as a column that scrolls gives, the graph is as tall as its cards. */
+    /**
+     * In a room that sets no bound, as a column that scrolls gives, the graph is as tall as its cards, and as its own
+     * zoom buttons under them where it has them.
+     */
     @Test
     fun in_a_room_without_a_bound_the_graph_is_as_large_as_its_cards() = runComposeUiTest {
+        var buttons by mutableStateOf(false)
         setContent {
             TestTheme {
                 Box(Modifier.size(500.dp).verticalScroll(rememberScrollState())) {
                     PantrixGraph(
                         nodes = listOf(GraphNode("a", "A", SIZE)),
                         links = emptyList(),
+                        zoomButtons = buttons,
                         tagKey = KEY
                     ) { PantrixText(text = it.label) }
                 }
             }
         }
+        val alone = onNodeWithTag(GRAPH).getUnclippedBoundsInRoot()
+        assertEquals(SIZE.height + 32.dp, alone.bottom - alone.top)
+        buttons = true
+        waitForIdle()
+        val row = onNodeWithTag("$KEY.IconButton_zoom_in").getUnclippedBoundsInRoot()
+        val card = onNodeWithTag(card("a")).getUnclippedBoundsInRoot()
         val graph = onNodeWithTag(GRAPH).getUnclippedBoundsInRoot()
-        assertEquals(SIZE.height + 32.dp, graph.bottom - graph.top)
+        assertTrue(row.top >= card.bottom, "the buttons at ${row.top} are over the card, which ends at ${card.bottom}")
+        assertTrue(row.bottom <= graph.bottom, "the buttons end at ${row.bottom}, the graph at ${graph.bottom}")
     }
 
     /** A reader that comes to the last card in view is brought the next one, as a list scrolls on. */

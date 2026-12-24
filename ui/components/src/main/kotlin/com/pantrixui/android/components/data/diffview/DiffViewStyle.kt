@@ -151,7 +151,8 @@ public class DiffViewStyle(
  * @property string A string. The theme's success role.
  * @property number A number. The theme's warning role.
  * @property punctuation Brackets, commas and semicolons. The theme's `textSecondary`.
- * @property annotation A name that says something about what follows it. The theme's danger role.
+ * @property annotation A name that says something about what follows it. The theme's `textSecondary`, as a
+ *   comment's, and upright where a comment is slanted.
  * @property property The name of a member or a setting. The colour of a [type] where it is not set.
  * @property tag The name of an element of a markup. The colour of a [keyword] where it is not set.
  * @property lineNumber The line numbers and the signs of the unchanged lines, the titles' summary and the scroll bars.

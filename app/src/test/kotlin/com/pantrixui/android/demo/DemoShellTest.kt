@@ -40,6 +40,8 @@ import com.pantrixui.android.demo.page.PAGE_TABS
 import com.pantrixui.android.demo.shell.DemoSettings
 import com.pantrixui.android.demo.theme.TypographyStyle
 import com.pantrixui.android.foundation.token.density.PantrixDensity
+import com.pantrixui.android.testing.leaveTouchModeAsAKeyDoes
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.ceil
@@ -64,7 +66,7 @@ class DemoShellTest {
         onNodeWithText("Bileşenlere göz at").assertExists()
     }
 
-    /** Genel bakışın ilk kartı kütüphanenin bileşen sayısıdır, kaynağından sayılan; ardından sayfaların sayısı gelir. */
+    /** Genel bakışın ilk kartı kütüphanenin bileşen sayısıdır, kaynağından sayılan; ardından sayfaların sayısı. */
     @Test
     fun the_overview_counts_the_components_and_the_pages() = wide {
         onNodeWithText(generatedComponentCount.toString()).assertExists()

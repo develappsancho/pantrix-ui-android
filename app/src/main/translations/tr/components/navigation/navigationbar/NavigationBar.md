@@ -21,8 +21,11 @@ Hedefler bar'ın genişliğini paylaşır. Bulunulan hedefi neyin işaretlediği
 > In a `PantrixScaffold`'s bottom bar the bar is given the scaffold's `insets`: its fill runs behind the system's navigation bar, and its destinations stay clear of it.
 `PantrixScaffold`'un alt bar'ında bar'a scaffold'un `insets`'i verilir: dolgusu sistemin gezinme çubuğunun arkasına uzanır, hedefleri çubuğun dışında kalır.
 
-> **Labels.** Each destination shows its label under its icon unless `showLabels` says not to. Without its label a destination is named by it for TalkBack, and a tooltip shows it above the bar while a mouse rests on the icon, while the keyboard's focus is on it and after a long press.
-**Etiketler.** Her hedef, `showLabels` aksini söylemedikçe ikonunun altında etiketini gösterir. Etiketi olmayan bir hedefin TalkBack'teki adı etiketidir ve bir tooltip onu, bir fare ikonun üstünde beklerken, klavyenin odağındayken ve uzun bir basıştan sonra bar'ın üstünde gösterir.
+> **Labels.** `labels` say which destinations write their label under their icon: every one unless told otherwise. With `NavigationLabels.Selected` only the destination the app is at does. One that writes none is named by its label for TalkBack, and a tooltip shows it above the bar while a mouse rests on the icon, while the keyboard's focus is on it and after a long press.
+**Etiketler.** `labels` hangi hedeflerin etiketini ikonunun altına yazacağını söyler: başka bir şey söylenmedikçe hepsi. `NavigationLabels.Selected` ile yalnızca uygulamanın bulunduğu hedef yazar. Yazmayanın adı TalkBack için yine etiketidir; bir fare ikonun üstünde beklerken, klavyenin odağı ondayken ve uzun basınca bar'ın üstünde bir tooltip onu gösterir.
+
+> **Keyboard.** Each destination is a stop of Tab's, and the arrow keys take the focus from one to the next, along the bar, without choosing it: Enter or Space does.
+**Klavye.** Her hedef Tab'ın bir durağıdır; ok tuşları odağı bar boyunca bir hedeften ötekine taşır ve onu seçmez: seçen Enter ya da boşluk tuşudur.
 
 > the destinations, in order: three to five of them is what a bar is made for, though nothing counts them.
 Hedefler, sırasıyla: bir bar üç ile beş hedef için yapılmıştır, ama onları hiçbir şey saymaz.
@@ -36,8 +39,8 @@ Basılan hedefin anahtarıyla çağrılır, bulunulan hedefe basılınca da.
 > applied to the bar.
 Bar'a uygulanır.
 
-> whether each destination shows its label under its icon.
-her hedefin ikonunun altında etiketini gösterip göstermediği.
+> which destinations write their label under their icon: every one unless told otherwise.
+hangi hedeflerin etiketini ikonunun altına yazacağı: başka bir şey söylenmedikçe hepsi.
 
 > the type the labels are set in: the theme's `footnote` unless given. Their colour is the bar's.
 Etiketlerin yazı stili: verilmezse temanın `footnote` stili. Renklerini bar verir.

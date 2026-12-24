@@ -57,13 +57,22 @@ internal class SankeyModel(
     }
 
     /**
+     * The columns with the way each flow takes through them: in each its nodes, and among them the stops of the flows
+     * that go past it.
+     */
+    val lanes: SankeyLanes = sankeyLanes(
+        count = nodes.size,
+        columns = columnsOf(nodes.size, flows, nodes.map { it.key }, align),
+        flows = flows,
+        untangled = order == SankeyOrder.Untangled
+    )
+
+    /**
      * The nodes of each column, from the first column to the last and in each from the top down: in the column
      * [align] says, and in a column in the order that keeps their flows from crossing where that can be helped, or
      * in the order they were given where [order] says so.
      */
-    val columns: List<List<Int>> = columnsOf(nodes.size, flows, nodes.map { it.key }, align).let { columns ->
-        if (order == SankeyOrder.Untangled) untangled(columns, flows) else columns
-    }
+    val columns: List<List<Int>> = lanes.lanes.map { lane -> lane.filter { it < nodes.size } }
 
     /** The node whose key is [key] and that has a place in the chart, or -1 where there is none. */
     fun indexOf(key: Any?): Int = places[key]?.takeIf { totals[it] > 0.0 } ?: NONE
@@ -104,8 +113,8 @@ private fun columnsOf(
         val out = flows.filter { it.from == node }
         when (align) {
             SankeyAlign.Justify -> if (out.isEmpty()) last else depth[node]
-            SankeyAlign.Left -> depth[node]
-            SankeyAlign.Right -> last - height[node]
+            SankeyAlign.Start -> depth[node]
+            SankeyAlign.End -> last - height[node]
             SankeyAlign.Center -> if (into || out.isEmpty()) depth[node] else out.minOf { depth[it.to] } - 1
         }
     }
@@ -146,44 +155,3 @@ private fun reachOf(
     }
     return depth to height
 }
-
-/**
- * [columns] with the nodes of each in the order that keeps their flows level: a node goes where the nodes it
- * flows from, or flows to, stand on average, weighed by how much flows. The columns are gone through four times,
- * from the first to the last by what flows in and back by what flows out, each time from the order before. Nodes
- * that would stand at the same height keep the order they had.
- */
-private fun untangled(
-    columns: List<List<Int>>,
-    flows: List<Flow>
-): List<List<Int>> {
-    val order = columns.map { it.toMutableList() }
-
-    /** How far down its column each node stands, nought at the top and one at the foot. */
-    fun heights(): Map<Int, Double> = order.flatMap { column ->
-        column.mapIndexed { place, node -> node to (place + HALF) / column.size }
-    }.toMap()
-
-    repeat(SWEEPS) { sweep ->
-        val forwards = sweep % 2 == 0
-        val turns = if (forwards) order.indices else order.indices.reversed()
-        turns.forEach { column ->
-            val at = heights()
-            val sorted = order[column].sortedBy { node ->
-                val joined = flows.filter { if (forwards) it.to == node else it.from == node }
-                val weight = joined.sumOf { it.amount }
-                val pull = joined.sumOf { it.amount * at.getValue(if (forwards) it.from else it.to) }
-                if (weight > 0.0) pull / weight else at.getValue(node)
-            }
-            order[column].clear()
-            order[column] += sorted
-        }
-    }
-    return order
-}
-
-/** How many times the columns are gone through to put their nodes in order. */
-private const val SWEEPS = 4
-
-/** The middle of a node's own share of its column. */
-private const val HALF = 0.5

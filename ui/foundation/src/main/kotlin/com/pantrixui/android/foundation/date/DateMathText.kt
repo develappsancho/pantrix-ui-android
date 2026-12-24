@@ -2,6 +2,7 @@ package com.pantrixui.android.foundation.date
 
 import kotlin.math.abs
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Instant
 
 /** [point] as date math: [PantrixTimePoint.toDateMath]. */
@@ -53,9 +54,12 @@ private fun fractionOf(moment: Instant): String {
 private fun two(number: Int): String = number.toString().padStart(2, '0')
 
 /** The point date math writes as [text], or null: [PantrixTimePoint.parseDateMath]. */
-internal fun parsed(text: String): PantrixTimePoint? {
+internal fun parsed(
+    text: String,
+    offsetAt: (Instant) -> Duration
+): PantrixTimePoint? {
     val math = DATE_MATH.matchEntire(text)
-    return if (math == null) momentOf(text) else relativeOf(math.groupValues)
+    return if (math == null) momentOf(text) ?: momentOnTheClock(text, offsetAt) else relativeOf(math.groupValues)
 }
 
 /** The point of a match of [DATE_MATH]: now, or a relative point where it moves or is rounded. */
@@ -87,10 +91,38 @@ private fun momentOf(text: String): PantrixTimePoint? = try {
 }
 
 /**
+ * The moment ISO 8601 writes as [text] with no offset from UTC, or null: a time of a day on the clock [offsetAt] tells,
+ * and of a day alone its start.
+ */
+private fun momentOnTheClock(
+    text: String,
+    offsetAt: (Instant) -> Duration
+): PantrixTimePoint? {
+    val written = LOCAL_MOMENT.matchEntire(text)?.groupValues ?: return null
+    return try {
+        // The day, then its hour, minute and second, each of them nought where it is left out.
+        val (hour, minute, second) = written.subList(HOUR, FRACTION).map { it.ifEmpty { "0" }.toInt() }
+        val moment = PantrixDate.parse(written[DAY]).at(PantrixTime(hour, minute, second), offsetAt)
+        PantrixTimePoint.Absolute(moment + written[FRACTION].padEnd(NANO_DIGITS, '0').toInt().nanoseconds)
+    } catch (_: IllegalArgumentException) {
+        // A month or an hour there is not.
+        null
+    }
+}
+
+/**
  * Now, one operation and a rounding: the sign, the number, which may be left out, and the unit of the operation, and
  * the unit it is rounded to, with a 1 before it that says nothing.
  */
 private val DATE_MATH = Regex("now(?:([+-])(\\d*)([yMwdhHms]))?(?:/1?([yMwdhHms]))?")
+
+/** A day, or a time of a day to the minute, the second or a fraction of one, with no offset after it. */
+private val LOCAL_MOMENT = Regex("(\\d{4,}-\\d{2}-\\d{2})(?:T(\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.(\\d{1,9}))?)?)?")
+
+// The groups of LOCAL_MOMENT: the minute and the second stand between the hour and the fraction.
+private const val DAY = 1
+private const val HOUR = 2
+private const val FRACTION = 5
 
 private const val NOW = "now"
 private const val SIGN = 1

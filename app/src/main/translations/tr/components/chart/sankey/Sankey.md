@@ -9,8 +9,8 @@ sankey, akış diyagramı, akışlar, aktarımlar, bütçe akışı
 > A sankey chart: what flows from where to where, and how much. Nodes stand in columns, and between them lie the flows as bands, each as wide as what flows: where the visitors of a site come from and what they go on to, what a budget is made of and what it is spent on, where the energy of a plant ends up.
 Bir sankey grafiği: neyin nereden nereye, ne kadar aktığı. Düğümler kolonlarda durur; aralarında, akan miktar kadar geniş bantlar olarak akışlar uzanır: bir sitenin ziyaretçilerinin nereden gelip neye devam ettiği, bir bütçenin neyden oluşup neye harcandığı, bir santralin enerjisinin nereye vardığı.
 
-> The chart is given its `nodes` and the `links` between them, each link by the keys of its two nodes. The columns come from the links: a node nothing flows into stands in the first, every other a column past the last of the nodes that flow into it, and a node nothing flows out of in the last, as `align` has it by default. In a column the nodes are put in the order that keeps their flows from crossing where that can be helped, or the order they are given in where `order` says so. A node is as tall as the greater of what flows into it and what flows out of it; one that no link names has no place in the chart.
-Grafik `nodes`'unu ve aralarındaki `links`'i alır; her bağlantı iki düğümünü anahtarlarıyla söyler. Kolonlar bağlantılardan çıkar: içine hiçbir şey akmayan düğüm ilk kolonda, ötekiler kendisine akan düğümlerin sonuncusundan bir kolon ileride, dışına hiçbir şey akmayan düğüm son kolonda durur; `align` varsayılan olarak böyle yerleştirir. Bir kolonda düğümler, akışlarının kesişmesini olabildiğince önleyen sıraya dizilir, `order` söylüyorsa verildikleri sırada kalır. Bir düğüm, içine akanla dışına akanın büyüğü kadar yüksektir; hiçbir bağlantının söylemediği düğümün grafikte yeri yoktur.
+> The chart is given its `nodes` and the `links` between them, each link by the keys of its two nodes. The columns come from the links: a node nothing flows into stands in the first, every other a column past the last of the nodes that flow into it, and a node nothing flows out of in the last, as `align` has it by default. In a column the nodes are put in the order that keeps their flows from crossing where that can be helped, or the order they are given in where `order` says so. A flow that goes past a column has room of its own among the nodes there, and passes beside them, and each node stands as level with what it is tied to as its column lets it be. A node is as tall as the greater of what flows into it and what flows out of it; one that no link names has no place in the chart.
+Grafik `nodes`'unu ve aralarındaki `links`'i alır; her bağlantı iki düğümünü anahtarlarıyla söyler. Kolonlar bağlantılardan çıkar: içine hiçbir şey akmayan düğüm ilk kolonda, ötekiler kendisine akan düğümlerin sonuncusundan bir kolon ileride, dışına hiçbir şey akmayan düğüm son kolonda durur; `align` varsayılan olarak böyle yerleştirir. Bir kolonda düğümler, akışlarının kesişmesini olabildiğince önleyen sıraya dizilir, `order` söylüyorsa verildikleri sırada kalır. Bir kolonu geçip ileriye giden akışın oradaki düğümlerin arasında kendi yeri vardır, onların yanından geçer; her düğüm de bağlı olduklarıyla, kolonu elverdiğince aynı hizada durur. Bir düğüm, içine akanla dışına akanın büyüğü kadar yüksektir; hiçbir bağlantının söylemediği düğümün grafikte yeri yoktur.
 
 > Two links between the same two nodes are one flow, of what they come to together. The links have to lead one way: a link from a node to itself, links that lead back to where they started, and a link that names a node the chart does not have are refused.
 Aynı iki düğüm arasındaki iki bağlantı tek bir akıştır: ikisinin toplamı. Bağlantılar tek yöne gitmelidir: bir düğümden kendisine giden bağlantı, başladıkları yere geri dönen bağlantılar ve grafikte olmayan bir düğümü söyleyen bağlantı reddedilir.
@@ -21,8 +21,8 @@ Aynı iki düğüm arasındaki iki bağlantı tek bir akıştır: ikisinin topla
 > **Pointing at a flow.** A pointer over a flow, off the nodes, points at the flow, and a finger does by a tap: the flow is drawn stronger and the others fainter, and the tooltip names its two nodes, the way it flows, with how much flows. It is told to `state` as a selection whose `series` is the key of the node it leaves and whose `x` is the key of the node it reaches, and a press on it calls `onSelect`. The keys go from node to node, and leave the flows to the nodes' tooltips.
 **Bir akışı göstermek.** Düğümlerin dışında bir akışın üstündeki imleç akışı gösterir, parmak bir dokunuşla gösterir: akış daha belirgin, ötekiler daha soluk çizilir ve tooltip iki düğümünü akış yönünde, akan miktarla yazar. `state`'e, `series`'i çıktığı düğümün, `x`'i vardığı düğümün anahtarı olan bir seçim olarak söylenir; üstüne bir basış `onSelect`'i çağırır. Tuşlar düğümden düğüme gider, akışları düğümlerin tooltip'lerine bırakır.
 
-> **To a screen reader** the chart is its `description`, then each node with what it counts for and, after it, each of its flows: where it comes from or goes to, and how much.
-**Ekran okuyucu için** grafik `description`'ıdır, sonra her düğüm, saydığı miktarla, ardından da her akışı: nereden geldiği ya da nereye gittiği ve ne kadar olduğu.
+> **To a screen reader** the chart is its `description`, then each node with what it counts for and, after it, each of its flows: where it comes from or goes to, and how much. What the keys go to is said as they go to it.
+**Ekran okuyucu için** grafik `description`'ıdır, sonra her düğüm, saydığı miktarla, ardından da her akışı: nereden geldiği ya da nereye gittiği ve ne kadar olduğu. Tuşların gittiği yer, gidildikçe söylenir.
 
 > **Its size.** The chart is as wide as it is given room, and as tall as its modifier says or, given no height, as the chart's style says. In a language read from the right the first column stands at the right.
 **Boyutu.** Grafik kendisine verilen yer kadar geniştir; modifier'ının söylediği kadar, yükseklik verilmediyse grafiğin stilinin söylediği kadar yüksektir. Sağdan okunan bir dilde ilk kolon sağda durur.
@@ -36,11 +36,20 @@ düğümler arasında akanlar: her biri bir düğümden ötekine, anahtarlarıyl
 > the chart's modifier. A height here is the chart's.
 grafiğin modifier'ı. Buradaki bir yükseklik grafiğindir.
 
+> which column each node stands in, of those it could stand in.
+her düğümün, durabileceği kolonlardan hangisinde durduğu.
+
+> the order the nodes of a column stand in: the one that keeps the flows from crossing, or as given.
+bir kolonun düğümlerinin dizildiği sıra: akışların kesişmesini önleyen sıra ya da verildikleri sıra.
+
 > whether each node's name is written beside it, where it has room.
 her düğümün adının, yeri olduğunda, yanına yazılıp yazılmadığı.
 
 > what is shown for the node that is pointed at: its name and what it counts for, and under them each flow into it and out of it, with the node at its other end. Its `format` writes the values; `shared` and `crosshair` are not read. `null` shows none.
 gösterilen düğüm için gösterilen: adı ve saydığı miktar, altlarında da içine ve dışına akan her akış, öbür ucundaki düğümle. Değerleri `format`'ı yazar; `shared` ve `crosshair` okunmaz. `null` hiç göstermez.
+
+> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button.
+grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur.
 
 > what the chart shows while it has no value to draw, in the place of the theme's words for it ("No data"), which a screen reader is then not told either. `null` writes the words.
 grafiğin çizecek değeri yokken gösterdiği şey: temanın bunun için yazdığı sözün ("Veri yok") yerine; o zaman ekran okuyucuya da o söz söylenmez. `null` sözü yazar.
@@ -59,15 +68,6 @@ bu grafiğin kendi geometrisi: burada verilen alanlar, gerisi temanınkiyle. Bir
 
 > this chart's own colours, where they are not the theme's.
 bu grafiğin kendi renkleri, temanınkiler olmadıkları yerde.
-
-> which column each node stands in, of those it could stand in.
-her düğümün, durabileceği kolonlardan hangisinde durduğu.
-
-> the order the nodes of a column stand in: the one that keeps the flows from crossing, or as given.
-bir kolonun düğümlerinin dizildiği sıra: akışların kesişmesini önleyen sıra ya da verildikleri sıra.
-
-> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button.
-grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur.
 
 > the chart's automation key: the chart is `Sankey_<tagKey>`, its nodes and flows together `Sankey_<tagKey>.Plot`, a node `Sankey_<tagKey>.Node_<number>`, counted from one, column by column and in each from the top down, and the tooltip `Sankey_<tagKey>.Tooltip`. A press on a node is reported as a `Sankey` `select` event with the node's key, and a press on a flow with the keys of its two nodes, `from>to`. Nothing of the values is reported.
 grafiğin otomasyon anahtarı: grafik `Sankey_<tagKey>`, düğümleri ve akışları birlikte `Sankey_<tagKey>.Plot`, bir düğüm birden sayılarak, kolon kolon ve her kolonda yukarıdan aşağı, `Sankey_<tagKey>.Node_<number>`, tooltip `Sankey_<tagKey>.Tooltip`'tir. Bir düğüme basış, düğümün anahtarıyla, bir akışa basış iki düğümünün anahtarlarıyla (`from>to`) bir `Sankey` `select` olayı olarak bildirilir. Değerlerden hiçbir şey bildirilmez.

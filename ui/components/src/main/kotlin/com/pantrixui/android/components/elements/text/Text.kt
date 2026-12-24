@@ -45,7 +45,9 @@ public sealed interface TextRole {
     /**
      * A heading at [level] (1 = page title). Enables heading navigation.
      *
-     * @property level The heading's depth: 1 for the page's title, 2 for its sections, and so on down.
+     * @property level The heading's depth: 1 for the page's title, 2 for its sections, and so on down. It is for
+     *   whoever reads the code: Compose tells a screen reader that a text is a heading and has no word for its depth,
+     *   so no reader hears it.
      */
     public data class Heading(val level: Int) : TextRole
 
@@ -84,7 +86,10 @@ public sealed interface TextRole {
  * @param textAlign how the lines are aligned in the text's width.
  * @param maxLines the most lines the text takes; what goes past them is cut as [overflow] says.
  * @param minLines the least lines the text is tall.
- * @param overflow how a text longer than [maxLines] is cut: with an ellipsis unless told.
+ * @param overflow how a text longer than [maxLines] is cut: with an ellipsis at its end unless told. A text of one line
+ *   can be cut in its middle, `TextOverflow.MiddleEllipsis`, so that a file's name keeps its extension, or at its
+ *   start, `TextOverflow.StartEllipsis`, so that a path keeps the folder it ends in. A screen reader hears the whole
+ *   text.
  * @param softWrap whether the text wraps where its width ends.
  * @param role what the text is, for a screen reader: prose, a heading, a label or decoration.
  * @param selectable whether the user can select the text and copy it.
@@ -116,6 +121,12 @@ PantrixText(
     style = PantrixTheme.typography.footnote,
     color = PantrixTheme.colors.textSecondary
 )
+"""
+)
+@PantrixExample(
+    title = "A file's name that keeps its extension where it does not fit",
+    code = """
+PantrixText(text = file.name, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
 """
 )
 @Composable
@@ -293,17 +304,28 @@ internal fun SizedText(
 }
 
 /**
- * Theme styling for links: `LinkAnnotation.Url(url, styles = pantrixTextLinkStyles())`.
+ * The theme's look for a link inside a text of an app's own: its colour, its underline, and the tints under a pointer,
+ * a press and the keyboard's focus, as [com.pantrixui.android.components.elements.link.PantrixLink] is drawn.
  *
- * Underlined, not only coloured, and always: a link told apart from its sentence by colour alone fails WCAG 1.4.1 for
- * anyone who cannot distinguish the two colours, and a finger has no pointer to underline it under.
+ * ```
+ * val styles = pantrixTextLinkStyles()
+ * PantrixText(
+ *     buildAnnotatedString {
+ *         append(stringResource(R.string.agree_to))
+ *         withLink(LinkAnnotation.Url(termsUrl, styles)) { append(stringResource(R.string.terms)) }
+ *     }
+ * )
+ * ```
+ *
+ * It is underlined, not only coloured, and always: a link told apart from its sentence by colour alone fails WCAG 1.4.1
+ * for anyone who cannot distinguish the two colours, and a finger has no pointer to underline it under.
  *
  * @param color the link's colour, and the tint under the keyboard's focus and a press: the theme's `primary` where it
  *   is not given.
  */
 @Composable
 @ReadOnlyComposable
-internal fun pantrixTextLinkStyles(color: Color = Color.Unspecified): TextLinkStyles {
+public fun pantrixTextLinkStyles(color: Color = Color.Unspecified): TextLinkStyles {
     val colors = PantrixTheme.colors
     val link = color.takeOrElse { colors.primary.color }
     val underline = TextDecoration.Underline

@@ -1,7 +1,17 @@
 package com.pantrixui.android.foundation.platform
 
+import android.content.ContentResolver
+import android.database.ContentObserver
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.pantrixui.android.foundation.l10n.PantrixLocale
@@ -14,10 +24,11 @@ import com.pantrixui.android.foundation.l10n.PantrixLocale
  */
 @Composable
 public fun systemIsInHighContrast(): Boolean {
-    val resolver = LocalContext.current.contentResolver
     // Not in the public Settings.Secure constants, but stable since API 21 and the only
     // signal Android exposes for the "high contrast text" toggle.
-    return Settings.Secure.getInt(resolver, "high_text_contrast_enabled", 0) == 1
+    return systemSetting(Settings.Secure.getUriFor("high_text_contrast_enabled")) { resolver ->
+        Settings.Secure.getInt(resolver, "high_text_contrast_enabled", 0) == 1
+    }
 }
 
 /**
@@ -30,11 +41,11 @@ public fun systemIsInHighContrast(): Boolean {
  */
 @Composable
 public fun systemReduceMotion(): Boolean {
-    val resolver = LocalContext.current.contentResolver
     // Android has no single "reduce motion" switch; animations being disabled system-wide is
     // the signal apps are expected to honour.
-    val scale = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-    return scale == 0f
+    return systemSetting(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE)) { resolver ->
+        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
 }
 
 /**
@@ -46,10 +57,36 @@ public fun systemReduceMotion(): Boolean {
  */
 @Composable
 public fun systemDifferentiatesWithoutColor(): Boolean {
-    val resolver = LocalContext.current.contentResolver
     // Like "high contrast text", not in the public Settings.Secure constants: the switch of Accessibility > Colour
     // correction, which a user who cannot tell some colours apart turns on.
-    return Settings.Secure.getInt(resolver, "accessibility_display_daltonizer_enabled", 0) == 1
+    return systemSetting(Settings.Secure.getUriFor("accessibility_display_daltonizer_enabled")) { resolver ->
+        Settings.Secure.getInt(resolver, "accessibility_display_daltonizer_enabled", 0) == 1
+    }
+}
+
+/**
+ * A setting of the system as [read] reads it now, and again whenever Android says the one at [uri] has changed: a
+ * user may turn it on in the quick settings or in the system's own screens while the app is running.
+ */
+@Composable
+private fun systemSetting(
+    uri: Uri,
+    read: (ContentResolver) -> Boolean
+): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    var on by remember(resolver, uri) { mutableStateOf(read(resolver)) }
+    DisposableEffect(resolver, uri) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                on = read(resolver)
+            }
+        }
+        resolver.registerContentObserver(uri, false, observer)
+        // What changed between the first reading and the observer's registration told nobody.
+        on = read(resolver)
+        onDispose { resolver.unregisterContentObserver(observer) }
+    }
+    return on
 }
 
 /** The system's locale, including writing direction: the configuration's first locale, followed when it changes. */

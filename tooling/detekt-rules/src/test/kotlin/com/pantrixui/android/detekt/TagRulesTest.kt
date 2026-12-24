@@ -70,6 +70,16 @@ class TagRulesTest {
     }
 
     @Test
+    fun `a chart is a control only where its places are chosen`() {
+        val rule = UntaggedControl()
+        assertEquals(1, rule.lint("fun f() { PantrixBarChart(rows, x = X, values = V, onSelect = { open() }) }").size)
+        assertEquals(0, rule.lint("fun f() { PantrixBarChart(rows, x = X, values = V) }").size)
+        assertEquals(0, rule.lint("fun f() { PantrixBarChart(rows, x = X, values = V, onSelect = null) }").size)
+        assertEquals(0, rule.lint("fun f() { PantrixPieChart(slices = s, onSelect = {}, tagKey = \"share\") }").size)
+        assertEquals(1, rule.lint("fun f() { PantrixStatusTracker(blocks = b, onSelect = {}) }").size)
+    }
+
+    @Test
     fun `it looks at the controls it is told of`() {
         val told = UntaggedControl(TestConfig("components" to listOf("AppButton")))
         assertEquals(1, told.lint("fun f() { AppButton(onClick = {}) }").size)

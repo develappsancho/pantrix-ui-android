@@ -60,8 +60,8 @@ Kartın dışarı taşınan etkileşimleri. Null olduğunda kart kendi kaynağı
 > the card's automation key: the card is `Card_<tagKey>`.
 Kartın otomasyon anahtarı: kart `Card_<tagKey>` olarak etiketlenir.
 
-> the card's body, in a column whose children stand `spacing.sm` apart. A child given a weight takes the room a card's height leaves.
-Kartın gövdesi: çocuklarının arasında `spacing.sm` olan bir sütunda durur. Ağırlık verilen bir çocuk, kartın yüksekliğinin bıraktığı yeri alır.
+> the card's body, in a column whose children stand `spacing.sm` apart. A child given a weight takes the room a card's height leaves. A text in it that is given no style is set in the theme's `body`.
+Kartın gövdesi: çocuklarının arasında `spacing.sm` olan bir sütunda durur. Ağırlık verilen bir çocuk, kartın yüksekliğinin bıraktığı yeri alır. İçindeki, stili verilmeyen bir metin temanın `body`'siyle yazılır.
 
 > How a `PantrixCard` stands off what it sits on.
 Bir `PantrixCard`'ın durduğu yerden nasıl ayrıldığı.

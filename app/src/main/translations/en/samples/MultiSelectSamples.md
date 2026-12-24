@@ -234,8 +234,8 @@ The style is a select's too: `style` is the geometry of the list (`SelectStyle`)
 > Yalnızca verilen alanlar değişir; gerisi temanın stilinden gelir.
 Only the fields that are given change; the rest comes from the theme's style.
 
-> Bir listeden birden çok seçim: bir sayfanın daraltıldığı projeler, bir dükkânın açık olduğu günler. Bir Select'in kutusu ve listesidir; farkı satırlarındadır: her seçenek bir onay kutusudur, basmak işaretler ya da işareti kaldırır ve liste bir sonraki seçim için açık kalır. Dışına basmak, geri hareketi ve Escape listeyi kapatır.
-Several choices out of a list: the projects a page is narrowed to, the days a shop is open. It is a select's box and list; the difference is in its rows: every option is a check box, a press ticks it or clears it, and the list stays open for the next choice. A press outside it, the back gesture and Escape close the list.
+> Bir listeden birden çok seçim: bir sayfanın daraltıldığı projeler, bir dükkânın açık olduğu günler. Bir Select'in kutusu ve listesidir; farkı satırlarındadır: her seçenek bir onay kutusudur, basmak işaretler ya da işareti kaldırır ve liste bir sonraki seçim için açık kalır. Dışına basmak, geri hareketi, Escape ve kutunun kaydırılıp görünmez olması listeyi kapatır.
+More than one choice out of a list: the projects a page is narrowed to, the days a shop is open. It is a Select's box and list; what differs is its rows: each option is a checkbox, a press ticks it or takes the tick away, and the list stays open for the next choice. Pressing outside, the back gesture, Escape and the box being scrolled out of view close the list.
 
 > Seçim bileşenin değil çağıranındır: `selected` kümesi verilir, `onSelectionChange` yeni kümenin tamamını ister.
 What is chosen is the caller's and not the component's: it is given the set in `selected`, and `onSelectionChange` asks for the whole of the new set.

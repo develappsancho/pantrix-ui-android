@@ -45,6 +45,7 @@ import com.pantrixui.android.foundation.l10n.PantrixStrings
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.PantrixPalette
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
+import com.pantrixui.android.testing.leaveTouchModeAsAKeyDoes
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs

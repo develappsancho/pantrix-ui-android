@@ -3,6 +3,7 @@ package com.pantrixui.android.detekt.rules
 import io.gitlab.arturbosch.detekt.api.Config
 import io.gitlab.arturbosch.detekt.api.Debt
 import io.gitlab.arturbosch.detekt.api.Severity
+import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtNamedDeclaration
 import org.jetbrains.kotlin.psi.KtTypeReference
@@ -12,8 +13,8 @@ import org.jetbrains.kotlin.psi.KtTypeReference
  * hours or the day a week starts on, is a component's parameter or a locale's, and a strings function takes the choice
  * as an argument.
  *
- * A word is a `String`, a list of them, or a pack of words of its own, a type whose name ends in `Words` or `Strings`;
- * a public function of the pack returns a `String`.
+ * A word is a `String`, a list of them, or a pack of words of its own, a type whose name ends in `Words` or `Strings`.
+ * A public function of the pack returns a `String`, or a pack like it, as a copy with other words is.
  *
  * @param config the rule's configuration. Its `classNames` names the strings packs: `PantrixStrings`.
  */
@@ -30,9 +31,10 @@ class SettingInStrings(config: Config = Config.empty) : PantrixRule(
         val pack = klass.name?.takeIf { it in classNames } ?: return
         klass.primaryConstructorParameters.filter { it.hasValOrVar() && it.isPublic }.forEach { check(pack, it, it.typeReference) }
         klass.body?.properties.orEmpty().filter { it.isPublic }.forEach { check(pack, it, it.typeReference) }
-        klass.body?.functions.orEmpty().filter { it.isPublic }.forEach { function ->
+        val own = klass.body?.functions.orEmpty().filter { it.isPublic && !it.hasModifier(KtTokens.OVERRIDE_KEYWORD) }
+        own.forEach { function ->
             val type = function.typeReference ?: return@forEach
-            if (type.written() != "String") report(function, "$pack.${function.name} returns ${type.text}")
+            if (type.written() !in setOf("String", pack)) report(function, "$pack.${function.name} returns ${type.text}")
         }
     }
 

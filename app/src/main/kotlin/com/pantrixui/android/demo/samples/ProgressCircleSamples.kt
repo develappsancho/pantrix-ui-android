@@ -15,11 +15,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.ChartExportFile
-import com.pantrixui.android.components.chart.progresscircle.PantrixProgressCircle
-import com.pantrixui.android.components.chart.progresscircle.ProgressCircleStyle
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
+import com.pantrixui.android.components.elements.progresscircle.PantrixProgressCircle
+import com.pantrixui.android.components.elements.progresscircle.ProgressCircleStyle
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage

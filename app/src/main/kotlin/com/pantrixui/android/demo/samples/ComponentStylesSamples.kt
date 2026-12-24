@@ -1,14 +1,28 @@
 package com.pantrixui.android.demo.samples
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
@@ -20,6 +34,7 @@ import com.pantrixui.android.components.elements.button.ButtonVariant
 import com.pantrixui.android.components.elements.button.PantrixButton
 import com.pantrixui.android.components.elements.icon.IconStyle
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage
@@ -27,6 +42,7 @@ import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.opacity.PantrixOpacity
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -62,7 +78,8 @@ import com.pantrixui.android.foundation.token.style.toShape
         "ProvidePantrixStyles",
         "PantrixStyle",
         "PantrixStyleKey",
-        "ComponentTokenOverrides"
+        "ComponentTokenOverrides",
+        "PantrixOpacity"
     ]
 )
 internal object ComponentStylesDemo
@@ -115,8 +132,9 @@ internal fun ComponentStylesForAPart() {
 
 /**
  * Bir markanın değişiklikleri yolla söylenir: ilk parça stilin adı, gerisi alanı. `ComponentTokenOverrides` onları
- * şekiller ve ölçüler olarak taşır; bir markanın hazır ayarı (`DesignPreset`) da böyle verir. Burada düğmeler
- * `"button.shape"` ile orta yuvarlak, ikonlar `"icon.size"` ile 16dp. `PantrixTheme.style(ButtonStyle)` geçerli stili
+ * şekiller, ölçüler, açılıp kapananlar (`flags`) ve süreler (`millis`) olarak taşır; bir markanın hazır ayarı
+ * (`DesignPreset`) da böyle verir. Burada düğmeler `"button.shape"` ile orta yuvarlak, ikonlar `"icon.size"` ile 16dp,
+ * anahtarın topu `"switch.thumbAlwaysLight"` ile her durumda beyaz. `PantrixTheme.style(ButtonStyle)` geçerli stili
  * okur.
  */
 @DemoExample(DemoComponent.ComponentStyles, "Markanın yolları", uses = ["StyledRow", "BRAND"])
@@ -124,6 +142,8 @@ internal fun ComponentStylesForAPart() {
 internal fun ComponentStylesBrandPaths() {
     PantrixTheme(componentOverrides = BRAND) {
         StyledRow("brand")
+        var on by rememberSaveable { mutableStateOf(false) }
+        PantrixSwitchButton(checked = on, onCheckedChange = { on = it }, label = "Bildirimler", tagKey = "brand_switch")
         val button = PantrixTheme.style(ButtonStyle)
         PantrixText(
             text = "Orta düğmenin yüksekliği: ${button.medium.height.value.toInt()}dp",
@@ -163,10 +183,44 @@ private fun StyledRow(tagKey: String) {
     }
 }
 
+/**
+ * Kendi çizdiğin bir kontrol bir basışa ve bir fareye kütüphaneninkiler gibi yanıt verir: `PantrixOpacity` onların
+ * kullandığı payları verir. Kutunun içerik rengi, basılıyken `Press`, takılı bir fare üstündeyken `Hover` kadar üstüne
+ * serilir; kenarı bir dolgunun üstündeki çizgiler gibi `LineOnFill` kadardır. Kutuya bas.
+ */
+@DemoExample(DemoComponent.ComponentStyles, "Kendi kontrolünün hâlleri")
+@Composable
+internal fun ComponentStylesOwnStates() {
+    val source = remember { MutableInteractionSource() }
+    val hovered by source.collectIsHoveredAsState()
+    val pressed by source.collectIsPressedAsState()
+    var count by rememberSaveable { mutableIntStateOf(0) }
+    val role = PantrixTheme.colors.primary
+    val share = when {
+        pressed -> PantrixOpacity.Press
+        hovered -> PantrixOpacity.Hover
+        else -> 0f
+    }
+    Box(
+        modifier = Modifier
+            .clip(PantrixTheme.shapes.md)
+            .background(role.container)
+            .border(1.dp, role.onContainer.copy(alpha = PantrixOpacity.LineOnFill), PantrixTheme.shapes.md)
+            .clickable(interactionSource = source, indication = null) { count++ }
+            .testTag("own_control")
+            .background(role.onContainer.copy(alpha = share))
+            .padding(PantrixTheme.spacing.lg)
+    ) {
+        PantrixText(text = "Basıldı: $count", color = role.onContainer)
+    }
+}
+
 /** Bir markanın değişiklikleri, yollarıyla. */
 private val BRAND = ComponentTokenOverrides(
     shapes = mapOf("button.shape" to ShapeRole.Medium),
-    dimensions = mapOf("icon.size" to 16.dp)
+    dimensions = mapOf("icon.size" to 16.dp),
+    flags = mapOf("switch.thumbAlwaysLight" to true),
+    millis = mapOf("tooltip.pointerRestMillis" to 100)
 )
 
 /**

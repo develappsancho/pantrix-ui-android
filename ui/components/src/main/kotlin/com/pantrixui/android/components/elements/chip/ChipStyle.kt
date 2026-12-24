@@ -157,7 +157,8 @@ public class ChipStyle(
                     horizontalPadding = overrides.dimension("chip.horizontalPadding"),
                     iconPadding = overrides.dimension("chip.iconPadding"),
                     iconSize = overrides.iconSize("chip.iconSize"),
-                    borderWidth = overrides.dimension("chip.borderWidth")
+                    borderWidth = overrides.dimension("chip.borderWidth"),
+                    reservesTouchTarget = overrides.flag("chip.reservesTouchTarget")
                 )
             } else {
                 null

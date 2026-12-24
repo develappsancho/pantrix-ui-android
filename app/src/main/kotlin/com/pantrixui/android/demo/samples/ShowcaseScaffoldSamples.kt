@@ -56,7 +56,6 @@ import com.pantrixui.android.components.overlay.menu.PantrixMenuItem
 import com.pantrixui.android.components.overlay.popover.PopoverAlignment
 import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage
-import com.pantrixui.android.demo.catalog.said
 import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.page.LocalExampleEvents
 import com.pantrixui.android.demo.shell.DemoIcons
@@ -282,8 +281,7 @@ private fun AdminShowcase() {
         Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             Figure(value = "10M+", label = "İzlenen olay")
             Figure(value = "500+", label = "Etkin proje")
-            // Bir yüzdenin yazılışı dile göre değişir; içinde harf olmadığı için çeviri dosyası onu bilmez.
-            Figure(value = said(tr = "%99,9", en = "99.9%"), label = "Çalışma süresi")
+            Figure(value = "%99,9", label = "Çalışma süresi")
         }
         Copyright(modifier = Modifier.padding(top = 24.dp))
     }

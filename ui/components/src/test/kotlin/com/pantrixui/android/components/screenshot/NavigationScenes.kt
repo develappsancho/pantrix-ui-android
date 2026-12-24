@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.surface.PantrixSurface
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.elements.filedrop.orTheme
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.text.PantrixText
@@ -31,7 +32,6 @@ import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbColors
 import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbItem
 import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbStyle
 import com.pantrixui.android.components.navigation.breadcrumb.PantrixBreadcrumb
-import com.pantrixui.android.components.navigation.common.NavigationBadge
 import com.pantrixui.android.components.navigation.common.NavigationColors
 import com.pantrixui.android.components.navigation.common.NavigationIndicator
 import com.pantrixui.android.components.navigation.common.NavigationItem
@@ -437,7 +437,7 @@ private val NAVIGATION_THREE = listOf(
         key = "inbox",
         label = "Inbox",
         icon = PantrixIcons.Inbox,
-        badge = NavigationBadge(contentDescription = "3 unread", count = 3)
+        badge = ItemBadge(contentDescription = "3 unread", count = 3)
     ),
     NavigationItem(key = "profile", label = "Profile", icon = PantrixIcons.Person)
 )
@@ -449,7 +449,7 @@ private val NAVIGATION_FIVE = listOf(
         key = "folders",
         label = "Folders",
         icon = PantrixIcons.Folder,
-        badge = NavigationBadge(contentDescription = "New files")
+        badge = ItemBadge(contentDescription = "New files")
     ),
     NavigationItem(key = "search", label = "Search", icon = PantrixIcons.Search),
     NavigationItem(key = "calendar", label = "Calendar", icon = PantrixIcons.Calendar, enabled = false),
@@ -457,6 +457,6 @@ private val NAVIGATION_FIVE = listOf(
         key = "profile",
         label = "Profile",
         icon = PantrixIcons.Person,
-        badge = NavigationBadge(contentDescription = "128 notices", count = 128)
+        badge = ItemBadge(contentDescription = "128 notices", count = 128)
     )
 )

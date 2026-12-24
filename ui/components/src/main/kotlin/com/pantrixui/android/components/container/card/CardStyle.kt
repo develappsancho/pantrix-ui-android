@@ -77,7 +77,8 @@ public class CardStyle(
             return if (overrides.hasOverridesFor(name)) {
                 CardStyle(
                     shape = overrides.shape("card.shape"),
-                    elevation = overrides.dimension("card.elevation")
+                    elevation = overrides.dimension("card.elevation"),
+                    hairline = overrides.flag("card.hairline")
                 )
             } else {
                 null
@@ -107,7 +108,8 @@ public class CardStyle(
  * @property content What the card holds is drawn in, where a child sets no colour of its own. Unless given, it is
  *   the colour that reads on [container]: none on the theme's `surface`, where each child draws in its own default, a
  *   text in `textPrimary`; the neutral role's `onContainer` in a filled card; `textPrimary` on the theme's
- *   `background`; and on a role's colour the one the theme pairs with it.
+ *   `background`; on a role's colour the one the theme pairs with it; and `textPrimary` on a fill no role has, of which
+ *   a line in the card is then a share, as the card's own edge is.
  * @property border The hairline around the card. The theme's `divider` on a [CardVariant.Outlined] card, and where
  *   that card is given a fill that is no ground of the theme's, on which that line would not read, a share of what is
  *   written there: the edge a subtle button has. The other variants have none unless one is given here.
@@ -137,8 +139,10 @@ internal fun CardColors?.orTheme(variant: CardVariant, hairline: Boolean = false
     // On the theme's surface a card gives what it holds no colour: each child draws in its own default there, a text
     // in `textPrimary`. A filled card is the neutral role's container, and gives the colour that reads on that.
     val content = if (filled) theme.neutral.onContainer else Color.Unspecified
-    val written = own.content.takeOrElse { theme.contentOn(own.container, usual = container, otherwise = content) }
     val onAGround = !own.container.isSpecified || own.container == theme.surface || own.container == theme.background
+    // On a fill no role has, a text's own colour, in which the card's edge is drawn as well.
+    val otherwise = if (onAGround || filled) content else theme.textPrimary
+    val written = own.content.takeOrElse { theme.contentOn(own.container, usual = container, otherwise = otherwise) }
     return CardColors(
         container = own.container.takeOrElse { container },
         content = written,
@@ -149,8 +153,7 @@ internal fun CardColors?.orTheme(variant: CardVariant, hairline: Boolean = false
                 // The divider, not the border colour: a card's edge is decoration around content, not a control's.
                 onAGround -> theme.divider
 
-                // The theme draws that line for its own grounds. On a fill it is told by what is written there: a
-                // text's own colour where the card names none.
+                // The theme draws that line for its own grounds. On a fill it is told by what is written there.
                 else -> written.takeOrElse { theme.textPrimary }.asLineOnAFill()
             }
         }

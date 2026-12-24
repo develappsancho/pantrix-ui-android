@@ -120,3 +120,12 @@ public final class com/pantrixui/android/testing/TestShareSheet : com/pantrixui/
 	public fun share (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 }
 
+public final class com/pantrixui/android/testing/WindowsKt {
+	public static final fun leaveTouchModeAsAKeyDoes (Landroidx/compose/ui/test/ComposeUiTest;)V
+	public static final fun pressAsTheWindowDoes (Landroidx/compose/ui/test/ComposeUiTest;Ljava/lang/String;I)V
+	public static final fun pressBesideThePopup-b0fnrdo (Landroidx/compose/ui/test/ComposeUiTest;Ljava/lang/String;Landroidx/compose/ui/geometry/Offset;)V
+	public static synthetic fun pressBesideThePopup-b0fnrdo$default (Landroidx/compose/ui/test/ComposeUiTest;Ljava/lang/String;Landroidx/compose/ui/geometry/Offset;ILjava/lang/Object;)V
+	public static final fun pressOutsideThePopup (Landroidx/compose/ui/test/ComposeUiTest;)V
+	public static final fun untilShown (Landroidx/compose/ui/test/ComposeUiTest;)V
+}
+

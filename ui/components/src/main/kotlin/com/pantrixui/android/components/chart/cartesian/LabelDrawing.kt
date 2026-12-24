@@ -60,29 +60,14 @@ private class LabelSpot(
 )
 
 /**
- * A label that is to be written.
- *
- * @property text Its words.
- * @property levels The series whose value it is, as it stands in the plot.
- * @property index The place the value is at.
- * @property start Whether it is written at the end its mark starts from, as the lower value of a range is, and not
- *   at the end the mark reaches.
- */
-private class Label(
-    val text: String,
-    val levels: RunLevels,
-    val index: Int,
-    val start: Boolean = false
-)
-
-/**
  * The values of the series that write them, each at its mark: over a point of a line, at a bar where its labels'
  * position says; the two values of a range at its two ends. And past the end of a stack whose series ask for it,
  * what the stack comes to, before the values of its parts. [words] writes them.
  *
  * A label is written at the first of its places that has room: inside the chart's box, and on no label written
- * before it, nor on what the labels [keepOff]. A label with no such place is left out, and a chart of more places
- * than [MOST_STRIPS] writes none: that many labels are no way to read a chart.
+ * before it, nor on what the labels [keepOff]: which are written first, the series' labels say. A label with no such
+ * place is left out, and a chart of more places than [MOST_STRIPS] writes none: that many labels are no way to read a
+ * chart.
  */
 @Suppress("LongParameterList") // What is drawn, where it stands, and what it is written with and kept off.
 internal fun DrawScope.drawDataLabels(
@@ -118,14 +103,17 @@ internal fun DrawScope.drawDataLabels(
             }
         }
     }
-    runs.forEachIndexed { place, drawn ->
-        val levels = stand.levels[place]
+    val asked = runs.flatMapIndexed { place, drawn ->
         val own = geometry.readBy(drawn.run.series.axis)
-        val labels = own.inSight.flatMap { labelsAt(levels, it, words.value) }
-        labels.takeIf { drawn.run.series.labels != null }.orEmpty().forEach { label ->
-            val laid = writing.layout(label.text)
-            pen.write(laid, own.spotsOf(label, stand.slots, geometry.across(laid.size), room))
+        if (drawn.run.series.labels == null) {
+            emptyList()
+        } else {
+            own.inSight.flatMap { labelsAt(stand.levels[place], it, words.value) }.map { Asked(it, own) }
         }
+    }
+    asked.byPriority().forEach {
+        val laid = writing.layout(it.label.text)
+        pen.write(laid, it.own.spotsOf(it.label, stand.slots, geometry.across(laid.size), room))
     }
 }
 
@@ -229,15 +217,18 @@ private fun labelsAt(
     val start = run.bases?.getOrNull(index)
     return when {
         start != null -> {
-            listOf(Label(text, levels, index), Label(write(run.series, index, start), levels, index, start = true))
+            listOf(
+                Label(text, value, levels, index),
+                Label(write(run.series, index, start), start, levels, index, start = true)
+            )
         }
 
         run.tallies?.getOrNull(index) == Tally.Step -> {
-            listOf(Label(signed(text, value), levels, index))
+            listOf(Label(signed(text, value), value, levels, index))
         }
 
         else -> {
-            listOf(Label(text, levels, index))
+            listOf(Label(text, value, levels, index))
         }
     }
 }
@@ -246,6 +237,8 @@ private fun labelsAt(
  * The places [label] may be written at, in a box of [words], the one it is written at first where it has room:
  * over the point of a line and under it; at a bar where its labels' position says. Of the two labels of a range,
  * the one at its upper end is written over that end and the one at its lower end under it.
+ *
+ * Of the two places of a line's point it has those the line does not run through ([offTheLine]).
  */
 private fun PlotGeometry.spotsOf(
     label: Label,
@@ -269,7 +262,8 @@ private fun PlotGeometry.spotsOf(
         }
 
         bar == null -> {
-            aboutPoint(Offset(xs[index], y(to)), words, room)
+            val spots = aboutPoint(Offset(xs[index], y(to)), words, room)
+            offTheLine(levels, index, spots.map { it.room }).map { spots[it] }
         }
 
         else -> {

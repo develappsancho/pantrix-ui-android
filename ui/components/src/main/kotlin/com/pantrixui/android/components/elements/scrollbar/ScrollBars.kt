@@ -146,8 +146,9 @@ internal class ScrollBar(
  * Android has its own. A screen's own content takes the same bar through `pantrixVerticalScroll` and
  * `pantrixScrollBar`.
  *
- * A thumb shows while the document moves and fades after: a finger scrolls the document itself, and the bar only says
- * where it is. A mouse over a thumb's strip shows it darker, and can drag it.
+ * Under a finger a thumb shows while the document moves and fades after: a finger scrolls the document itself, and the
+ * bar only says where it is. While a mouse points at the view a thumb is there as long as there is something to
+ * scroll, darker under the mouse, which can drag it.
  *
  * The bars are drawn over what the view holds and listen before it, as the view itself: a strip of their own over
  * the lines would take the finger from the list under it. Only a mouse that presses a thumb's strip is kept from the
@@ -167,12 +168,13 @@ internal fun Modifier.scrollBars(
     direction: LayoutDirection = LocalLayoutDirection.current
 ): Modifier {
     val motion = PantrixTheme.motion
+    var mouse by remember { mutableStateOf(false) }
     val atLeft = direction == LayoutDirection.Rtl
     // The bar under the mouse or in its grip: the side's, the foot's, or neither.
     var held by remember { mutableStateOf<ScrollBar?>(null) }
     val fade = tween<Float>(motion.duration(motion.normal), easing = motion.standardEasing.curve)
-    val downStrength by animateFloatAsState(strengthOf(down, held), fade, label = "ScrollBarDown")
-    val acrossStrength by animateFloatAsState(strengthOf(across, held), fade, label = "ScrollBarAcross")
+    val downStrength by animateFloatAsState(strengthOf(down, held, mouse), fade, label = "ScrollBarDown")
+    val acrossStrength by animateFloatAsState(strengthOf(across, held, mouse), fade, label = "ScrollBarAcross")
     return drawWithContent {
         drawContent()
         val bars = BarGeometry(size, topRoom.toPx(), THUMB_LEAST.toPx(), SCROLLBAR_ROOM.toPx(), atLeft)
@@ -193,6 +195,7 @@ internal fun Modifier.scrollBars(
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val change = event.changes.first()
+                mouse = change.type == PointerType.Mouse
                 val room = SCROLLBAR_ROOM.toPx()
                 val bars = BarGeometry(size.toSize(), topRoom.toPx(), THUMB_LEAST.toPx(), room, atLeft)
                 val over = bars.barAt(change.position, down, across).takeIf { change.type == PointerType.Mouse }
@@ -206,14 +209,15 @@ internal fun Modifier.scrollBars(
     }
 }
 
-/** How strongly a bar is drawn: darker in the mouse's grip, at rest while it moves, and not at all otherwise. */
+/** How strongly a bar is drawn: darker in the mouse's grip, at rest while it has a use, and not at all otherwise. */
 private fun strengthOf(
     bar: ScrollBar?,
-    held: ScrollBar?
+    held: ScrollBar?,
+    mouse: Boolean
 ): Float = when {
     bar == null -> 0f
     held === bar -> HELD
-    bar.moving() -> AT_REST
+    mouse || bar.moving() -> AT_REST
     else -> 0f
 }
 

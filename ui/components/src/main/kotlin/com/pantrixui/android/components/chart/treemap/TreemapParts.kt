@@ -4,13 +4,13 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.IntSize
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLook
 import com.pantrixui.android.components.chart.common.ChartPattern
 import com.pantrixui.android.components.chart.common.ChartPoint
 import com.pantrixui.android.components.chart.common.ChartSelection
 import com.pantrixui.android.components.chart.common.patternOf
-import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.components.chart.heatmap.HeatmapShades
 import com.pantrixui.android.components.chart.tile.TileGeometry
 import com.pantrixui.android.components.chart.tile.TileParts
@@ -47,7 +47,7 @@ internal class TreemapParts(
     val model: TreemapModel,
     override val look: ChartLook,
     val words: TreemapWords,
-    scale: HeatmapScale?
+    scale: ChartColorScale?
 ) : TileParts {
     override val indexes: List<Int> = model.leaves.indices.toList()
 
@@ -90,7 +90,8 @@ internal class TreemapParts(
         model.leaves.getOrNull(index)?.let { model.groups[it.group] }?.takeIf { it.headed }?.name
 
     override fun said(index: Int): String? = pointAt(index)?.let { point ->
-        listOfNotNull(headingOf(index), point.name).joinToString(", ") + ": " + point.text
+        val whose = listOfNotNull(headingOf(index), point.name).joinToString(words.strings.listSeparator)
+        words.strings.named(whose, point.text)
     }
 
     override fun reported(index: Int): String = model.leaves[index].key

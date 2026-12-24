@@ -26,10 +26,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.keysLead
 import com.pantrixui.android.components.data.codeblock.CodeMark
 import com.pantrixui.android.components.data.common.AsTallAsItsLines
 import com.pantrixui.android.components.data.common.digitsWidth
 import com.pantrixui.android.components.data.common.forLines
+import com.pantrixui.android.components.data.common.rememberTabRoom
 import com.pantrixui.android.components.data.common.signsWidth
 import com.pantrixui.android.components.data.common.windowRoom
 import com.pantrixui.android.foundation.a11y.scrollPadding
@@ -226,7 +228,7 @@ public fun PantrixCodeEditor(
     }
     val focusRequester = remember { FocusRequester() }
     val editable = enabled && !readOnly
-    val spoken = contentDescription ?: PantrixTheme.strings.codeEditor
+    val spoken = spokenName(contentDescription, editable = enabled && !readOnly)
     val field = remember(enabled, readOnly, focusRequester, source, spoken) {
         FieldSettings(enabled, readOnly, focusRequester, source, spoken)
     }
@@ -273,6 +275,20 @@ private fun FollowsTheState(engine: CodeEditorEngine) {
 }
 
 /**
+ * What the editor is called: [contentDescription], or by default a code editor. While a keyboard leads, a screen
+ * reader is told its keys after the name where it is [editable]: Tab indents, and does not leave.
+ */
+@Composable
+private fun spokenName(
+    contentDescription: String?,
+    editable: Boolean
+): String {
+    val strings = PantrixTheme.strings
+    val name = contentDescription ?: strings.codeEditor
+    return if (editable && keysLead()) strings.codeEditorKeys(name) else name
+}
+
+/**
  * Brings the lines the state is asked to reveal onto the screen, once the lines have been measured: an ask made
  * before the editor was laid out is answered after.
  */
@@ -316,8 +332,9 @@ private fun rememberLook(
     val type = remember(code, rowPx, density) { code.forLines().copy(lineHeight = with(density) { rowPx.toSp() }) }
     val digits = digitsWidth(last, type, lineNumbers)
     val signed = signsWidth(signs, type)
-    return remember(style, paint, type, rowPx, digits, tag, tagKey, signed, softWrap) {
-        EditorLook(style, paint, type, rowPx, digits, tag, tagKey, signed, softWrap)
+    val tabs = rememberTabRoom(type)
+    return remember(style, paint, type, rowPx, digits, tag, tagKey, tabs, signed, softWrap) {
+        EditorLook(style, paint, type, rowPx, digits, tag, tagKey, tabs, signed, softWrap)
     }
 }
 

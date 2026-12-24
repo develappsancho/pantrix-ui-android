@@ -37,6 +37,27 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_navigationrailfooter"
+      CODE: "CodeBlock_copy_navigationrailfooter"
+# Destinations in the middle, and at the bottom over the footer
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "SegmentButton_rail_alignment.Segment_bottom"
+- tapOn:
+    id: "SegmentButton_rail_alignment.Segment_bottom"
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "NavigationRail_footer.Item_files"
+- tapOn:
+    id: "NavigationRail_footer.Item_files"
+- assertVisible:
+    id: "NavigationRail_footer.Item_files"
+    selected: true
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_navigationrailscrolls"
       CODE: "CodeBlock_copy_navigationrailscrolls"
 # A destination whose count is written short.

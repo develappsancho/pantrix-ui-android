@@ -12,7 +12,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -26,8 +25,8 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.unit.Dp
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
-import com.pantrixui.android.components.common.DISABLED_ON_A_FILL_SHARE
-import com.pantrixui.android.components.common.underAPointer
+import com.pantrixui.android.components.common.ControlFill
+import com.pantrixui.android.components.common.disabledOnAFill
 import com.pantrixui.android.components.common.writtenOnAFill
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
@@ -43,7 +42,6 @@ import com.pantrixui.android.foundation.diagnostics.ContrastNeed
 import com.pantrixui.android.foundation.diagnostics.ContrastPair
 import com.pantrixui.android.foundation.diagnostics.checkContrast
 import com.pantrixui.android.foundation.diagnostics.checkName
-import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithColor
 import com.pantrixui.android.foundation.primitives.thenIf
 import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
@@ -308,15 +306,13 @@ private fun PantrixIconButtonLayout(
             .minTouchTarget(touchTarget)
             .size(geometry.size)
             .focusRing(source, shape, focusRingWhereItStands(), PantrixTheme.platform.focusRingWidth, inset = insetRing)
-            .clip(shape)
-            .background(container, shape)
-            .thenIf(colors.border != Color.Unspecified) { border(HAIRLINE, borderColor, shape) }
             // A button hidden from screen readers takes no focus: a stop that nothing announces is worse than none.
             .thenIf(contentDescription == null) { focusProperties { canFocus = false } }
-            .underAPointer(source, contentColor)
             .clickable(
                 interactionSource = source,
-                indication = pantrixPressIndicationWithColor(contentColor),
+                // Drawn by the fill, which is cut to the button's shape. What the button holds is not: a badge on its
+                // icon reaches past a round button's edge.
+                indication = null,
                 enabled = enabled,
                 role = Role.Button,
                 onClick = {
@@ -336,6 +332,14 @@ private fun PantrixIconButtonLayout(
             },
         contentAlignment = Alignment.Center,
         content = {
+            ControlFill(
+                source = source,
+                shape = shape,
+                ink = contentColor,
+                fill = Modifier
+                    .background(container, shape)
+                    .thenIf(colors.border != Color.Unspecified) { border(HAIRLINE, borderColor, shape) }
+            )
             CompositionLocalProvider(LocalPantrixContentColor provides contentColor) {
                 content()
             }
@@ -351,7 +355,7 @@ private fun PantrixIconButtonLayout(
 @ReadOnlyComposable
 private fun ButtonColors.fadedOnAFill(): Color? = writtenOnAFill()
     ?.takeIf { container.alpha == 0f }
-    ?.let { it.copy(alpha = it.alpha * DISABLED_ON_A_FILL_SHARE) }
+    ?.let { it.disabledOnAFill() }
 
 private val HAIRLINE = Dp(1f)
 

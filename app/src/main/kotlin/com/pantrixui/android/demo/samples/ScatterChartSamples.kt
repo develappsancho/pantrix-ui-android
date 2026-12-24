@@ -12,6 +12,7 @@ import com.pantrixui.android.components.chart.common.ChartMarker
 import com.pantrixui.android.components.chart.common.ChartZoom
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.ChartExportFile
+import com.pantrixui.android.components.chart.scatter.BubbleSizes
 import com.pantrixui.android.components.chart.scatter.PantrixScatterChart
 import com.pantrixui.android.components.chart.scatter.ScatterSeries
 import com.pantrixui.android.demo.catalog.DemoExample
@@ -36,8 +37,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * - **Noktanın adı.** `label`, bir noktanın ne diye anıldığını söyler: bir ülke, bir ürün. Tooltip'in başlığı ve
  *   ekran okuyucunun söylediği odur.
  * - **Eksenler.** `xAxis` ve `yAxis`, eksenli grafiğin `ChartAxis`'idir: başlık, biçim, uçlar, kılavuz çizgileri.
- *   Başlıklar tooltip'te değerlerin adı olur. `sizeAxis` büyüklüğün adını (`title`), yazımını (`format`) ve en büyük
- *   balonun karşıladığı değeri (`max`) söyler; ondan bir şey çizilmez.
+ *   Başlıklar tooltip'te değerlerin adı olur. `sizes` (`BubbleSizes`) büyüklüğün adını (`title`), yazımını (`format`)
+ *   ve en büyük balonun karşıladığı değeri (`max`) söyler.
  * - **İşaretler.** `marks` ile bir değerde çizgi ya da iki değer arasında bant çizilir; burada bir işaretin `x`'i
  *   grafik boyunca uzanan eksenin bir değeridir.
  * - **Gösterilen nokta.** Parmakla dokunulan ya da bir farenin altındaki ya da yakınındaki nokta gösterilir:
@@ -63,6 +64,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
     api = [
         "PantrixScatterChart",
         "ScatterSeries",
+        "BubbleSizes",
         "ChartAxis",
         "ChartReferenceLine",
         "ChartReferenceBand",
@@ -95,7 +97,7 @@ internal fun ScatterChartPlain() {
 
 /**
  * Bir mağazanın ürünleri: fiyatı, puanı ve, balonun büyüklüğü olarak, ay içinde satılan adet. Her nokta ürünün
- * adıyla anılıyor (`label`); `sizeAxis` büyüklüğün ne olduğunu söylüyor.
+ * adıyla anılıyor (`label`); `sizes` büyüklüğün ne olduğunu söylüyor.
  *
  * Alan değere göre büyür: iki katı satan ürünün balonu iki katı alan kaplar, iki katı genişlik değil. Üst üste gelen
  * balonların altındaki görünsün diye balonlar yarı saydam çizilir.
@@ -118,7 +120,7 @@ internal fun ScatterChartBubbles() {
         ),
         xAxis = ChartAxis(title = "Fiyat", format = { "${strings.decimal(it)} ₺" }),
         yAxis = ChartAxis(title = "Puan", min = 3.0, max = 5.0),
-        sizeAxis = ChartAxis(title = "Satış", format = { "${strings.decimal(it)} adet" }),
+        sizes = BubbleSizes(title = "Satış", format = { "${strings.decimal(it)} adet" }),
         description = "Ürünlerin fiyatı, puanı ve satışı",
         tagKey = "bubbles"
     )
@@ -192,7 +194,7 @@ internal fun ScatterChartPressed() {
         ),
         xAxis = ChartAxis(title = "Fiyat"),
         yAxis = ChartAxis(title = "Puan", min = 3.0, max = 5.0),
-        sizeAxis = ChartAxis(title = "Satış"),
+        sizes = BubbleSizes(title = "Satış"),
         onSelect = { point -> report("${point.label}: ${products[point.x as Int].sold} adet") },
         description = "Ürünlerin fiyatı, puanı ve satışı",
         tagKey = "pressed"

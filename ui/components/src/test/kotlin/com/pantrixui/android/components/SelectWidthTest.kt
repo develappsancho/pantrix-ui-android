@@ -1,7 +1,9 @@
 package com.pantrixui.android.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -97,6 +99,37 @@ class SelectWidthTest {
         assertTrue(wholeIn(option("uk"), long), "the long name in the list")
         onNodeWithTag(option("uk")).performClick()
         waitForIdle()
+    }
+
+    /** A mark of an option's own has the room of an icon in the answer, before the label in the box and in the row. */
+    @Test
+    fun an_option_s_own_mark_counts_as_an_icon_and_leaves_the_longest_name_whole() = runComposeUiTest {
+        var marked by mutableStateOf(false)
+        setContent {
+            TestTheme {
+                PantrixSelect(
+                    options = COUNTRIES.map { country ->
+                        SelectOption(
+                            value = country.value,
+                            label = country.label,
+                            leading = if (marked) ({ Box(Modifier.size(MARK)) }) else null,
+                            tagKey = country.tagKey
+                        )
+                    },
+                    selected = "tr",
+                    onSelect = {},
+                    modifier = Modifier.width(IntrinsicSize.Max),
+                    tagKey = "country"
+                )
+            }
+        }
+        val unmarked = width(SELECT)
+        marked = true
+        waitForIdle()
+        assertTrue(width(SELECT) >= unmarked + MARK, "${width(SELECT)} with a mark, $unmarked without")
+        assertTrue(wholeIn(SELECT, "Türkiye"), "the longest name in the box")
+        onNodeWithTag(SELECT).performClick()
+        assertTrue(wholeIn(option("tr"), "Türkiye"), "the longest name in the list")
     }
 
     /**
@@ -271,6 +304,9 @@ class SelectWidthTest {
         const val SEVERAL = "MultiSelect_letters"
         const val PLACE = "place"
         const val LONG_NAME = "The United Kingdom of Great Britain and Northern Ireland"
+
+        /** An option's own mark, no wider than an icon of the list. */
+        val MARK = 16.dp
 
         val COUNTRIES = listOf(
             SelectOption(value = "pe", label = "Peru", tagKey = "pe"),

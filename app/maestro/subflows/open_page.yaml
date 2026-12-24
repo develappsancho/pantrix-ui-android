@@ -3,12 +3,14 @@
 # examples' tab is chosen, below the page's features, which a wide window shows open.
 appId: ${APP_ID}
 ---
-- launchApp:
-    stopApp: true
+- runFlow:
+    file: launch_fresh.yaml
 # The link's scheme is LINK_SCHEME where the run gives one: the debug build listens to pantrixui-android-debug, beside
 # the release build's pantrixui-android (maestroTest gives it). A run that gives none opens pantrixui-android.
 - openLink: "${(typeof LINK_SCHEME == 'undefined' ? 'pantrixui-android' : LINK_SCHEME) + '://page/' + PAGE}"
+# It goes on as soon as the head is there: the long wait is for a loaded computer, where an app takes up to 25 seconds
+# to start.
 - extendedWaitUntil:
     visible:
       id: "Chip_category"
-    timeout: 10000
+    timeout: 30000

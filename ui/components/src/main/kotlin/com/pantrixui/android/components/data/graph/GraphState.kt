@@ -69,6 +69,15 @@ public class GraphState(
     /** The room around the cards, in pixels. */
     internal var padding: Float = 0f
 
+    /**
+     * How much of the view's bottom the graph's own zoom buttons take, in pixels, and nought without them. The cards
+     * are fitted over it, and can be moved out from under it.
+     */
+    internal var foot: Float = 0f
+
+    /** How much of the view's height is the cards': what the zoom buttons leave, in a view that is not all buttons. */
+    private val open: Float get() = (view.height - foot).takeIf { it > padding * 2 } ?: view.height
+
     /** Whether the graph is laid out from the right, as Arabic is: it starts at the view's right then. */
     internal var rtl: Boolean = false
 
@@ -105,10 +114,10 @@ public class GraphState(
             return
         }
         fitAsked = false
-        val room = Size(view.width - padding * 2, view.height - padding * 2)
+        val room = Size(view.width - padding * 2, open - padding * 2)
         val fits = minOf(room.width / plan.width.coerceAtLeast(1f), room.height / plan.height.coerceAtLeast(1f), 1f)
         zoom = fits.coerceIn(zoomRange)
-        pan = Offset((view.width - plan.width * zoom) / 2f, (view.height - plan.height * zoom) / 2f)
+        pan = Offset((view.width - plan.width * zoom) / 2f, (open - plan.height * zoom) / 2f)
         pan = bounded(pan)
     }
 
@@ -164,7 +173,7 @@ public class GraphState(
             else -> 0f
         }
         val x = moveFor(shown.left, shown.right, view.width, fromEnd = rtl)
-        return Offset(pan.x + x, pan.y + moveFor(shown.top, shown.bottom, view.height, fromEnd = false))
+        return Offset(pan.x + x, pan.y + moveFor(shown.top, shown.bottom, open, fromEnd = false))
     }
 
     /**
@@ -211,7 +220,7 @@ public class GraphState(
         val was = this.pan.takeIf { moving && it.isSpecified }
         return Offset(
             boundedAlong(pan.x, plan.width * zoom, view.width, was?.x),
-            boundedAlong(pan.y, plan.height * zoom, view.height, was?.y)
+            boundedAlong(pan.y, plan.height * zoom, open, was?.y)
         )
     }
 
@@ -230,14 +239,18 @@ public class GraphState(
     /**
      * Takes the graph as it was laid out last, in a view of [size], and puts the ground at the view's start the first
      * time, or fits it where a fit was asked for before. Nothing changes where neither the layout nor the view did:
-     * a move of the cards from one layout to the next moves the view by itself.
+     * a move of the cards from one layout to the next moves the view by itself. [foot] is how much of the view's bottom
+     * the graph's own zoom buttons take.
      */
     internal fun laidOut(
         plan: GraphPlan,
-        size: Size
+        size: Size,
+        foot: Float = 0f
     ) {
-        if (plan === this.plan && size == view && pan.isSpecified) return
+        val asBefore = plan === this.plan && size == view && foot == this.foot
+        if (asBefore && pan.isSpecified) return
         this.plan = plan
+        this.foot = foot
         view = size
         pan = if (pan.isSpecified) {
             bounded(pan)

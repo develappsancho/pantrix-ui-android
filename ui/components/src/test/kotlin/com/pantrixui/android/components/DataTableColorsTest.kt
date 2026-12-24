@@ -1218,6 +1218,16 @@ class DataTableColorsTest {
         assertClose(once, button[1, 1], "at its corner, outside the round edge")
     }
 
+    /** With the focus, the rows' window shows the focus ring inside its own edges. */
+    @Test
+    fun the_rows_window_shows_the_focus_inside_its_edges() = runComposeUiTest {
+        val many = List(MANY) { GUESTS[0].copy(id = "g$it") }
+        setKeyboardContent { ColorPage(colors = TOLD_APART) { Colours(rows = many) } }
+        val window = "$TABLE.Rows_window"
+        val among = listOf(TOLD_APART.focusRing, TOLD_APART.textPrimary, TOLD_APART.divider)
+        assertEquals(setOf(TOLD_APART.focusRing), ringOf(stand = window, focus = window, among = among))
+    }
+
     /**
      * The records of a list on its way are parted as records are, a line over each but the first, and their blocks
      * are as wide as the list has room for.

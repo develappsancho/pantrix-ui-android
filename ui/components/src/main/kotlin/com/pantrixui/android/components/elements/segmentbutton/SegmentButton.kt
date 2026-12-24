@@ -76,6 +76,7 @@ import com.pantrixui.android.components.elements.selection.arrowTarget
 import com.pantrixui.android.components.elements.selection.fairWidths
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
 import com.pantrixui.android.components.elements.selection.stopFor
+import com.pantrixui.android.components.elements.selection.walkingShowsTheFocus
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.foundation.a11y.focusRing
@@ -366,6 +367,7 @@ private fun <T> Segment(
             .focusRequester(focusRequester)
             // One stop for Tab: the arrow keys reach the others.
             .focusProperties { canFocus = tabStop }
+            .walkingShowsTheFocus()
             .onPreviewKeyEvent { event -> event.type == KeyEventType.KeyDown && onKey(event.key) }
             .focusRing(source, shape, ring, platform.focusRingWidth, inset = true)
             .clip(shape)

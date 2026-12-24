@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
+import com.pantrixui.android.components.chart.cartesian.ChartOrientation
 import com.pantrixui.android.components.chart.cartesian.ChartReferenceLine
 import com.pantrixui.android.components.chart.cartesian.RangeKind
 import com.pantrixui.android.components.chart.common.ChartColors
@@ -246,7 +247,7 @@ class RangeAndWaterfallChartTest {
                             y = { it.amount },
                             name = "Cash",
                             modifier = tall,
-                            horizontal = horizontal,
+                            orientation = if (horizontal) ChartOrientation.Horizontal else ChartOrientation.Vertical,
                             tagKey = "visits"
                         )
                     } else {
@@ -258,7 +259,7 @@ class RangeAndWaterfallChartTest {
                             name = "Temperature",
                             modifier = tall,
                             kind = RangeKind.Bar,
-                            horizontal = horizontal,
+                            orientation = if (horizontal) ChartOrientation.Horizontal else ChartOrientation.Vertical,
                             tagKey = "visits"
                         )
                     }

@@ -4,8 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -167,10 +170,13 @@ internal fun KeycapRow(
     val room = resolved.forSize(size)
     val shape = resolved.shape.toShape()
     val type = size.type()
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(resolved.gap)) {
+    // A key's sign may be drawn by another face, which rounds its line differently: the caps of a shortcut are all as
+    // tall as its tallest.
+    Row(modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(resolved.gap)) {
         keys.forEach { key ->
             Box(
                 modifier = Modifier
+                    .fillMaxHeight()
                     .defaultMinSize(minWidth = room.minWidth)
                     .clip(shape)
                     .background(paint.container)

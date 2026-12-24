@@ -51,6 +51,7 @@ import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.components.elements.form.FormField
+import com.pantrixui.android.components.elements.form.boundTo
 import com.pantrixui.android.components.elements.selection.ControlPosition
 import com.pantrixui.android.components.elements.selection.FocusGoesWithTheStop
 import com.pantrixui.android.components.elements.selection.NO_PART
@@ -58,6 +59,7 @@ import com.pantrixui.android.components.elements.selection.SelectionRow
 import com.pantrixui.android.components.elements.selection.arrowTarget
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
 import com.pantrixui.android.components.elements.selection.stopFor
+import com.pantrixui.android.components.elements.selection.walkingShowsTheFocus
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.foundation.a11y.focusRing
@@ -477,7 +479,7 @@ public fun <T> PantrixRadioGroup(
             field.onValueChange(value)
             field.onFocusLost()
         },
-        modifier = modifier.focusRequester(field.focusRequester),
+        modifier = modifier.boundTo(field),
         orientation = orientation,
         enabled = enabled,
         label = label,
@@ -537,6 +539,7 @@ private fun <T> RadioOptions(
                     .focusRequester(focusRequesters[index])
                     // One stop for Tab: the arrow keys reach the others.
                     .focusProperties { canFocus = index == tabStop }
+                    .walkingShowsTheFocus()
                     .onPreviewKeyEvent { event ->
                         val down = event.type == KeyEventType.KeyDown
                         val target = if (down) options.arrowTarget(event.key, index, ltr) { it.enabled } else NO_PART

@@ -107,9 +107,9 @@ private fun PantrixLocale.rightToLeft() = PantrixLocale(
 )
 
 /**
- * [style] seçiminin tipografisi: Pantrix'in ölçeği, seçilen yazı tipiyle. Seçim bir state'tir; değiştiğinde tema yeni
- * tipografiyle kurulur.
+ * [style] seçiminin tipografisi: Pantrix'in ölçeği, seçilen yazı tipiyle, kodu [JetBrainsMono] ile. Seçim bir
+ * state'tir; değiştiğinde tema yeni tipografiyle kurulur.
  */
 @Composable
 fun defaultTypography(style: TypographyStyle = TypographyStyle.NONE): PantrixTypography =
-    rememberPantrixTypography(style.typeface)
+    rememberPantrixTypography(style.typeface, codeTypeface = JetBrainsMono)

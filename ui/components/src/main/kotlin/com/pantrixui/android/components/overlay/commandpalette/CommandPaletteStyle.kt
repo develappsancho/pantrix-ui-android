@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.common.disabledOnAFill
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
@@ -226,10 +227,7 @@ internal fun CommandPaletteColors?.orTheme(): CommandPalettePaint {
         },
         heading = own.heading.takeOrElse { if (onAGround) theme.textSecondary else content },
         scrim = own.scrim.takeOrElse { theme.scrim },
-        disabled = if (onAGround) theme.textDisabled else content.copy(alpha = content.alpha * DISABLED_ON_A_FILL),
+        disabled = if (onAGround) theme.textDisabled else content.disabledOnAFill(),
         line = if (onAGround) theme.divider else content.asLineOnAFill()
     )
 }
-
-/** How much of the content's colour a command that cannot be run keeps on a fill, as a tree's row does. */
-private const val DISABLED_ON_A_FILL = 0.38f

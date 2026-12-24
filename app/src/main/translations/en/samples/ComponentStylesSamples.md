@@ -18,6 +18,9 @@ Styles for the whole app: the outer `PantrixTheme` is given `styles = pantrixSty
 > "Kartın köşesi bu bölümün stilinden"
 "The card's corners come from this section's style"
 
+> "Bildirimler"
+"Notifications"
+
 > "Orta düğmenin yüksekliği: ${button.medium.height.value.toInt()}dp"
 "A medium button's height: ${button.medium.height.value.toInt()}dp"
 
@@ -36,11 +39,20 @@ Styles for the whole app: the outer `PantrixTheme` is given `styles = pantrixSty
 > "Yıldız"
 "Star"
 
+> "Basıldı: $count"
+"Pressed: $count"
+
 > "button.shape"
 "button.shape"
 
 > "icon.size"
 "icon.size"
+
+> "switch.thumbAlwaysLight"
+"switch.thumbAlwaysLight"
+
+> "tooltip.pointerRestMillis"
+"tooltip.pointerRestMillis"
 
 > "promo"
 "promo"
@@ -60,8 +72,8 @@ A section. `ProvidePantrixStyles` gives the styles to what is in it alone, on to
 > Markanın yolları
 The brand's paths
 
-> Bir markanın değişiklikleri yolla söylenir: ilk parça stilin adı, gerisi alanı. `ComponentTokenOverrides` onları şekiller ve ölçüler olarak taşır; bir markanın hazır ayarı (`DesignPreset`) da böyle verir. Burada düğmeler `"button.shape"` ile orta yuvarlak, ikonlar `"icon.size"` ile 16dp. `PantrixTheme.style(ButtonStyle)` geçerli stili okur.
-A brand's changes are said by path: the first part is the style's name, the rest the field. `ComponentTokenOverrides` carries them as shapes and measures; a brand's preset (`DesignPreset`) gives them this way too. Here the buttons are medium round by `"button.shape"`, the icons 16dp by `"icon.size"`. `PantrixTheme.style(ButtonStyle)` reads the style in force.
+> Bir markanın değişiklikleri yolla söylenir: ilk parça stilin adı, gerisi alanı. `ComponentTokenOverrides` onları şekiller, ölçüler, açılıp kapananlar (`flags`) ve süreler (`millis`) olarak taşır; bir markanın hazır ayarı (`DesignPreset`) da böyle verir. Burada düğmeler `"button.shape"` ile orta yuvarlak, ikonlar `"icon.size"` ile 16dp, anahtarın topu `"switch.thumbAlwaysLight"` ile her durumda beyaz. `PantrixTheme.style(ButtonStyle)` geçerli stili okur.
+A brand's changes are told by path: the first part is the style's name and the rest its field. `ComponentTokenOverrides` carries them as shapes, sizes, what is turned on or off (`flags`) and times (`millis`); a brand's preset (`DesignPreset`) gives them so too. Here the buttons are medium round by `"button.shape"`, the icons 16dp by `"icon.size"`, and the switch's thumb white in every state by `"switch.thumbAlwaysLight"`. `PantrixTheme.style(ButtonStyle)` reads the style in force.
 
 > Kendi bileşenin stili
 Your own component's style
@@ -71,6 +83,12 @@ The app's own component takes a style too. `PromoStyle` is a `PantrixStyle`: eac
 
 > Üstteki kutu hazır ayarındadır; alttakinin bölümü onu `PromoStyle.override(…)` ile hap biçimine sokar.
 The upper box is at its preset; the lower one's section turns it into a pill with `PromoStyle.override(…)`.
+
+> Kendi kontrolünün hâlleri
+The states of a control of your own
+
+> Kendi çizdiğin bir kontrol bir basışa ve bir fareye kütüphaneninkiler gibi yanıt verir: `PantrixOpacity` onların kullandığı payları verir. Kutunun içerik rengi, basılıyken `Press`, takılı bir fare üstündeyken `Hover` kadar üstüne serilir; kenarı bir dolgunun üstündeki çizgiler gibi `LineOnFill` kadardır. Kutuya bas.
+A control you draw yourself answers a press and a mouse as the library's do: `PantrixOpacity` gives the shares they use. The box's content colour is laid over it as much as `Press` says while it is pressed, and as `Hover` says while a connected mouse is over it; its edge has as much of it as `LineOnFill`, like the lines on a fill. Press the box.
 
 > Bir bileşenin ölçüleri ve biçimi, stilidir: yüksekliği, iç boşluğu, köşesi, ikonunun boyu. Her stilin bir hazır ayarı vardır; üstüne sırayla markanınki, temanınki ve bir bölümünki biner. Bir bileşenin kendi parametresi hepsinden önce gelir.
 A component's measures and form are its style: its height, its padding, its corners, its icon's size. Each style has a preset; on top of it come the brand's, the theme's and a section's, in that order. A component's own parameter comes before all of them.

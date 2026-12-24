@@ -36,8 +36,8 @@ Bar'ın modifier'ı.
 > a line under the title in a smaller type, a count or a state, or null for none.
 Başlığın altında daha küçük yazılan bir satır: bir sayı, bir durum. Alt başlık yoksa null.
 
-> the type the title is set in, in the row: the theme's `title` unless given. A larger one makes the bar as tall as its line needs. Its colour is the bar's unless the style has one of its own. The large title of a collapsing bar is the theme's `headline`, whatever this is.
-Satırdaki başlığın yazı stili: verilmezse temanın `title` stilidir. Daha büyük bir stil bar'ı satırının gerektirdiği kadar uzatır. Yazı stilinin kendi rengi yoksa başlık bar'ın rengindedir. Çöken bir bar'ın büyük başlığı, burada ne verilirse verilsin temanın `headline` stilindedir.
+> the type the title is set in, in the row: the theme's `title` unless given. A larger one makes the bar as tall as its line needs. Its colour is the bar's unless the style has one of its own. The large title of a collapsing bar is set in `expandedTitleStyle`, whatever this is.
+başlığın satırda yazıldığı stil: verilmedikçe temanın `title`'ı. Daha büyüğü bar'ı, satırının gerektirdiği kadar yükseltir. Stilin kendi rengi yoksa rengi bar'ınkidir. Çöken bir bar'ın büyük başlığı, bu ne olursa olsun, `expandedTitleStyle` ile yazılır.
 
 > the type the subtitle is set in, in the row and in a collapsing bar's band: the theme's `footnote` unless given. Its colour is the bar's unless the style has one of its own.
 Alt başlığın satırdaki ve çöken bir bar'ın bandındaki yazı stili: verilmezse temanın `footnote` stilidir. Yazı stilinin kendi rengi yoksa alt başlık bar'ın rengindedir.
@@ -62,6 +62,9 @@ Bu bar'ın kendi renkleri. Null iken temanın renkleri kullanılır: bar temanı
 
 > the room the bar keeps clear at its edges, the status bar's and a cutout's, as a `PantrixScaffold` hands its top bar. The bar's fill runs behind them.
 Bar'ın kenarlarında açık bıraktığı pay: durum çubuğunun ve çentiğin yeri, bir `PantrixScaffold`'un üst bar'ına verdiği gibi. Bar'ın dolgusu payın arkasına uzanır.
+
+> the type the large title of a collapsing bar is set in, in the band under the row: the theme's `headline` unless given. The band is as tall as its line needs, and its colour is the bar's unless the style has one of its own. A bar without a `state` has no such title.
+çöken bir bar'ın büyük başlığının, satırın altındaki bantta yazıldığı stil: verilmedikçe temanın `headline`'ı. Bant, satırının gerektirdiği kadar yüksektir; stilin kendi rengi yoksa rengi bar'ınkidir. `state` verilmeyen bir bar'ın böyle bir başlığı yoktur.
 
 > the bar's automation key, the same in every language: the bar is tagged `TopBar_<tagKey>`, and the large title of a collapsing one `TopBar_<tagKey>.Title_large`.
 Bar'ın otomasyon anahtarı, her dilde aynıdır: bar `TopBar_<tagKey>` olarak, çöken bir bar'ın büyük başlığı `TopBar_<tagKey>.Title_large` olarak etiketlenir.

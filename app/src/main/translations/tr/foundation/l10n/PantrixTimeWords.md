@@ -6,8 +6,8 @@ Zamanı sayan sözler: "Son 15 dakika", "~ 2 saat önce", "3 gün sonra".
 > A function for each phrase rather than a template: languages put the number, the unit and the direction in orders of their own, a noun's form follows the number by each language's rules of plurals, and Arabic says two of something by a dual that takes no number. Each function writes its number in the language's own digits.
 Her söz için bir kalıp değil bir işlev: diller sayıyı, birimi ve yönü kendi sıralarına koyar, bir adın biçimi sayıya her dilin çoğul kurallarıyla uyar ve Arapça ikiyi sayı almayan bir ikil ile söyler. Her işlev sayısını dilin kendi rakamlarıyla yazar.
 
-> `English`, `Turkish` and `Arabic` come with their packs. An app with words of its own, or a fourth language, writes one and gives it with its strings: `PantrixStrings.English.copy(timeWords = MyTimeWords)`. An amount is a count of units and never less than nought; the phrase says which way it goes.
-`English`, `Turkish` ve `Arabic` paketleriyle gelir. Kendi sözleri olan ya da dördüncü bir dili olan bir uygulama birini yazar ve sözleriyle birlikte verir: `PantrixStrings.English.copy(timeWords = MyTimeWords)`. Bir miktar birimlerin sayısıdır ve hiçbir zaman sıfırdan küçük değildir; ne yöne gittiğini söz söyler.
+> `English`, `Turkish` and `Arabic` come with their packs. An app with words of its own, or a fourth language, writes one and gives it with its strings: `PantrixStrings.English.copy { timeWords = MyTimeWords }`. An amount is a count of units and never less than nought; the phrase says which way it goes.
+`English`, `Turkish` ve `Arabic` paketleriyle gelir. Kendi sözleri olan ya da dördüncü bir dili olan bir uygulama birini yazar ve sözleriyle birlikte verir: `PantrixStrings.English.copy { timeWords = MyTimeWords }`. Bir miktar birimlerin sayısıdır ve hiçbir zaman sıfırdan küçük değildir; ne yöne gittiğini söz söyler.
 
 > "now" inside a phrase: the end of "~ 15 minutes ago to now".
 Bir sözün içindeki "şimdi": "~ 15 dakika önceden şimdiye"nin sonu.

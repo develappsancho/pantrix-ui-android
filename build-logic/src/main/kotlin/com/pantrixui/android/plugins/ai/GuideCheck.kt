@@ -18,8 +18,8 @@ import java.io.File
  *   `Türkçesi: [X_GUIDE.md](./X_GUIDE.md)`.
  * - **The shape.** The two have the same headings, by their levels and their numbers; the same tables, by their
  *   lines; the same fenced blocks, by their languages, and the same Kotlin once its comments and the insides of its
- *   strings are left out; the same list items, by their depths and their kinds; and the same images. A part a
- *   translation leaves out or adds shows here.
+ *   strings are left out; the same list items, by their depths and their kinds; and the same images, or the English
+ *   of one, `rules.en.png` for `rules.png`. A part a translation leaves out or adds shows here.
  * - **The links.** A link of either leads to a file of the repository, and a link to a place in a Markdown file to one
  *   of its headings, as GitHub names them. The English links the English of a guide that has one.
  *
@@ -177,7 +177,9 @@ internal class GuideCheck(
                             val kind = if (item.groupValues[2].first().isDigit()) NUMBERED else BULLET
                             parts += Part(Kind.Item, number, "${item.groupValues[1].length} $kind")
                         }
-                        IMAGE.findAll(line).forEach { parts += Part(Kind.Image, number, it.groupValues[1]) }
+                        IMAGE.findAll(line).forEach { image ->
+                            parts += Part(Kind.Image, number, image.groupValues[1].replace(ENGLISH_IMAGE, ".$1"))
+                        }
                     }
                 }
             }
@@ -344,6 +346,10 @@ internal class GuideCheck(
         val HEADING = Regex("""^(#{1,6})\s+(\d+(?:\.\d+)*\.)?""")
         val HEADING_TEXT = Regex("""#{1,6}\s+(.*?)\s*#*\s*""")
         val ITEM = Regex("""^(\s*)(\*|-|\d+\.)\s{1,4}\S""")
+
+        /** What tells the English of an image from its Turkish: `.en` before the file's kind. */
+        val ENGLISH_IMAGE = Regex("""\.en\.(\w+)$""")
+
         val IMAGE = Regex("""!\[[^\]]*]\(([^)]+)\)""")
         val SPACES = Regex("""\s+""")
 

@@ -54,8 +54,8 @@ Touch near a spoke: the tooltip writes the two people's scores in that skill. A 
 > Hedefe karşı
 Against a target
 
-> Ölçülen ile hedef: ölçülen dolu bir ağ, hedef kesikli bir çizgi (`filled = false`, `dash`), işaretsiz. Halkalar burada yuvarlak (`RadarGrid.Circle`).
-What was measured and the target: the measured is a filled web, the target a dashed line (`filled = false`, `dash`) with no marks. The rings are round here (`RadarGrid.Circle`).
+> Ölçülen ile hedef: ölçülen dolu bir ağ, hedef kesikli bir çizgi (`filled = false`, `dash`), işaretsiz. Halkalar burada yuvarlak (`RadialGrid.Circle`).
+What was measured and the target: the measured is a filled web, the target a dashed line (`filled = false`, `dash`) with no marks. The rings are round here (`RadialGrid.Circle`).
 
 > Serileri ayrı göstermek
 Telling the series apart

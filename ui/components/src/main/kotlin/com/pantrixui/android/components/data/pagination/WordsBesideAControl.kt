@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
+import com.pantrixui.android.components.common.disabledOnAFill
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
@@ -93,7 +94,7 @@ private fun wordsColor(enabled: Boolean): Color {
         written != theme.textSecondary
     return when {
         enabled -> Color.Unspecified
-        onAFill -> written.copy(alpha = written.alpha * DISABLED_ON_A_FILL)
+        onAFill -> written.disabledOnAFill()
         else -> theme.textDisabled
     }
 }
@@ -116,6 +117,3 @@ internal fun TextMeasurer.widthOf(
     style: TextStyle,
     density: Density
 ): Int = measure(text = text, style = style, softWrap = false, maxLines = 1, density = density).size.width
-
-/** How much of its colour a text that names a control which cannot be used keeps on a fill, as the sibling's does. */
-private const val DISABLED_ON_A_FILL = 0.38f

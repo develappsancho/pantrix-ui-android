@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
@@ -50,7 +52,10 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.rememberLead
+import com.pantrixui.android.components.data.common.scrolledByKeys
 import com.pantrixui.android.components.data.common.scrollsSideways
+import com.pantrixui.android.components.elements.scrollbar.SCROLLBAR_ROOM
 import com.pantrixui.android.components.elements.scrollbar.scrollBars
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.diagnostics.ContrastNeed
@@ -535,6 +540,7 @@ private fun <T> ColumnScope.Table(
     state.shows(geometry)
     val frame = remember(look, columns, geometry, scroll) { TableFrame(look, columns, geometry, scroll) }
     val bars = rememberSidewaysScrollBars(scroll, state.listState.takeIf { room.scrolls })
+    val lead = rememberLead()
     val resize: (String, Float) -> Unit = { column, by ->
         val least = asks.first { it.key == column }.min
         // From the width it was last given, which is kept finer than a pixel and read as it is now: two moves of
@@ -544,15 +550,31 @@ private fun <T> ColumnScope.Table(
             ?: geometry.columns.first { it.key == column }.width.toFloat()
         state.columnWidths = now + (column to ((from + by).coerceAtLeast(least.toFloat()) / density.density).dp)
     }
-    Column(modifier = Modifier.thenIf(room.scrolls) { weight(1f, fill = room.fills) }.scrollsSideways(scroll)) {
+    Column(
+        modifier = Modifier
+            .thenIf(room.scrolls) { weight(1f, fill = room.fills) }
+            .scrollsSideways(scroll)
+            .then(lead.watched)
+    ) {
         val all = content.all().takeIf { look.selects == DataTableSelection.Multiple }
-        HeaderRow(frame, content.sort, all, hasRows = content.hasRowsToChoose, actions, resize)
+        HeaderRow(frame, content.sort, all, hasRows = content.hasRowsToChoose, actions, Resizing(lead.pointer, resize))
+        // While a mouse leads, the bar the columns are scrolled by has a strip of its own under the rows: over the last
+        // row it would take the presses meant for the row.
+        val strip = geometry.scrollRange > 0 && lead.pointer
         Column(
             modifier = Modifier
                 .thenIf(room.scrolls) { weight(1f, fill = room.fills) }
                 .scrollBars(bars.first, bars.second, look.paint.ink, topRoom = 0.dp)
+                .scrolledByKeys(
+                    tag = look.tagOf("Rows", "window"),
+                    ring = look.paint.ring,
+                    rowStep = look.rowMinHeight,
+                    rows = state.listState.takeIf { room.scrolls },
+                    scroll = scroll
+                )
         ) {
             Rows(frame, content, actions, room)
+            if (strip) Spacer(Modifier.height(SCROLLBAR_ROOM))
         }
     }
 }

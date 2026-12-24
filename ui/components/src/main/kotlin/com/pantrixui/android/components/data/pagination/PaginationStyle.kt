@@ -13,6 +13,7 @@ import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
 import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.opacity.PantrixOpacity
 import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.shape.takeOrElse
@@ -196,7 +197,7 @@ internal fun PaginationColors?.orTheme(): PaginationPaint {
         // A share of what is written on the fill is no fill a role has: the number on it is written as the others.
         if (onAFill && !own.selectedContainer.isSpecified) content else paired
     }
-    val faded = content.times(DISABLED_ON_A_FILL)
+    val faded = content.times(PantrixOpacity.DisabledOnFill)
     return PaginationPaint(
         content = content,
         control = own.control.takeOrElse { if (onAFill) written else theme.textSecondary },
@@ -214,6 +215,3 @@ private fun Color.times(share: Float): Color = copy(alpha = alpha * share)
 
 /** How much of what is written on a fill the fill of the page on screen is, where the row stands on one. */
 private const val SELECTED_ON_A_FILL = 0.16f
-
-/** How much of its colour a row that cannot be pressed keeps on a fill, as a menu's row and a sidebar's do. */
-private const val DISABLED_ON_A_FILL = 0.38f

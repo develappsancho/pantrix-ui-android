@@ -56,6 +56,35 @@ class GraphStateTest {
         assertEquals(1f, small.zoom)
     }
 
+    /**
+     * The graph's own zoom buttons take the view's foot: a fit sets the cards over them, and a graph taller than what
+     * is left is moved until its last card is out from under them. A view that is hardly taller than the buttons is the
+     * cards' whole.
+     */
+    @Test
+    fun the_cards_are_fitted_over_the_zoom_buttons_and_come_out_from_under_them() {
+        val state = GraphState(initialZoom = 1f, zoomRange = 1f..2f)
+        state.padding = PADDING
+        val plan = plan(2)
+        state.laidOut(plan, VIEW, foot = FOOT)
+        state.fit()
+        assertEquals((VIEW.height - FOOT - plan.height) / 2f, state.pan.y, 0.5f)
+        state.zoomTo(2f)
+        state.panBy(Offset(0f, -10_000f))
+        val foot = state.pan.y + plan.height * 2f
+        assertTrue(foot <= VIEW.height - FOOT - PADDING + 0.5f, "the last card ends at $foot")
+        val low = GraphState()
+        low.padding = PADDING
+        val lowView = Size(VIEW.width, FOOT + PADDING)
+        low.laidOut(plan, lowView, foot = FOOT)
+        low.fit()
+        val whole = GraphState()
+        whole.padding = PADDING
+        whole.laidOut(plan, lowView)
+        whole.fit()
+        assertEquals(whole.pan to whole.zoom, low.pan to low.zoom)
+    }
+
     /** The ground goes no further than its edge, and along a way it fits it does not move. */
     @Test
     fun the_ground_stays_within_its_edges() {
@@ -99,6 +128,7 @@ class GraphStateTest {
     private companion object {
         const val WIDE = 6
         const val PADDING = 16f
+        const val FOOT = 44f
         val VIEW = Size(600f, 400f)
     }
 }

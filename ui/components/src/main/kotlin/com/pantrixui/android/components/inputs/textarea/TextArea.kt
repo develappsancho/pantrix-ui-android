@@ -9,13 +9,13 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.elements.form.FormField
 import com.pantrixui.android.components.elements.form.FormState
+import com.pantrixui.android.components.elements.form.boundTo
 import com.pantrixui.android.components.inputs.common.BindsTheLimit
 import com.pantrixui.android.components.inputs.common.TextLimit
 import com.pantrixui.android.components.inputs.common.forAnArea
@@ -473,7 +473,7 @@ public fun PantrixTextArea(
     TextAreaCore(
         state = sync.state,
         modifier = modifier
-            .focusRequester(field.focusRequester)
+            .boundTo(field)
             .onFocusChanged { sync.focusChanged(it.isFocused) }
             .submitsOnShortcut(submit),
         enabled = enabled,

@@ -12,8 +12,8 @@ Bir kez verilen satırlardan bir alan grafiği: onlardan okunan `values`'ın her
 > It is a `PantrixChart` whose series are all filled lines read from the same rows, written shorter. Its axis of values starts at nought unless the axis says otherwise: the height of a filled area is read as an amount, and an area cut off above nought shows less than there is.
 Serilerinin hepsi aynı satırlardan okunan dolgulu çizgiler olan bir `PantrixChart`'tır, daha kısa yazılmış. Değer ekseni, eksen başka türlü söylemedikçe sıfırdan başlar: dolgulu bir alanın yüksekliği miktar olarak okunur ve sıfırın üstünden kesilen bir alan olduğundan azını gösterir.
 
-> Each area is drawn over the one before it, and all of them from nought: a later series covers an earlier one where it is the larger, which the fading `fill` lets through. Give the larger series first. Where the values are parts of a whole they are `stacked`: each area stands on the one before it, and the topmost line is the whole. Stacked by their shares, as `stacking` says, the topmost line is a hundred percent all along, and the areas show how the whole is shared out from place to place.
-Her alan bir öncekinin üstüne ve hepsi sıfırdan çizilir: sonraki seri, daha büyük olduğu yerde öncekini örter; solan `fill` alttakini gösterir. Büyük seriyi önce ver. Değerler bir bütünün parçalarıysa `stacked` olurlar: her alan bir öncekinin üstünde durur ve en üstteki çizgi bütündür. `stacking`'in söylediği gibi paylar olarak yığıldığında en üstteki çizgi baştan sona yüzde yüzdür ve alanlar bütünün yerden yere nasıl paylaşıldığını gösterir.
+> Each area is drawn over the one before it, and all of them from nought: a later series covers an earlier one where it is the larger, which the fading `fill` lets through. Give the larger series first. Where the values are parts of a whole they are given a `stacking`: each area stands on the one before it, and the topmost line is the whole. Stacked by their shares, the topmost line is a hundred percent all along, and the areas show how the whole is shared out from place to place.
+Her alan bir öncekinin üstüne ve hepsi sıfırdan çizilir: sonraki seri, daha büyük olduğu yerde öncekini örter; solan `fill` alttakini gösterir. Büyük seriyi önce ver. Değerler bir bütünün parçalarıysa bir `stacking` verilir: her alan bir öncekinin üstünde durur ve en üstteki çizgi bütündür. Paylar olarak yığıldığında en üstteki çizgi baştan sona yüzde yüzdür ve alanlar bütünün yerden yere nasıl paylaşıldığını gösterir.
 
 > the rows, in the order the lines go through them.
 satırlar, çizgilerin onlardan geçtiği sırayla.
@@ -36,11 +36,8 @@ her çizginin altını neyin doldurduğu: sıfıra doğru solan rengi ya da reng
 > what a line does at a row that has no value.
 değeri olmayan bir satırda bir çizginin ne yaptığı.
 
-> whether each area stands on the one before it, in the order of `values`, and not on nought.
-her alanın sıfırın üstünde değil, `values`'ın sırasıyla bir öncekinin üstünde durup durmadığı.
-
-> how the stacked areas stand on one another: as their values, or as their shares of the stack. Areas that are not `stacked` have no stack for it to go by.
-yığılı alanların birbirinin üstünde nasıl durduğu: değerleri olarak ya da yığından aldıkları paylar olarak. `stacked` olmayan alanların buna göre duracak bir yığını yoktur.
+> how the areas stand on one another, in the order of `values`: as their values, or as their shares of the stack. `null` stands each on nought.
+alanların `values`'ın sırasıyla birbirinin üstünde nasıl durduğu: değerleri olarak ya da yığından aldıkları paylar olarak. `null` her birini sıfırın üstünde durdurur.
 
 > the values written over the points of every line, where they have room. `null` writes none.
 değerler, yerleri olduğunda, her çizginin noktalarının üstüne yazılır. `null` hiçbirini yazmaz.

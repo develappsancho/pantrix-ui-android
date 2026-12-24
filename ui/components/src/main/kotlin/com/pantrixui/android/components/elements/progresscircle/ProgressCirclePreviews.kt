@@ -1,4 +1,4 @@
-package com.pantrixui.android.components.chart.progresscircle
+package com.pantrixui.android.components.elements.progresscircle
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size

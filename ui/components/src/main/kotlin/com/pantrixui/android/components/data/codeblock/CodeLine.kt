@@ -159,8 +159,8 @@ public data class CodeMark(
  * What is said about a line is carried by the line and not kept beside the lines under its number: a number can name
  * a line the block does not have.
  *
- * @property text The line, without what ends it. A tab in it is laid out at Android's own stops: write the room as
- *   spaces where the columns are to line up.
+ * @property text The line, without what ends it. A tab in it is laid out as wide as four spaces, wherever it stands in
+ *   the line: write the room as spaces where columns are to line up after words of different lengths.
  * @property tokens The runs of [text] that have a colour, each placed by the letters of this line.
  * @property mark What is said about the line, or nothing.
  */

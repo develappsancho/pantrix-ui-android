@@ -130,7 +130,8 @@ public class TooltipStyle(
                 maxWidth = overrides.dimension("tooltip.maxWidth"),
                 gap = overrides.dimension("tooltip.gap"),
                 margin = overrides.dimension("tooltip.margin"),
-                elevation = overrides.dimension("tooltip.elevation")
+                elevation = overrides.dimension("tooltip.elevation"),
+                pointerRestMillis = overrides.millis("tooltip.pointerRestMillis")
             )
         } else {
             null

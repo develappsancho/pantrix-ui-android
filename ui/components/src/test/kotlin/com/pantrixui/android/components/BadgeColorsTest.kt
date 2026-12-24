@@ -7,10 +7,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.container.tab.PantrixTabs
-import com.pantrixui.android.components.container.tab.TabBadge
 import com.pantrixui.android.components.container.tab.TabItem
 import com.pantrixui.android.components.elements.badge.BadgeColors
 import com.pantrixui.android.components.elements.badge.BadgeTone
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.elements.badge.PantrixBadge
 import com.pantrixui.android.components.elements.badge.orToneOf
 import com.pantrixui.android.foundation.token.color.PantrixColor
@@ -112,8 +112,8 @@ class BadgeColorsTest {
 
     @Test
     fun a_badge_on_a_tab_takes_its_own_colours() = runComposeUiTest {
-        val inbox = TabItem("Inbox", badge = TabBadge(contentDescription = "8 unread", count = 8, colors = OWN))
-        val sent = TabItem("Sent", badge = TabBadge(contentDescription = "1 failed", count = 1))
+        val inbox = TabItem("Inbox", badge = ItemBadge(contentDescription = "8 unread", count = 8, colors = OWN))
+        val sent = TabItem("Sent", badge = ItemBadge(contentDescription = "1 failed", count = 1))
         setContent {
             ColorPage {
                 Box(Modifier.width(ROW)) { PantrixTabs(listOf(inbox), 0, onSelect = {}, tagKey = "own") }

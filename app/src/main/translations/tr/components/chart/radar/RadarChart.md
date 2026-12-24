@@ -6,15 +6,6 @@ Bir şeyin birkaç ölçüsü, bir orta çevresindeki kollarda, bir ağa bağlan
 > spider chart, web chart, star chart, polar line, skills chart
 radar grafik, örümcek grafik, ağ grafik, yıldız grafik, beceri grafiği
 
-> How the rings of a `PantrixRadarChart` are drawn: the lines that mark its values about its middle.
-Bir `PantrixRadarChart`'ın halkalarının nasıl çizildiği: ortasının çevresinde değerlerini işaretleyen çizgiler.
-
-> Straight from one spoke to the next: a web.
-Bir koldan sonrakine düz: bir ağ.
-
-> Round.
-Yuvarlak.
-
 > A radar chart: several measures of one thing set out on spokes about a middle, and joined into a web, so that its shape is read at a glance and two things are told apart by theirs. The skills of two people, a product against its rival, this year against the last.
 Bir radar grafiği: bir şeyin birkaç ölçüsü bir ortanın çevresindeki kollara dizilir ve bir ağ olarak birleştirilir; böylece biçimi bir bakışta okunur ve iki şey biçimleriyle ayrılır. İki kişinin becerileri, bir ürün ile rakibi, bu yıl ile geçen yıl.
 
@@ -27,8 +18,8 @@ Ağların çevresinde, yerleri olan bir grafiğin parçaları durur; her biri on
 > **Pointing at a spoke.** A pointer over the chart points at the spoke nearest it; a finger does by a tap, and a tap on the spoke it points at lets go of it. With the keyboard the chart is one stop for Tab: the arrows go from spoke to spoke round the chart, and past the last to the first again, Home and End to the first and the last, and Escape lets go. Where the tooltip tells the series apart, the arrows up and down go from one series' value to the next. The spoke is marked, the tooltip shown for it, and it is told to `state`. A press, Enter or Space on it calls `onSelect`.
 **Bir kolu göstermek.** Grafiğin üstündeki imleç en yakın kolu gösterir; parmak bir dokunuşla gösterir, gösterdiği kola bir dokunuş da onu bırakır. Klavyeyle grafik Tab için tek bir duraktır: oklar grafiğin çevresinde koldan kola gider ve sonuncudan sonra yine ilkine; Home ve End ilkine ve sonuncusuna, Escape bırakır. Tooltip serileri ayırıyorsa yukarı ve aşağı oklar bir serinin değerinden ötekine gider. Kol işaretlenir, tooltip onun için gösterilir ve `state`'e söylenir. Üstünde bir basış, Enter ya da Space `onSelect`'i çağırır.
 
-> **To a screen reader** the chart is its `description`, then each spoke with the values the series have there, in the spokes' order; the legend's entries are switches.
-**Ekran okuyucu için** grafik `description`'ıdır, sonra serilerin oradaki değerleriyle her kol, kolların sırasıyla. Lejantın kayıtları birer anahtardır.
+> **To a screen reader** the chart is its `description`, then each spoke with the values the series have there, in the spokes' order; the legend's entries are switches. What the keys go to is said as they go to it.
+**Ekran okuyucu için** grafik `description`'ıdır, sonra serilerin oradaki değerleriyle her kol, kolların sırasıyla. Lejantın kayıtları birer anahtardır. Tuşların gittiği yer, gidildikçe söylenir.
 
 > **Its size.** The chart is as wide as it is given room. A height on its modifier is the whole chart's, the legend's with it; given none, it is as tall as the chart's style says and a legend above or under it adds its own. The web is the largest that has room in what the legend leaves, with the spokes' names about it.
 **Boyutu.** Grafik kendisine verilen yer kadar geniştir. Modifier'ındaki bir yükseklik grafiğin tamamınındır, lejantınki de içinde; verilmezse grafik stilinin söylediği kadar yüksektir ve üstündeki ya da altındaki bir lejant kendi yüksekliğini ekler. Ağ, kolların adları çevresinde olmak üzere, lejanttan kalan yere sığan en büyüğüdür.
@@ -57,6 +48,9 @@ serilerin adlarının durduğu yer. `null` hiç göstermez.
 > what is shown for the spoke that is pointed at. `null` shows none.
 gösterilen kol için gösterilen. `null` hiç göstermez.
 
+> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button.
+grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur.
+
 > what the chart shows while it has no value to draw, in the place of the theme's words for it ("No data"), which a screen reader is then not told either. `null` writes the words.
 grafiğin çizecek değeri yokken gösterdiği şey: temanın bunun için yazdığı sözün ("Veri yok") yerine; o zaman ekran okuyucuya da o söz söylenmez. `null` sözü yazar.
 
@@ -74,9 +68,6 @@ bu grafiğin kendi geometrisi: burada verilen alanlar, gerisi için temanınkile
 
 > this chart's own colours, where they are not the theme's.
 bu grafiğin kendi renkleri, temanınkiler olmadıkları yerde.
-
-> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button.
-grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur.
 
 > the chart's automation key: the chart is `RadarChart_<tagKey>`, its plot `RadarChart_<tagKey>.Plot`, a spoke of it `RadarChart_<tagKey>.Point_<number>` counted from one, the legend's entry of a series `RadarChart_<tagKey>.Legend_<series' key>` and the tooltip `RadarChart_<tagKey>.Tooltip`. A press on a value is reported as a `RadarChart` `select` event with the series' key, and a press on a legend's entry as a `toggle` event with the key and whether the series is shown. Nothing of the values is reported.
 grafiğin otomasyon anahtarı: grafik `RadarChart_<tagKey>`, çizim alanı `RadarChart_<tagKey>.Plot`, bir kolu birden sayılarak `RadarChart_<tagKey>.Point_<number>`, bir serinin lejant kaydı `RadarChart_<tagKey>.Legend_<series' key>` ve tooltip `RadarChart_<tagKey>.Tooltip` olur. Bir değere basış, serinin anahtarıyla bir `RadarChart` `select` olayı olarak, bir lejant kaydına basış da anahtarla ve serinin gösterilip gösterilmediğiyle bir `toggle` olayı olarak bildirilir. Değerlerden hiçbir şey bildirilmez.

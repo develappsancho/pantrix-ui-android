@@ -2,6 +2,7 @@ package com.pantrixui.android.foundation.icons
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -24,10 +25,14 @@ import kotlin.math.sin
  * and lets it turn again. [Download] is a chart's: the button that takes it out of the app as a file. [Upload] and
  * [File] are a drop zone's: the zone that takes a file into the app, and a file it took. [Calendar] and [Clock] are a
  * date's and a time's: the fields and the buttons that open a calendar and a time picker. [Image] and [ExternalLink]
- * are a value's: a picture, and a link that opens outside the app. The last nine are an app's own: [ChevronUp] for the
+ * are a value's: a picture, and a link that opens outside the app. The rest are an app's own: [ChevronUp] for the
  * previous of a search's matches as [ChevronDown] is the next, [Code] for what is written in a language, [Settings],
  * [Sun] and [Moon] for a light and a dark appearance, [Clipboard] for a paste, [History] for what was opened before,
  * [Delete] and [Share].
+ *
+ * Nine are drawn filled as well, for the destination an app is at in a navigation bar or a rail, whose others are
+ * outlined: [Home], [Bell], [Grid], [Inbox], [Star], [Folder], [Person], [Calendar] and [Settings], each with `Filled`
+ * after its name. [all] lists the whole set.
  *
  * Drawn on a 24-unit grid with a 2-unit stroke, round at its ends and corners, the geometry most icon sets use, so an
  * app's own icons sit beside these without looking a different weight. Every path is black: `PantrixIcon` tints the
@@ -330,42 +335,18 @@ public object PantrixIcons {
 
     /** A five-pointed star: something marked as a favourite. */
     public val Star: ImageVector = icon("Star") {
-        stroke {
-            moveTo(12f, 3.5f)
-            lineTo(14.35f, 9.26f)
-            lineTo(20.56f, 9.72f)
-            lineTo(15.8f, 13.74f)
-            lineTo(17.29f, 19.78f)
-            lineTo(12f, 16.5f)
-            lineTo(6.71f, 19.78f)
-            lineTo(8.2f, 13.74f)
-            lineTo(3.44f, 9.72f)
-            lineTo(9.65f, 9.26f)
-            close()
-        }
+        stroke { star() }
     }
 
     /** A folder. */
     public val Folder: ImageVector = icon("Folder") {
-        stroke {
-            moveTo(3.5f, 6f)
-            lineTo(9.5f, 6f)
-            lineTo(11.5f, 8.5f)
-            lineTo(20.5f, 8.5f)
-            lineTo(20.5f, 18.5f)
-            lineTo(3.5f, 18.5f)
-            close()
-        }
+        stroke { folder() }
     }
 
     /** A head and shoulders: a person, an account. */
     public val Person: ImageVector = icon("Person") {
         ring(12f, 8f, HEAD_RADIUS)
-        curve {
-            moveTo(5f, 20f)
-            curveTo(5f, 15.5f, 8.5f, 13f, 12f, 13f)
-            curveTo(15.5f, 13f, 19f, 15.5f, 19f, 20f)
-        }
+        curve { shoulders() }
     }
 
     /** A lens and its handle: a search. A lens is held the same way in every language, so it never mirrors. */
@@ -674,6 +655,199 @@ public object PantrixIcons {
         }
     }
 
+    /** A house: where an app starts. */
+    public val Home: ImageVector = icon("Home") {
+        stroke {
+            roof()
+            moveTo(6f, 9.5f)
+            lineTo(6f, 20f)
+            lineTo(18f, 20f)
+            lineTo(18f, 9.5f)
+            moveTo(10f, 20f)
+            lineTo(10f, 14f)
+            lineTo(14f, 14f)
+            lineTo(14f, 20f)
+        }
+    }
+
+    /** [Home] filled, its door left open: the destination an app is at. */
+    public val HomeFilled: ImageVector = icon("HomeFilled") {
+        stroke { roof() }
+        solid {
+            moveTo(6f, 9.5f)
+            lineTo(12f, 4.25f)
+            lineTo(18f, 9.5f)
+            lineTo(18f, 20f)
+            lineTo(15f, 20f)
+            lineTo(15f, 14f)
+            lineTo(9f, 14f)
+            lineTo(9f, 20f)
+            lineTo(6f, 20f)
+            close()
+        }
+    }
+
+    /** A bell: what the app has to tell, its notifications. */
+    public val Bell: ImageVector = icon("Bell") {
+        curve { bell() }
+        bellsLines()
+    }
+
+    /** [Bell] filled: the destination an app is at. */
+    public val BellFilled: ImageVector = icon("BellFilled") {
+        solid {
+            bell()
+            close()
+        }
+        bellsLines()
+    }
+
+    /** Four squares: everything there is, side by side. */
+    public val Grid: ImageVector = icon("Grid") {
+        curve { squares() }
+    }
+
+    /** [Grid] filled: the destination an app is at. */
+    public val GridFilled: ImageVector = icon("GridFilled") {
+        solid { squares() }
+    }
+
+    /** [Inbox] with its tray filled: the destination an app is at. */
+    public val InboxFilled: ImageVector = icon("InboxFilled") {
+        stroke {
+            moveTo(4f, 13f)
+            lineTo(7f, 5f)
+            lineTo(17f, 5f)
+            lineTo(20f, 13f)
+        }
+        solid {
+            moveTo(4f, 13f)
+            lineTo(9f, 13f)
+            lineTo(10f, 15.5f)
+            lineTo(14f, 15.5f)
+            lineTo(15f, 13f)
+            lineTo(20f, 13f)
+            lineTo(20f, 19f)
+            lineTo(4f, 19f)
+            close()
+        }
+    }
+
+    /** [Star] filled: what is marked already, or the destination an app is at. */
+    public val StarFilled: ImageVector = icon("StarFilled") {
+        solid { star() }
+    }
+
+    /** [Folder] filled: the destination an app is at. */
+    public val FolderFilled: ImageVector = icon("FolderFilled") {
+        solid { folder() }
+    }
+
+    /** [Person] filled: the destination an app is at. */
+    public val PersonFilled: ImageVector = icon("PersonFilled") {
+        solid { circle(12f, 8f, HEAD_RADIUS) }
+        solid {
+            shoulders()
+            close()
+        }
+    }
+
+    /** [Calendar] with its days filled: the destination an app is at. */
+    public val CalendarFilled: ImageVector = icon("CalendarFilled") {
+        stroke {
+            moveTo(4f, 10f)
+            lineTo(4f, 5f)
+            lineTo(20f, 5f)
+            lineTo(20f, 10f)
+            moveTo(8f, 3f)
+            lineTo(8f, 7f)
+            moveTo(16f, 3f)
+            lineTo(16f, 7f)
+        }
+        solid {
+            moveTo(4f, 10f)
+            lineTo(20f, 10f)
+            lineTo(20f, 20f)
+            lineTo(4f, 20f)
+            close()
+        }
+    }
+
+    /** [Settings] filled, its hole left open: the destination an app is at. */
+    public val SettingsFilled: ImageVector = icon("SettingsFilled") {
+        solid {
+            gear()
+            circle(12f, 12f, GEAR_HOLE)
+        }
+    }
+
+    /**
+     * Every icon of this set, in the order it is documented: for a gallery, a picker or a test. An app that asks for it
+     * has all of them in its bundle, whichever it draws.
+     */
+    public val all: List<ImageVector>
+        get() = listOf(
+            Check,
+            Close,
+            ChevronDown,
+            ChevronForward,
+            ChevronBack,
+            FirstPage,
+            LastPage,
+            ArrowBack,
+            ArrowForward,
+            Calendar,
+            Clock,
+            Refresh,
+            ZoomOut,
+            ZoomIn,
+            FitScreen,
+            MoreHorizontal,
+            Minus,
+            Menu,
+            Plus,
+            Info,
+            Success,
+            Warning,
+            Error,
+            Inbox,
+            Star,
+            Folder,
+            Person,
+            Search,
+            Download,
+            Upload,
+            File,
+            Copy,
+            Eye,
+            EyeOff,
+            Pause,
+            Play,
+            Image,
+            ExternalLink,
+            ChevronUp,
+            Code,
+            Settings,
+            Sun,
+            Moon,
+            Clipboard,
+            History,
+            Delete,
+            Share,
+            Home,
+            HomeFilled,
+            Bell,
+            BellFilled,
+            Grid,
+            GridFilled,
+            InboxFilled,
+            StarFilled,
+            FolderFilled,
+            PersonFilled,
+            CalendarFilled,
+            SettingsFilled
+        )
+
     private const val GRID = 24f
     private const val FULL_TURN = 360f
     private const val HALF_TURN = 180f
@@ -738,6 +912,19 @@ public object PantrixIcons {
 
     /** [Share]'s three points. */
     private const val SHARE_POINT = 2.5f
+
+    /** [Bell]'s round and its clapper's. */
+    private const val BELL_RADIUS = 6f
+    private const val CLAPPER = 2f
+
+    /**
+     * [Grid]'s squares: where the first of a row and of a column starts and how far on the second is, how large each is
+     * and how round its corners.
+     */
+    private const val SQUARE_START = 4f
+    private const val SQUARE_STEP = 9.5f
+    private const val SQUARE = 6.5f
+    private const val SQUARE_CORNER = 1.5f
 
     /** The line through [EyeOff], from the upper left to the lower right. */
     private const val SLASH_START = 4f
@@ -807,6 +994,93 @@ public object PantrixIcons {
         close()
     }
 
+    /** [Star]'s outline. */
+    private fun PathBuilder.star() {
+        moveTo(12f, 3.5f)
+        lineTo(14.35f, 9.26f)
+        lineTo(20.56f, 9.72f)
+        lineTo(15.8f, 13.74f)
+        lineTo(17.29f, 19.78f)
+        lineTo(12f, 16.5f)
+        lineTo(6.71f, 19.78f)
+        lineTo(8.2f, 13.74f)
+        lineTo(3.44f, 9.72f)
+        lineTo(9.65f, 9.26f)
+        close()
+    }
+
+    /** [Folder]'s outline. */
+    private fun PathBuilder.folder() {
+        moveTo(3.5f, 6f)
+        lineTo(9.5f, 6f)
+        lineTo(11.5f, 8.5f)
+        lineTo(20.5f, 8.5f)
+        lineTo(20.5f, 18.5f)
+        lineTo(3.5f, 18.5f)
+        close()
+    }
+
+    /** [Person]'s shoulders, open at their foot. */
+    private fun PathBuilder.shoulders() {
+        moveTo(5f, 20f)
+        curveTo(5f, 15.5f, 8.5f, 13f, 12f, 13f)
+        curveTo(15.5f, 13f, 19f, 15.5f, 19f, 20f)
+    }
+
+    /** [Home]'s roof, which reaches past its walls. */
+    private fun PathBuilder.roof() {
+        moveTo(4f, 11f)
+        lineTo(12f, 4f)
+        lineTo(20f, 11f)
+    }
+
+    /** [Bell]'s body, open at its foot. */
+    private fun PathBuilder.bell() {
+        moveTo(6f, 16.5f)
+        lineTo(6f, 11f)
+        arcToRelative(BELL_RADIUS, BELL_RADIUS, 0f, false, true, BELL_RADIUS * 2, 0f)
+        lineTo(18f, 16.5f)
+    }
+
+    /** What [Bell] hangs from, the rim it stands on and the clapper under it. */
+    private fun ImageVector.Builder.bellsLines() {
+        stroke {
+            moveTo(12f, 3f)
+            lineTo(12f, 5f)
+            moveTo(4f, 16.5f)
+            lineTo(20f, 16.5f)
+        }
+        curve {
+            moveTo(10f, 19.5f)
+            arcToRelative(CLAPPER, CLAPPER, 0f, false, false, CLAPPER * 2, 0f)
+        }
+    }
+
+    /** [Grid]'s four squares. */
+    private fun PathBuilder.squares() {
+        for (row in 0..1) {
+            for (column in 0..1) roundedSquare(SQUARE_START + column * SQUARE_STEP, SQUARE_START + row * SQUARE_STEP)
+        }
+    }
+
+    /** One of [Grid]'s squares: its corners are arcs its edges run into. */
+    private fun PathBuilder.roundedSquare(
+        left: Float,
+        top: Float
+    ) {
+        val side = SQUARE - SQUARE_CORNER * 2
+        moveTo(left + SQUARE_CORNER, top)
+        horizontalLineToRelative(side)
+        arcToRelative(SQUARE_CORNER, SQUARE_CORNER, 0f, false, true, SQUARE_CORNER, SQUARE_CORNER)
+        verticalLineToRelative(side)
+        arcToRelative(SQUARE_CORNER, SQUARE_CORNER, 0f, false, true, -SQUARE_CORNER, SQUARE_CORNER)
+        horizontalLineToRelative(-side)
+        arcToRelative(SQUARE_CORNER, SQUARE_CORNER, 0f, false, true, -SQUARE_CORNER, -SQUARE_CORNER)
+        verticalLineToRelative(-side)
+        arcToRelative(SQUARE_CORNER, SQUARE_CORNER, 0f, false, true, SQUARE_CORNER, -SQUARE_CORNER)
+        close()
+    }
+
     /** [Sun]'s eight rays, every eighth of a turn from straight up. */
     private fun PathBuilder.rays() {
         for (ray in 0 until RAYS) {
@@ -869,6 +1143,22 @@ public object PantrixIcons {
         radius: Float
     ) {
         curve { circle(centreX, centreY, radius) }
+    }
+
+    /**
+     * A shape filled, with the stroke of the others round it, so that it is as large as its outlined icon. What a
+     * second outline inside it encloses is left open.
+     */
+    private fun ImageVector.Builder.solid(outline: PathBuilder.() -> Unit) {
+        addPath(
+            pathData = PathBuilder().apply(outline).nodes,
+            pathFillType = PathFillType.EvenOdd,
+            fill = SolidColor(Color.Black),
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round
+        )
     }
 
     private fun ImageVector.Builder.stroked(nodes: List<PathNode>) {

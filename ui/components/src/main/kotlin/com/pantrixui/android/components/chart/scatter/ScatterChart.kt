@@ -9,6 +9,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -34,6 +36,7 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.annotations.PantrixComponent
@@ -45,6 +48,7 @@ import com.pantrixui.android.components.chart.cartesian.ZoomButtons
 import com.pantrixui.android.components.chart.cartesian.drawFrame
 import com.pantrixui.android.components.chart.cartesian.drawMarkWords
 import com.pantrixui.android.components.chart.cartesian.drawMarks
+import com.pantrixui.android.components.chart.cartesian.inView
 import com.pantrixui.android.components.chart.cartesian.plotMetrics
 import com.pantrixui.android.components.chart.common.ChartColors
 import com.pantrixui.android.components.chart.common.ChartEmpty
@@ -64,6 +68,7 @@ import com.pantrixui.android.components.chart.common.ChartWithTools
 import com.pantrixui.android.components.chart.common.ChartWriting
 import com.pantrixui.android.components.chart.common.ChartZoom
 import com.pantrixui.android.components.chart.common.LegendEntry
+import com.pantrixui.android.components.chart.common.SaidByKeys
 import com.pantrixui.android.components.chart.common.Swatch
 import com.pantrixui.android.components.chart.common.ValuesInMotion
 import com.pantrixui.android.components.chart.common.WindowHand
@@ -187,9 +192,10 @@ private fun Number?.finite(): Double? = this?.toDouble()?.takeIf(Double::isFinit
  * it is told to [state], as a selection whose `x` is its place among its series' rows, counted from nought, and
  * whose `series` is its series' key. A press, Enter or Space on it calls [onSelect].
  *
- * **To a screen reader** the chart is its [description], then each point with what it is called and its values,
- * series by series; the legend's entries are switches. A chart of more than two hundred points is told by its
- * description alone.
+ * **To a screen reader** the chart is its [description], then each point with what it is called and its values, series
+ * by series; the legend's entries are switches. A chart of more than two hundred points is told by its description
+ * alone. What the keys go to is said as they go to it. Looked at closer, the chart says which part of it is in view,
+ * and what is out of view is not read.
  *
  * **Its size.** The chart is as wide as it is given room. A height on its modifier is the whole chart's, the
  * legend's with it; given none, the plot is as tall as the chart's style says and a legend above or under it adds
@@ -217,15 +223,24 @@ private fun Number?.finite(): Double? = this?.toDouble()?.takeIf(Double::isFinit
  * @param xAxis the axis of the values along the chart, under it. Its title is what those values are called in the
  *   tooltip and to a screen reader. `null` draws nothing of it.
  * @param yAxis the axis of the values up the chart, beside it. `null` draws nothing of it.
- * @param sizeAxis what the bubbles' sizes measure: its `title` is what a size is called in the tooltip and to a
- *   screen reader, its `format` how one is written, and its `max` the size the largest bubble stands for, where
- *   that is not the largest in the chart. Nothing of it is drawn, and nothing else of it is read.
+ * @param sizes what the bubbles' sizes measure: what a size is called in the tooltip and to a screen reader, how one is
+ *   written, and which the largest bubble stands for. `null` leaves all three to the chart.
  * @param marks the lines and the bands drawn in the plot besides the points.
  * @param legend where the names of the series stand. `null` shows none.
  * @param tooltip what is shown for the point that is pointed at: its heading is what the point is called, and under
  *   it a row for each of its values. Its `crosshair` is a line across the plot and one up it through the point, and
  *   its `format` writes the value up the chart; a point has no place to share, and `shared` is not read. A tooltip's
  *   own `content` is given the point's values, the one along the chart first. `null` shows none.
+ * @param zoom what lets the reader look closer at a part of the chart's values, across it and up it alike (see
+ *   `ChartZoom`): a wheel with Ctrl and two fingers look closer about the point between them, plus and
+ *   minus on the chart about the point that is pointed at, and the buttons about the middle; a drag of the mouse
+ *   moves what is in view every way, the buttons along it, and the arrows bring the point they go to into view.
+ *   Both axes are marked anew for the values in view, and what lies past the plot's edges is cut off. The parts
+ *   are kept in [state], as its `window` and its `valueWindow`. A scatter chart has no navigator: its `navigator`
+ *   is not read, nor is its `fitValues`. `null`, the chart shows all its values.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button.
  * @param empty what the chart shows while it has no value to draw, in the place of the theme's words for it ("No
  *   data"), which a screen reader is then not told either. `null` writes the words.
  * @param state what the reader has hidden and what they point at: the chart's own where none is given.
@@ -235,16 +250,6 @@ private fun Number?.finite(): Double? = this?.toDouble()?.takeIf(Double::isFinit
  *   nought, its `label` what it is called, and its `value` its value up the chart.
  * @param style this chart's own geometry: the fields set here, with the theme's for the rest.
  * @param colors this chart's own colours, where they are not the theme's.
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button.
- * @param zoom what lets the reader look closer at a part of the chart's values, across it and up it alike (see
- *   `ChartZoom`): a wheel with Ctrl and two fingers look closer about the point between them, plus and
- *   minus on the chart about the point that is pointed at, and the buttons about the middle; a drag of the mouse
- *   moves what is in view every way, the buttons along it, and the arrows bring the point they go to into view.
- *   Both axes are marked anew for the values in view, and what lies past the plot's edges is cut off. The parts
- *   are kept in [state], as its `window` and its `valueWindow`. A scatter chart has no navigator: its `navigator`
- *   is not read, nor is its `fitValues`. `null`, the chart shows all its values.
  * @param tagKey the chart's automation key: the chart is `ScatterChart_<tagKey>`, its plot
  *   `ScatterChart_<tagKey>.Plot`, a point `ScatterChart_<tagKey>.Point_<series' key>_<number>`, the number being
  *   its row's counted from one, the legend's entry of a series `ScatterChart_<tagKey>.Legend_<series' key>` and
@@ -292,7 +297,7 @@ PantrixScatterChart(
     ),
     xAxis = ChartAxis(title = stringResource(R.string.income), format = { strings.compact(it) }),
     yAxis = ChartAxis(title = stringResource(R.string.life_expectancy)),
-    sizeAxis = ChartAxis(title = stringResource(R.string.population), format = { strings.compact(it) }),
+    sizes = BubbleSizes(title = stringResource(R.string.population), format = { strings.compact(it) }),
     marks = listOf(ChartReferenceLine(y = 72, label = stringResource(R.string.world_average))),
     legend = null,
     tagKey = "countries"
@@ -305,18 +310,18 @@ public fun PantrixScatterChart(
     modifier: Modifier = Modifier,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
-    sizeAxis: ChartAxis? = null,
+    sizes: BubbleSizes? = null,
     marks: List<ChartMark> = emptyList(),
     legend: ChartLegend? = ChartLegend(),
     tooltip: ChartTooltip? = ChartTooltip(),
+    zoom: ChartZoom? = null,
+    export: ChartExport? = null,
     empty: (@Composable () -> Unit)? = null,
     state: ChartState = rememberChartState(),
     description: String? = null,
     onSelect: ((ChartPoint) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    export: ChartExport? = null,
-    zoom: ChartZoom? = null,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("ScatterChart", tagKey = tagKey)
@@ -327,21 +332,21 @@ public fun PantrixScatterChart(
     val strings = PantrixTheme.strings
     val density = LocalDensity.current
     val model = remember(series) { scatterModel(series) }
-    val axes = remember(xAxis, yAxis, sizeAxis) { ScatterAxesGiven(xAxis, yAxis, sizeAxis) }
+    val axes = remember(xAxis, yAxis, sizes) { ScatterAxesGiven(xAxis, yAxis, sizes) }
     val reading = remember(axes, tooltip?.format, strings) { ScatterReading(axes, tooltip?.format, strings) }
-    val sizes = remember(resolved, density, model, sizeAxis?.max) {
+    val dots = remember(resolved, density, model, sizes?.max) {
         with(density) {
             DotSizes(
                 marker = resolved.markerSize.toPx(),
                 least = resolved.bubbleMinSize.toPx(),
                 most = resolved.bubbleMaxSize.toPx(),
-                largest = sizeAxis?.max ?: model.largest
+                largest = sizes?.max ?: model.largest
             )
         }
     }
     val shown = remember(model, state.hidden) { model.shown(state.hidden) }
-    val parts = remember(model, shown, reading, look, sizes, marks) {
-        ScatterParts(model, shown, reading, look, sizes, marks)
+    val parts = remember(model, shown, reading, look, dots, marks) {
+        ScatterParts(model, shown, reading, look, dots, marks)
     }
     val entries = legend?.takeIf { it.always || model.runs.size > 1 }?.let {
         remember(parts, state.hidden) { parts.entries(state.hidden) }
@@ -484,6 +489,8 @@ private fun rememberScatterPolicy(
                 scatterGeometry(size, frame.axes.words, metrics, rtl, writing::size, axes)
             },
             boxed = { geometry -> parts.told.map { parts.place(it, geometry) } },
+            // A point past the plot's edges is out of view only where a part of the values is in it.
+            hides = { dot, geometry -> state.zoomed && !dot.center.inside(geometry.plot) },
             pointed = { geometry -> parts.find(state.selection)?.let { parts.place(it, geometry) } }
         )
     }
@@ -527,7 +534,8 @@ private fun scatterTools(
 
 /**
  * The plot: the grid, the axes, the marks and the points, drawn where the chart laid them out, and what points at
- * them. One stop for Tab, and to a screen reader the chart's [description].
+ * them. One stop for Tab, and to a screen reader the chart's [description], with the parts of its values in view
+ * where the chart is looked at closer.
  */
 @Composable
 @Suppress("LongParameterList") // The chart, what draws it, what points at it, what it says, and what looks closer.
@@ -547,9 +555,13 @@ private fun ScatterCanvas(
     // A chart with no point to show says so, in the middle of its plot and to a screen reader, unless its caller
     // shows their own there.
     val none = parts.model.runs.all { it.dots.isEmpty() }
-    val noData = PantrixTheme.strings.noData.takeIf { none && empty == null }
+    val strings = PantrixTheme.strings
+    val noData = strings.noData.takeIf { none && empty == null }
     val slack = with(LocalDensity.current) { DotSlack(mouse = NEAR_A_MOUSE.toPx(), finger = NEAR_A_FINGER.toPx()) }
     val hand = remember(scene.holder) { ScatterHand(scene.holder, parts, pointing, slack) }
+    val seen by remember(parts, scene.holder, pointing.state) {
+        derivedStateOf { parts.seenIn(scene.holder.geometry, pointing.state) }
+    }
     val window = remember(scene.holder) {
         WindowHand({ scene.holder.geometry?.plot }, true, pointing.state, zoom, pointing.report, rtl)
     }
@@ -580,8 +592,9 @@ private fun ScatterCanvas(
                     .pointerInput(window) { followTwoFingers({ window }) { hand.left() } }
             }
             .semantics {
-                contentDescription = listOfNotNull(description, noData).joinToString(". ")
+                contentDescription = listOfNotNull(description, noData).joinToString(strings.sentenceSeparator)
                 role = Role.Image
+                seen?.let { stateDescription = strings.inView(it) }
             }
             .drawBehind {
                 val geometry = scene.holder.geometry ?: return@drawBehind
@@ -590,6 +603,7 @@ private fun ScatterCanvas(
             }
     ) {
         if (empty != null && none) ChartEmpty({ scene.holder.geometry?.plot?.center }, look, empty)
+        SaidByKeys(source) { hand.goneTo?.let(parts::find)?.let(parts::said) }
     }
 }
 

@@ -48,6 +48,9 @@ An admin panel's sign-in screen. The showcase is navy and reaches the edges (`fr
 > "Etkin proje"
 "Active projects"
 
+> "%99,9"
+"99.9%"
+
 > "Çalışma süresi"
 "Uptime"
 
@@ -155,9 +158,6 @@ An admin panel's sign-in screen. The showcase is navy and reaches the edges (`fr
 
 > // Örnek bir pencere değil, sayfanın içinde bir kutudur: sistem çubuklarının payı uygulamanındır.
 // The example is not a window but a box in the page: the room of the system's bars is the app's.
-
-> // Bir yüzdenin yazılışı dile göre değişir; içinde harf olmadığı için çeviri dosyası onu bilmez.
-// How a percentage is written depends on the language; with no letters in it, the translation file does not know it.
 
 > Slaytlı bir giriş
 Signing in beside slides

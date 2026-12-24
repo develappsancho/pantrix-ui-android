@@ -41,6 +41,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -53,6 +55,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -68,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.rememberLead
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
 import com.pantrixui.android.components.elements.button.ButtonVariant
@@ -116,12 +120,13 @@ import kotlin.math.abs
  * With [loop] the slides go round: the last goes on to the first and the first back to the last, by a swipe, a
  * button or an arrow, and neither button is ever at an end.
  *
- * With [autoAdvanceMillis] the carousel turns by itself: so long after it came to a slide, it asks [onPageChange]
- * for the slide after, and for the first after the last. It waits while the reader holds a slide, while a pointer
- * is over the carousel and while the keyboard's focus is in it. Beside the dots it has a button that stops it and
- * lets it turn again, and that button is the reader's last word: stopped, the carousel turns only when it is
- * turned, and let to turn again it does so with the focus on that button. Where the theme's motion is reduced the
- * carousel does not turn by itself at all, and has no such button.
+ * With [autoAdvanceMillis] the carousel turns by itself: so long after it came to a slide, it asks [onPageChange] for
+ * the slide after, and for the first after the last. It waits while the reader holds a slide, while a pointer is over
+ * the carousel and while the focus is in it by the keyboard: the focus that a click leaves on a button does not hold it
+ * once the pointer has gone. Beside the dots it has a button that stops it and lets it turn again, and that button is
+ * the reader's last word: stopped, the carousel turns only when it is turned, and let to turn again it does so with the
+ * focus on that button. Where the theme's motion is reduced the carousel does not turn by itself at all, and has no
+ * such button.
  *
  * A screen reader is told the carousel's name, where it is given one, and where the carousel is whenever that
  * changes, as "Slide 2 of 5" in the theme's language; a carousel that is turning by itself does not break in at
@@ -244,13 +249,16 @@ public fun PantrixCarousel(
     TurnsByItself(autoAdvanceMillis, rest?.letsItTurn == true && !pager.isScrollInProgress, place, ask)
     val forward = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
     val spacing = resolved.indicatorSpacing
+    val lead = rememberLead()
     Layout(
         content = {
             Slides(pager, ring, look, tag, swipeEnabled, page)
-            if (pageCount > 1) OnItsOwnFill(look) { Foot(place, look, tag, rest, tells, ask) }
+            val withoutTouch = lead.pointer || lead.keys
+            if (pageCount > 1) OnItsOwnFill(look) { Foot(place, look, tag, rest, withoutTouch, tells, ask) }
         },
         modifier = modifier
             .pantrixTestTag(tag)
+            .then(lead.watched)
             .checkName("Carousel", contentDescription)
             .checkContrast("Carousel") {
                 // The mark of the slide that is shown, among the marks of the others, on what they are drawn on.
@@ -472,13 +480,17 @@ private fun TurnsByItself(
 }
 
 /**
- * Whether a carousel that turns by itself is let to. It waits while a pointer is over it, while the keyboard's
- * focus is in it and while a finger is on it. The reader's own word, by the button, goes over the first two: a
+ * Whether a carousel that turns by itself is let to. It waits while a pointer is over it, while the focus is in it
+ * and a keyboard leads, and while a finger is on it: the focus a click leaves on a button is no reader's place in the
+ * slides, and holds nothing once the pointer has gone. The reader's own word, by the button, goes over the first two: a
  * carousel the reader stopped stays stopped, and one the reader let turn again turns with the focus on that button
  * and the pointer over it. With no word from the reader, [choice] is null.
  */
 @Stable
-private class Rest(choice: MutableState<Boolean?>) {
+private class Rest(
+    choice: MutableState<Boolean?>,
+    private val inputMode: InputModeManager
+) {
     var choice by choice
     var hovered by mutableStateOf(false)
     var focused by mutableStateOf(false)
@@ -488,15 +500,19 @@ private class Rest(choice: MutableState<Boolean?>) {
     val stopped: Boolean
         get() = choice == false
 
+    private val walked: Boolean
+        get() = focused && inputMode.inputMode == InputMode.Keyboard
+
     val letsItTurn: Boolean
-        get() = !stopped && !pressed && (choice == true || !(hovered || focused))
+        get() = !stopped && !pressed && (choice == true || !(hovered || walked))
 }
 
 /** A [Rest] whose word from the reader is kept as the screen's own state is. */
 @Composable
 private fun rememberRest(): Rest {
     val choice = rememberSaveable { mutableStateOf<Boolean?>(null) }
-    return remember { Rest(choice) }
+    val inputMode = LocalInputModeManager.current
+    return remember(inputMode) { Rest(choice, inputMode) }
 }
 
 /**
@@ -637,10 +653,15 @@ private fun Foot(
     look: CarouselLook,
     tag: String?,
     rest: Rest?,
+    withoutTouch: Boolean,
     tells: Tells,
     ask: Ask
 ) {
-    val controls = look.style.controls == CarouselControls.Always
+    val controls = when (look.style.controls) {
+        CarouselControls.Always -> true
+        CarouselControls.Never -> false
+        CarouselControls.WithoutTouch, null -> withoutTouch
+    }
     val strings = PantrixTheme.strings
     if (controls) {
         val previous = rememberPartTestTag(tag, look.tagKey, part = "Control", key = "previous")

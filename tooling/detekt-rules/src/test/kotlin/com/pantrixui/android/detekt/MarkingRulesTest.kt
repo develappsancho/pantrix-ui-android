@@ -50,6 +50,8 @@ class MarkingRulesTest {
                 val firstDay: Int get() = 1
                 fun pageOf(page: Int, pages: Int): String = ""
                 fun weekStart(): Int = 1
+                fun copy(change: PantrixStrings.() -> Unit): PantrixStrings = this
+                override fun hashCode(): Int = 0
             }
             """.trimIndent()
         val messages = rule.lint(pack).map { it.message }

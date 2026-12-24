@@ -45,6 +45,18 @@ It is given a `tagKey`: automation finds this link by the tag `Link_forgot_passw
 > "Kullanım koşulları"
 "Terms of use"
 
+> "Devam ederek "
+"By continuing you accept "
+
+> "gizlilik ilkelerini"
+"the privacy policy"
+
+> " kabul etmiş olursun."
+"."
+
+> "Açıldı: $opened"
+"Opened: $opened"
+
 > "Gizlilik"
 "Privacy"
 
@@ -104,6 +116,12 @@ A link given no `style` is in the theme's `label` style, like a `PantrixText` gi
 
 > Alttaki bağlantıya `style = PantrixTheme.typography.footnote` verildi: bir formun altındaki küçük bağlantı. Yazı küçülse de bağlantının yüksekliği 48dp'den az olmaz; genişliği yazısı kadardır ve üstündeki satırla aynı hizada başlar.
 The link below is given `style = PantrixTheme.typography.footnote`: the small link under a form. Though its text is smaller, the link is never shorter than 48dp; it is as wide as its text, and starts where the row above it starts.
+
+> Bir cümlenin içinde
+Inside a sentence
+
+> Bir cümlenin içindeki bağlantı Compose'un kendi bağlantısıdır (`withLink`); ona `PantrixLink`'in görünüşünü `pantrixTextLinkStyles()` verir: rengi, alt çizgisi, basınca ve takılı bir klavyenin odağındayken arkasına gelen ton. Bağlantılara temanınkinden başka bir renk `color` ile verilir.
+A link inside a sentence is Compose's own link (`withLink`); `pantrixTextLinkStyles()` gives it the look of `PantrixLink`: its colour, its underline, and the tint behind it while it is pressed and while a connected keyboard's focus is on it. A colour other than the theme's is given to the links with `color`.
 
 > Bir satırdaki bağlantılar
 Links in a row

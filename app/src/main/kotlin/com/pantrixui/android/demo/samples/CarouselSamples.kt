@@ -41,15 +41,15 @@ import com.pantrixui.android.foundation.token.color.PantrixColor
  * slaydı bildirir.
  *
  * - **Göstergeler.** Altında noktalar, bir sayaç ("2 / 4") ya da hiçbiri: `CarouselStyle.indicator`.
- * - **Önceki ve sonraki düğmeleri.** Slaytları kaydırmak çevirdiği için kendiliğinden görünmezler.
- *   `CarouselStyle.controls = CarouselControls.Always` onları göstergenin iki yanına koyar: bir klavyeyle ya da fareyle
- *   kullanılan bir tablette, bir galeride.
+ * - **Önceki ve sonraki düğmeleri.** Parmakla slaytları kaydırmak çevirir ve düğmeler görünmez. Bir fare carousel'in
+ *   üstündeyken ya da ekran takılı bir klavyeyle kullanılırken göstergenin iki yanında dururlar. `CarouselStyle.controls`
+ *   onları hep gösterir (`CarouselControls.Always`) ya da hiç göstermez.
  * - **Komşu slaytlar.** `peek` ile iki yandaki slaytların kenarı görünür: bir kaydırmayla gelecek olan şimdiden
  *   bellidir.
  * - **Dönen slaytlar.** `loop` ile sondan sonra ilki gelir.
  * - **Kendiliğinden ilerleme.** `autoAdvanceMillis` ile carousel kendiliğinden ilerler; okuyucu bir slaydı tutarken,
- *   fare üstündeyken ve klavye odağı içindeyken bekler. Noktaların yanındaki düğme onu durdurur ve yeniden başlatır.
- *   Hareketin azaltıldığı temada kendiliğinden ilerlemez.
+ *   fare üstündeyken ve klavyeyle gelinen odak içindeyken bekler. Noktaların yanındaki düğme onu durdurur ve yeniden
+ *   başlatır. Hareketin azaltıldığı temada kendiliğinden ilerlemez.
  * - **Slaydın üstünde.** `CarouselPlacement.Overlaid` düğmeleri ve noktaları slaydın üstüne, kendi dolgusuna koyar:
  *   bir galeride yer kaplamazlar.
  * - **Yükseklik.** Yükseklik verilen carousel'in slaytları noktalardan kalan yeri doldurur. Verilmeyen, ekrandaki
@@ -187,8 +187,8 @@ internal fun CarouselOnAFill() {
  * `placement = CarouselPlacement.Overlaid` düğmeleri ve noktaları slaydın üstüne, carousel'in kendi dolgusuna koyar
  * (açık temada koyu, koyu temada açık); yer kaplamazlar.
  *
- * Noktaların yanındaki düğme dönmeyi durdurur ve yeniden başlatır. Bir slaydı tutarken, fare üstündeyken ve klavye
- * odağı içindeyken carousel kendiliğinden bekler.
+ * Noktaların yanındaki düğme dönmeyi durdurur ve yeniden başlatır. Bir slaydı tutarken, fare üstündeyken ve klavyeyle
+ * gelinen odak içindeyken carousel kendiliğinden bekler; bir basışın bir düğmede bıraktığı odak onu bekletmez.
  */
 @DemoExample(DemoComponent.Carousel, "Kendiliğinden dönen galeri")
 @Composable

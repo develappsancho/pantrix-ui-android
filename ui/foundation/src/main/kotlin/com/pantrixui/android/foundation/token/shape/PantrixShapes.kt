@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
  * @property sm 4dp by default: [ShapeRole.Small].
  * @property md 8dp by default: [ShapeRole.Medium].
  * @property lg 12dp by default: [ShapeRole.Large].
- * @property xl 16dp by default.
+ * @property xl 16dp by default: [ShapeRole.ExtraLarge].
  */
 @Immutable
 public data class PantrixShapes(

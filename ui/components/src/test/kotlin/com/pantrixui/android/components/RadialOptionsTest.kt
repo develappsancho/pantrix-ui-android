@@ -20,9 +20,9 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.common.ChartSelection
 import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartTooltip
+import com.pantrixui.android.components.chart.common.RadialGrid
 import com.pantrixui.android.components.chart.common.flatSlice
 import com.pantrixui.android.components.chart.polar.PolarSeries
-import com.pantrixui.android.components.chart.radar.RadarGrid
 import com.pantrixui.android.components.chart.radar.RadarSeries
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -120,11 +120,11 @@ class RadialOptionsColorsTest {
      */
     @Test
     fun on_a_web_a_bar_ends_straight_on_its_ring() = runComposeUiTest {
-        var grid by mutableStateOf(RadarGrid.Circle)
+        var grid by mutableStateOf(RadialGrid.Circle)
         setContent { ColorPage(colors = TOLD_APART) { Bare(grid = grid) } }
         assertClose(first, at(22.5f, 220f), "round: the day's bar, near the rim")
         assertClose(second, at(67.5f, 100f), "the night's, near its end")
-        grid = RadarGrid.Polygon
+        grid = RadialGrid.Polygon
         waitForIdle()
         assertClose(COLOR_PAGE, at(22.5f, 220f), "a web: past the rim's line")
         assertClose(first, at(22.5f, 150f), "inside it")
@@ -136,10 +136,10 @@ class RadialOptionsColorsTest {
     /** With a hole, a bar on a web starts on the line of the hole's ring: nearer the middle than a round one. */
     @Test
     fun on_a_web_a_bar_starts_on_the_hole_s_line() = runComposeUiTest {
-        var grid by mutableStateOf(RadarGrid.Circle)
+        var grid by mutableStateOf(RadialGrid.Circle)
         setContent { ColorPage(colors = TOLD_APART) { Bare(grid = grid, hole = 0.5f) } }
         assertClose(COLOR_PAGE, at(22.5f, 105f), "round: in the hole")
-        grid = RadarGrid.Polygon
+        grid = RadialGrid.Polygon
         waitForIdle()
         assertClose(first, at(22.5f, 105f), "a web: past the hole's line")
         assertClose(COLOR_PAGE, at(22.5f, 85f), "and not before it")
@@ -152,7 +152,7 @@ class RadialOptionsColorsTest {
     @Test
     fun a_chart_of_two_sectors_is_round_either_way() = runComposeUiTest {
         var winds by mutableStateOf(FOUR_WINDS.take(2))
-        setContent { ColorPage(colors = TOLD_APART) { Bare(series = windBars(winds), grid = RadarGrid.Polygon) } }
+        setContent { ColorPage(colors = TOLD_APART) { Bare(series = windBars(winds), grid = RadialGrid.Polygon) } }
         assertClose(first, at(45f, 225f), "the day's bar, out to the rim halfway along its slot")
         winds = FOUR_WINDS.take(3)
         waitForIdle()
@@ -167,7 +167,7 @@ class RadialOptionsColorsTest {
         val shade = TOLD_APART.borderHover.copy(alpha = 0.16f).compositeOver(COLOR_PAGE)
         setContent {
             ColorPage(colors = TOLD_APART) {
-                Bare(series = windBars(NO_EAST).take(1), grid = RadarGrid.Polygon, state = state)
+                Bare(series = windBars(NO_EAST).take(1), grid = RadialGrid.Polygon, state = state)
             }
         }
         waitForIdle()
@@ -200,7 +200,7 @@ class RadialOptionsColorsTest {
     @Test
     fun a_radar_s_pointer_points_where_its_web_is_drawn() = runComposeUiTest {
         val state = ChartState()
-        var grid by mutableStateOf(RadarGrid.Circle)
+        var grid by mutableStateOf(RadialGrid.Circle)
         setContent {
             ColorPage {
                 Webs(
@@ -222,7 +222,7 @@ class RadialOptionsColorsTest {
             return state.selection
         }
         assertEquals(ChartSelection("North"), pointAt(230f), "round: the nearest spoke, inside the rim")
-        grid = RadarGrid.Polygon
+        grid = RadialGrid.Polygon
         waitForIdle()
         onNodeWithTag(RADAR_PLOT).performMouseInput { exit() }
         waitForIdle()
@@ -264,7 +264,7 @@ class RadialOptionsColorsTest {
     @Test
     fun on_a_web_a_pointer_points_where_the_web_is_drawn() = runComposeUiTest {
         val state = ChartState()
-        var grid by mutableStateOf(RadarGrid.Circle)
+        var grid by mutableStateOf(RadialGrid.Circle)
         var winds by mutableStateOf(FOUR_WINDS)
         setContent {
             ColorPage {
@@ -282,7 +282,7 @@ class RadialOptionsColorsTest {
         }
         assertEquals(ChartSelection("North"), pointAt(45f, 230f), "round: inside the rim")
         assertNull(pointAt(45f, 100f), "and in the hole")
-        grid = RadarGrid.Polygon
+        grid = RadialGrid.Polygon
         waitForIdle()
         // Halfway between two spokes the rim's line is a hundred and seventy out, and the hole's eighty-five.
         assertNull(pointAt(45f, 230f), "a web: past the rim's line and its room")
@@ -305,7 +305,7 @@ class RadialOptionsColorsTest {
     @Test
     fun on_a_web_a_pointer_points_at_the_bar_it_is_on_as_drawn() = runComposeUiTest {
         val state = ChartState()
-        var grid by mutableStateOf(RadarGrid.Circle)
+        var grid by mutableStateOf(RadialGrid.Circle)
         setContent {
             ColorPage {
                 val apart = ChartTooltip(shared = false)
@@ -319,7 +319,7 @@ class RadialOptionsColorsTest {
             return state.selection
         }
         assertEquals(ChartSelection("North", "day"), pointAt(), "round: the day's bar")
-        grid = RadarGrid.Polygon
+        grid = RadialGrid.Polygon
         waitForIdle()
         onNodeWithTag(POLAR_PLOT).performMouseInput { exit() }
         waitForIdle()
@@ -339,7 +339,7 @@ class RadialOptionsColorsTest {
     @Composable
     private fun Bare(
         series: List<PolarSeries<*>> = windBars(),
-        grid: RadarGrid = RadarGrid.Circle,
+        grid: RadialGrid = RadialGrid.Circle,
         hole: Float = 0f,
         state: ChartState = ChartState(),
         tooltip: ChartTooltip? = null

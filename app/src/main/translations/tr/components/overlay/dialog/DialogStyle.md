@@ -59,3 +59,6 @@ Dialog'un arkasında, uygulamanın üstüne serilen scrim, kendi alfasıyla. Tem
 
 > The tile under the icon, where the style gives one. The primary role's `container`: a question of another tone gives that tone's, with its colour as `icon`.
 Stil bir tane veriyorsa ikonun altındaki karo. Birincil rolün `container`'ı: başka bir tondaki bir soru o tonunkini verir, rengini de `icon` olarak.
+
+> What the dialog holds is written in, where it gives no colour of its own. On the theme's own grounds each thing in it keeps the theme's default; on a fill, the colour the theme pairs with it, and the `title`'s where no role has that fill.
+Dialog'un tuttuğunun, kendi rengini vermediği yerde yazıldığı renk. Temanın kendi zeminlerinde içindeki her şey temanın varsayılanında kalır; bir dolguda temanın onunla eşlediği renktir, hiçbir rolün olmayan bir dolguda da `title`'ınki.

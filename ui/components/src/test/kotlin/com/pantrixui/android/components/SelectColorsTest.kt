@@ -31,12 +31,14 @@ import com.pantrixui.android.components.overlay.select.SelectStyle
 import com.pantrixui.android.components.overlay.select.orTheme
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.testing.pressAsTheWindowDoes
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -331,8 +333,8 @@ class SelectColorsTest {
 
     /**
      * The field a list is searched by is the list's and not the box's: it has no fill and no border of its own, what
-     * is typed in it is in the options' colour, its lens and the words it shows while it is empty are in the list's
-     * quiet colour, and the line under it is the hairline's.
+     * is typed in it is in the options' colour, its lens is in the list's quiet colour, the words it shows while it
+     * is empty are in a share of it on a fill, and the line under it is the hairline's.
      */
     @Test
     fun the_field_a_list_is_searched_by_is_drawn_in_the_list_s_colours() = runComposeUiTest {
@@ -368,7 +370,10 @@ class SelectColorsTest {
         assertFalse(empty.shows(OWN_PINK), "something of the field is in the box's colours")
         // On a fill of the caller's the quiet colour is the options' own.
         assertNotNull(empty.boundsOf(OWN_AMBER, within = empty.whereTheLensIs()), "no lens in the list's colour")
-        assertNotNull(empty.boundsOf(OWN_AMBER, within = empty.whereTheWordsAre()), "no words in the empty field")
+        // The words of the empty field are a share of it, told from what is typed.
+        assertNull(empty.boundsOf(OWN_AMBER, within = empty.whereTheWordsAre()), "words in the options' whole colour")
+        val hint = OWN_AMBER.copy(alpha = 0.7f).compositeOver(OWN_PURPLE)
+        assertNotNull(empty.boundsOf(hint, within = empty.whereTheWordsAre()), "no words in the empty field")
 
         // The line under the field, in the middle of the panel's width: clear of the hairline around the panel.
         val panel = drawnAs(LIST)
@@ -750,6 +755,7 @@ private val THEME = SelectPaint(
     selectedContent = TOLD_APART.primary.onContainer,
     disabled = TOLD_APART.textDisabled,
     quiet = TOLD_APART.textSecondary,
+    hint = TOLD_APART.textSecondary,
     // The line between sections, and not the edge of a control.
     border = TOLD_APART.divider,
     // The theme's ring, on the theme's surface and on its own fill of the chosen row.

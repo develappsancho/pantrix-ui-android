@@ -39,9 +39,11 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -801,6 +803,34 @@ class CodeBlockTest {
         asLines = true
         waitForIdle()
         assertEquals(ofAText, tops())
+    }
+
+    /**
+     * Copied again while the button still says that it was, the button has its own name for a moment and says it once
+     * more: a screen reader is told of a change of words, and not of the same ones.
+     */
+    @Test
+    fun a_second_copy_is_said_again() = runComposeUiTest {
+        val clipboard = CountingClipboard()
+        setContent { TestTheme { OnA(clipboard) { Code() } } }
+        mainClock.autoAdvance = false
+        onNodeWithTag(CODE_COPY).performSemanticsAction(SemanticsActions.OnClick)
+        mainClock.advanceTimeBy(A_MOMENT)
+        onNodeWithTag(CODE_COPY).assertContentDescriptionEquals("Copied")
+        onNodeWithTag(CODE_COPY).performSemanticsAction(SemanticsActions.OnClick)
+        mainClock.advanceTimeBy(A_MOMENT)
+        assertEquals(2, clipboard.writes)
+        onNodeWithTag(CODE_COPY).assertContentDescriptionEquals("Copy")
+        mainClock.advanceTimeBy(300)
+        onNodeWithTag(CODE_COPY).assertContentDescriptionEquals("Copied")
+    }
+
+    /** The button is an icon alone: a pointer that rests on it is told what it does. */
+    @Test
+    fun a_tooltip_names_the_button_that_copies() = runComposeUiTest {
+        setContent { TestTheme { Code() } }
+        onNodeWithTag(CODE_COPY).performMouseInput { moveTo(center) }
+        waitUntil(timeoutMillis = 3_000) { onAllNodesWithText("Copy").fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** The button copies the code, tells the caller, and says that it did, in the theme's words. */

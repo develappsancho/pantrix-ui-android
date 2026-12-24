@@ -126,6 +126,24 @@ A press outside it, the back gesture and Escape close it. Opened by the keyboard
 > "Takılı bir klavyede Ctrl+F arar, F5 yeniler. Del seçili dosyayı siler; geri almak için Ctrl+Z."
 "On a keyboard plugged in, Ctrl+F searches and F5 refreshes. Del deletes the selected file; Ctrl+Z undoes it."
 
+> "Tarih"
+"Date"
+
+> "Son yedi gün"
+"The last seven days"
+
+> "Durum"
+"Status"
+
+> "Açık olanlar"
+"Open ones"
+
+> "Ekip"
+"Team"
+
+> "Ödeme"
+"Payments"
+
 > "Pro popover'ı kapatıldı"
 "Pro popover closed"
 
@@ -246,14 +264,20 @@ Its own style
 > Çapaya uzaklık (`gap`) temanın yoğunluğuyla ölçeklenir; en çok genişlik ve köşeler ölçeklenmez.
 The distance to the anchor (`gap`) scales with the theme's density; the widest width and the corners do not.
 
+> Yan yana popover'lar
+Popovers side by side
+
+> Yan yana birkaç popover açan bir süzgeç satırı: `passesPresses = true` ile dışarı basış popover'ı kapatır ve bastığı şeye de ulaşır. "Tarih" açıkken "Durum"a bas: tek basışta birinden ötekine geçer. Verilmezse ilk basış yalnızca kapatır, ikincisi açar.
+A row of filters that opens several popovers side by side: with `passesPresses = true` a press outside closes the popover and reaches what it lands on too. Press "Status" while "Date" is open: one press goes from one to the other. Without it the first press only closes, and the second one opens.
+
 > Kendi renkleri
 Its own colours
 
 > `colors` popover'a temanın değil, verilen renkleri verir: burada temanın hiçbir rolünde olmayan, uygulamanın kendi moru. `PopoverColors`'ın yalnızca verilen alanları değişir, gerisi temanın kalır.
 `colors` gives the popover the colours that are given, not the theme's: here the app's own purple, which none of the theme's roles has. Only the fields of `PopoverColors` that are given change; the rest stay the theme's.
 
-> `PopoverColors` dolguyu, başlığı ve kenar çizgisini boyar; içeriğin rengi onda yoktur. Rolü olmayan bir dolguda içeriğin rengini içeriği yazan verir: buradaki metin `color = own.onContainer` ile yazıldı. Dolgu temanın bir rolünün rengiyse, `PantrixTheme.colors.info.container` gibi, başlık ve içerik kendiliğinden o rolün eş rengini alır.
-`PopoverColors` paints the fill, the title and the line around it; the content's colour is not in it. On a fill no role has, whoever writes the content gives its colour: the text here was written with `color = own.onContainer`. Where the fill is one of the theme's role colours, such as `PantrixTheme.colors.info.container`, the title and the content by themselves take the colour the theme pairs with that role.
+> `content` içindekilerin rengidir: rengi olmayan metin ve ikon onunla yazılır, aralarındaki çizgi onun bir payıdır, başlık da başka bir renk verilmedikçe odur. Dolgu temanın bir rolünün rengiyse, `PantrixTheme.colors.info.container` gibi, hepsi kendiliğinden o rolün eş rengini alır.
+`content` is the colour of what is inside: a text and an icon with no colour of their own are written in it, a line between them is a share of it, and the title has it too unless it is given another. Where the fill is a role's colour of the theme's, such as `PantrixTheme.colors.info.container`, all of them take that role's pair by themselves.
 
 > Başka temadaki bir bölümde
 In a part in another theme
@@ -276,8 +300,8 @@ The popover's own padding and shadow (`PopoverStyle.padding`, `shadow`): here 12
 > Bir öğenin yanında açılan ve o öğe hakkında, öğenin kendisinin gösterebileceğinden fazlasını gösteren katman: bir durumun ne anlama geldiği, bir alanın ne beklediği, bir satır için birkaç kontrol. Scrim yoktur, sayfa çevresinde görünmeye devam eder; popover çapasının (`anchor`) yanında durur ve içerik kaydıkça onunla birlikte yer değiştirir.
 A layer that opens beside an element and shows more about it than the element itself can: what a status means, what a field expects, a few controls for one row. There is no scrim, and the page stays in view around it; the popover sits beside its anchor (`anchor`) and moves with it as the content scrolls.
 
-> Popover kendini kapatmaz. Dışına basmak, geri hareketi ve Escape `onDismissRequest`'i çağırır; kapatan, `visible`'ı false yapan çağırandır. Dışarıya ilk basış yalnızca kapatır: altındaki şeye basılmış olmaz, bu yüzden çapaya basmak popover'ı kapatır ve yeniden açmaz.
-The popover does not close itself. A press outside it, the back gesture and Escape call `onDismissRequest`; what closes it is the caller, setting `visible` to false. The first press outside only closes: what is under it is not pressed, so a press on the anchor closes the popover and does not open it again.
+> Popover kendini kapatmaz. Dışına basmak, geri hareketi, Escape ve çapanın kaydırılıp görünmez olması `onDismissRequest`'i çağırır; kapatan, `visible`'ı false yapan çağırandır. Dışarıya ilk basış yalnızca kapatır: altındaki şeye basılmış olmaz, bu yüzden çapaya basmak popover'ı kapatır ve yeniden açmaz.
+The popover does not close itself. Pressing outside, the back gesture, Escape and the anchor being scrolled out of view call `onDismissRequest`; what closes it is the caller, who makes `visible` false. The first press outside only closes it: what is underneath is not pressed, so a press on the anchor closes the popover and does not open it again.
 
 > Kapalı bir popover çapasından başka hiçbir şey kurmaz: ağaçta `visible = false` ile durur ve temanın hareketiyle girer ve çıkar. Açıkken kompozisyondan çıkarılan popover hareketsiz, birden gider.
 A closed popover composes nothing but its anchor: it stays in the tree with `visible = false`, and enters and leaves with the theme's motion. A popover that is taken out of the composition while it is open goes at once, without motion.
@@ -303,8 +327,8 @@ A closed popover composes nothing but its anchor: it stays in the tree with `vis
 > **Dokunma.** Dokunarak açılınca odak olduğu yerde kalır; klavye devreye girince popover odağı alır. Açıkken altındaki sayfa odak göstermez.
 **Touch.** Opened by a touch it leaves the focus where it was; once the keyboard comes into use the popover takes the focus. While it is open the page under it shows no focus.
 
-> **Renkler ve stil.** `colors` (`PopoverColors`) dolguyu, başlığın ve kenar çizgisinin rengini; `style` (`PopoverStyle`) köşeleri, genişlikleri, en çok yüksekliği, gölgeyi ve çapaya uzaklığı verir. Yalnızca verilen alanlar değişir, gerisi temanın kalır.
-**Colours and style.** `colors` (`PopoverColors`) gives the fill and the colours of the title and of the line around it; `style` (`PopoverStyle`) gives the corners, the widths, the tallest height, the shadow and the distance to the anchor. Only the fields that are given change; the rest stay the theme's.
+> **Renkler ve stil.** `colors` (`PopoverColors`) dolguyu, başlığın, içindekilerin ve kenar çizgisinin rengini; `style` (`PopoverStyle`) köşeleri, genişlikleri, en çok yüksekliği, gölgeyi ve çapaya uzaklığı verir. Yalnızca verilen alanlar değişir, gerisi temanın kalır.
+**Colours and style.** `colors` (`PopoverColors`) gives the fill and the colours of the title, of what is inside and of the edge; `style` (`PopoverStyle`) the corners, the widths, the greatest height, the shadow and the distance to the anchor. Only the fields that are given change; the rest stay the theme's.
 
 > **Ölçüler.** Popover 112 ile 320dp arası genişlikte, en çok 320dp yükseklikte, temanın orta köşesiyle ve çapasından 8dp uzakta durur.
 **Sizes.** The popover is between 112 and 320dp wide, at most 320dp tall, with the theme's medium corner, and stands 8dp from its anchor.

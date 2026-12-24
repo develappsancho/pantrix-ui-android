@@ -6,6 +6,9 @@ Elastic UI'ın zaman penceresi düğmeleri, bir seçicinin alanının ve düğme
 > ‹, › and zoom in take nothing while the range has no length, and none of them while its ends are out of order. A range of no length is widened by half a second at each end.
 Aralığın uzunluğu yokken ‹, › ve yakınlaştırma hiçbir şey almaz; uçları sırasızken hiçbiri. Uzunluğu olmayan bir aralık her uçta yarım saniye genişletilir.
 
+> `IllegalArgumentException` where `zoomFactor` is not more than nought and at most one.
+`IllegalArgumentException`, `zoomFactor` sıfırdan büyük ve en çok bir değilse.
+
 > whether ‹ and › are there.
 ‹ ve ›'nin olup olmadığı.
 

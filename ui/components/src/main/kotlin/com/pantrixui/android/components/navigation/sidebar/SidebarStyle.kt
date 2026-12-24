@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.common.disabledOnAFill
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
@@ -170,7 +171,8 @@ public class SidebarStyle(
                     iconGap = overrides.dimension("sidebar.iconGap"),
                     childIndent = overrides.dimension("sidebar.childIndent"),
                     guideWidth = overrides.dimension("sidebar.guideWidth"),
-                    markerSize = overrides.dimension("sidebar.markerSize")
+                    markerSize = overrides.dimension("sidebar.markerSize"),
+                    columnMarker = overrides.flag("sidebar.columnMarker")
                 )
             } else {
                 null
@@ -290,7 +292,7 @@ internal fun SidebarColors?.orTheme(): SidebarPaint {
         selectedContent = own.selectedContent.takeOrElse {
             theme.contentOn(own.selectedContainer, usual = primary.container, otherwise = primary.onContainer)
         },
-        disabled = if (onAGround) theme.textDisabled else content.copy(alpha = content.alpha * DISABLED_ON_A_FILL),
+        disabled = if (onAGround) theme.textDisabled else content.disabledOnAFill(),
         // The theme draws its line for its own grounds too. On a fill the lines are told by what is written there.
         divider = own.divider.takeOrElse { if (onAGround) theme.divider else content.asLineOnAFill() },
         slots = if (onAGround && !own.content.isSpecified) Color.Unspecified else content,
@@ -309,6 +311,3 @@ internal fun SidebarColors?.orTheme(): SidebarPaint {
         }
     )
 }
-
-/** How much of the rows' colour a disabled row keeps on a fill of the caller's, as a menu's and a select's does. */
-private const val DISABLED_ON_A_FILL = 0.38f

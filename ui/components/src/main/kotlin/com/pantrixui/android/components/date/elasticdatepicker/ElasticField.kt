@@ -279,9 +279,15 @@ private fun Ends(
             val panel = if (part == ElasticEnd.Start) ElasticOpen.Start else ElasticOpen.End
             // A popover's anchor takes no weight of its own: the box takes the half and the button fills it.
             Box(Modifier.thenIf(model.fills) { weight(1f) }.fillMaxHeight(), contentAlignment = Alignment.Center) {
-                ElasticPanel(model, acts, panel, END_PANEL, width = endPanelWidth(), anchor = {
-                    EndButton(model, part) { acts.open(panel) }
-                }) {
+                ElasticPanel(
+                    model = model,
+                    acts = acts,
+                    panel = panel,
+                    style = END_PANEL,
+                    width = endPanelWidth(),
+                    tallest = endPanelHeight(),
+                    anchor = { EndButton(model, part) { acts.open(panel) } }
+                ) {
                     EndPanel(model, acts, part)
                 }
             }

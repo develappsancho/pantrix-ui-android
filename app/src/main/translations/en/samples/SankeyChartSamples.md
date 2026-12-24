@@ -69,11 +69,11 @@ Touch a node: the node's flows grow stronger and the tooltip writes each of them
 > "Yasla"
 "Justify"
 
-> "Sola"
-"Left"
+> "Başa"
+"Start"
 
-> "Sağa"
-"Right"
+> "Sona"
+"End"
 
 > "Ortala"
 "Center"
@@ -111,8 +111,8 @@ A press hands over the node: its key in `series`, its name in `name`, what it co
 > Kolonların hizası ve sıra
 Column alignment and order
 
-> Kolonların hizası (`align`). Reklamdan gelenler doğrudan ödemeye, aramadan gelenlerin bir kısmı hemen çıkışa akar: bu iki düğüm birden çok kolonda durabilir. "Yasla" dışına bir şey akmayanı son kolona, "Sola" olabildiğince öne, "Sağa" içine bir şey akmayanı olabildiğince geriye, "Ortala" içine bir şey akmayanı aktığı ilk düğümün bir önüne koyar. Anahtarı çevir: düğümler kolonda verildikleri sırada durur (`order = SankeyOrder.Given`).
-Column alignment (`align`). Those from ads flow straight to a payment, and some of those from search leave at once: these two nodes could stand in more than one column. "Justify" puts a node nothing flows out of in the last column, "Left" as early as it can be, "Right" a node nothing flows into as late as it can be, and "Center" a column before the first node it flows into. Turn the switch: the nodes stand in a column in the order they were given (`order = SankeyOrder.Given`).
+> Kolonların hizası (`align`). Reklamdan gelenler doğrudan ödemeye, aramadan gelenlerin bir kısmı hemen çıkışa akar: bu iki düğüm birden çok kolonda durabilir. "Yasla" dışına bir şey akmayanı son kolona, "Başa" olabildiğince öne, "Sona" içine bir şey akmayanı olabildiğince geriye, "Ortala" içine bir şey akmayanı aktığı ilk düğümün bir önüne koyar. Anahtarı çevir: düğümler kolonda verildikleri sırada durur (`order = SankeyOrder.Given`).
+Column alignment (`align`). Those from ads flow straight to a payment, and some of those from search leave at once: these two nodes could stand in more than one column. "Justify" puts a node nothing flows out of in the last column, "Start" as early as it can be, "End" a node nothing flows into as late as it can be, and "Center" a column before the first node it flows into. Turn the switch: the nodes stand in a column in the order they were given (`order = SankeyOrder.Given`).
 
 > Kendi ölçülerin
 Your own sizes
@@ -135,8 +135,8 @@ A chart that shows what flows from where to where, and how much. The nodes stand
 > **Düğümler ve bağlantılar.** Grafik düğümlerini (`SankeyNode`) ve aralarındaki bağlantıları (`SankeyLink`) alır; bir bağlantı iki düğümünü anahtarlarıyla söyler. Aynı iki düğüm arasındaki bağlantılar tek bir akıştır.
 **Nodes and links.** The chart takes its nodes (`SankeyNode`) and the links between them (`SankeyLink`); a link names its two nodes by their keys. Links between the same two nodes are one flow.
 
-> **Kolonlar.** Kolonlar bağlantılardan çıkar: içine hiçbir şey akmayan düğüm ilk kolonda, ötekiler kendisine akanların sonuncusundan bir kolon ileride, dışına hiçbir şey akmayan düğüm son kolonda durur. `align` birden çok kolonda durabilecek düğümün yerini seçer: `Justify`, `Left`, `Right`, `Center`. Bir kolonun düğümleri, akışları olabildiğince kesişmeyecek sıraya dizilir; `order = SankeyOrder.Given` verildikleri sırada bırakır.
-**Columns.** The columns come from the links: a node nothing flows into stands in the first column, the others a column past the last of those that flow into them, and a node nothing flows out of in the last. `align` chooses where a node that could stand in more than one column stands: `Justify`, `Left`, `Right`, `Center`. The nodes of a column are put in the order that keeps their flows from crossing as far as it can; `order = SankeyOrder.Given` leaves them in the order they were given.
+> **Kolonlar.** Kolonlar bağlantılardan çıkar: içine hiçbir şey akmayan düğüm ilk kolonda, ötekiler kendisine akanların sonuncusundan bir kolon ileride, dışına hiçbir şey akmayan düğüm son kolonda durur. `align` birden çok kolonda durabilecek düğümün yerini seçer: `Justify`, `Start`, `End`, `Center`. Bir kolonun düğümleri, akışları olabildiğince kesişmeyecek sıraya dizilir; `order = SankeyOrder.Given` verildikleri sırada bırakır.
+**Columns.** The columns come from the links: a node nothing flows into stands in the first column, the others a column past the last of those that flow into them, and a node nothing flows out of in the last. `align` chooses where a node that could stand in more than one column stands: `Justify`, `Start`, `End`, `Center`. The nodes of a column are put in the order that keeps their flows from crossing as far as it can; `order = SankeyOrder.Given` leaves them in the order they were given.
 
 > **Ölçü.** Bir düğüm, içine akanla dışına akanın büyüğü kadar yüksektir; bir bant, akan miktar kadar geniştir. Düğümün genişliği ve bir kolonun iki düğümü arası `ChartStyle`'ın `nodeWidth`'i ve `nodeGap`'idir.
 **Size.** A node is as tall as the greater of what flows into it and what flows out of it; a band is as wide as what flows. A node's width and the room between two nodes of a column are `ChartStyle`'s `nodeWidth` and `nodeGap`.

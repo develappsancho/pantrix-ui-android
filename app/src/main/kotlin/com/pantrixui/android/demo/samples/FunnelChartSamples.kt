@@ -1,5 +1,6 @@
 package com.pantrixui.android.demo.samples
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,9 +37,9 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * - **Biçim.** En büyük aşama grafik kadar geniştir; her aşama, kendinden sonrakinin genişliğine doğru daralır ve
  *   aşamalar tek bir huni oluşturur. Sonuncu genişliğini korur. Kendinden öncekinden büyük olan aşama daralmaz,
  *   genişler: grafik kendisine verileni çizer. `shape = FunnelShape.Bars` her aşamayı değeri kadar geniş bir çubuk
- *   olarak çizer; `horizontal` aşamaları satırların başladığı yandan yan yana dizer, her biri değeri kadar yüksektir.
- *   `FunnelShape.Steps` çubukları grafiğin bir kenarına oturtur: yan yanayken altına, alt alta dururken satırların
- *   başladığı kenara.
+ *   olarak çizer; `orientation = Orientation.Horizontal` aşamaları satırların başladığı yandan yan yana dizer, her biri
+ *   değeri kadar yüksektir. `FunnelShape.Steps` çubukları grafiğin bir kenarına oturtur: yan yanayken altına, alt alta
+ *   dururken satırların başladığı kenara.
  * - **Kayıp.** Çubuklarla çizilen bir huni `loss` (`FunnelLoss`) ile her aşamanın bir öncekine göre kaybettiğini
  *   gösterir: aşamanın çubuğunun arkasında bir önceki aşama kadar bir kutu, verilmezse tehlike rolünün soluk
  *   dolgusunda, kaç kişinin kaybedildiği sığıyorsa içinde: oturan bir çubuğun üstünde kutunun tepesine. Sayıyı
@@ -87,8 +88,8 @@ internal fun FunnelChartPlain() {
 /**
  * Aşamaların biçimi ve yönü. "Çubuk" her aşamayı değeri kadar geniş bir çubuk olarak çizer
  * (`shape = FunnelShape.Bars`), "Adım" bu çubukları grafiğin bir kenarına oturtur (`FunnelShape.Steps`); anahtarı
- * çevir: aşamalar yan yana durur (`horizontal = true`), her biri değeri kadar yüksek. Klavyede oklar o zaman sağa ve
- * sola gider.
+ * çevir: aşamalar yan yana durur (`orientation = Orientation.Horizontal`), her biri değeri kadar yüksek. Klavyede oklar
+ * o zaman sağa ve sola gider.
  */
 @DemoExample(DemoComponent.FunnelChart, "Biçim ve yön", uses = ["FUNNEL_STEPS", "FUNNEL_SHAPES"])
 @Composable
@@ -111,7 +112,7 @@ internal fun FunnelChartShape() {
     PantrixFunnelChart(
         stages = FUNNEL_STEPS,
         shape = shape,
-        horizontal = horizontal,
+        orientation = if (horizontal) Orientation.Horizontal else Orientation.Vertical,
         description = "Bir ziyaretin ödemeye varana kadar geçtiği aşamalar",
         tagKey = "shape"
     )
@@ -139,11 +140,11 @@ internal fun FunnelChartSteps() {
         labels = null,
         description = "Bir ziyaretin ödemeye varana kadar geçtiği adımlar ve her adımda düşenler",
         shape = FunnelShape.Steps,
-        horizontal = true,
+        orientation = Orientation.Horizontal,
         loss = FunnelLoss(
             dash = DividerDash(dash = 4.dp, gap = 3.dp),
             format = { lost -> "−" + strings.compact(lost) },
-            countColor = PantrixTheme.colors.danger.color,
+            countColor = PantrixTheme.colors.danger.onContainer,
             countWeight = FontWeight.Bold
         ),
         stageHead = { stage ->

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -70,6 +71,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -77,9 +79,7 @@ import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.common.underAPointer
-import com.pantrixui.android.components.elements.badge.BadgeColors
-import com.pantrixui.android.components.elements.badge.BadgeTone
-import com.pantrixui.android.components.elements.badge.DEFAULT_MAX_COUNT
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.elements.badge.PantrixBadge
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
 import com.pantrixui.android.components.elements.icon.PantrixIcon
@@ -88,6 +88,7 @@ import com.pantrixui.android.components.elements.selection.NO_PART
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
 import com.pantrixui.android.components.elements.selection.step
 import com.pantrixui.android.components.elements.selection.stopFor
+import com.pantrixui.android.components.elements.selection.walkingShowsTheFocus
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.foundation.a11y.focusRing
@@ -103,82 +104,19 @@ import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
 import com.pantrixui.android.foundation.token.iconsize.toDp
+import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
 /**
- * A badge on a tab of [PantrixTabs]: a count, or a dot where there is nothing to count.
+ * One tab of [PantrixTabs]: its label, an icon or a slot before it, a slot and a badge after it, and a key for
+ * automation.
  *
- * The badge comes after the tab's label, and takes its room from the label where the tab is narrow: a long label is
- * cut, and the badge is whole. It is a [PantrixBadge], as large as that is and in its colours, on a tab of any state.
- *
- * A screen reader hears [contentDescription] after the tab's label, as a part of the tab: "Inbox, 3 unread". A number
- * alone would say nothing of what it counts, so the badge is silent without one, which is right only where the label
- * says it already. It has no default for that reason: null is a decision.
- *
- * @property contentDescription What a screen reader says of the badge, after the tab's label, or null to say nothing.
- * @property count The number to show, or null for a dot. Above [maxCount] it reads that number and a plus, as a
- *   badge's does: `99+` unless told. A Long, as a log's entries can pass what an Int holds; the constructor that takes
- *   an Int makes the same badge. A count below zero is drawn as `0`.
- * @property tone The colour role the badge is filled from.
- * @property colors The badge's own colours, in place of its tone's: the ones it sets, with the tone's for the rest.
- * @property maxCount The largest number that is written out, as [PantrixBadge]'s: a tab whose count runs into the
- *   hundreds, as a log's entries, raises it to `999` and reads `186` where `99+` would hide how many. It has to be
- *   positive, and a [compact] badge has none.
- * @property compact Whether the count is written short, by the thousand, as a card writes its figure: `884.4K` and
- *   `1.2M`, in the theme's language as `PantrixStrings.compact` writes it, `884,4 B` in Turkish. Below a thousand it
- *   is written whole, and [maxCount] does not cut it. A screen reader still hears [contentDescription].
- */
-@Immutable
-public class TabBadge(
-    public val contentDescription: String?,
-    public val count: Long? = null,
-    public val tone: BadgeTone = BadgeTone.Danger,
-    public val colors: BadgeColors? = null,
-    public val maxCount: Int = DEFAULT_MAX_COUNT,
-    public val compact: Boolean = false
-) {
-    init {
-        require(maxCount > 0) { "maxCount must be positive, was $maxCount" }
-    }
-
-    /**
-     * The badge of a count that is an Int, as most are: the same badge as the one of that count as a Long.
-     *
-     * @param contentDescription what a screen reader says of the badge, as [TabBadge.contentDescription].
-     * @param count the number to show, or null for a dot, as [TabBadge.count].
-     * @param tone the colour role the badge is filled from.
-     * @param colors the badge's own colours, in place of its tone's.
-     * @param maxCount the largest number that is written out, as [TabBadge.maxCount].
-     * @param compact whether the count is written short, by the thousand, as [TabBadge.compact].
-     */
-    public constructor(
-        contentDescription: String?,
-        count: Int?,
-        tone: BadgeTone = BadgeTone.Danger,
-        colors: BadgeColors? = null,
-        maxCount: Int = DEFAULT_MAX_COUNT,
-        compact: Boolean = false
-    ) : this(contentDescription, count?.toLong(), tone, colors, maxCount, compact)
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        return other is TabBadge &&
-            contentDescription == other.contentDescription && count == other.count && tone == other.tone &&
-            colors == other.colors && maxCount == other.maxCount && compact == other.compact
-    }
-
-    override fun hashCode(): Int =
-        arrayOf(contentDescription, count, tone, colors, maxCount, compact).contentHashCode()
-
-    override fun toString(): String = "TabBadge(contentDescription=$contentDescription, count=$count, tone=$tone, " +
-        "colors=$colors, maxCount=$maxCount, compact=$compact)"
-}
-
-/**
- * One tab of [PantrixTabs]: its label, an icon before it, a badge after it, and a key for automation.
+ * Two tabs are equal when what they hold is: the slots by the lambdas themselves, which a list of tabs made anew each
+ * time it is drawn gives anew. Keep such a list in a `remember` where it is long or drawn often.
  *
  * @property label The visible text, and the tab's name for a screen reader.
  * @property icon Drawn before the label, in the label's colour, or null for none.
@@ -192,30 +130,42 @@ public class TabBadge(
  *   cross is, as an editor shows it. The cross takes the dot's place under a pointer and while the tab has the focus,
  *   and a press on the dot closes the tab as one on the cross does. A screen reader hears that the tab is unsaved,
  *   after its label.
+ * @property leading What stands before the label in place of [icon]: no larger than the style's icon size, in the
+ *   label's colour of the tab's state, selected, not selected or disabled, which it may set otherwise for itself. Null
+ *   leaves the icon as it is.
+ * @property trailing What follows the label at the icon's distance, before the [badge], in the label's colour and
+ *   type: a word about what the tab shows, a small `PantrixTag` that says it is new. It takes its room before the
+ *   label, which is cut where the tab is narrow. The tab is named by its label, and a screen reader hears the slot's
+ *   words after it.
  * @property tagKey The tab's automation key, the same in every language: the tab is `Tab_<tagKey>`, or `Tab_<index>`
  *   without one, inside the tag of a row that has a key: `Tabs_mail.Tab_inbox`.
  */
 @Immutable
+@Suppress("LongParameterList") // What one tab says and can do: all but its label are options.
 public class TabItem(
     public val label: String,
     public val icon: ImageVector? = null,
     public val enabled: Boolean = true,
-    public val badge: TabBadge? = null,
+    public val badge: ItemBadge? = null,
     public val onClose: (() -> Unit)? = null,
     public val unsaved: Boolean = false,
+    public val leading: (@Composable () -> Unit)? = null,
+    public val trailing: (@Composable () -> Unit)? = null,
     public val tagKey: String? = null
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         return other is TabItem &&
             label == other.label && icon == other.icon && enabled == other.enabled &&
-            badge == other.badge && onClose == other.onClose && unsaved == other.unsaved && tagKey == other.tagKey
+            badge == other.badge && onClose == other.onClose && unsaved == other.unsaved &&
+            leading == other.leading && trailing == other.trailing && tagKey == other.tagKey
     }
 
-    override fun hashCode(): Int = arrayOf(label, icon, enabled, badge, onClose, unsaved, tagKey).contentHashCode()
+    override fun hashCode(): Int =
+        arrayOf(label, icon, enabled, badge, onClose, unsaved, leading, trailing, tagKey).contentHashCode()
 
     override fun toString(): String = "TabItem(label=$label, icon=$icon, enabled=$enabled, badge=$badge, " +
-        "closes=${onClose != null}, unsaved=$unsaved, tagKey=$tagKey)"
+        "closes=${onClose != null}, unsaved=$unsaved, leading=$leading, trailing=$trailing, tagKey=$tagKey)"
 }
 
 /**
@@ -310,7 +260,7 @@ PantrixTabs(
         TabItem(
             label = stringResource(R.string.unread),
             tagKey = "unread",
-            badge = TabBadge(
+            badge = ItemBadge(
                 contentDescription = pluralStringResource(R.plurals.unread_messages, unread, unread),
                 count = unread
             )
@@ -513,6 +463,7 @@ private fun RowScope.Tab(
             .focusRequester(focusRequester)
             // One stop for Tab: the arrow keys reach the others.
             .focusProperties { canFocus = tabStop }
+            .walkingShowsTheFocus()
             .tabKeys(tab.onClose, onKey)
             .closedByAScreenReader(tab.onClose)
             .unsavedForAScreenReader(tab.unsaved)
@@ -562,8 +513,16 @@ private fun RowScope.TabWords(
         horizontalArrangement = Arrangement.spacedBy(style.iconGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        tab.icon?.let { icon ->
-            PantrixIcon(imageVector = icon, contentDescription = null, size = style.iconSize.toDp(), tint = content)
+        val iconSize = style.iconSize.toDp()
+        val leading = tab.leading
+        if (leading != null) {
+            Box(Modifier.sizeIn(maxWidth = iconSize, maxHeight = iconSize), contentAlignment = Alignment.Center) {
+                TabSlot(content, style.label(selected), leading)
+            }
+        } else {
+            tab.icon?.let { icon ->
+                PantrixIcon(imageVector = icon, contentDescription = null, size = iconSize, tint = content)
+            }
         }
         PantrixText(
             text = tab.label,
@@ -576,9 +535,20 @@ private fun RowScope.TabWords(
             maxLines = 1,
             role = TextRole.Label
         )
+        tab.trailing?.let { TabSlot(content, style.label(selected), it) }
         tab.badge?.let { TabBadgeMark(it) }
         TabEnd(tab, source, style, content)
     }
+}
+
+/** What a tab's slot is drawn in unless it says otherwise: its label's colour and type. */
+@Composable
+private fun TabSlot(
+    ink: Color,
+    labelStyle: TextStyle,
+    slot: @Composable () -> Unit
+) {
+    ProvidePantrixContentColor(ink) { ProvidePantrixTextStyle(labelStyle, slot) }
 }
 
 /**
@@ -602,7 +572,7 @@ private class TabPlace {
 
 /** A tab's badge, after its label: the [PantrixBadge] [badge] describes, its count written as the badge says. */
 @Composable
-private fun TabBadgeMark(badge: TabBadge) {
+private fun TabBadgeMark(badge: ItemBadge) {
     PantrixBadge(
         count = badge.count,
         maxCount = badge.maxCount,

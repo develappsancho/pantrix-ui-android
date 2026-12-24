@@ -66,18 +66,18 @@ private fun requireDigits(fraction: IntRange) {
 }
 
 /** What is written for what is no number, or has no end: neither has digits to write. */
-private fun notFinite(value: Double): String = when {
+private fun PantrixStrings.notFinite(value: Double): String = when {
     value.isNaN() -> "NaN"
-    value < 0 -> "-$INFINITY"
+    value < 0 -> minusSign + INFINITY
     else -> INFINITY
 }
 
-/** [text] with a minus before it for a [value] under nought that did not round to nought. */
-private fun signed(
+/** [text] with this language's minus before it for a [value] under nought that did not round to nought. */
+private fun PantrixStrings.signed(
     value: Double,
     digits: WrittenDigits,
     text: String
-): String = if (value < 0 && !digits.isNought) "-$text" else text
+): String = if (value < 0 && !digits.isNought) minusSign + text else text
 
 /** [digits] in this language's own, with its mark before the fraction and, where [grouped], between each three. */
 private fun PantrixStrings.written(

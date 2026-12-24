@@ -79,7 +79,14 @@ internal fun GanttParts.layTasks(
         shades = if (weekends) time.weekends(words.clock, seenFrom, seenTo) else emptyList(),
         marks = model.rows.indices.filter { model.rows[it].header }.map { summaryOf(it, rows, time) },
         arrows = model.follows.map { (before, after) -> arrowOf(before, after, rows, time) },
-        window = TileWindow(box, cut = part != WHOLE)
+        window = TileWindow(
+            box = box,
+            cut = part != WHOLE,
+            said = words.strings.takeIf { part != WHOLE }?.range(
+                words.time.place(seenFrom, words.unit),
+                words.time.place(seenTo, words.unit)
+            )
+        )
     )
 }
 
@@ -344,13 +351,15 @@ private fun GanttParts.arrowOf(
 /**
  * The rows' names, each halfway down its row, all its lanes, at the side lines start at, those of a group's rows a
  * gap in: cut short with three dots where it is longer than its column, and left out where not even a letter of it
- * has room.
+ * has room. In a box too low for a line to each row, a name that would stand on another is left out as well: the
+ * groups' are written before those of the rows between them.
  */
 private fun GanttParts.namesIn(
     column: Float,
     rows: Rows,
     room: TileRoom
-): List<PlacedWords> = model.rows.takeIf { words.names }.orEmpty().mapIndexedNotNull { place, row ->
+): List<PlacedWords> = placesOfNames(rows, room).mapNotNull { place ->
+    val row = model.rows[place]
     val indent = if (row.indented) room.labelGap else 0f
     room.shortened(row.name, column - room.labelGap - indent)?.let { name ->
         val y = rows.halfwayOf(place) - room.line / 2f
@@ -358,6 +367,42 @@ private fun GanttParts.namesIn(
         PlacedWords(name, x, y)
     }
 }
+
+/**
+ * The rows whose names have a line of their own, from the top down: the groups' first, then those they leave room for.
+ */
+private fun GanttParts.placesOfNames(
+    rows: Rows,
+    room: TileRoom
+): List<Int> {
+    if (!words.names) return emptyList()
+
+    fun apart(
+        over: Int,
+        under: Int
+    ): Boolean = rows.halfwayOf(under) - rows.halfwayOf(over) >= room.line - SLACK
+
+    val headers = ArrayList<Int>()
+    model.rows.forEachIndexed { place, row ->
+        if (row.header && (headers.isEmpty() || apart(headers.last(), place))) headers += place
+    }
+    val written = ArrayList<Int>()
+    var next = 0
+    model.rows.indices.forEach { place ->
+        if (headers.getOrNull(next) == place) {
+            written += place
+            next++
+        } else if (!model.rows[place].header) {
+            val under = headers.getOrNull(next)
+            val clear = (written.isEmpty() || apart(written.last(), place)) && (under == null || apart(place, under))
+            if (clear) written += place
+        }
+    }
+    return written
+}
+
+/** How much nearer than a line two names may stand, in pixels: rows a line tall are summed a hair off it. */
+private const val SLACK = 0.5f
 
 /** The most of the chart's width the rows' names take. */
 private const val NAMES_SHARE = 0.4f

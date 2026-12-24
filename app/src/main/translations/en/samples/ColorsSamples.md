@@ -141,8 +141,14 @@ None of the colours is written here: all of them are read from `PantrixTheme.col
 > "Zeminde"
 "On the ground"
 
-> "contentColorFor(success.color) onColor mı: ${if (onFill == colors.success.onColor) "evet" else "hayır"}"
-"Is contentColorFor(success.color) onColor: ${if (onFill == colors.success.onColor) "yes" else "no"}"
+> "contentColorFor(success.color) onColor mı: "
+"Is contentColorFor(success.color) onColor: "
+
+> "evet"
+"yes"
+
+> "hayır"
+"no"
 
 > "PantrixColors.Dark"
 "PantrixColors.Dark"

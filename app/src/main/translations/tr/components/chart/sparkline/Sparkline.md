@@ -27,32 +27,32 @@ sparkline'ın modifier'ı. Buradaki bir boyut sparkline'ındır.
 > whether the values are a line, an area or bars.
 değerlerin bir çizgi mi, bir alan mı, çubuklar mı olduğu.
 
-> the colour it is drawn in.
-çizildiği renk.
-
-> what the run is of, in a few words, for a screen reader. `null` leaves it out of what a screen reader reads.
-gidişin neyin gidişi olduğu, birkaç sözcükle, ekran okuyucu için. `null` onu ekran okuyucunun okuduklarının dışında bırakır.
-
-> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button.
-grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur.
-
-> the sizes it is drawn in over the theme's: the line's width (`lineWidth`), the gap between two bars (`barGap`), the mark of the last value (`markerSize`) and the reference line's width (`markLineWidth`).
-temanınkilerin üstüne konan, çizildiği ölçüler: çizginin kalınlığı (`lineWidth`), iki çubuğun arası (`barGap`), son değerin işareti (`markerSize`) ve referans çizgisinin kalınlığı (`markLineWidth`).
-
 > how a line or an area goes from one value to the next. Bars have none.
 çizginin ya da alanın bir değerden ötekine nasıl gittiği. Çubukların eğrisi yoktur.
-
-> whether the last value is marked: a dot on a line or an area, as large as the style's `markerSize`, and on bars the last one in `color` and the rest in a quieter share of it. The last value is the last that is a number.
-son değerin işaretlenip işaretlenmediği: çizgide ya da alanda stilin `markerSize`'ı büyüklüğünde bir nokta, çubuklarda son çubuk `color` ile, ötekiler onun daha soluk bir payıyla. Son değer, sayı olan son değerdir.
-
-> a value a dashed line is drawn across the sparkline at, behind its values, in the colour charts write in: a target, or where the run began. `null` draws none.
-sparkline'ın boyunca, değerlerinin arkasına, grafiklerin yazı renginde kesikli bir çizginin çizildiği değer: bir hedef ya da gidişin başladığı yer. `null` hiçbirini çizmez.
 
 > the value at the sparkline's foot, or `null` for the least of its values. A number, and less than `max`.
 sparkline'ın dibindeki değer, ya da değerlerinin en azı için `null`. Bir sayıdır ve `max`'tan küçüktür.
 
 > the value at its top, or `null` for the most of them.
 tepesindeki değer, ya da değerlerinin en çoğu için `null`.
+
+> a value a dashed line is drawn across the sparkline at, behind its values, in the colour charts write in: a target, or where the run began. `null` draws none.
+sparkline'ın boyunca, değerlerinin arkasına, grafiklerin yazı renginde kesikli bir çizginin çizildiği değer: bir hedef ya da gidişin başladığı yer. `null` hiçbirini çizmez.
+
+> whether the last value is marked: a dot on a line or an area, as large as the style's `markerSize`, and on bars the last one in `color` and the rest in a quieter share of it. The last value is the last that is a number.
+son değerin işaretlenip işaretlenmediği: çizgide ya da alanda stilin `markerSize`'ı büyüklüğünde bir nokta, çubuklarda son çubuk `color` ile, ötekiler onun daha soluk bir payıyla. Son değer, sayı olan son değerdir.
+
+> the colour it is drawn in.
+çizildiği renk.
+
+> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button.
+grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur.
+
+> what the run is of, in a few words, for a screen reader. `null` leaves it out of what a screen reader reads.
+gidişin neyin gidişi olduğu, birkaç sözcükle, ekran okuyucu için. `null` onu ekran okuyucunun okuduklarının dışında bırakır.
+
+> the sizes it is drawn in over the theme's: the line's width (`lineWidth`), the gap between two bars (`barGap`), the mark of the last value (`markerSize`) and the reference line's width (`markLineWidth`).
+temanınkilerin üstüne konan, çizildiği ölçüler: çizginin kalınlığı (`lineWidth`), iki çubuğun arası (`barGap`), son değerin işareti (`markerSize`) ve referans çizgisinin kalınlığı (`markLineWidth`).
 
 > the sparkline's automation key: the sparkline is `Sparkline_<tagKey>`.
 sparkline'ın otomasyon anahtarı: sparkline `Sparkline_<tagKey>` olur.

@@ -960,11 +960,11 @@ internal fun TextFieldScene() {
         )
         TextFieldsThatAreNotTypedInto()
         PantrixTextField(
-            state = rememberTextFieldState("correct horse"),
+            value = "Istanbul",
+            onValueChange = {},
             modifier = Modifier.fillMaxWidth(),
-            label = "Password",
-            supportingText = "Held as a String, shown as dots",
-            outputTransformation = { replace(0, length, "\u2022".repeat(length)) }
+            label = "City",
+            supportingText = "Held as a String"
         )
     }
 }

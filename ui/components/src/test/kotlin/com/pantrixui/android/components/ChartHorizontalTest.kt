@@ -315,7 +315,7 @@ class ChartHorizontalTest {
                         x = { it },
                         values = listOf(ChartValue<Int>("v", "V") { it * 100 }),
                         modifier = Modifier.height(TALL),
-                        horizontal = horizontal,
+                        orientation = if (horizontal) ChartOrientation.Horizontal else ChartOrientation.Vertical,
                         tagKey = "visits"
                     )
                 }

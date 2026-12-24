@@ -30,6 +30,7 @@ import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.LayoutDirection
@@ -37,10 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.pantrixui.android.components.container.tab.PantrixTabs
-import com.pantrixui.android.components.container.tab.TabBadge
 import com.pantrixui.android.components.container.tab.TabItem
 import com.pantrixui.android.components.elements.badge.BadgeColors
 import com.pantrixui.android.components.elements.badge.BadgeTone
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.l10n.PantrixLocale
@@ -48,6 +49,8 @@ import com.pantrixui.android.foundation.l10n.PantrixStrings
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.Light
 import com.pantrixui.android.foundation.token.color.PantrixColors
+import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
+import com.pantrixui.android.foundation.token.typography.LocalPantrixTextStyle
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs
@@ -65,6 +68,46 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class TabBadgeTest {
+    /**
+     * What a tab carries of the app's own stands where its icon does and after its label, before its badge, in the
+     * label's colour of the tab's state and in its type. An icon given beside a slot of the same place is not drawn.
+     */
+    @Test
+    fun a_tab_s_slots_stand_round_its_label_in_the_label_s_colour_and_type() = runComposeUiTest {
+        val inks = mutableMapOf<String, Color>()
+        val types = mutableMapOf<String, TextStyle>()
+        val slot: (String) -> @Composable () -> Unit = { name ->
+            {
+                inks[name] = LocalPantrixContentColor.current
+                types[name] = LocalPantrixTextStyle.current
+                PantrixText(text = name, tagKey = name)
+            }
+        }
+        val badge = ItemBadge(contentDescription = "3 unread", count = 3)
+        setContent {
+            TestTheme(colors = TOLD_APART) {
+                PantrixTabs(
+                    tabs = listOf(
+                        TabItem("Docs", PantrixIcons.File, badge = badge, leading = slot("a"), trailing = slot("beta")),
+                        TabItem("Code", trailing = slot("new"))
+                    ),
+                    selectedIndex = 0,
+                    onSelect = {},
+                    scrollable = true
+                )
+            }
+        }
+        val places = listOf("a", "Docs", "beta", "3").map { boundsOf(onNodeWithText(it, useUnmergedTree = true)).left }
+        assertEquals(places.sorted(), places, "the order they stand in")
+        assertEquals(TOLD_APART.primary.color, inks["beta"])
+        assertEquals(TOLD_APART.primary.color, inks["a"])
+        assertEquals(TOLD_APART.textSecondary, inks["new"])
+        assertEquals(types["a"], types["beta"])
+        assertEquals(TabItem("Code").toString(), TabItem("Code", trailing = null).toString())
+        assertNotEquals(TabItem("Code"), TabItem("Code", trailing = slot("new")))
+        assertNotEquals(TabItem("Code"), TabItem("Code", leading = slot("new")))
+    }
+
     @Test
     fun a_badge_comes_after_its_tab_s_label_and_the_two_are_in_the_middle_of_the_tab() = runComposeUiTest {
         setContent {
@@ -102,7 +145,7 @@ class TabBadgeTest {
                 Strip {
                     PantrixTabs(
                         tabs = listOf(
-                            TabItem("Inbox", PantrixIcons.Inbox, tagKey = "inbox", badge = TabBadge("3 new", 3)),
+                            TabItem("Inbox", PantrixIcons.Inbox, tagKey = "inbox", badge = ItemBadge("3 new", 3)),
                             TabItem("Sent", PantrixIcons.ArrowForward, tagKey = "sent")
                         ),
                         selectedIndex = 0,
@@ -168,9 +211,9 @@ class TabBadgeTest {
                 Strip {
                     PantrixTabs(
                         tabs = listOf(
-                            TabItem("Events", tagKey = "events", badge = TabBadge("186 events", 186, maxCount = 999)),
-                            TabItem("Screens", tagKey = "screens", badge = TabBadge("186 screens", count = 186)),
-                            TabItem("Logs", tagKey = "logs", badge = TabBadge("1200 logs", 1200, maxCount = 999))
+                            TabItem("Events", tagKey = "events", badge = ItemBadge("186 events", 186, maxCount = 999)),
+                            TabItem("Screens", tagKey = "screens", badge = ItemBadge("186 screens", count = 186)),
+                            TabItem("Logs", tagKey = "logs", badge = ItemBadge("1200 logs", 1200, maxCount = 999))
                         ),
                         selectedIndex = 0,
                         onSelect = {}
@@ -185,10 +228,10 @@ class TabBadgeTest {
 
     @Test
     fun a_tab_s_badge_takes_only_a_positive_max_count() {
-        assertFailsWith<IllegalArgumentException> { TabBadge("3 unread", count = 3, maxCount = 0) }
-        assertFailsWith<IllegalArgumentException> { TabBadge("3 unread", count = 3, maxCount = -1) }
-        assertFailsWith<IllegalArgumentException> { TabBadge(contentDescription = null, maxCount = 0) }
-        assertEquals(1, TabBadge("2 unread", count = 2, maxCount = 1).maxCount)
+        assertFailsWith<IllegalArgumentException> { ItemBadge("3 unread", count = 3, maxCount = 0) }
+        assertFailsWith<IllegalArgumentException> { ItemBadge("3 unread", count = 3, maxCount = -1) }
+        assertFailsWith<IllegalArgumentException> { ItemBadge(contentDescription = null, maxCount = 0) }
+        assertEquals(1, ItemBadge("2 unread", count = 2, maxCount = 1).maxCount)
     }
 
     /** Fixed tabs share the row whatever is on them: a badge that comes and goes moves no tab. */
@@ -209,7 +252,7 @@ class TabBadgeTest {
                 Strip {
                     PantrixTabs(
                         tabs = listOf(
-                            TabItem(LONG, tagKey = "long", badge = TabBadge("120 new", count = 120)),
+                            TabItem(LONG, tagKey = "long", badge = ItemBadge("120 new", count = 120)),
                             TabItem("B", tagKey = "b"),
                             TabItem("C", tagKey = "c")
                         ),
@@ -238,7 +281,7 @@ class TabBadgeTest {
                     PantrixTabs(
                         tabs = listOf(
                             TabItem(WIDE_LABEL, tagKey = "plain"),
-                            TabItem(WIDE_LABEL, tagKey = "badged", badge = TabBadge("8 new", count = 8))
+                            TabItem(WIDE_LABEL, tagKey = "badged", badge = ItemBadge("8 new", count = 8))
                         ),
                         selectedIndex = 0,
                         onSelect = {},
@@ -261,9 +304,9 @@ class TabBadgeTest {
                 Strip {
                     PantrixTabs(
                         tabs = listOf(
-                            TabItem("On", tagKey = "on", badge = TabBadge("4 new", count = 4)),
-                            TabItem("Off", tagKey = "off", enabled = false, badge = TabBadge("2 failed", count = 2)),
-                            TabItem("Done", tagKey = "done", badge = TabBadge("5 done", count = 5, tone = DONE))
+                            TabItem("On", tagKey = "on", badge = ItemBadge("4 new", count = 4)),
+                            TabItem("Off", tagKey = "off", enabled = false, badge = ItemBadge("2 failed", count = 2)),
+                            TabItem("Done", tagKey = "done", badge = ItemBadge("5 done", count = 5, tone = DONE))
                         ),
                         selectedIndex = 0,
                         onSelect = {}
@@ -280,23 +323,23 @@ class TabBadgeTest {
 
     @Test
     fun tab_badges_with_the_same_values_are_equal_and_name_their_fields() {
-        val badge = TabBadge(contentDescription = "3 unread", count = 3, tone = BadgeTone.Info)
-        val same = TabBadge(contentDescription = "3 unread", count = 3, tone = BadgeTone.Info)
+        val badge = ItemBadge(contentDescription = "3 unread", count = 3, tone = BadgeTone.Info)
+        val same = ItemBadge(contentDescription = "3 unread", count = 3, tone = BadgeTone.Info)
         assertEquals(badge, same)
         assertEquals(badge.hashCode(), same.hashCode())
-        assertNotEquals(badge, TabBadge(contentDescription = "4 unread", count = 3, tone = BadgeTone.Info))
-        assertNotEquals(badge, TabBadge(contentDescription = "3 unread", count = 4, tone = BadgeTone.Info))
-        assertNotEquals(badge, TabBadge(contentDescription = "3 unread", count = 3))
+        assertNotEquals(badge, ItemBadge(contentDescription = "4 unread", count = 3, tone = BadgeTone.Info))
+        assertNotEquals(badge, ItemBadge(contentDescription = "3 unread", count = 4, tone = BadgeTone.Info))
+        assertNotEquals(badge, ItemBadge(contentDescription = "3 unread", count = 3))
         assertNotEquals<Any>(badge, "3 unread")
         val own = BadgeColors(container = Color.Black)
-        assertNotEquals(badge, TabBadge("3 unread", count = 3, tone = BadgeTone.Info, colors = own))
-        assertEquals(badge, TabBadge("3 unread", count = 3, tone = BadgeTone.Info, maxCount = 99))
-        assertNotEquals(badge, TabBadge("3 unread", count = 3, tone = BadgeTone.Info, maxCount = 999))
-        assertNotEquals(badge, TabBadge("3 unread", count = 3, tone = BadgeTone.Info, compact = true))
-        assertEquals(badge, TabBadge("3 unread", count = 3L, tone = BadgeTone.Info), "a count as a Long")
-        val named = "TabBadge(contentDescription=null, count=null, tone=Danger, colors=null, maxCount=99, " +
+        assertNotEquals(badge, ItemBadge("3 unread", count = 3, tone = BadgeTone.Info, colors = own))
+        assertEquals(badge, ItemBadge("3 unread", count = 3, tone = BadgeTone.Info, maxCount = 99))
+        assertNotEquals(badge, ItemBadge("3 unread", count = 3, tone = BadgeTone.Info, maxCount = 999))
+        assertNotEquals(badge, ItemBadge("3 unread", count = 3, tone = BadgeTone.Info, compact = true))
+        assertEquals(badge, ItemBadge("3 unread", count = 3L, tone = BadgeTone.Info), "a count as a Long")
+        val named = "ItemBadge(contentDescription=null, count=null, tone=Danger, colors=null, maxCount=99, " +
             "compact=false)"
-        assertEquals(named, TabBadge(null).toString())
+        assertEquals(named, ItemBadge(null).toString())
     }
 
     /**
@@ -311,13 +354,17 @@ class TabBadgeTest {
                 Strip {
                     PantrixTabs(
                         tabs = listOf(
-                            TabItem("Logs", tagKey = "logs", badge = TabBadge("884,400 logs", 884_400, compact = true)),
+                            TabItem(
+                                "Logs",
+                                tagKey = "logs",
+                                badge = ItemBadge("884,400 logs", 884_400, compact = true)
+                            ),
                             TabItem(
                                 "Few",
                                 tagKey = "few",
-                                badge = TabBadge("999 logs", 999, maxCount = 9, compact = true)
+                                badge = ItemBadge("999 logs", 999, maxCount = 9, compact = true)
                             ),
-                            TabItem("All", tagKey = "all", badge = TabBadge("All logs", 3_200_000_000L, compact = true))
+                            TabItem("All", tagKey = "all", badge = ItemBadge("All", 3_200_000_000L, compact = true))
                         ),
                         selectedIndex = 0,
                         onSelect = {}
@@ -340,9 +387,9 @@ class TabBadgeTest {
                 Strip {
                     PantrixTabs(
                         tabs = listOf(
-                            TabItem("Logs", tagKey = "logs", badge = TabBadge("logs", 884_400, compact = true)),
-                            TabItem("Few", tagKey = "few", badge = TabBadge("few", 12, compact = true)),
-                            TabItem("Many", tagKey = "many", badge = TabBadge("many", 186, maxCount = 99))
+                            TabItem("Logs", tagKey = "logs", badge = ItemBadge("logs", 884_400, compact = true)),
+                            TabItem("Few", tagKey = "few", badge = ItemBadge("few", 12, compact = true)),
+                            TabItem("Many", tagKey = "many", badge = ItemBadge("many", 186, maxCount = 99))
                         ),
                         selectedIndex = 0,
                         onSelect = {}
@@ -369,8 +416,8 @@ class TabBadgeTest {
                 Strip {
                     PantrixTabs(
                         tabs = listOf(
-                            TabItem("Short", tagKey = "short", badge = TabBadge("short", -4, compact = true)),
-                            TabItem("Whole", tagKey = "whole", badge = TabBadge("whole", -4L))
+                            TabItem("Short", tagKey = "short", badge = ItemBadge("short", -4, compact = true)),
+                            TabItem("Whole", tagKey = "whole", badge = ItemBadge("whole", -4L))
                         ),
                         selectedIndex = 0,
                         onSelect = {}
@@ -384,14 +431,14 @@ class TabBadgeTest {
 
     @Test
     fun a_tab_with_a_badge_is_another_tab_than_one_without() {
-        val badge = TabBadge(contentDescription = "3 unread", count = 3)
+        val badge = ItemBadge(contentDescription = "3 unread", count = 3)
         val item = TabItem(label = "Unread", tagKey = "unread", badge = badge)
-        assertEquals(item, TabItem(label = "Unread", tagKey = "unread", badge = TabBadge("3 unread", count = 3)))
+        assertEquals(item, TabItem(label = "Unread", tagKey = "unread", badge = ItemBadge("3 unread", count = 3)))
         assertEquals(item.hashCode(), TabItem(label = "Unread", tagKey = "unread", badge = badge).hashCode())
         assertNotEquals(item, TabItem(label = "Unread", tagKey = "unread"))
-        assertNotEquals(item, TabItem(label = "Unread", tagKey = "unread", badge = TabBadge("4 unread", count = 4)))
+        assertNotEquals(item, TabItem(label = "Unread", tagKey = "unread", badge = ItemBadge("4 unread", count = 4)))
         val said = "TabItem(label=Unread, icon=null, enabled=true, badge=$badge, closes=false, unsaved=false, " +
-            "tagKey=unread)"
+            "leading=null, trailing=null, tagKey=unread)"
         assertEquals(said, item.toString())
     }
 
@@ -424,8 +471,8 @@ private fun InboxTabs(unread: Int = 3) {
     PantrixTabs(
         tabs = listOf(
             TabItem("All", tagKey = "all"),
-            TabItem("Unread", tagKey = "unread", badge = TabBadge("$unread unread", count = unread)),
-            TabItem("Flagged", tagKey = "flagged", badge = TabBadge(contentDescription = null))
+            TabItem("Unread", tagKey = "unread", badge = ItemBadge("$unread unread", count = unread)),
+            TabItem("Flagged", tagKey = "flagged", badge = ItemBadge(contentDescription = null))
         ),
         selectedIndex = 1,
         onSelect = {},

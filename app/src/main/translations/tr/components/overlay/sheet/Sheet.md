@@ -24,11 +24,11 @@ Sheet'in gösterilip gösterilmediği. Temanın hareketiyle girer ve çıkar.
 > called for back, Escape, a click on the scrim, a drag towards the edge and the side sheet's close button while `dismissible`. The sheet stays until `visible` is false.
 `dismissible` true iken geri tuşu, Escape, scrim'e basmak, kenara doğru sürüklemek ve yan sheet'in kapatma düğmesi için çağrılır. Sheet, `visible` false olana kadar kalır.
 
-> what the sheet is for, as a short label: "Sort by". It is announced when the sheet appears and is its heading. Null or blank for none: no line is kept for it, the content starts under the handle, and a screen reader announces no name when the sheet appears. A side sheet's close button still stands at its top.
-Sheet'in ne için olduğu, kısa bir etiket olarak: "Sırala". Sheet açılınca duyurulur ve onun başlığıdır. Olmayacaksa null ya da boş: ona satır ayrılmaz, içerik tutamağın altından başlar ve sheet açılınca ekran okuyucu bir ad duyurmaz. Yan sheet'in kapatma düğmesi yine üstünde durur.
-
 > applied to the sheet itself. The strip of scrim kept clear beside it is no part of it.
 Sheet'in kendisine uygulanır. Yanında açık bırakılan scrim şeridi sheet'in parçası değildir.
+
+> what the sheet is for, as a short label: "Sort by". It is announced when the sheet appears and is its heading. Null or blank for none: no line is kept for it, the content starts under the handle, and a screen reader announces no name when the sheet appears. A side sheet's close button still stands at its top.
+Sheet'in ne için olduğu, kısa bir etiket olarak: "Sırala". Sheet açılınca duyurulur ve onun başlığıdır. Olmayacaksa null ya da boş: ona satır ayrılmaz, içerik tutamağın altından başlar ve sheet açılınca ekran okuyucu bir ad duyurmaz. Yan sheet'in kapatma düğmesi yine üstünde durur.
 
 > the edge of the window the sheet lies along: the bottom, the end, the start, or by the window's width (`SheetEdge.Adaptive`), full screen from the bottom in a narrow one. `halfOpen`, `fullScreen`, `coverStatusBar` and `overscrollMovesSheet` count for an adaptive sheet where it comes from the bottom.
 sheet'in pencerenin hangi kenarı boyunca durduğu: alt, son, baş ya da pencerenin genişliğine göre (`SheetEdge.Adaptive`), dar bir pencerede alttan tam ekran. `halfOpen`, `fullScreen`, `coverStatusBar` ve `overscrollMovesSheet` uyarlanır bir sheet'te alttan geldiğinde sayılır.

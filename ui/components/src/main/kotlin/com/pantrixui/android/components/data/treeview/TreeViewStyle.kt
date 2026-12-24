@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.common.disabledOnAFill
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.diagnostics.ContrastNeed
 import com.pantrixui.android.foundation.diagnostics.ContrastPair
@@ -243,19 +244,13 @@ internal fun TreeViewColors?.orTheme(): TreeViewPaint {
             theme.contentOn(own.selectedContainer, usual = primary.container, otherwise = primary.onContainer)
         },
         // The theme writes a disabled text for its own grounds alone. On another fill it is a share of the content's.
-        disabled = if (onAGround) theme.textDisabled else content.copy(alpha = content.alpha * DISABLED_ON_A_FILL),
+        disabled = if (onAGround) theme.textDisabled else content.disabledOnAFill(),
         guide = own.guide.takeOrElse { line },
         match = match,
         // A role's fill is written in the role's own pair, which is known to read on it. What no role has, a share
         // of the text's own colour among it, is laid under letters that stay as they are.
         onMatch = theme.contentColorFor(match),
-        disabledMatch = match.copy(alpha = match.alpha * DISABLED_ON_A_FILL),
+        disabledMatch = match.disabledOnAFill(),
         ring = if (onAGround) theme.focusRing else content
     )
 }
-
-/**
- * How much of the content's colour a disabled row keeps on a fill, as a sidebar's and an accordion's does, and how much
- * of the mark a filter lays behind its letters.
- */
-private const val DISABLED_ON_A_FILL = 0.38f

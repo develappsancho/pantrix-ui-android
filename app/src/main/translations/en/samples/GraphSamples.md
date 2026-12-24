@@ -9,8 +9,14 @@ An order's structure, each object and array a card: its name and its count in it
 > "Uzaklaştır"
 "Zoom out"
 
+> "%${(graph.zoom * 100).roundToInt()}"
+"${(graph.zoom * 100).roundToInt()}%"
+
 > "Yakınlaştır"
 "Zoom in"
+
+> "%100"
+"100%"
 
 > "Sığdır"
 "Fit"
@@ -32,6 +38,9 @@ An order's structure, each object and array a card: its name and its count in it
 
 > "Aç ($children)"
 "Open ($children)"
+
+> "%${(this * 100).roundToInt()}"
+"${(this * 100).roundToInt()}%"
 
 > "order.json"
 "order.json"
@@ -287,6 +296,9 @@ Thousands of cards
 
 > Bin beş yüz kart: yalnızca görünenler ve kenarlarındakiler oluşturulur, yerleşim ana iş parçacığının dışında hesaplanır. Grafik açılırken sığdırılır; düğme rastgele bir kartı seçer ve görünüme getirir.
 Fifteen hundred cards: only those in view and at its edges are composed, and the layout is worked out away from the main thread. The graph is fitted as it opens; the button chooses a card at random and brings it into view.
+
+> Bu grafik kayan bir sayfanın içinde: `panning = GraphPanning.TwoFingers` ile üstüne düşen tek parmak sayfayı kaydırır, grafiği iki parmak taşır. Bağlı bir fare ve klavye onu yine tek başına taşır.
+This graph is in a page that scrolls: with `panning = GraphPanning.TwoFingers` one finger that lands on it scrolls the page, and two fingers move the graph. A connected mouse and a keyboard still move it on their own.
 
 > Kendi renkleri ve ölçülen kartlar
 Its own colours, and cards that are measured

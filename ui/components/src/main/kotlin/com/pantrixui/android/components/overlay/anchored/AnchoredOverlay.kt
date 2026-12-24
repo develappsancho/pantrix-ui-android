@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -58,6 +59,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
@@ -79,6 +81,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.round
+import androidx.compose.ui.unit.takeOrElse
 import androidx.compose.ui.unit.toOffset
 import androidx.compose.ui.unit.toRect
 import androidx.compose.ui.window.Popup
@@ -102,6 +105,8 @@ import com.pantrixui.android.foundation.testing.TestTagPolicy
 import com.pantrixui.android.foundation.testing.pantrixAutomationRoot
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.first
 import kotlin.math.ceil
 
 /**
@@ -109,9 +114,9 @@ import kotlin.math.ceil
  * window.
  *
  * It is Compose's `Popup`, not the `Dialog` a modal overlay is built on: an anchored overlay dims nothing, leaves the
- * app under it in view and follows its anchor as the content moves. It never hides itself: a press outside it, Escape
- * and back call [onDismissRequest], and the caller sets [visible] to false. Once it has left, nothing of it is
- * composed.
+ * app under it in view and follows its anchor as the content moves. It never hides itself: a press outside it, Escape,
+ * back and an anchor that has been scrolled out of view call [onDismissRequest], and the caller sets [visible] to
+ * false. Once it has left, nothing of it is composed.
  *
  * While it is shown it has the keyboard, and the first press outside it only asks to close, unless it [passesPresses];
  * once it is told to close it has neither, and a press while it fades is the app's. The app under it shows no focus
@@ -130,7 +135,7 @@ import kotlin.math.ceil
  *
  * @param gap between the anchor and the overlay.
  * @param margin kept clear between the overlay and the edges of the window's safe area.
- * @param dismissible whether a press outside, Escape and back ask to dismiss.
+ * @param dismissible whether a press outside, Escape, back and an anchor scrolled out of view ask to dismiss.
  * @param paneTitle what a screen reader announces when the overlay appears.
  * @param matchAnchorWidth whether the overlay is exactly as wide as what it is placed against, as a field's list of
  *   choices is as wide as the field's box. It is still no wider than the window leaves it.
@@ -154,6 +159,9 @@ import kotlin.math.ceil
  * @param passesPresses whether a press outside the overlay goes on to what it lands on as well as asking to close, as
  *   a press outside a layer of a web page does, so that one press on what is beside the overlay both closes it and
  *   presses that. The overlay still has the keyboard while it is shown.
+ * @param tallest how tall an overlay that is placed by its own size gets while it is open, where it opens shorter: its
+ *   side is chosen for that height, so that it does not go to the other as it grows. Unspecified for one that keeps
+ *   the height it opens with.
  * @param modifier applied to the overlay itself, inside the layer. Not to the anchor.
  * @param anchor what the overlay is placed beside. It is laid out where the caller put it, with the constraints that
  *   place gives, as if the overlay were not there. What only a parent reads, a weight or an alignment, cannot reach
@@ -180,6 +188,7 @@ internal fun PantrixAnchoredOverlay(
     leastHeight: Dp? = null,
     leastHeightToStay: Dp? = null,
     passesPresses: Boolean = false,
+    tallest: Dp = Dp.Unspecified,
     modifier: Modifier = Modifier,
     anchor: @Composable () -> Unit,
     content: @Composable (scroll: ScrollState) -> Unit
@@ -192,10 +201,9 @@ internal fun PantrixAnchoredOverlay(
     val anchorFocus = remember { FocusRequester() }
     val anchorScroll = remember { NestedScrollDispatcher() }
     var anchorHasTheFocus by remember { mutableStateOf(false) }
-    val inputModeManager = LocalInputModeManager.current
     val dismiss = rememberDismissal(onDismissRequest)
     val placement = AnchoredPlacement(side, alignment, gap, margin, matchAnchorWidth, leastHeight, leastHeightToStay)
-        .copy(leastWidth = leastWidth)
+        .copy(leastWidth = leastWidth, tallest = tallest)
 
     // The box holds the anchor and nothing else, and tells where it stands: that is what the overlay is placed
     // against. It hands the anchor the constraints it was given, the least width among them: without that an anchor
@@ -246,15 +254,46 @@ internal fun PantrixAnchoredOverlay(
         }
     }
 
-    // The way back: a keyboard user left the anchor to reach the overlay, so the anchor is where they go on from.
+    if (dismissible) ClosesOnceOutOfView(open, place, dismiss)
+
+    // Asked to go and still on the screen: the moment it was closed.
+    GivesTheFocusBack(open, closing = { visibility.currentState && !anchorHasTheFocus }, anchorFocus)
+}
+
+/**
+ * The way back once an overlay is no longer [open]: a keyboard user left the anchor to reach it, so the anchor is where
+ * they go on from. Where the focus never left the anchor it stays on the control that has it, and this is not
+ * [closing]: the one that opened the overlay, which in an anchor of several is not always the first.
+ */
+@Composable
+private fun GivesTheFocusBack(
+    open: Boolean,
+    closing: () -> Boolean,
+    anchor: FocusRequester
+) {
+    val inputModeManager = LocalInputModeManager.current
     LaunchedEffect(open) {
-        // Asked to go and still on the screen: the moment it was closed.
-        val closing = !open && visibility.currentState
-        // Where the focus never left the anchor it stays on the control that has it: the one that opened the overlay,
-        // which in an anchor of several is not always the first.
-        if (closing && inputModeManager.inputMode == InputMode.Keyboard && !anchorHasTheFocus) {
-            anchorFocus.requestFocus(FocusDirection.Enter)
+        if (!open && closing() && inputModeManager.inputMode == InputMode.Keyboard) {
+            anchor.requestFocus(FocusDirection.Enter)
         }
+    }
+}
+
+/**
+ * Asks to close an [open] overlay once nothing of its anchor, at [place], is in view any more. The overlay follows its
+ * anchor, and past the edge of what scrolls it there is nothing to be beside: it would stand over a bar the anchor has
+ * gone under. One that opened with its anchor out of view waits for it to come.
+ */
+@Composable
+private fun ClosesOnceOutOfView(
+    open: Boolean,
+    place: AnchorPlace,
+    dismiss: () -> Unit
+) {
+    LaunchedEffect(open, place) {
+        if (!open) return@LaunchedEffect
+        snapshotFlow { place.inView }.dropWhile { !it }.first { !it }
+        dismiss()
     }
 }
 
@@ -344,11 +383,16 @@ private class WindowSeen(var size: IntSize)
 @Stable
 internal class AnchorPlace {
     var onScreen: IntRect? by mutableStateOf(null)
+
+    /** Whether anything of the anchor is in view: false once what scrolls it has taken all of it past its edge. */
+    var inView: Boolean by mutableStateOf(true)
 }
 
 /** Tells [place] where this stands on the screen, whenever that changes: its own bounds, uncut by what holds it. */
 internal fun Modifier.tellingItsPlaceTo(place: AnchorPlace): Modifier = onGloballyPositioned { coordinates ->
     place.onScreen = IntRect(coordinates.onScreen(), coordinates.size)
+    // An anchor of no size is never in view, and its overlay is beside it all the same.
+    place.inView = coordinates.size == IntSize.Zero || !coordinates.boundsInWindow().isEmpty
 }
 
 /** Where this stands on the screen; in its window where no place on the screen is told. */
@@ -437,7 +481,8 @@ private data class AnchoredPlacement(
     val asWideAsTheAnchor: Boolean = false,
     val leastToTakeASide: Dp? = null,
     val leastToStay: Dp? = null,
-    val leastWidth: Dp = Dp.Unspecified
+    val leastWidth: Dp = Dp.Unspecified,
+    val tallest: Dp = Dp.Unspecified
 ) {
     /** The least heights in pixels, or null for an overlay that is placed by its size. */
     fun least(density: Density): LeastBeside? = leastToTakeASide?.let { toTakeASide ->
@@ -471,13 +516,14 @@ private fun AnchoredLayer(
     val room = LocalOverlayRoom.current ?: ownRoom.keptTo(overlay, anchor.onScreen, layer.windowOnScreen)
     val gap = with(density) { placement.gap.roundToPx() }
     val margin = with(density) { placement.margin.roundToPx() }
+    val tallest = with(density) { placement.tallest.takeOrElse { 0.dp }.roundToPx() }
     // An overlay that is kept beside its anchor has its side from the room there, and not from its size.
     val least = placement.least(density)
     var height by remember { mutableIntStateOf(0) }
     val beside = keptBeside(least, anchor, room, clear = gap + margin, asked = scroll?.let { RoomAsked(it, height) })
     val side = if (beside?.under == false) PopoverSide.Top else placement.side
     val keepsItsSide = least != null
-    val provider = remember(side, placement.alignment, gap, margin, room, keepsItsSide, anchor, layer) {
+    val provider = remember(side, placement.alignment, gap, margin, room, keepsItsSide, tallest, anchor, layer) {
         AnchoredPositionProvider(
             side = side,
             alignment = placement.alignment,
@@ -485,6 +531,7 @@ private fun AnchoredLayer(
             margin = margin,
             room = room,
             keepsItsSide = keepsItsSide,
+            tallest = tallest,
             anchor = { anchor.onScreen },
             layer = { layer.onScreen }
         )

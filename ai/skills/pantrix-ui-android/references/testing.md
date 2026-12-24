@@ -65,7 +65,7 @@ class CheckoutScreenTest {
   composable's name without `Pantrix` (`Button`, `TextField`, `Select`), `IconButton` for `PantrixBackButton`, `Chart`
   for the charts drawn on `PantrixChart`. [components.md](components.md) lists each one's tags.
 - **Experimental API.** `runComposeUiTest` is `@ExperimentalTestApi` in Compose's ui-test, and so are the helpers that
-  take a `ComposeUiTest`: `assertNoFindings`, `advanceTimeBy` and `advanceTimeByFrame`.
+  take a `ComposeUiTest`: `assertNoFindings`, `advanceTimeBy`, `advanceTimeByFrame` and the windows' `untilShown`.
 - **v2's runner.** `runComposeUiTest` comes from `androidx.compose.ui.test.v2`, whose coroutines run as a test's do.
   Pantrix's helpers take either runner's `ComposeUiTest`.
 - **`setContent` is called once** in a test; a value that changes is given as a `mutableStateOf`.
@@ -113,8 +113,11 @@ The tests are the app's local tests, `./gradlew :app:testDebugUnitTest`, on Robo
   after `mainClock.autoAdvance = false`, `advanceTimeBy(milliseconds)` and `advanceTimeByFrame()` move the clock and
   deliver what changed with it.
 - **Dialogs, sheets and popups** are windows of their own, which the theme tags as it tags the screen. A modal one
-  shows its content after its window's first frame: a test lets the clock run half a second past the opening
-  (`advanceTimeBy(500)`) before it finds the overlay's nodes.
+  shows its content after its window's first frame: a test calls `untilShown()` past the opening, before it finds the
+  overlay's nodes. Robolectric tells no window of a press or a key: `pressOutsideThePopup()` closes a menu or a popover
+  as a press beside it does, `pressBesideThePopup(tag)` presses what is beside it as well,
+  `pressAsTheWindowDoes(tag, KeyEvent.KEYCODE_ESCAPE)` presses a key by the window's own steps, and
+  `leaveTouchModeAsAKeyDoes()` makes the screen one a keyboard is used on.
 
 Screenshots are the app's choice of tool: the module has no helper for them.
 

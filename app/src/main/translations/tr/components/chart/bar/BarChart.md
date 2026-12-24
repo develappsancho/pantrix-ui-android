@@ -6,14 +6,14 @@ Tek bir satır listesinden okunan her değer için, yer yer karşılaştırılan
 > column chart, bar graph, histogram, stacked bar, grouped bar
 çubuk grafik, sütun grafik, histogram, yığılmış çubuk, gruplu çubuk
 
-> A bar chart of rows that are given once: at each place the rows name, a bar for each of the `values` read from them, side by side, or on one another where they are `stacked`.
-Bir kez verilen satırlardan bir çubuk grafiği: satırların adını verdiği her yerde, onlardan okunan `values`'ın her biri için bir çubuk; yan yana, ya da `stacked` ise üst üste.
+> A bar chart of rows that are given once: at each place the rows name, a bar for each of the `values` read from them, side by side, or on one another where they are given a `stacking`.
+Bir kez verilen satırlardan bir çubuk grafiği: satırların adını verdiği her yerde, onlardan okunan `values`'ın her biri için bir çubuk; yan yana, ya da bir `stacking` verilmişse üst üste.
 
 > It is a `PantrixChart` whose series are all bars read from the same rows, written shorter: it does everything a chart does. Its axis of values starts at nought unless the axis says otherwise: a bar's length is read as an amount. A chart of bars with a line over them, or of bars from different lists, is a `PantrixChart` given a `BarSeries` for each run of bars and a `LineSeries` for the line.
 Serilerinin hepsi aynı satırlardan okunan çubuklar olan bir `PantrixChart`'tır, daha kısa yazılmış: bir grafiğin yaptığı her şeyi yapar. Değer ekseni, eksen başka türlü söylemedikçe sıfırdan başlar: bir çubuğun boyu miktar olarak okunur. Çubuklarının üstünde bir çizgi olan ya da çubukları farklı listelerden gelen bir grafik, her çubuk dizisi için bir `BarSeries`, çizgi için bir `LineSeries` alan bir `PantrixChart`'tır.
 
-> Side by side suits a few values that are compared at each place; stacked suits parts that make up a whole, where the whole is read as well. A value under nought goes down from nought, and in a stack under the others that do. Where the parts matter more than the whole, the `stacking` by their shares makes every bar as tall as the others. `horizontal` bars go along the chart from its side, one place under the other: a ranking, or places with long names, each written across in the room of a line.
-Yan yana, her yerde karşılaştırılan birkaç değere uyar; yığılı, bütünün de okunduğu, bir bütünü oluşturan parçalara. Sıfırın altındaki değer sıfırdan aşağı iner, bir yığında aşağı inen ötekilerin altına. Parçalar bütünden önemliyse, `stacking` ile paylar olarak yığmak her çubuğu ötekiler kadar yüksek yapar. `horizontal` çubuklar grafiğin yanından boyunca uzanır, bir yer ötekinin altında: bir sıralama ya da uzun adlı yerler için; her ad bir satırlık yerde yatay yazılır.
+> Side by side suits a few values that are compared at each place; stacked suits parts that make up a whole, where the whole is read as well. A value under nought goes down from nought, and in a stack under the others that do. Where the parts matter more than the whole, stacking them by their shares makes every bar as tall as the others. Horizontal bars, as the `orientation` has them, go along the chart from its side, one place under the other: a ranking, or places with long names, each written across in the room of a line.
+Yan yana, her yerde karşılaştırılan birkaç değere uyar; yığılı, bütünün de okunduğu, bir bütünü oluşturan parçalara. Sıfırın altındaki değer sıfırdan aşağı iner, bir yığında aşağı inen ötekilerin altına. Parçalar bütünden önemliyse, onları paylar olarak yığmak her çubuğu ötekiler kadar yüksek yapar. `orientation`'ın yatay dediği çubuklar grafiğin yanından boyunca uzanır, bir yer ötekinin altında: bir sıralama ya da uzun adlı yerler için; her ad bir satırlık yerde yatay yazılır.
 
 > the rows.
 satırlar.
@@ -27,26 +27,23 @@ seriler: her birinin bir satırdan ne okuduğu, nasıl adlandırıldığı ve ha
 > the chart's modifier. A height here is the chart's, the legend's with it.
 grafiğin modifier'ı. Buradaki bir yükseklik grafiğindir, lejantınki de içinde.
 
-> whether the bars of a place stand on one another, in the order of `values`, and not side by side.
-bir yerin çubuklarının yan yana değil, `values`'ın sırasıyla üst üste durup durmadığı.
+> how the bars of a place stand on one another, in the order of `values`: as their values, or as their shares of the stack. `null` stands them side by side.
+bir yerin çubuklarının `values`'ın sırasıyla birbirinin üstünde nasıl durduğu: değerleri olarak ya da yığından aldıkları paylar olarak. `null` onları yan yana durdurur.
 
-> how the stacked bars stand on one another: as their values, or as their shares of the stack. Bars that are not `stacked` have no stack for it to go by.
-yığılı çubukların birbirinin üstünde nasıl durduğu: değerleri olarak ya da yığından aldıkları paylar olarak. `stacked` olmayan çubukların buna göre duracak bir yığını yoktur.
-
-> whether the places go down the chart's side and the bars along it, and not along its foot and up.
-yerlerin grafiğin altı boyunca dizilip çubukların yukarı uzanması yerine, yanından aşağı dizilip çubukların boyunca uzanıp uzanmadığı.
+> which way the places go: along the chart's foot, with the bars standing on it, or down its side, with the bars along it.
+yerlerin hangi yöne gittiği: grafiğin altı boyunca, çubuklar onun üstünde; ya da yanından aşağı, çubuklar grafik boyunca.
 
 > the values written at the ends of the bars, or inside the bars of a stack, where they have room. `null` writes none.
 değerler, yerleri olduğunda, çubukların ucuna ya da bir yığının çubuklarının içine yazılır. `null` hiçbirini yazmaz.
 
-> the axis of the places, under the chart, or beside it where it is `horizontal`. `null` draws nothing of it.
-yerlerin ekseni, grafiğin altında, `horizontal` ise yanında. `null` ondan hiçbir şey çizmez.
+> the axis of the places, under the chart, or beside it where the places go down its side. `null` draws nothing of it.
+yerlerin ekseni, grafiğin altında, yerler yanından aşağı gidiyorsa yanında. `null` ondan hiçbir şey çizmez.
 
-> the axis of the values, beside the chart, or under it where it is `horizontal`. `null` draws nothing of it.
-değerlerin ekseni, grafiğin yanında, `horizontal` ise altında. `null` ondan hiçbir şey çizmez.
+> the axis of the values, beside the chart, or under it where the places go down its side. `null` draws nothing of it.
+değerlerin ekseni, grafiğin yanında, yerler yanından aşağı gidiyorsa altında. `null` ondan hiçbir şey çizmez.
 
-> the second axis of the values, at the chart's other side, or over it where it is `horizontal`: drawn where a value is read by it (`ChartValue.axis`), and not otherwise. `null` draws nothing of it.
-grafiğin öbür yanındaki, `horizontal` ise üstündeki ikinci değer ekseni: bir değer onunla okunuyorsa çizilir (`ChartValue.axis`), okunmuyorsa çizilmez. `null` ondan hiçbir şey çizmez.
+> the second axis of the values, at the chart's other side, or over it where the places go down its side: drawn where a value is read by it (`ChartValue.axis`), and not otherwise. `null` draws nothing of it.
+grafiğin öbür yanındaki, yerler yanından aşağı gidiyorsa üstündeki ikinci değer ekseni: bir değer onunla okunuyorsa çizilir (`ChartValue.axis`), okunmuyorsa çizilmez. `null` ondan hiçbir şey çizmez.
 
 > the lines and the bands drawn in the plot besides the series: a target, a limit, a stretch of places.
 serilerin yanında çizim alanına çizilen çizgiler ve bantlar: bir hedef, bir sınır, bir dizi yer.

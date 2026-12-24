@@ -66,7 +66,6 @@ import com.pantrixui.android.components.container.supportingpane.SupportingPaneS
 import com.pantrixui.android.components.container.supportingpane.SupportingPaneState
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.container.tab.PantrixTabs
-import com.pantrixui.android.components.container.tab.TabBadge
 import com.pantrixui.android.components.container.tab.TabIndicator
 import com.pantrixui.android.components.container.tab.TabItem
 import com.pantrixui.android.components.container.tab.TabsStyle
@@ -87,6 +86,7 @@ import com.pantrixui.android.components.container.twopane.TwoPaneOrientation
 import com.pantrixui.android.components.data.tag.PantrixTag
 import com.pantrixui.android.components.data.tag.TagTone
 import com.pantrixui.android.components.elements.badge.BadgeTone
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.elements.button.ButtonColors
 import com.pantrixui.android.components.elements.button.ButtonSize
 import com.pantrixui.android.components.elements.button.ButtonVariant
@@ -1132,9 +1132,9 @@ private const val TABS_MANY = 128
 private const val TABS_FEW = 3
 
 private val TABS_WITH_BADGES = listOf(
-    TabItem("Inbox", badge = TabBadge(contentDescription = null, count = TABS_MANY)),
-    TabItem("Unread", badge = TabBadge(contentDescription = null, count = TABS_FEW)),
-    TabItem("Flagged", badge = TabBadge(contentDescription = null, tone = BadgeTone.Primary))
+    TabItem("Inbox", badge = ItemBadge(contentDescription = null, count = TABS_MANY)),
+    TabItem("Unread", badge = ItemBadge(contentDescription = null, count = TABS_FEW)),
+    TabItem("Flagged", badge = ItemBadge(contentDescription = null, tone = BadgeTone.Primary))
 )
 
 /** More tabs than the frame is wide, with the one in their middle selected: the row has scrolled to show it there. */

@@ -33,6 +33,7 @@ import com.pantrixui.android.components.chart.gauge.at
 import com.pantrixui.android.components.chart.gauge.bandsOf
 import com.pantrixui.android.components.chart.gauge.gaugeGeometry
 import com.pantrixui.android.foundation.l10n.PantrixLocale
+import com.pantrixui.android.foundation.l10n.PantrixStrings
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs
@@ -147,15 +148,26 @@ class GaugeTest {
         val write = { value: Double -> "${value.toInt()}%" }
         val normal = GaugeReading(dial, 42.0, write)
         assertEquals(listOf("42%", "0%" to "100%", 0.42f), listOf(normal.text, normal.ends, normal.share))
-        assertEquals("Load: 42%, Normal", normal.said("Load"))
-        assertEquals("42%, Normal", normal.said(null))
+        assertEquals("Load: 42%, Normal", normal.said("Load", PantrixStrings.English))
+        assertEquals("42%, Normal", normal.said(null, PantrixStrings.English))
         // The value a segment ends at is that segment's, and a segment with no name adds nothing.
-        assertEquals("60%, Normal", GaugeReading(dial, 60.0, write).said(null))
-        assertEquals("Load: 72%", GaugeReading(dial, 72.0, write).said("Load"))
+        assertEquals("60%, Normal", GaugeReading(dial, 60.0, write).said(null, PantrixStrings.English))
+        assertEquals("Load: 72%", GaugeReading(dial, 72.0, write).said("Load", PantrixStrings.English))
         val over = GaugeReading(dial, 130.0, write)
-        assertEquals(listOf("130%", 1f, "130%, Critical"), listOf(over.text, over.share, over.said(null)))
+        assertEquals(
+            listOf("130%", 1f, "130%, Critical"),
+            listOf(over.text, over.share, over.said(null, PantrixStrings.English))
+        )
         val none = GaugeReading(dial, null, write)
-        assertEquals(listOf(null, 0f, "Load", ""), listOf(none.text, none.share, none.said("Load"), none.said(null)))
+        assertEquals(
+            listOf(null, 0f, "Load", ""),
+            listOf(
+                none.text,
+                none.share,
+                none.said("Load", PantrixStrings.English),
+                none.said(null, PantrixStrings.English)
+            )
+        )
     }
 
     /**

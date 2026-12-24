@@ -193,19 +193,20 @@ internal fun IconRightToLeft() {
 }
 
 /**
- * `PantrixIcons`'taki bütün ikonlar, adlarıyla. Ad kodda yazıldığı gibidir: `PantrixIcons.Check`. Altında "aynalanır"
- * yazanlar sağdan sola düzende ters çevrilir; bu bilgi ikonun kendisinden, `autoMirror` alanından okunur.
+ * `PantrixIcons.all`, kütüphanenin bütün ikonları, adlarıyla. Ad kodda yazıldığı gibidir: `PantrixIcons.Check`. Adı
+ * `Filled` ile bitenler bir gezinme bar'ında bulunulan hedef içindir. Altında "aynalanır" yazanlar sağdan sola düzende
+ * ters çevrilir; bu bilgi ikonun kendisinden, `autoMirror` alanından okunur.
  *
  * Adları altlarında yazdığı için ikonlar süstür ve ekran okuyucudan gizlidir.
  */
-@DemoExample(DemoComponent.Icon, "Bütün ikonlar", uses = ["ALL_ICONS"])
+@DemoExample(DemoComponent.Icon, "Bütün ikonlar")
 @Composable
 internal fun IconGallery() {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.lg)
     ) {
-        ALL_ICONS.forEach { icon ->
+        PantrixIcons.all.forEach { icon ->
             Column(
                 modifier = Modifier.width(104.dp),
                 verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.xs),
@@ -275,54 +276,3 @@ private fun targetBitmap(): ImageBitmap {
     canvas.drawCircle(center = Offset(48f, 48f), radius = 12f, paint = Paint())
     return bitmap
 }
-
-/** `PantrixIcons`'ın ikonları, kütüphanede yazıldıkları sırayla. */
-private val ALL_ICONS = listOf(
-    PantrixIcons.Check,
-    PantrixIcons.Close,
-    PantrixIcons.ChevronDown,
-    PantrixIcons.ChevronForward,
-    PantrixIcons.ChevronBack,
-    PantrixIcons.FirstPage,
-    PantrixIcons.LastPage,
-    PantrixIcons.ArrowBack,
-    PantrixIcons.ArrowForward,
-    PantrixIcons.Calendar,
-    PantrixIcons.Clock,
-    PantrixIcons.Refresh,
-    PantrixIcons.ZoomOut,
-    PantrixIcons.ZoomIn,
-    PantrixIcons.FitScreen,
-    PantrixIcons.MoreHorizontal,
-    PantrixIcons.Minus,
-    PantrixIcons.Menu,
-    PantrixIcons.Plus,
-    PantrixIcons.Info,
-    PantrixIcons.Success,
-    PantrixIcons.Warning,
-    PantrixIcons.Error,
-    PantrixIcons.Inbox,
-    PantrixIcons.Star,
-    PantrixIcons.Folder,
-    PantrixIcons.Person,
-    PantrixIcons.Search,
-    PantrixIcons.Download,
-    PantrixIcons.Upload,
-    PantrixIcons.File,
-    PantrixIcons.Copy,
-    PantrixIcons.Eye,
-    PantrixIcons.EyeOff,
-    PantrixIcons.Pause,
-    PantrixIcons.Play,
-    PantrixIcons.Image,
-    PantrixIcons.ExternalLink,
-    PantrixIcons.ChevronUp,
-    PantrixIcons.Code,
-    PantrixIcons.Settings,
-    PantrixIcons.Sun,
-    PantrixIcons.Moon,
-    PantrixIcons.Clipboard,
-    PantrixIcons.History,
-    PantrixIcons.Delete,
-    PantrixIcons.Share
-)

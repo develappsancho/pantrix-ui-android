@@ -12,6 +12,9 @@ Ctrl+/ seçimin satırlarını yoruma alır ya da yorumdan geri çıkarır: her 
 > A bracket or a quote in a string or a comment, as the editor's highlighter reads them, is not closed and not paired.
 Editörün okuyucusunun okuduğu biçimiyle bir metin değerinin ya da bir yorumun içindeki parantez ya da tırnak kapatılmaz ve eşleştirilmez.
 
+> `IllegalArgumentException` when `brackets` holds an opening bracket without its closing one, or only one of `blockCommentStart` and `blockCommentEnd` is given.
+`IllegalArgumentException`, `brackets`'ta açılan bir parantezin kapananı yoksa ya da `blockCommentStart` ile `blockCommentEnd`'den yalnızca biri verilmişse.
+
 > The language's brackets, each opening one followed by the one that closes it: round, square and curly ones by default.
 Dilin parantezleri; her açılanın ardından onu kapatan gelir: verilmezse normal, köşeli ve süslü parantezler.
 

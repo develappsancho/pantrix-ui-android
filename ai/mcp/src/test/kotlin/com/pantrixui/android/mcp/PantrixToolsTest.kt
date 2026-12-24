@@ -222,6 +222,6 @@ class PantrixToolsTest {
         const val LISTED = 200
 
         /** The guides for apps, in English: each guide under docs/guide that has its `.en.md`, these documents' too. */
-        const val GUIDES = 26
+        const val GUIDES = 27
     }
 }

@@ -6,11 +6,12 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.takeOrElse
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartLook
 import kotlin.math.floor
 
 /**
- * The shades of a [HeatmapScale]: the colour a value is drawn in, in a heatmap's cell or a treemap's tile.
+ * The shades of a [ChartColorScale]: the colour a value is drawn in, in a heatmap's cell or a treemap's tile.
  *
  * @property scale The scale.
  * @property least The value the first shade stands for: the scale's own, or else the least of the chart's values.
@@ -19,7 +20,7 @@ import kotlin.math.floor
  */
 @Stable
 internal class HeatmapShades(
-    val scale: HeatmapScale,
+    val scale: ChartColorScale,
     least: Double?,
     most: Double?,
     val look: ChartLook

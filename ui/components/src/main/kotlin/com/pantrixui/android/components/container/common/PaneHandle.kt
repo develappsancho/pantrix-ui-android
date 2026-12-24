@@ -39,6 +39,7 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.stylusHoverIcon
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.PointerInputModifierNode
 import androidx.compose.ui.platform.LocalDensity
@@ -119,6 +120,7 @@ internal fun PaneHandle(
             setWidth(spanNow().width + if (forward) by else -by)
         }
     }
+    val icon = if (stacked) PantrixPointerIcons.ResizeVertical else PantrixPointerIcons.ResizeHorizontal
     val now = span()
     val share = PantrixTheme.strings.percent(now.width / room().coerceAtLeast(1f))
     // The strip it is caught by runs along the gap: as tall as the panes, or as wide where they are stacked.
@@ -133,7 +135,8 @@ internal fun PaneHandle(
             .then(strip)
             .then(SharedWithPanes)
             .hoverable(source)
-            .pointerHoverIcon(if (stacked) PantrixPointerIcons.ResizeVertical else PantrixPointerIcons.ResizeHorizontal)
+            .pointerHoverIcon(icon)
+            .stylusHoverIcon(icon)
             .dragAlong(
                 orientation = if (stacked) Orientation.Vertical else Orientation.Horizontal,
                 source = source,

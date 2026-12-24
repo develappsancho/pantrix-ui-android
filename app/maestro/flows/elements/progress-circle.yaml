@@ -2,7 +2,7 @@
 appId: ${APP_ID}
 tags:
   - page
-  - charts
+  - elements
 ---
 - runFlow:
     file: ../../subflows/open_page.yaml

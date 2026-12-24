@@ -4,11 +4,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import com.pantrixui.android.components.chart.common.ChartCurve
 import com.pantrixui.android.components.chart.common.ChartFill
 import com.pantrixui.android.components.chart.common.ChartLook
@@ -20,12 +17,14 @@ import com.pantrixui.android.components.chart.common.drawPattern
 import com.pantrixui.android.components.chart.export.Fade
 import com.pantrixui.android.components.chart.export.Flat
 import com.pantrixui.android.components.chart.export.Ink
-import com.pantrixui.android.components.chart.export.dashed
 import com.pantrixui.android.components.chart.export.fillPath
-import kotlin.math.abs
 
-/** A point of a line as it stands in the plot: where its value is, and under it where the series starts from. */
+/**
+ * A point of a line as it stands in the plot: the place it is at, where its value is, and under it where the series
+ * starts from.
+ */
 private class Stood(
+    val index: Int,
     val top: Offset,
     val foot: Offset
 )
@@ -53,7 +52,7 @@ internal fun DrawScope.drawLineSeries(
 ) {
     val stood = geometry.inSight.map { index ->
         geometry.point(index, levels.to[index])?.let { top ->
-            Stood(top, Offset(top.x, geometry.yWithin(levels.from[index])))
+            Stood(index, top, Offset(top.x, geometry.yWithin(levels.from[index])))
         }
     }
     val width = look.style.lineWidth.toPx()
@@ -69,20 +68,14 @@ internal fun DrawScope.drawLineSeries(
         val tops = stretch.map { it.top }
         if (series.fill != ChartFill.None && stretch.size > 1) {
             val atTheLine = look.style.areaAlpha.takeUnless { it.isNaN() } ?: FILL_AT_THE_LINE
-            val fill = fillOf(series, color, stretch, atTheLine)
-            val area = areaUnder(stretch, series.stack, curve to under, geometry.base)
+            val fill = fillOf(series, color, geometry.fadeOf(levels, all.first().index), atTheLine)
+            val area = areaOfDense(stretch, series.stack, geometry.base, width).takeIf { dense }
+                ?: areaUnder(stretch, series.stack, curve to under, geometry.base)
             fillPath(area, fill.brush, fill.ink)
             drawPattern(pattern, area, color.copy(alpha = HATCH))
         }
         if (stretch.size > 1) {
-            val line = PathTracer().apply { trace(tops, curve) }.path
-            val stroke = Stroke(
-                width = width,
-                cap = StrokeCap.Round,
-                join = StrokeJoin.Round,
-                pathEffect = dashed(dash, width)
-            )
-            drawPath(line, color, style = stroke)
+            drawTraced(tops, curve, color, width, dash, dense)
         } else {
             // A point with none before it and none after: a line through it would be nothing at all.
             drawMarker(ChartMarker.Circle, tops.first(), mark, color)
@@ -115,26 +108,63 @@ private fun areaUnder(
     }.path
 }
 
+/** [areaUnder] of a line that was thinned, where its values jump about in every column of pixels: see [roomOfDense]. */
+private fun areaOfDense(
+    stretch: List<Stood>,
+    stack: String?,
+    base: Float,
+    width: Float
+): Path? {
+    val tops = stretch.map { it.top }
+    val feet = if (stack == null) {
+        listOf(Offset(tops.first().x, base), Offset(tops.last().x, base))
+    } else {
+        stretch.map { it.foot }
+    }
+    return roomOfDense(tops, feet, width)
+}
+
 /**
- * What the room under a line is filled with: a tint of [color], or [color] fading from the point of the line that
- * is furthest from what it stands on, where it is strongest at [atTheLine] of it, down to that. Mirrored past nought
- * for a line that crosses it; a series of a stack fades to the lowest of the line it stands on, and no further.
+ * Where the fill of a stretch of a line fades: from [strong], the height of the point of the stretch that is furthest
+ * from what it stands on, to [gone], the lowest of what it stands on, or the highest where the point is under it.
+ */
+private class Fading(
+    val strong: Float,
+    val gone: Float
+)
+
+/**
+ * Where the fill of the stretch of the series [levels] fades that goes through the place [index]. It goes by all of the
+ * stretch, the places out of view too: a chart that is looked at closer and moved along has the same colours at the
+ * same heights all the way.
+ */
+private fun PlotGeometry.fadeOf(
+    levels: RunLevels,
+    index: Int
+): Fading {
+    val stretch = levels.stretchAt(index)
+    val strong = y(stretch.furthest)
+    val down = strong <= yWithin(stretch.standsAt)
+    return Fading(strong, yWithin(if (down) stretch.leastFoot else stretch.mostFoot))
+}
+
+/**
+ * What the room under a line is filled with: a tint of [color], or [color] fading as [fade] says, from where it is
+ * strongest, [atTheLine] of it, to nothing. Mirrored past nought for a line that crosses it; a series of a stack fades
+ * to the lowest of the line it stands on, and no further.
  */
 private fun fillOf(
     series: LineSeries<*>,
     color: Color,
-    stretch: List<Stood>,
+    fade: Fading,
     atTheLine: Float
 ): AreaFill = if (series.fill == ChartFill.Gradient) {
-    val furthest = stretch.maxBy { abs(it.top.y - it.foot.y) }
-    val down = furthest.top.y <= furthest.foot.y
     val colors = listOf(color.copy(alpha = atTheLine), color.copy(alpha = 0f))
-    val startY = furthest.top.y
-    val endY = if (down) stretch.maxOf { it.foot.y } else stretch.minOf { it.foot.y }
     val mirrored = series.stack == null
+    val beyond = if (mirrored) TileMode.Mirror else TileMode.Clamp
     AreaFill(
-        brush = Brush.verticalGradient(colors, startY, endY, if (mirrored) TileMode.Mirror else TileMode.Clamp),
-        ink = Fade(Offset(0f, startY), Offset(0f, endY), colors, mirrored)
+        brush = Brush.verticalGradient(colors, fade.strong, fade.gone, beyond),
+        ink = Fade(Offset(0f, fade.strong), Offset(0f, fade.gone), colors, mirrored)
     )
 } else {
     val tint = color.copy(alpha = FILL_TINT)

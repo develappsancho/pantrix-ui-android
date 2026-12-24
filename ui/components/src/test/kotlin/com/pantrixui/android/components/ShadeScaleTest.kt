@@ -14,12 +14,12 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartLegend
 import com.pantrixui.android.components.chart.common.ChartLook
 import com.pantrixui.android.components.chart.common.ChartPaint
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartTooltip
-import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.components.chart.heatmap.HeatmapShades
 import com.pantrixui.android.components.chart.treemap.TreemapItem
 import com.pantrixui.android.components.chart.treemap.TreemapModel
@@ -66,14 +66,15 @@ class ShadeScaleTest {
      */
     @Test
     fun a_scale_of_two_colours_mixes_them_in_oklab() {
-        val shades = HeatmapShades(HeatmapScale(color = Color.Blue, low = Color.Red), 0.0, 10.0, look)
+        val shades = HeatmapShades(ChartColorScale(color = Color.Blue, low = Color.Red), 0.0, 10.0, look)
         assertClose(Color.Red, shades.shade(0f), "the least")
         assertClose(Color.Blue, shades.shade(1f), "the most")
         assertClose(lerp(Color.Red, Color.Blue, 0.5f), shades.shadeOf(5.0), "halfway, in Oklab")
         assertFalse(shades.shadeOf(5.0).isCloseTo(Color(0.5f, 0f, 0.5f)), "and not by the channels")
         assertClose(lerp(Color.Red, Color.Blue, 0.25f), shades.shadeOf(2.5), "a quarter of the way")
         // A low colour that lets the ground show through is laid on it, as every shade is.
-        val clear = HeatmapShades(HeatmapScale(color = Color.Blue, low = Color.Red.copy(alpha = 0.5f)), 0.0, 1.0, look)
+        val seenThrough = ChartColorScale(color = Color.Blue, low = Color.Red.copy(alpha = 0.5f))
+        val clear = HeatmapShades(seenThrough, 0.0, 1.0, look)
         assertClose(Color.Red.copy(alpha = 0.5f).compositeOver(Color.White), clear.shade(0f), "on the ground")
     }
 
@@ -83,7 +84,7 @@ class ShadeScaleTest {
      */
     @Test
     fun a_scale_of_one_colour_lays_a_share_of_it_on_the_ground() {
-        val shades = HeatmapShades(HeatmapScale(), 0.0, 10.0, look)
+        val shades = HeatmapShades(ChartColorScale(), 0.0, 10.0, look)
         assertClose(Color.Blue.copy(alpha = 0.12f).compositeOver(Color.White), shades.shade(0f), "the least")
         assertClose(Color.Blue.copy(alpha = 0.56f).compositeOver(Color.White), shades.shadeOf(5.0), "halfway")
         assertClose(Color.Blue, shades.shade(1f), "the most")
@@ -92,19 +93,19 @@ class ShadeScaleTest {
     /** A scale's ends are its own, or else the least and the most of the values, or nought and one with none. */
     @Test
     fun a_scale_s_ends_are_its_own_or_the_values() {
-        val own = HeatmapShades(HeatmapScale(min = 5.0), 1.0, 9.0, look)
+        val own = HeatmapShades(ChartColorScale(min = 5.0), 1.0, 9.0, look)
         assertEquals(5.0 to 9.0, own.least to own.most)
-        val none = HeatmapShades(HeatmapScale(), null, null, look)
+        val none = HeatmapShades(ChartColorScale(), null, null, look)
         assertEquals(0.0 to 1.0, none.least to none.most)
     }
 
     /** Two scales are the same where all five of what they are made of are: the low colour among them. */
     @Test
     fun two_scales_differ_by_their_low_colour() {
-        assertEquals(HeatmapScale(low = Color.Red), HeatmapScale(low = Color.Red))
-        assertEquals(HeatmapScale(low = Color.Red).hashCode(), HeatmapScale(low = Color.Red).hashCode())
-        assertNotEquals(HeatmapScale(low = Color.Red), HeatmapScale())
-        assertTrue("low=" in HeatmapScale(low = Color.Red).toString(), HeatmapScale(low = Color.Red).toString())
+        assertEquals(ChartColorScale(low = Color.Red), ChartColorScale(low = Color.Red))
+        assertEquals(ChartColorScale(low = Color.Red).hashCode(), ChartColorScale(low = Color.Red).hashCode())
+        assertNotEquals(ChartColorScale(low = Color.Red), ChartColorScale())
+        assertTrue("low=" in ChartColorScale(low = Color.Red).toString(), ChartColorScale(low = Color.Red).toString())
     }
 
     /**
@@ -117,8 +118,9 @@ class ShadeScaleTest {
             TreemapItem("a", "A", 10, color = Color.Magenta),
             TreemapItem("g", "G", children = listOf(TreemapItem("b", "B", 30), TreemapItem("c", "C", 20)))
         )
-        val words = TreemapWords(PantrixStrings(), null, null)
-        val shaded = TreemapParts(TreemapModel(items), look, words, HeatmapScale(color = Color.Blue, low = Color.Red))
+        val words = TreemapWords(PantrixStrings.English, null, null)
+        val scale = ChartColorScale(color = Color.Blue, low = Color.Red)
+        val shaded = TreemapParts(TreemapModel(items), look, words, scale)
         val shades = assertNotNull(shaded.shades)
         assertEquals(10.0 to 30.0, shades.least to shades.most)
         val keys = shaded.model.leaves.map { it.key }
@@ -178,7 +180,7 @@ class ShadeScaleColorsTest {
      */
     @Test
     fun a_treemap_s_tiles_are_shaded_and_its_scale_shown() = runComposeUiTest {
-        var scale by mutableStateOf<HeatmapScale?>(SCALE)
+        var scale by mutableStateOf<ChartColorScale?>(SCALE)
         var legend by mutableStateOf<ChartLegend?>(ChartLegend())
         setContent {
             ColorPage(colors = TOLD_APART) {
@@ -210,6 +212,6 @@ class ShadeScaleColorsTest {
 
     private companion object {
         /** A scale from red to the chart's first colour. */
-        val SCALE = HeatmapScale(low = Color.Red)
+        val SCALE = ChartColorScale(low = Color.Red)
     }
 }

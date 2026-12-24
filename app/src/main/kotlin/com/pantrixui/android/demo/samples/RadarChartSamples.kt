@@ -9,10 +9,10 @@ import com.pantrixui.android.components.chart.cartesian.ChartAxis
 import com.pantrixui.android.components.chart.common.ChartDash
 import com.pantrixui.android.components.chart.common.ChartMarker
 import com.pantrixui.android.components.chart.common.ChartTooltip
+import com.pantrixui.android.components.chart.common.RadialGrid
 import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.ChartExportFile
 import com.pantrixui.android.components.chart.radar.PantrixRadarChart
-import com.pantrixui.android.components.chart.radar.RadarGrid
 import com.pantrixui.android.components.chart.radar.RadarSeries
 import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage
@@ -49,7 +49,7 @@ import com.pantrixui.android.demo.platform.ExportedFile
  */
 @DemoPage(
     DemoComponent.RadarChart,
-    api = ["PantrixRadarChart", "RadarSeries", "RadarGrid", "ChartAxis", "ChartTooltip"]
+    api = ["PantrixRadarChart", "RadarSeries", "RadialGrid", "ChartAxis", "ChartTooltip"]
 )
 internal object RadarChartDemo
 
@@ -76,7 +76,7 @@ internal fun RadarChartPlain() {
 
 /**
  * Ölçülen ile hedef: ölçülen dolu bir ağ, hedef kesikli bir çizgi (`filled = false`, `dash`), işaretsiz. Halkalar
- * burada yuvarlak (`RadarGrid.Circle`).
+ * burada yuvarlak (`RadialGrid.Circle`).
  */
 @DemoExample(DemoComponent.RadarChart, "Hedefe karşı", uses = ["teamSkills", "TeamSkill"])
 @Composable
@@ -97,7 +97,7 @@ internal fun RadarChartTarget() {
             )
         ),
         yAxis = ChartAxis(max = 10.0),
-        grid = RadarGrid.Circle,
+        grid = RadialGrid.Circle,
         description = "Ada'nın becerileri, hedefle birlikte",
         tagKey = "target"
     )

@@ -1,5 +1,6 @@
 package com.pantrixui.android.components.navigation.common
 
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.foundation.icons.PantrixIcons
 
 /**
@@ -12,7 +13,7 @@ internal val PREVIEW_DESTINATIONS = listOf(
         key = "inbox",
         label = "Inbox",
         icon = PantrixIcons.Inbox,
-        badge = NavigationBadge(contentDescription = "3 unread", count = 3)
+        badge = ItemBadge(contentDescription = "3 unread", count = 3)
     ),
     NavigationItem(key = "profile", label = "Profile", icon = PantrixIcons.Person, enabled = false)
 )

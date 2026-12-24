@@ -18,8 +18,8 @@ Pastanın çevresinde eksenli bir grafiğin parçaları durur; her biri kendisin
 > **Pointing at a slice.** A pointer over a slice points at it; a finger does by a tap, and a tap on the slice it points at lets go of it. With the keyboard the pie is one stop for Tab: the arrows go from slice to slice round the pie, and past the last to the first again, Home and End to the first and the last, and Escape lets go. The slice stands out past the pie's rim, the tooltip is shown for it, and it is told to `state`. A press, Enter or Space on it calls `onSelect`.
 **Bir dilimi göstermek.** Bir dilimin üstündeki imleç onu gösterir; parmak bir dokunuşla gösterir, gösterdiği dilime bir dokunuş da onu bırakır. Klavyeyle pasta Tab için tek bir duraktır: oklar pastanın çevresinde dilimden dilime gider ve sonuncudan sonra yine ilkine; Home ve End ilkine ve sonuncusuna, Escape bırakır. Dilim pastanın kenarından dışarı taşar, tooltip onun için gösterilir ve `state`'e söylenir. Üstünde bir basış, Enter ya da Space `onSelect`'i çağırır.
 
-> **To a screen reader** the pie is its `description`, then each slice with its value and its share, in the slices' order; the legend's entries are switches.
-**Ekran okuyucu için** pasta `description`'ıdır, sonra değeri ve payıyla her dilim, dilimlerin sırasıyla. Lejantın kayıtları birer anahtardır.
+> **To a screen reader** the pie is its `description`, then each slice with its value and its share, in the slices' order; the legend's entries are switches. What the keys go to is said as they go to it.
+**Ekran okuyucu için** pasta `description`'ıdır, sonra değeri ve payıyla her dilim, dilimlerin sırasıyla. Lejantın kayıtları birer anahtardır. Tuşların gittiği yer, gidildikçe söylenir.
 
 > **Its size.** The chart is as wide as it is given room. A height on its modifier is the whole chart's, the legend's with it; given none, it is as tall as the chart's style says and a legend above or under it adds its own. The pie is the largest that has room in what the legend leaves, in the middle of it: of a half pie, the half that is drawn. Where its labels are written outside it, it keeps room for them at its sides, and where that room would leave it less than half as large, it writes on its slices only.
 **Boyutu.** Grafik kendisine verilen yer kadar geniştir. Modifier'ındaki bir yükseklik grafiğin tamamınındır, lejantınki de içinde; verilmezse grafik stilinin söylediği kadar yüksektir ve üstündeki ya da altındaki bir lejant kendi yüksekliğini ekler. Pasta, lejanttan kalan yere sığan en büyüğüdür ve o yerin ortasındadır: yarım bir pastanın çizilen yarısı. Etiketleri dışına yazılınca iki yanında onlara yer açar; o yer onu yarısından küçük bırakacaksa yalnızca dilimlerinin üstüne yazar.
@@ -36,6 +36,18 @@ grafiğin modifier'ı. Buradaki bir yükseklik grafiğindir, lejantınki de içi
 > how much of the pie's radius is cut out of its middle: nought for a whole pie, and six tenths for a ring with room to write in. No more than nine tenths.
 pastanın yarıçapının ne kadarının ortasından oyulduğu: tam bir pasta için sıfır, içine yazı sığan bir halka için onda altı. Onda dokuzdan çok olamaz.
 
+> where the first slice begins, in degrees clockwise from twelve o'clock: 270 begins at nine o'clock.
+ilk dilimin başladığı yer, saat on ikiden saat yönünde derece olarak: 270 saat dokuzdan başlar.
+
+> how many degrees the slices take together: a whole turn, 360, or 180 for a half pie, from over nought up to a whole turn.
+dilimlerin birlikte kaç derece tuttuğu: bütün bir dönüş, 360, ya da yarım bir pasta için 180; sıfırın üstünden bütün bir dönüşe kadar.
+
+> the order the slices lie in: as given, the largest first or the smallest first.
+dilimlerin dizildiği sıra: verildikleri gibi, en büyüğü önce ya da en küçüğü önce.
+
+> how the smallest slices are gathered into one. `null` gathers none.
+en küçük dilimlerin tek bir dilimde nasıl toplandığı. `null` hiçbirini toplamaz.
+
 > what stands in the hole of a ring: a total, a title. It has the largest box the hole holds, of a half ring in the half that is drawn. A whole pie has no place for it.
 bir halkanın oyuğunda duran: bir toplam, bir başlık. Oyuğa sığan en büyük kutu onundur; yarım bir halkada çizilen yarının oyuğunda. Tam bir pastada ona yer yoktur.
 
@@ -47,6 +59,9 @@ dilimlerin adlarının durduğu yer. `null` hiçbirini göstermez.
 
 > what is shown for the slice that is pointed at: its value, as the tooltip's `format` writes it or in the theme's language, and its share of the whole. `null` shows none. Whether a tooltip is `shared` and whether it has a `crosshair` say nothing to a pie.
 gösterilen dilim için gösterilen: değeri, tooltip'in `format`'ının yazdığı gibi ya da temanın diliyle, ve bütündeki payı. `null` hiçbirini göstermez. Bir tooltip'in `shared` olup olmadığı ve `crosshair`'i olup olmadığı bir pastaya bir şey söylemez.
+
+> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button. What stands in the hole, `center`, is not in the file.
+grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur. Delikte duran, `center`, dosyada yoktur.
 
 > what the chart shows while it has no value to draw, in the place of the theme's words for it ("No data"), which a screen reader is then not told either. `null` writes the words.
 grafiğin çizecek değeri yokken gösterdiği şey: temanın bunun için yazdığı sözün ("Veri yok") yerine; o zaman ekran okuyucuya da o söz söylenmez. `null` sözü yazar.
@@ -65,21 +80,6 @@ bu grafiğin kendi geometrisi: burada verilen alanlar, gerisi temanınkiyle.
 
 > this chart's own colours, where they are not the theme's.
 bu grafiğin kendi renkleri, temanınkiler olmadıkları yerde.
-
-> where the first slice begins, in degrees clockwise from twelve o'clock: 270 begins at nine o'clock.
-ilk dilimin başladığı yer, saat on ikiden saat yönünde derece olarak: 270 saat dokuzdan başlar.
-
-> how many degrees the slices take together: a whole turn, 360, or 180 for a half pie, from over nought up to a whole turn.
-dilimlerin birlikte kaç derece tuttuğu: bütün bir dönüş, 360, ya da yarım bir pasta için 180; sıfırın üstünden bütün bir dönüşe kadar.
-
-> the order the slices lie in: as given, the largest first or the smallest first.
-dilimlerin dizildiği sıra: verildikleri gibi, en büyüğü önce ya da en küçüğü önce.
-
-> how the smallest slices are gathered into one. `null` gathers none.
-en küçük dilimlerin tek bir dilimde nasıl toplandığı. `null` hiçbirini toplamaz.
-
-> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button. What stands in the hole, `center`, is not in the file.
-grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur. Delikte duran, `center`, dosyada yoktur.
 
 > the chart's automation key: the chart is `PieChart_<tagKey>`, the pie `PieChart_<tagKey>.Plot`, a slice `PieChart_<tagKey>.Slice_<number>` counted from one, the legend's entry of a slice `PieChart_<tagKey>.Legend_<slice's key>` and the tooltip `PieChart_<tagKey>.Tooltip`. A press on a slice is reported as a `PieChart` `select` event with the slice's key, and a press on a legend's entry as a `toggle` event with the key and whether the slice is shown. Nothing of the values is reported.
 grafiğin otomasyon anahtarı: grafik `PieChart_<tagKey>`, pasta `PieChart_<tagKey>.Plot`, bir dilim, birden sayılarak, `PieChart_<tagKey>.Slice_<number>`, bir dilimin lejant kaydı `PieChart_<tagKey>.Legend_<slice's key>` ve tooltip `PieChart_<tagKey>.Tooltip` olur. Bir dilime basış, dilimin anahtarıyla bir `PieChart` `select` olayı olarak, bir lejant kaydına basış da anahtarla ve dilimin gösterilip gösterilmediğiyle bir `toggle` olayı olarak bildirilir. Değerlerden hiçbir şey bildirilmez.

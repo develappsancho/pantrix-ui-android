@@ -99,8 +99,8 @@ A gallery that goes round by itself
 > Resim galerisi gibi: `loop` ile slaytlar döner, `autoAdvanceMillis` ile altı saniyede bir kendiliğinden ilerler. `placement = CarouselPlacement.Overlaid` düğmeleri ve noktaları slaydın üstüne, carousel'in kendi dolgusuna koyar (açık temada koyu, koyu temada açık); yer kaplamazlar.
 Like a picture gallery: with `loop` the slides go round, and with `autoAdvanceMillis` the carousel turns by itself every six seconds. `placement = CarouselPlacement.Overlaid` puts the buttons and the dots over the slide, on the carousel's own fill (dark in the light theme, light in the dark one); they take no room.
 
-> Noktaların yanındaki düğme dönmeyi durdurur ve yeniden başlatır. Bir slaydı tutarken, fare üstündeyken ve klavye odağı içindeyken carousel kendiliğinden bekler.
-The button beside the dots stops the turning and starts it again. While a slide is held, while the mouse is over the carousel and while the keyboard's focus is in it, the carousel waits by itself.
+> Noktaların yanındaki düğme dönmeyi durdurur ve yeniden başlatır. Bir slaydı tutarken, fare üstündeyken ve klavyeyle gelinen odak içindeyken carousel kendiliğinden bekler; bir basışın bir düğmede bıraktığı odak onu bekletmez.
+The button beside the dots stops the turning and starts it again. While a slide is held, while a mouse is over it and while the focus a keyboard brought is in it, the carousel waits by itself; the focus a press leaves on a button does not hold it.
 
 > Farklı yükseklikte slaytlar
 Slides of different heights
@@ -123,8 +123,8 @@ Which slide is on screen is the screen's state: the carousel is given the slide'
 > **Göstergeler.** Altında noktalar, bir sayaç ("2 / 4") ya da hiçbiri: `CarouselStyle.indicator`.
 **Indicators.** Dots under the slides, a count ("2 / 4") or nothing: `CarouselStyle.indicator`.
 
-> **Önceki ve sonraki düğmeleri.** Slaytları kaydırmak çevirdiği için kendiliğinden görünmezler. `CarouselStyle.controls = CarouselControls.Always` onları göstergenin iki yanına koyar: bir klavyeyle ya da fareyle kullanılan bir tablette, bir galeride.
-**Previous and next buttons.** They do not show by themselves, since a swipe turns the slides. `CarouselStyle.controls = CarouselControls.Always` puts them at the two sides of the indicator: on a tablet used with a keyboard or a mouse, in a gallery.
+> **Önceki ve sonraki düğmeleri.** Parmakla slaytları kaydırmak çevirir ve düğmeler görünmez. Bir fare carousel'in üstündeyken ya da ekran takılı bir klavyeyle kullanılırken göstergenin iki yanında dururlar. `CarouselStyle.controls` onları hep gösterir (`CarouselControls.Always`) ya da hiç göstermez.
+**The previous and next buttons.** Under a finger a swipe turns the slides and the buttons are not shown. While a mouse is over the carousel, or while the screen is used with a connected keyboard, they stand at the two sides of the indicator. `CarouselStyle.controls` shows them always (`CarouselControls.Always`) or never.
 
 > **Komşu slaytlar.** `peek` ile iki yandaki slaytların kenarı görünür: bir kaydırmayla gelecek olan şimdiden bellidir.
 **Neighbouring slides.** With `peek` the edges of the slides at the two sides show: what a swipe will bring is already in sight.
@@ -132,8 +132,8 @@ Which slide is on screen is the screen's state: the carousel is given the slide'
 > **Dönen slaytlar.** `loop` ile sondan sonra ilki gelir.
 **Slides that go round.** With `loop` the first comes after the last.
 
-> **Kendiliğinden ilerleme.** `autoAdvanceMillis` ile carousel kendiliğinden ilerler; okuyucu bir slaydı tutarken, fare üstündeyken ve klavye odağı içindeyken bekler. Noktaların yanındaki düğme onu durdurur ve yeniden başlatır. Hareketin azaltıldığı temada kendiliğinden ilerlemez.
-**Turning by itself.** With `autoAdvanceMillis` the carousel turns by itself; it waits while the reader holds a slide, while the mouse is over it and while the keyboard's focus is in it. The button beside the dots stops it and starts it again. Where the theme's motion is reduced it does not turn by itself.
+> **Kendiliğinden ilerleme.** `autoAdvanceMillis` ile carousel kendiliğinden ilerler; okuyucu bir slaydı tutarken, fare üstündeyken ve klavyeyle gelinen odak içindeyken bekler. Noktaların yanındaki düğme onu durdurur ve yeniden başlatır. Hareketin azaltıldığı temada kendiliğinden ilerlemez.
+**Turning by itself.** With `autoAdvanceMillis` the carousel turns by itself; it waits while the reader holds a slide, while the mouse is over it and while the focus is in it by the keyboard. The button beside the dots stops it and starts it again. Where the theme's motion is reduced it does not turn by itself.
 
 > **Slaydın üstünde.** `CarouselPlacement.Overlaid` düğmeleri ve noktaları slaydın üstüne, kendi dolgusuna koyar: bir galeride yer kaplamazlar.
 **Over the slide.** `CarouselPlacement.Overlaid` puts the buttons and the dots over the slide, on a fill of their own: in a gallery they take no room.

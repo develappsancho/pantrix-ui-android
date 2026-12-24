@@ -1,9 +1,9 @@
 public final class com/pantrixui/android/components/chart/area/AreaChartKt {
-	public static final fun PantrixAreaChart (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/common/ChartCurve;Lcom/pantrixui/android/components/chart/common/ChartFill;Lcom/pantrixui/android/components/chart/common/ChartMissing;ZLcom/pantrixui/android/components/chart/cartesian/ChartStacking;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Ljava/util/List;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/common/ChartZoom;Lcom/pantrixui/android/components/chart/common/ChartDecimation;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixAreaChart (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/common/ChartCurve;Lcom/pantrixui/android/components/chart/common/ChartFill;Lcom/pantrixui/android/components/chart/common/ChartMissing;Lcom/pantrixui/android/components/chart/cartesian/ChartStacking;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Ljava/util/List;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/common/ChartZoom;Lcom/pantrixui/android/components/chart/common/ChartDecimation;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/pantrixui/android/components/chart/bar/BarChartKt {
-	public static final fun PantrixBarChart (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/util/List;Landroidx/compose/ui/Modifier;ZLcom/pantrixui/android/components/chart/cartesian/ChartStacking;ZLcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Ljava/util/List;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/common/ChartZoom;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixBarChart (Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/cartesian/ChartStacking;Lcom/pantrixui/android/components/chart/cartesian/ChartOrientation;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Ljava/util/List;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/common/ChartZoom;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/pantrixui/android/components/chart/candlestick/CandlestickChartKt {
@@ -312,6 +312,33 @@ public final class com/pantrixui/android/components/chart/cartesian/WaterfallSer
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/pantrixui/android/components/chart/common/ChartColorBand {
+	public static final field $stable I
+	public synthetic fun <init> (DJLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-0d7_KjU ()J
+	public final fun getFrom ()D
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/components/chart/common/ChartColorScale {
+	public static final field $stable I
+	public fun <init> ()V
+	public synthetic fun <init> (Ljava/lang/Double;Ljava/lang/Double;IJJLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/Double;Ljava/lang/Double;IJJLjava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBands ()Ljava/util/List;
+	public final fun getColor-0d7_KjU ()J
+	public final fun getLow-0d7_KjU ()J
+	public final fun getMax ()Ljava/lang/Double;
+	public final fun getMin ()Ljava/lang/Double;
+	public final fun getSteps ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/pantrixui/android/components/chart/common/ChartColors {
 	public static final field $stable I
 	public fun <init> ()V
@@ -377,14 +404,24 @@ public final class com/pantrixui/android/components/chart/common/ChartDataLabelP
 	public static fun values ()[Lcom/pantrixui/android/components/chart/common/ChartDataLabelPosition;
 }
 
+public final class com/pantrixui/android/components/chart/common/ChartDataLabelPriority : java/lang/Enum {
+	public static final field InOrder Lcom/pantrixui/android/components/chart/common/ChartDataLabelPriority;
+	public static final field Largest Lcom/pantrixui/android/components/chart/common/ChartDataLabelPriority;
+	public static final field Latest Lcom/pantrixui/android/components/chart/common/ChartDataLabelPriority;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/chart/common/ChartDataLabelPriority;
+	public static fun values ()[Lcom/pantrixui/android/components/chart/common/ChartDataLabelPriority;
+}
+
 public final class com/pantrixui/android/components/chart/common/ChartDataLabels {
 	public static final field $stable I
 	public fun <init> ()V
-	public fun <init> (Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartDataLabelPosition;Z)V
-	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartDataLabelPosition;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartDataLabelPosition;ZLcom/pantrixui/android/components/chart/common/ChartDataLabelPriority;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartDataLabelPosition;ZLcom/pantrixui/android/components/chart/common/ChartDataLabelPriority;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getFormat ()Lkotlin/jvm/functions/Function1;
 	public final fun getPosition ()Lcom/pantrixui/android/components/chart/common/ChartDataLabelPosition;
+	public final fun getPriority ()Lcom/pantrixui/android/components/chart/common/ChartDataLabelPriority;
 	public final fun getTotal ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -393,13 +430,21 @@ public final class com/pantrixui/android/components/chart/common/ChartDataLabels
 public final class com/pantrixui/android/components/chart/common/ChartDecimation {
 	public static final field $stable I
 	public fun <init> ()V
-	public fun <init> (Ljava/lang/Integer;Lcom/pantrixui/android/components/chart/common/DecimationAlgorithm;)V
-	public synthetic fun <init> (Ljava/lang/Integer;Lcom/pantrixui/android/components/chart/common/DecimationAlgorithm;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/Integer;Lcom/pantrixui/android/components/chart/common/ChartDecimationAlgorithm;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Lcom/pantrixui/android/components/chart/common/ChartDecimationAlgorithm;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getAlgorithm ()Lcom/pantrixui/android/components/chart/common/DecimationAlgorithm;
+	public final fun getAlgorithm ()Lcom/pantrixui/android/components/chart/common/ChartDecimationAlgorithm;
 	public final fun getThreshold ()Ljava/lang/Integer;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/components/chart/common/ChartDecimationAlgorithm : java/lang/Enum {
+	public static final field Lttb Lcom/pantrixui/android/components/chart/common/ChartDecimationAlgorithm;
+	public static final field MinMax Lcom/pantrixui/android/components/chart/common/ChartDecimationAlgorithm;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/chart/common/ChartDecimationAlgorithm;
+	public static fun values ()[Lcom/pantrixui/android/components/chart/common/ChartDecimationAlgorithm;
 }
 
 public final class com/pantrixui/android/components/chart/common/ChartFill : java/lang/Enum {
@@ -639,12 +684,12 @@ public final class com/pantrixui/android/components/chart/common/ChartZoom {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/pantrixui/android/components/chart/common/DecimationAlgorithm : java/lang/Enum {
-	public static final field Lttb Lcom/pantrixui/android/components/chart/common/DecimationAlgorithm;
-	public static final field MinMax Lcom/pantrixui/android/components/chart/common/DecimationAlgorithm;
+public final class com/pantrixui/android/components/chart/common/RadialGrid : java/lang/Enum {
+	public static final field Circle Lcom/pantrixui/android/components/chart/common/RadialGrid;
+	public static final field Polygon Lcom/pantrixui/android/components/chart/common/RadialGrid;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/chart/common/DecimationAlgorithm;
-	public static fun values ()[Lcom/pantrixui/android/components/chart/common/DecimationAlgorithm;
+	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/chart/common/RadialGrid;
+	public static fun values ()[Lcom/pantrixui/android/components/chart/common/RadialGrid;
 }
 
 public final class com/pantrixui/android/components/chart/export/ChartExport {
@@ -682,7 +727,7 @@ public final class com/pantrixui/android/components/chart/export/ChartExportForm
 }
 
 public final class com/pantrixui/android/components/chart/funnel/FunnelKt {
-	public static final fun PantrixFunnelChart (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lcom/pantrixui/android/components/chart/funnel/FunnelShape;ZLcom/pantrixui/android/components/chart/funnel/FunnelRate;Lcom/pantrixui/android/components/chart/export/ChartExport;Lcom/pantrixui/android/components/chart/funnel/FunnelLoss;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixFunnelChart (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/funnel/FunnelShape;Landroidx/compose/foundation/gestures/Orientation;Lcom/pantrixui/android/components/chart/funnel/FunnelRate;Lcom/pantrixui/android/components/chart/funnel/FunnelLoss;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/funnel/FunnelLoss {
@@ -735,7 +780,7 @@ public final class com/pantrixui/android/components/chart/funnel/FunnelStage {
 }
 
 public final class com/pantrixui/android/components/chart/gantt/GanttKt {
-	public static final fun PantrixGanttChart (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/cartesian/ChartTime;Lkotlin/time/Instant;ZLcom/pantrixui/android/components/chart/common/ChartTooltip;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;ZLcom/pantrixui/android/components/chart/export/ChartExport;Lcom/pantrixui/android/components/chart/common/ChartZoom;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixGanttChart (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/cartesian/ChartTime;Lkotlin/time/Instant;ZZLcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/common/ChartZoom;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/gantt/GanttTask {
@@ -758,7 +803,7 @@ public final class com/pantrixui/android/components/chart/gantt/GanttTask {
 }
 
 public final class com/pantrixui/android/components/chart/gauge/GaugeKt {
-	public static final fun PantrixGauge (Ljava/lang/Number;Landroidx/compose/ui/Modifier;Ljava/lang/Number;Ljava/lang/Number;Ljava/util/List;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Ljava/lang/String;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixGauge (Ljava/lang/Number;Landroidx/compose/ui/Modifier;Ljava/lang/Number;Ljava/lang/Number;Ljava/util/List;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/gauge/GaugeSegment {
@@ -774,35 +819,8 @@ public final class com/pantrixui/android/components/chart/gauge/GaugeSegment {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/pantrixui/android/components/chart/heatmap/HeatmapBand {
-	public static final field $stable I
-	public synthetic fun <init> (DJLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getColor-0d7_KjU ()J
-	public final fun getFrom ()D
-	public final fun getName ()Ljava/lang/String;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
 public final class com/pantrixui/android/components/chart/heatmap/HeatmapKt {
-	public static final fun PantrixHeatmap (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/heatmap/HeatmapScale;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/util/Set;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
-}
-
-public final class com/pantrixui/android/components/chart/heatmap/HeatmapScale {
-	public static final field $stable I
-	public fun <init> ()V
-	public synthetic fun <init> (Ljava/lang/Double;Ljava/lang/Double;IJJLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/Double;Ljava/lang/Double;IJJLjava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getBands ()Ljava/util/List;
-	public final fun getColor-0d7_KjU ()J
-	public final fun getLow-0d7_KjU ()J
-	public final fun getMax ()Ljava/lang/Double;
-	public final fun getMin ()Ljava/lang/Double;
-	public final fun getSteps ()I
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
+	public static final fun PantrixHeatmap (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/common/ChartColorScale;Ljava/util/Set;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/line/LineChartKt {
@@ -810,7 +828,7 @@ public final class com/pantrixui/android/components/chart/line/LineChartKt {
 }
 
 public final class com/pantrixui/android/components/chart/metergroup/MeterGroupKt {
-	public static final fun PantrixMeterGroup (Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/Number;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartLegend;Ljava/lang/String;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun PantrixMeterGroup (Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/Number;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/pantrixui/android/components/chart/metergroup/MeterItem {
@@ -828,7 +846,7 @@ public final class com/pantrixui/android/components/chart/metergroup/MeterItem {
 }
 
 public final class com/pantrixui/android/components/chart/pie/PieChartKt {
-	public static final fun PantrixPieChart (Ljava/util/List;Landroidx/compose/ui/Modifier;FLkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;FFLcom/pantrixui/android/components/chart/pie/PieSort;Lcom/pantrixui/android/components/chart/pie/PieOthers;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixPieChart (Ljava/util/List;Landroidx/compose/ui/Modifier;FFFLcom/pantrixui/android/components/chart/pie/PieSort;Lcom/pantrixui/android/components/chart/pie/PieOthers;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/pie/PieOthers {
@@ -868,7 +886,7 @@ public final class com/pantrixui/android/components/chart/pie/PieSort : java/lan
 }
 
 public final class com/pantrixui/android/components/chart/polar/PolarChartKt {
-	public static final fun PantrixPolarChart (Ljava/util/List;Landroidx/compose/ui/Modifier;FLcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lcom/pantrixui/android/components/chart/radar/RadarGrid;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixPolarChart (Ljava/util/List;Landroidx/compose/ui/Modifier;FLcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/common/RadialGrid;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/polar/PolarSeries {
@@ -889,44 +907,8 @@ public final class com/pantrixui/android/components/chart/polar/PolarSeries {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/pantrixui/android/components/chart/progresscircle/ProgressCircleKt {
-	public static final fun PantrixProgressCircle-0quPzfM (Ljava/lang/Number;Landroidx/compose/ui/Modifier;Ljava/lang/Number;JJLjava/lang/String;Lcom/pantrixui/android/components/chart/progresscircle/ProgressCircleStyle;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
-}
-
-public final class com/pantrixui/android/components/chart/progresscircle/ProgressCircleStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
-	public static final field $stable I
-	public static final field Companion Lcom/pantrixui/android/components/chart/progresscircle/ProgressCircleStyle$Companion;
-	public fun <init> ()V
-	public synthetic fun <init> (FFILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (FFLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getSize-D9Ej5fM ()F
-	public final fun getStrokeWidth-D9Ej5fM ()F
-	public fun hashCode ()I
-	public fun merge (Lcom/pantrixui/android/components/chart/progresscircle/ProgressCircleStyle;)Lcom/pantrixui/android/components/chart/progresscircle/ProgressCircleStyle;
-	public synthetic fun merge (Ljava/lang/Object;)Ljava/lang/Object;
-	public fun scaled (F)Lcom/pantrixui/android/components/chart/progresscircle/ProgressCircleStyle;
-	public synthetic fun scaled (F)Ljava/lang/Object;
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/pantrixui/android/components/chart/progresscircle/ProgressCircleStyle$Companion : com/pantrixui/android/foundation/token/style/PantrixStyleKey {
-	public fun brandOverride (Lcom/pantrixui/android/foundation/token/style/ComponentTokenOverrides;)Lcom/pantrixui/android/components/chart/progresscircle/ProgressCircleStyle;
-	public synthetic fun brandOverride (Lcom/pantrixui/android/foundation/token/style/ComponentTokenOverrides;)Lcom/pantrixui/android/foundation/token/style/PantrixStyle;
-	public fun getPreset ()Lcom/pantrixui/android/components/chart/progresscircle/ProgressCircleStyle;
-	public synthetic fun getPreset ()Lcom/pantrixui/android/foundation/token/style/PantrixStyle;
-}
-
 public final class com/pantrixui/android/components/chart/radar/RadarChartKt {
-	public static final fun PantrixRadarChart (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/radar/RadarGrid;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
-}
-
-public final class com/pantrixui/android/components/chart/radar/RadarGrid : java/lang/Enum {
-	public static final field Circle Lcom/pantrixui/android/components/chart/radar/RadarGrid;
-	public static final field Polygon Lcom/pantrixui/android/components/chart/radar/RadarGrid;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/chart/radar/RadarGrid;
-	public static fun values ()[Lcom/pantrixui/android/components/chart/radar/RadarGrid;
+	public static final fun PantrixRadarChart (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/common/RadialGrid;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/radar/RadarSeries {
@@ -950,21 +932,21 @@ public final class com/pantrixui/android/components/chart/radar/RadarSeries {
 }
 
 public final class com/pantrixui/android/components/chart/range/RangeChartKt {
-	public static final fun PantrixRangeChart-2RQjNak (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/cartesian/RangeKind;Lcom/pantrixui/android/components/chart/common/ChartCurve;ZLcom/pantrixui/android/components/chart/common/ChartDash;Lcom/pantrixui/android/components/chart/common/ChartMarker;FLcom/pantrixui/android/components/chart/common/ChartPattern;JZLcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Ljava/util/List;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/common/ChartZoom;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixRangeChart-2RQjNak (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/cartesian/RangeKind;Lcom/pantrixui/android/components/chart/common/ChartCurve;ZLcom/pantrixui/android/components/chart/common/ChartDash;Lcom/pantrixui/android/components/chart/common/ChartMarker;FLcom/pantrixui/android/components/chart/common/ChartPattern;JLcom/pantrixui/android/components/chart/cartesian/ChartOrientation;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Ljava/util/List;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/common/ChartZoom;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/pantrixui/android/components/chart/sankey/SankeyAlign : java/lang/Enum {
 	public static final field Center Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;
+	public static final field End Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;
 	public static final field Justify Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;
-	public static final field Left Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;
-	public static final field Right Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;
+	public static final field Start Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;
 	public static fun values ()[Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;
 }
 
 public final class com/pantrixui/android/components/chart/sankey/SankeyKt {
-	public static final fun PantrixSankeyChart (Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/Modifier;ZLcom/pantrixui/android/components/chart/common/ChartTooltip;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;Lcom/pantrixui/android/components/chart/sankey/SankeyOrder;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixSankeyChart (Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;Lcom/pantrixui/android/components/chart/sankey/SankeyOrder;ZLcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/sankey/SankeyLink {
@@ -999,8 +981,21 @@ public final class com/pantrixui/android/components/chart/sankey/SankeyOrder : j
 	public static fun values ()[Lcom/pantrixui/android/components/chart/sankey/SankeyOrder;
 }
 
+public final class com/pantrixui/android/components/chart/scatter/BubbleSizes {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/Double;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/Double;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFormat ()Lkotlin/jvm/functions/Function1;
+	public final fun getMax ()Ljava/lang/Double;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/pantrixui/android/components/chart/scatter/ScatterChartKt {
-	public static final fun PantrixScatterChart (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Ljava/util/List;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lcom/pantrixui/android/components/chart/export/ChartExport;Lcom/pantrixui/android/components/chart/common/ChartZoom;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixScatterChart (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/scatter/BubbleSizes;Ljava/util/List;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/common/ChartZoom;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/scatter/ScatterSeries {
@@ -1032,7 +1027,7 @@ public final class com/pantrixui/android/components/chart/sparkline/SparklineKin
 }
 
 public final class com/pantrixui/android/components/chart/sparkline/SparklineKt {
-	public static final fun PantrixSparkline-rkOuzME (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/sparkline/SparklineKind;JLjava/lang/String;Lcom/pantrixui/android/components/chart/export/ChartExport;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartCurve;ZLjava/lang/Number;Ljava/lang/Number;Ljava/lang/Number;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixSparkline-zILrveg (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/sparkline/SparklineKind;Lcom/pantrixui/android/components/chart/common/ChartCurve;Ljava/lang/Number;Ljava/lang/Number;Ljava/lang/Number;ZJLcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Lcom/pantrixui/android/components/chart/common/ChartStyle;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/statustracker/StatusBlock {
@@ -1048,7 +1043,7 @@ public final class com/pantrixui/android/components/chart/statustracker/StatusBl
 }
 
 public final class com/pantrixui/android/components/chart/statustracker/StatusTrackerKt {
-	public static final fun PantrixStatusTracker (Ljava/util/List;Landroidx/compose/ui/Modifier;ZLcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun PantrixStatusTracker (Ljava/util/List;Landroidx/compose/ui/Modifier;ZLcom/pantrixui/android/components/chart/export/ChartExport;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/pantrixui/android/components/chart/treemap/TreemapItem {
@@ -1067,11 +1062,11 @@ public final class com/pantrixui/android/components/chart/treemap/TreemapItem {
 }
 
 public final class com/pantrixui/android/components/chart/treemap/TreemapKt {
-	public static final fun PantrixTreemap (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lcom/pantrixui/android/components/chart/heatmap/HeatmapScale;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixTreemap (Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/common/ChartColorScale;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/common/ChartLegend;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/waterfall/WaterfallChartKt {
-	public static final fun PantrixWaterfallChart-etrgBlg (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;ZJZLcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Ljava/util/List;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/common/ChartZoom;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixWaterfallChart-etrgBlg (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;ZJLcom/pantrixui/android/components/chart/cartesian/ChartOrientation;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Lcom/pantrixui/android/components/chart/cartesian/ChartAxis;Ljava/util/List;Lcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/common/ChartZoom;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/pantrixui/android/components/container/accordion/AccordionColors {
@@ -1842,23 +1837,6 @@ public final class com/pantrixui/android/components/container/surface/SurfaceKt 
 	public static final fun PantrixSurface-xiF1sxA (Landroidx/compose/ui/Modifier;JJLandroidx/compose/ui/graphics/Shape;JFLcom/pantrixui/android/foundation/token/shadow/PantrixShadow;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
-public final class com/pantrixui/android/components/container/tab/TabBadge {
-	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZ)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun <init> (Ljava/lang/String;Ljava/lang/Long;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZ)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Long;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getColors ()Lcom/pantrixui/android/components/elements/badge/BadgeColors;
-	public final fun getCompact ()Z
-	public final fun getContentDescription ()Ljava/lang/String;
-	public final fun getCount ()Ljava/lang/Long;
-	public final fun getMaxCount ()I
-	public final fun getTone ()Lcom/pantrixui/android/components/elements/badge/BadgeTone;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
 public final class com/pantrixui/android/components/container/tab/TabIndicator : java/lang/Enum {
 	public static final field None Lcom/pantrixui/android/components/container/tab/TabIndicator;
 	public static final field Pill Lcom/pantrixui/android/components/container/tab/TabIndicator;
@@ -1879,15 +1857,17 @@ public final class com/pantrixui/android/components/container/tab/TabIndicatorWi
 
 public final class com/pantrixui/android/components/container/tab/TabItem {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/pantrixui/android/components/container/tab/TabBadge;Lkotlin/jvm/functions/Function0;ZLjava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/pantrixui/android/components/container/tab/TabBadge;Lkotlin/jvm/functions/Function0;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/pantrixui/android/components/elements/badge/ItemBadge;Lkotlin/jvm/functions/Function0;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/pantrixui/android/components/elements/badge/ItemBadge;Lkotlin/jvm/functions/Function0;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getBadge ()Lcom/pantrixui/android/components/container/tab/TabBadge;
+	public final fun getBadge ()Lcom/pantrixui/android/components/elements/badge/ItemBadge;
 	public final fun getEnabled ()Z
 	public final fun getIcon ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLeading ()Lkotlin/jvm/functions/Function2;
 	public final fun getOnClose ()Lkotlin/jvm/functions/Function0;
 	public final fun getTagKey ()Ljava/lang/String;
+	public final fun getTrailing ()Lkotlin/jvm/functions/Function2;
 	public final fun getUnsaved ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -2141,7 +2121,7 @@ public final class com/pantrixui/android/components/container/topbar/TopBarColor
 
 public final class com/pantrixui/android/components/container/topbar/TopBarKt {
 	public static final fun PantrixBackButton (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
-	public static final fun PantrixTopBar (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;ZLcom/pantrixui/android/components/container/topbar/PantrixTopBarState;Lcom/pantrixui/android/components/container/topbar/TopBarStyle;Lcom/pantrixui/android/components/container/topbar/TopBarColors;Landroidx/compose/foundation/layout/PaddingValues;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixTopBar (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;ZLcom/pantrixui/android/components/container/topbar/PantrixTopBarState;Lcom/pantrixui/android/components/container/topbar/TopBarStyle;Lcom/pantrixui/android/components/container/topbar/TopBarColors;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/ui/text/TextStyle;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 	public static final fun PantrixTopBar (Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;ZLcom/pantrixui/android/components/container/topbar/TopBarStyle;Lcom/pantrixui/android/components/container/topbar/TopBarColors;Landroidx/compose/foundation/layout/PaddingValues;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
@@ -2244,6 +2224,7 @@ public final class com/pantrixui/android/components/data/carousel/CarouselColors
 public final class com/pantrixui/android/components/data/carousel/CarouselControls : java/lang/Enum {
 	public static final field Always Lcom/pantrixui/android/components/data/carousel/CarouselControls;
 	public static final field Never Lcom/pantrixui/android/components/data/carousel/CarouselControls;
+	public static final field WithoutTouch Lcom/pantrixui/android/components/data/carousel/CarouselControls;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/data/carousel/CarouselControls;
 	public static fun values ()[Lcom/pantrixui/android/components/data/carousel/CarouselControls;
@@ -3258,7 +3239,7 @@ public final class com/pantrixui/android/components/data/graph/GraphGround : jav
 }
 
 public final class com/pantrixui/android/components/data/graph/GraphKt {
-	public static final fun PantrixGraph (Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/data/graph/GraphState;Lcom/pantrixui/android/components/data/graph/GraphDirection;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/data/graph/GraphGround;ZLcom/pantrixui/android/components/data/graph/GraphStyle;Lcom/pantrixui/android/components/data/graph/GraphColors;Ljava/lang/String;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixGraph (Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/data/graph/GraphState;Lcom/pantrixui/android/components/data/graph/GraphDirection;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/data/graph/GraphGround;ZLcom/pantrixui/android/components/data/graph/GraphStyle;Lcom/pantrixui/android/components/data/graph/GraphColors;Lcom/pantrixui/android/components/data/graph/GraphPanning;Ljava/lang/String;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/data/graph/GraphLink {
@@ -3301,6 +3282,14 @@ public abstract interface class com/pantrixui/android/components/data/graph/Grap
 	public abstract fun getHasChildren ()Z
 	public abstract fun getSelected ()Z
 	public abstract fun toggle ()V
+}
+
+public final class com/pantrixui/android/components/data/graph/GraphPanning : java/lang/Enum {
+	public static final field OneFinger Lcom/pantrixui/android/components/data/graph/GraphPanning;
+	public static final field TwoFingers Lcom/pantrixui/android/components/data/graph/GraphPanning;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/data/graph/GraphPanning;
+	public static fun values ()[Lcom/pantrixui/android/components/data/graph/GraphPanning;
 }
 
 public final class com/pantrixui/android/components/data/graph/GraphShapeKt {
@@ -3455,8 +3444,8 @@ public final class com/pantrixui/android/components/data/jsonview/JsonViewStyle$
 }
 
 public final class com/pantrixui/android/components/data/lazytreeview/LazyTreeViewKt {
-	public static final fun PantrixLazyTreeView (Lcom/pantrixui/android/components/data/lazytreeview/TreeSource;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/data/lazytreeview/TreeViewState;Lcom/pantrixui/android/components/data/treeview/TreeSelection;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Ljava/util/Set;ZLkotlin/jvm/functions/Function4;Lcom/pantrixui/android/components/data/treeview/TreeViewStyle;Lcom/pantrixui/android/components/data/treeview/TreeViewColors;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
-	public static final fun PantrixLazyTreeView (Ljava/util/List;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/data/lazytreeview/TreeViewState;Lcom/pantrixui/android/components/data/treeview/TreeSelection;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Ljava/lang/String;ZLkotlin/jvm/functions/Function4;Lcom/pantrixui/android/components/data/treeview/TreeViewStyle;Lcom/pantrixui/android/components/data/treeview/TreeViewColors;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixLazyTreeView (Lcom/pantrixui/android/components/data/lazytreeview/TreeSource;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/data/lazytreeview/TreeViewState;Lcom/pantrixui/android/components/data/treeview/TreeSelection;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Ljava/util/Set;ZLkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/data/treeview/TreeViewStyle;Lcom/pantrixui/android/components/data/treeview/TreeViewColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixLazyTreeView (Ljava/util/List;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/data/lazytreeview/TreeViewState;Lcom/pantrixui/android/components/data/treeview/TreeSelection;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Ljava/lang/String;ZLkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/data/treeview/TreeViewStyle;Lcom/pantrixui/android/components/data/treeview/TreeViewColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public abstract interface class com/pantrixui/android/components/data/lazytreeview/TreeSource {
@@ -3813,7 +3802,7 @@ public final class com/pantrixui/android/components/data/treeview/TreeViewColors
 }
 
 public final class com/pantrixui/android/components/data/treeview/TreeViewKt {
-	public static final fun PantrixTreeView (Ljava/util/List;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/data/treeview/TreeSelection;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Ljava/lang/String;ZLcom/pantrixui/android/components/data/treeview/TreeViewStyle;Lcom/pantrixui/android/components/data/treeview/TreeViewColors;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixTreeView (Ljava/util/List;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/data/treeview/TreeSelection;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Ljava/lang/String;ZLkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/data/treeview/TreeViewStyle;Lcom/pantrixui/android/components/data/treeview/TreeViewColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/data/treeview/TreeViewStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
@@ -4379,6 +4368,23 @@ public final class com/pantrixui/android/components/elements/badge/BadgeTone : j
 	public static fun values ()[Lcom/pantrixui/android/components/elements/badge/BadgeTone;
 }
 
+public final class com/pantrixui/android/components/elements/badge/ItemBadge {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Long;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Long;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColors ()Lcom/pantrixui/android/components/elements/badge/BadgeColors;
+	public final fun getCompact ()Z
+	public final fun getContentDescription ()Ljava/lang/String;
+	public final fun getCount ()Ljava/lang/Long;
+	public final fun getMaxCount ()I
+	public final fun getTone ()Lcom/pantrixui/android/components/elements/badge/BadgeTone;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/pantrixui/android/components/elements/button/ButtonColors {
 	public static final field $stable I
 	public synthetic fun <init> (JJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -4672,8 +4678,6 @@ public final class com/pantrixui/android/components/elements/divider/DividerKt {
 	public static final fun PantrixDivider-1m2gQ9Q (Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/elements/divider/DividerOrientation;JLjava/lang/String;Lcom/pantrixui/android/components/elements/divider/DividerAlign;FFLcom/pantrixui/android/components/elements/divider/DividerDash;Landroidx/compose/runtime/Composer;II)V
 	public static final fun PantrixHorizontalDivider-voxBy18 (Landroidx/compose/ui/Modifier;JLjava/lang/String;Lcom/pantrixui/android/components/elements/divider/DividerAlign;FFLcom/pantrixui/android/components/elements/divider/DividerDash;Landroidx/compose/runtime/Composer;II)V
 	public static final fun PantrixVerticalDivider-3Q90X8A (Landroidx/compose/ui/Modifier;JFFLcom/pantrixui/android/components/elements/divider/DividerDash;Landroidx/compose/runtime/Composer;II)V
-	public static final fun getDefaultStartIndent ()F
-	public static final fun getDefaultThickness ()F
 }
 
 public final class com/pantrixui/android/components/elements/divider/DividerOrientation : java/lang/Enum {
@@ -5011,6 +5015,34 @@ public final class com/pantrixui/android/components/elements/link/LinkKt {
 	public static final fun PantrixLink-3f6hBDE (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;JZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/pantrixui/android/components/elements/progresscircle/ProgressCircleKt {
+	public static final fun PantrixProgressCircle-0quPzfM (Ljava/lang/Number;Landroidx/compose/ui/Modifier;Ljava/lang/Number;JJLjava/lang/String;Lcom/pantrixui/android/components/elements/progresscircle/ProgressCircleStyle;Lcom/pantrixui/android/components/chart/export/ChartExport;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/pantrixui/android/components/elements/progresscircle/ProgressCircleStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
+	public static final field $stable I
+	public static final field Companion Lcom/pantrixui/android/components/elements/progresscircle/ProgressCircleStyle$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (FFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSize-D9Ej5fM ()F
+	public final fun getStrokeWidth-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun merge (Lcom/pantrixui/android/components/elements/progresscircle/ProgressCircleStyle;)Lcom/pantrixui/android/components/elements/progresscircle/ProgressCircleStyle;
+	public synthetic fun merge (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun scaled (F)Lcom/pantrixui/android/components/elements/progresscircle/ProgressCircleStyle;
+	public synthetic fun scaled (F)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/pantrixui/android/components/elements/progresscircle/ProgressCircleStyle$Companion : com/pantrixui/android/foundation/token/style/PantrixStyleKey {
+	public fun brandOverride (Lcom/pantrixui/android/foundation/token/style/ComponentTokenOverrides;)Lcom/pantrixui/android/components/elements/progresscircle/ProgressCircleStyle;
+	public synthetic fun brandOverride (Lcom/pantrixui/android/foundation/token/style/ComponentTokenOverrides;)Lcom/pantrixui/android/foundation/token/style/PantrixStyle;
+	public fun getPreset ()Lcom/pantrixui/android/components/elements/progresscircle/ProgressCircleStyle;
+	public synthetic fun getPreset ()Lcom/pantrixui/android/foundation/token/style/PantrixStyle;
+}
+
 public final class com/pantrixui/android/components/elements/radiobutton/RadioButtonKt {
 	public static final fun PantrixRadioButton (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/radiobutton/RadioStyle;Lcom/pantrixui/android/components/elements/radiobutton/RadioColors;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 	public static final fun PantrixRadioGroup (Lcom/pantrixui/android/components/elements/form/FormField;Ljava/util/List;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/gestures/Orientation;ZLjava/lang/String;Ljava/lang/String;Lcom/pantrixui/android/components/elements/radiobutton/RadioStyle;Lcom/pantrixui/android/components/elements/radiobutton/RadioColors;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Landroidx/compose/runtime/Composer;II)V
@@ -5270,6 +5302,7 @@ public final class com/pantrixui/android/components/elements/switchbutton/Switch
 public final class com/pantrixui/android/components/elements/text/TextKt {
 	public static final fun PantrixText--QiA8ps (Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/style/TextAlign;IIIZLcom/pantrixui/android/components/elements/text/TextRole;ZLkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 	public static final fun PantrixText-9aGeLY4 (Landroidx/compose/ui/text/AnnotatedString;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;JLandroidx/compose/ui/text/style/TextAlign;IIIZLcom/pantrixui/android/components/elements/text/TextRole;ZLjava/util/Map;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun pantrixTextLinkStyles-Iv8Zu3U (JLandroidx/compose/runtime/Composer;II)Landroidx/compose/ui/text/TextLinkStyles;
 }
 
 public abstract interface class com/pantrixui/android/components/elements/text/TextRole {
@@ -5603,23 +5636,6 @@ public final class com/pantrixui/android/components/navigation/breadcrumb/Breadc
 	public synthetic fun getPreset ()Lcom/pantrixui/android/foundation/token/style/PantrixStyle;
 }
 
-public final class com/pantrixui/android/components/navigation/common/NavigationBadge {
-	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZ)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun <init> (Ljava/lang/String;Ljava/lang/Long;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZ)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Long;Lcom/pantrixui/android/components/elements/badge/BadgeTone;Lcom/pantrixui/android/components/elements/badge/BadgeColors;IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getColors ()Lcom/pantrixui/android/components/elements/badge/BadgeColors;
-	public final fun getCompact ()Z
-	public final fun getContentDescription ()Ljava/lang/String;
-	public final fun getCount ()Ljava/lang/Long;
-	public final fun getMaxCount ()I
-	public final fun getTone ()Lcom/pantrixui/android/components/elements/badge/BadgeTone;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
 public final class com/pantrixui/android/components/navigation/common/NavigationColors {
 	public static final field $stable I
 	public fun <init> ()V
@@ -5655,10 +5671,10 @@ public final class com/pantrixui/android/components/navigation/common/Navigation
 
 public final class com/pantrixui/android/components/navigation/common/NavigationItem {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lcom/pantrixui/android/components/navigation/common/NavigationBadge;ZLjava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lcom/pantrixui/android/components/navigation/common/NavigationBadge;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lcom/pantrixui/android/components/elements/badge/ItemBadge;ZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lcom/pantrixui/android/components/elements/badge/ItemBadge;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getBadge ()Lcom/pantrixui/android/components/navigation/common/NavigationBadge;
+	public final fun getBadge ()Lcom/pantrixui/android/components/elements/badge/ItemBadge;
 	public final fun getEnabled ()Z
 	public final fun getIcon ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getKey ()Ljava/lang/String;
@@ -5669,8 +5685,17 @@ public final class com/pantrixui/android/components/navigation/common/Navigation
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/pantrixui/android/components/navigation/common/NavigationLabels : java/lang/Enum {
+	public static final field Always Lcom/pantrixui/android/components/navigation/common/NavigationLabels;
+	public static final field Never Lcom/pantrixui/android/components/navigation/common/NavigationLabels;
+	public static final field Selected Lcom/pantrixui/android/components/navigation/common/NavigationLabels;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/navigation/common/NavigationLabels;
+	public static fun values ()[Lcom/pantrixui/android/components/navigation/common/NavigationLabels;
+}
+
 public final class com/pantrixui/android/components/navigation/navigationbar/NavigationBarKt {
-	public static final fun PantrixNavigationBar (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLandroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/navigation/navigationbar/NavigationBarStyle;Lcom/pantrixui/android/components/navigation/common/NavigationColors;Landroidx/compose/foundation/layout/PaddingValues;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun PantrixNavigationBar (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/navigation/common/NavigationLabels;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/navigation/navigationbar/NavigationBarStyle;Lcom/pantrixui/android/components/navigation/common/NavigationColors;Landroidx/compose/foundation/layout/PaddingValues;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/pantrixui/android/components/navigation/navigationbar/NavigationBarStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
@@ -5705,7 +5730,7 @@ public final class com/pantrixui/android/components/navigation/navigationbar/Nav
 }
 
 public final class com/pantrixui/android/components/navigation/navigationrail/NavigationRailKt {
-	public static final fun PantrixNavigationRail (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/navigation/navigationrail/NavigationRailStyle;Lcom/pantrixui/android/components/navigation/common/NavigationColors;Lkotlin/jvm/functions/Function3;Landroidx/compose/foundation/layout/PaddingValues;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun PantrixNavigationRail (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/navigation/navigationrail/NavigationRailStyle;Lcom/pantrixui/android/components/navigation/common/NavigationColors;Lkotlin/jvm/functions/Function3;Landroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function3;Landroidx/compose/ui/Alignment$Vertical;Lcom/pantrixui/android/components/navigation/common/NavigationLabels;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/navigation/navigationrail/NavigationRailStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
@@ -5787,10 +5812,10 @@ public final class com/pantrixui/android/components/navigation/sidebar/SidebarGr
 
 public final class com/pantrixui/android/components/navigation/sidebar/SidebarItem {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/util/List;Ljava/lang/String;ZLcom/pantrixui/android/components/navigation/common/NavigationBadge;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/util/List;Ljava/lang/String;ZLcom/pantrixui/android/components/navigation/common/NavigationBadge;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/util/List;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/badge/ItemBadge;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/util/List;Ljava/lang/String;ZLcom/pantrixui/android/components/elements/badge/ItemBadge;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getBadge ()Lcom/pantrixui/android/components/navigation/common/NavigationBadge;
+	public final fun getBadge ()Lcom/pantrixui/android/components/elements/badge/ItemBadge;
 	public final fun getChildren ()Ljava/util/List;
 	public final fun getDetail ()Ljava/lang/String;
 	public final fun getEnabled ()Z
@@ -5966,18 +5991,20 @@ public final class com/pantrixui/android/components/overlay/common/OverlayPresen
 public final class com/pantrixui/android/components/overlay/dialog/DialogColors {
 	public static final field $stable I
 	public fun <init> ()V
-	public synthetic fun <init> (JJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (JJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-0d7_KjU ()J
 	public final fun component2-0d7_KjU ()J
 	public final fun component3-0d7_KjU ()J
 	public final fun component4-0d7_KjU ()J
 	public final fun component5-0d7_KjU ()J
 	public final fun component6-0d7_KjU ()J
-	public final fun copy-tNS2XkQ (JJJJJJ)Lcom/pantrixui/android/components/overlay/dialog/DialogColors;
-	public static synthetic fun copy-tNS2XkQ$default (Lcom/pantrixui/android/components/overlay/dialog/DialogColors;JJJJJJILjava/lang/Object;)Lcom/pantrixui/android/components/overlay/dialog/DialogColors;
+	public final fun component7-0d7_KjU ()J
+	public final fun copy-4JmcsL4 (JJJJJJJ)Lcom/pantrixui/android/components/overlay/dialog/DialogColors;
+	public static synthetic fun copy-4JmcsL4$default (Lcom/pantrixui/android/components/overlay/dialog/DialogColors;JJJJJJJILjava/lang/Object;)Lcom/pantrixui/android/components/overlay/dialog/DialogColors;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getContainer-0d7_KjU ()J
+	public final fun getContent-0d7_KjU ()J
 	public final fun getIcon-0d7_KjU ()J
 	public final fun getIconContainer-0d7_KjU ()J
 	public final fun getMessage-0d7_KjU ()J
@@ -5988,7 +6015,7 @@ public final class com/pantrixui/android/components/overlay/dialog/DialogColors 
 }
 
 public final class com/pantrixui/android/components/overlay/dialog/DialogKt {
-	public static final fun PantrixDialog (ZLkotlin/jvm/functions/Function0;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/pantrixui/android/components/overlay/dialog/DialogStyle;Lcom/pantrixui/android/components/overlay/dialog/DialogColors;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixDialog (ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;ZLcom/pantrixui/android/components/overlay/dialog/DialogStyle;Lcom/pantrixui/android/components/overlay/dialog/DialogColors;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/overlay/dialog/DialogStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {
@@ -6125,23 +6152,25 @@ public final class com/pantrixui/android/components/overlay/popover/PopoverAlign
 public final class com/pantrixui/android/components/overlay/popover/PopoverColors {
 	public static final field $stable I
 	public fun <init> ()V
-	public synthetic fun <init> (JJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (JJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-0d7_KjU ()J
 	public final fun component2-0d7_KjU ()J
 	public final fun component3-0d7_KjU ()J
-	public final fun copy-ysEtTa8 (JJJ)Lcom/pantrixui/android/components/overlay/popover/PopoverColors;
-	public static synthetic fun copy-ysEtTa8$default (Lcom/pantrixui/android/components/overlay/popover/PopoverColors;JJJILjava/lang/Object;)Lcom/pantrixui/android/components/overlay/popover/PopoverColors;
+	public final fun component4-0d7_KjU ()J
+	public final fun copy-jRlVdoo (JJJJ)Lcom/pantrixui/android/components/overlay/popover/PopoverColors;
+	public static synthetic fun copy-jRlVdoo$default (Lcom/pantrixui/android/components/overlay/popover/PopoverColors;JJJJILjava/lang/Object;)Lcom/pantrixui/android/components/overlay/popover/PopoverColors;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBorder-0d7_KjU ()J
 	public final fun getContainer-0d7_KjU ()J
+	public final fun getContent-0d7_KjU ()J
 	public final fun getTitle-0d7_KjU ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/pantrixui/android/components/overlay/popover/PopoverKt {
-	public static final fun PantrixPopover (ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/overlay/popover/PopoverSide;Lcom/pantrixui/android/components/overlay/popover/PopoverAlignment;Ljava/lang/String;ZLcom/pantrixui/android/components/overlay/popover/PopoverStyle;Lcom/pantrixui/android/components/overlay/popover/PopoverColors;Lcom/pantrixui/android/components/overlay/common/OverlayPresentation;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixPopover (ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/overlay/popover/PopoverSide;Lcom/pantrixui/android/components/overlay/popover/PopoverAlignment;Ljava/lang/String;ZLcom/pantrixui/android/components/overlay/popover/PopoverStyle;Lcom/pantrixui/android/components/overlay/popover/PopoverColors;Lcom/pantrixui/android/components/overlay/common/OverlayPresentation;ZLjava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/overlay/popover/PopoverSide : java/lang/Enum {
@@ -6267,18 +6296,20 @@ public final class com/pantrixui/android/components/overlay/select/SelectStyle$C
 public final class com/pantrixui/android/components/overlay/sheet/SheetColors {
 	public static final field $stable I
 	public fun <init> ()V
-	public synthetic fun <init> (JJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (JJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-0d7_KjU ()J
 	public final fun component2-0d7_KjU ()J
 	public final fun component3-0d7_KjU ()J
 	public final fun component4-0d7_KjU ()J
 	public final fun component5-0d7_KjU ()J
-	public final fun copy-t635Npw (JJJJJ)Lcom/pantrixui/android/components/overlay/sheet/SheetColors;
-	public static synthetic fun copy-t635Npw$default (Lcom/pantrixui/android/components/overlay/sheet/SheetColors;JJJJJILjava/lang/Object;)Lcom/pantrixui/android/components/overlay/sheet/SheetColors;
+	public final fun component6-0d7_KjU ()J
+	public final fun copy-tNS2XkQ (JJJJJJ)Lcom/pantrixui/android/components/overlay/sheet/SheetColors;
+	public static synthetic fun copy-tNS2XkQ$default (Lcom/pantrixui/android/components/overlay/sheet/SheetColors;JJJJJJILjava/lang/Object;)Lcom/pantrixui/android/components/overlay/sheet/SheetColors;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCloseIcon-0d7_KjU ()J
 	public final fun getContainer-0d7_KjU ()J
+	public final fun getContent-0d7_KjU ()J
 	public final fun getHandle-0d7_KjU ()J
 	public final fun getScrim-0d7_KjU ()J
 	public final fun getTitle-0d7_KjU ()J
@@ -6297,7 +6328,7 @@ public final class com/pantrixui/android/components/overlay/sheet/SheetEdge : ja
 }
 
 public final class com/pantrixui/android/components/overlay/sheet/SheetKt {
-	public static final fun PantrixSheet (ZLkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/overlay/sheet/SheetEdge;ZZZZZZLcom/pantrixui/android/components/overlay/sheet/SheetStyle;Lcom/pantrixui/android/components/overlay/sheet/SheetColors;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixSheet (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/pantrixui/android/components/overlay/sheet/SheetEdge;ZZZZZZLcom/pantrixui/android/components/overlay/sheet/SheetStyle;Lcom/pantrixui/android/components/overlay/sheet/SheetColors;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/overlay/sheet/SheetStyle : com/pantrixui/android/foundation/token/style/PantrixStyle {

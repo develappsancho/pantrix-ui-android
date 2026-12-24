@@ -36,7 +36,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   bir bağlantı iki düğümünü anahtarlarıyla söyler. Aynı iki düğüm arasındaki bağlantılar tek bir akıştır.
  * - **Kolonlar.** Kolonlar bağlantılardan çıkar: içine hiçbir şey akmayan düğüm ilk kolonda, ötekiler kendisine
  *   akanların sonuncusundan bir kolon ileride, dışına hiçbir şey akmayan düğüm son kolonda durur. `align` birden çok
- *   kolonda durabilecek düğümün yerini seçer: `Justify`, `Left`, `Right`, `Center`. Bir kolonun düğümleri, akışları
+ *   kolonda durabilecek düğümün yerini seçer: `Justify`, `Start`, `End`, `Center`. Bir kolonun düğümleri, akışları
  *   olabildiğince kesişmeyecek sıraya dizilir; `order = SankeyOrder.Given` verildikleri sırada bırakır.
  * - **Ölçü.** Bir düğüm, içine akanla dışına akanın büyüğü kadar yüksektir; bir bant, akan miktar kadar geniştir.
  *   Düğümün genişliği ve bir kolonun iki düğümü arası `ChartStyle`'ın `nodeWidth`'i ve `nodeGap`'idir.
@@ -131,8 +131,8 @@ internal fun SankeyChartPress() {
 
 /**
  * Kolonların hizası (`align`). Reklamdan gelenler doğrudan ödemeye, aramadan gelenlerin bir kısmı hemen çıkışa akar:
- * bu iki düğüm birden çok kolonda durabilir. "Yasla" dışına bir şey akmayanı son kolona, "Sola" olabildiğince öne,
- * "Sağa" içine bir şey akmayanı olabildiğince geriye, "Ortala" içine bir şey akmayanı aktığı ilk düğümün bir önüne
+ * bu iki düğüm birden çok kolonda durabilir. "Yasla" dışına bir şey akmayanı son kolona, "Başa" olabildiğince öne,
+ * "Sona" içine bir şey akmayanı olabildiğince geriye, "Ortala" içine bir şey akmayanı aktığı ilk düğümün bir önüne
  * koyar. Anahtarı çevir: düğümler kolonda verildikleri sırada durur (`order = SankeyOrder.Given`).
  */
 @DemoExample(
@@ -260,8 +260,8 @@ private val ALIGN_LINKS = listOf(
 /** Kolonların dört hizası. */
 private val SANKEY_ALIGNS = listOf(
     SegmentOption(value = SankeyAlign.Justify, label = "Yasla", tagKey = "justify"),
-    SegmentOption(value = SankeyAlign.Left, label = "Sola", tagKey = "left"),
-    SegmentOption(value = SankeyAlign.Right, label = "Sağa", tagKey = "right"),
+    SegmentOption(value = SankeyAlign.Start, label = "Başa", tagKey = "start"),
+    SegmentOption(value = SankeyAlign.End, label = "Sona", tagKey = "end"),
     SegmentOption(value = SankeyAlign.Center, label = "Ortala", tagKey = "center")
 )
 

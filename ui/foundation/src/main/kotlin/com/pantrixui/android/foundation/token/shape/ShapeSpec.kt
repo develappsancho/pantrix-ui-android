@@ -67,6 +67,9 @@ public enum class ShapeRole : ShapeSpec {
     /** The brand's `lg`: 12dp on Pantrix's own scale. */
     Large,
 
+    /** The brand's largest rounding, `xl`: 16dp on Pantrix's own scale. */
+    ExtraLarge,
+
     /** Fully round ends, `full`, the same on every brand. */
     Full;
 
@@ -75,6 +78,7 @@ public enum class ShapeRole : ShapeSpec {
         Small -> shapes.sm
         Medium -> shapes.md
         Large -> shapes.lg
+        ExtraLarge -> shapes.xl
         Full -> shapes.full
     }
 }

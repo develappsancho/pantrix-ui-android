@@ -68,6 +68,17 @@ internal fun <T> keptWhileOpen(
     return kept.value
 }
 
+/** [now] while the overlay is [visible], and what it was last while it was as it leaves. */
+@Composable
+internal fun <T> lastWhileOpen(
+    visible: Boolean,
+    now: T
+): T {
+    val kept = remember { Kept(now) }
+    if (visible) kept.value = now
+    return kept.value
+}
+
 /** What an overlay is shown as, from the moment it opened, and whether it is open. */
 private class Kept<T>(var value: T) {
     var open: Boolean = false

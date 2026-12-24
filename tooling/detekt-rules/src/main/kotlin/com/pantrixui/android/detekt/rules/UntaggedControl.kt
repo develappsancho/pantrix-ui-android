@@ -11,7 +11,8 @@ import org.jetbrains.kotlin.psi.KtCallExpression
  *
  * A control bound to a form field takes the field's id instead, and one whose `modifier` sets its tag itself with
  * `Modifier.testTag` keeps that tag. One given `onClick = null`, such as a chip that only shows a word, is not a control
- * and is left alone, and neither is a list's row given no `onClick` at all, which is read and not pressed.
+ * and is left alone, and neither is a list's row given no `onClick` at all, which is read and not pressed, or a chart
+ * given no `onSelect`.
  *
  * @param config the rule's configuration. Its `components` names the controls it looks at.
  */
@@ -27,9 +28,9 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
         super.visitCallExpression(expression)
         val name = expression.calleeName?.takeIf { it in components } ?: return
         if (expression.argumentNamed(TAG_KEY) != null || expression.argumentNamed(FIELD) != null) return
-        val onClick = expression.argumentNamed(ON_CLICK)
-        if (onClick?.getArgumentExpression()?.text == NULL) return
-        if (name in PRESSED_ONLY_BY_ON_CLICK && onClick == null) return
+        if (expression.given(ON_CLICK) == NULL) return
+        // What presses it by an argument that is not given, or is given as null, presses nothing.
+        if (PRESSED_ONLY_BY[name]?.let { (expression.given(it) ?: NULL) == NULL } == true) return
         if (modifierSetsItsTag(expression)) return
         report(
             expression,
@@ -37,6 +38,10 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
                 "code around it moves. Give it a $TAG_KEY."
         )
     }
+
+    /** What the call gives [parameter] by its name, as written, or null where it gives nothing. */
+    private fun KtCallExpression.given(parameter: String): String? =
+        argumentNamed(parameter)?.getArgumentExpression()?.text
 
     /** Whether the modifier the call is given, by name or by position, sets a tag; not a lambda of its content. */
     private fun modifierSetsItsTag(expression: KtCallExpression): Boolean =
@@ -50,10 +55,32 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
         const val TAG_KEY = "tagKey"
         const val FIELD = "field"
         const val ON_CLICK = "onClick"
+        const val ON_SELECT = "onSelect"
         const val NULL = "null"
         const val TEST_TAG = "testTag("
         const val MODIFIER = "modifier"
         const val MODIFIER_TYPE = "Modifier"
+
+        /** The charts whose places can be chosen: controls where an `onSelect` is given, and pictures without. */
+        val CHARTS = listOf(
+            "PantrixChart",
+            "PantrixLineChart",
+            "PantrixAreaChart",
+            "PantrixBarChart",
+            "PantrixRangeChart",
+            "PantrixWaterfallChart",
+            "PantrixCandlestickChart",
+            "PantrixPieChart",
+            "PantrixScatterChart",
+            "PantrixRadarChart",
+            "PantrixPolarChart",
+            "PantrixHeatmap",
+            "PantrixTreemap",
+            "PantrixFunnelChart",
+            "PantrixSankeyChart",
+            "PantrixGanttChart",
+            "PantrixStatusTracker"
+        )
 
         /** The controls a person acts on: a new control of the library joins this list. */
         val CONTROLS = listOf(
@@ -107,9 +134,9 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
             "PantrixGraph",
             "PantrixToolbar",
             "PantrixStatusBar"
-        )
+        ) + CHARTS
 
-        /** The controls that are pressed only where an `onClick` is given: without one they are read, not pressed. */
-        val PRESSED_ONLY_BY_ON_CLICK = setOf("PantrixListItem")
+        /** The controls that are pressed only where the argument named here is given: without it they are only read. */
+        val PRESSED_ONLY_BY = mapOf("PantrixListItem" to ON_CLICK) + CHARTS.associateWith { ON_SELECT }
     }
 }

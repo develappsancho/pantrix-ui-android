@@ -98,7 +98,8 @@ public class ElasticDatePickerStyle(
                     shape = overrides.shape("elasticDatePicker.shape"),
                     padding = overrides.dimension("elasticDatePicker.padding"),
                     gap = overrides.dimension("elasticDatePicker.gap"),
-                    maxWidth = overrides.dimension("elasticDatePicker.maxWidth")
+                    maxWidth = overrides.dimension("elasticDatePicker.maxWidth"),
+                    fillsWidth = overrides.flag("elasticDatePicker.fillsWidth")
                 )
             } else {
                 null

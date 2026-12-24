@@ -112,11 +112,12 @@ class CodeTextTest {
     fun a_strong_run_can_hold_a_name_between_backticks() {
         val code = SpanStyle(fontFamily = FontFamily.Monospace)
         val text = marked("**Stili verilmeyen yazı `label`'dır.** `PantrixText` öyle yazılır.", code)
-        assertEquals("Stili verilmeyen yazı  label 'dır.  PantrixText  öyle yazılır.", text.text)
+        assertEquals("Stili verilmeyen yazı  label'dır.  PantrixText  öyle yazılır.", text.text)
         val strong = text.spanStyles.single { it.item.fontWeight == FontWeight.SemiBold }
-        assertEquals("Stili verilmeyen yazı  label 'dır.", text.text.substring(strong.start, strong.end))
+        assertEquals("Stili verilmeyen yazı  label'dır.", text.text.substring(strong.start, strong.end))
         val names = text.spanStyles.filter { it.item.fontFamily == FontFamily.Monospace }
-        assertEquals(listOf(" label ", " PantrixText "), names.map { text.text.substring(it.start, it.end) })
+        // A suffix is written against the name: what stands around a name's ground is left out before it.
+        assertEquals(listOf(" label", " PantrixText "), names.map { text.text.substring(it.start, it.end) })
     }
 
     /** Kodun içindeki yıldızlar, çevresi kalın olsa da, yazıldığı gibi kalır. */

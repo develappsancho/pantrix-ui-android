@@ -168,6 +168,15 @@ class GuideCheckTest {
     }
 
     @Test
+    fun an_image_may_have_its_english_beside_it() {
+        val pictured = { text: String, picture: String -> text.replace("## 1.", "![A picture]($picture)\n\n## 1.") }
+        val own = pair(pictured(turkish, "rules.png"), pictured(english, "rules.en.png"))
+        assertEquals(emptyList(), problemsOf(own).filter { "image" in it })
+        val another = problemsOf(pair(pictured(turkish, "rules.png"), pictured(english, "other.en.png")))
+        assertTrue(another.any { "the image `other.png`" in it }, another.joinToString("\n"))
+    }
+
+    @Test
     fun kotlin_is_read_without_its_comments_and_the_insides_of_its_strings() {
         val renamed = english.replace(".performClick()", ".performTextInput(\"save\")")
         val problems = problemsOf(pair(english = renamed))

@@ -811,7 +811,8 @@ internal class AiCatalogReader(
     private fun iconsOf(): List<AiIcon> {
         val icons = found.map { it.declaration }.firstOrNull { it.name == ICONS && it.kind == "object" }
             ?: return emptyList()
-        return icons.members.filter { it.kind == "val" }.map { icon ->
+        // An icon is named with a capital; the list of them all, `all`, is no icon.
+        return icons.members.filter { it.kind == "val" && it.name.first().isUpperCase() }.map { icon ->
             AiIcon(
                 name = icon.name,
                 description = documentationOf(icon.doc, icon).text,

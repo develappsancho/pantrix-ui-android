@@ -186,6 +186,10 @@ private fun fitting(
  * about its middle, in black or white, whichever reads on the slice's colour, on a patch of that colour where the
  * slice is cut with a texture; and outside the pie, where the pie kept room for it, each slice's name and its words,
  * with a line in the slice's colour leading to them.
+ *
+ * While the pie's values change, the words outside it go with the slices: from where [gliding] last had them to where
+ * they will stand, [share] of the way there. The line of the slice that is [pulled] out of the pie starts at the rim it
+ * has there.
  */
 @Suppress("LongParameterList") // Where the slices are, what is written about them, and in what.
 internal fun DrawScope.drawPieLabels(
@@ -193,11 +197,15 @@ internal fun DrawScope.drawPieLabels(
     arcs: List<PieArc>,
     sizes: PieLabelSizes,
     pie: PieParts,
-    writing: ChartWriting
+    writing: ChartWriting,
+    gliding: GlidingLabels,
+    share: Float?,
+    pulled: Int
 ) {
-    val roomOutside = geometry.room != IntSize.Zero
-    val (out, on) = arcs.partition { roomOutside && sizes.outside(geometry, it) }
-    on.forEach { arc ->
+    // Outside or on its slice by the slice as it will be: words on their way do not hop over the rim.
+    val out = pie.arcs.filter { geometry.room != IntSize.Zero && sizes.outside(geometry, it) }
+    val outside = out.map { it.index }.toSet()
+    arcs.filter { it.index !in outside }.forEach { arc ->
         val text = pie.labelOf(arc.index) ?: return@forEach
         val words = writing.layout(text)
         val box = geometry.insideBox(arc, words.size)
@@ -211,11 +219,38 @@ internal fun DrawScope.drawPieLabels(
         }
     }
     val canvas = IntSize(size.width.roundToInt(), size.height.roundToInt())
-    geometry.outsideLabels(out, { sizes.outside[it] }, canvas, PIE_LEAD.toPx()).forEach { label ->
+    val lead = PIE_LEAD.toPx()
+    val labels = geometry.outsideLabels(out, { sizes.outside[it] }, canvas, lead)
+    val places = gliding.at(labels, share)
+    labels.forEach { label ->
         val text = pie.labelOf(label.index, outside = true) ?: return@forEach
-        drawLead(label.lead, pie.colorOf(label.index), pie.look)
-        drawWords(writing.layout(text), pie.look.paint.label, label.box.topLeft)
+        val at = places.getValue(label.index)
+        val arc = arcs.firstOrNull { it.index == label.index } ?: out.first { it.index == label.index }
+        val points = geometry.leadTo(label, at, arc, lead, pulled = label.index == pulled)
+        drawLead(points, pie.colorOf(label.index), pie.look)
+        drawWords(writing.layout(text), pie.look.paint.label, at)
     }
+}
+
+/**
+ * The line from the slice [arc] to its words [label] while they start [at] a place on their way: out of the slice's
+ * rim, where it stands out of the pie if it is [pulled], a lead [lead] long, and on to halfway up the words, at their
+ * side that faces the pie. That is their other side while they are still across the pie from where they will stand.
+ */
+internal fun PieGeometry.leadTo(
+    label: OutsideLabel,
+    at: Offset,
+    arc: PieArc,
+    lead: Float,
+    pulled: Boolean
+): List<Offset> {
+    // No further than the line's first leg reaches: a slice that stands out past it covers the whole of that leg.
+    val rim = outer + if (pulled) minOf(reach, lead) else 0f
+    val end = label.lead.last() - label.box.topLeft
+    val wide = label.box.width
+    val across = (at.x + wide / 2f >= center.x) != (label.box.center.x >= center.x)
+    val side = if (across) Offset(wide - end.x, end.y) else end
+    return listOf(pointAbout(center, rim, arc.middle), pointAbout(center, outer + lead, arc.middle), at + side)
 }
 
 /** The line that leads from a slice to its words outside the pie, through [points], in [color]. */

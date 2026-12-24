@@ -24,9 +24,9 @@ import kotlin.test.assertSame
  */
 @RunWith(RobolectricTestRunner::class)
 class CarouselStyleTest {
-    /** The slides are turned by a swipe: the buttons are shown only where a call asks for them. */
+    /** A swipe turns the slides: the buttons are shown while a mouse or a keyboard leads, unless told otherwise. */
     @Test
-    fun the_carousel_shows_no_buttons_unless_asked() {
+    fun the_carousel_shows_its_buttons_without_touch_unless_told_otherwise() {
         assertEquals(ALL, CarouselStyle.preset)
     }
 
@@ -146,7 +146,7 @@ private val ALL = CarouselStyle(
     indicatorGap = 8.dp,
     indicatorSpacing = 12.dp,
     indicator = CarouselIndicator.Dots,
-    controls = CarouselControls.Never,
+    controls = CarouselControls.WithoutTouch,
     placement = CarouselPlacement.Below
 )
 

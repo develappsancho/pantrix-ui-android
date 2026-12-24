@@ -70,7 +70,7 @@ class SankeyModelTest {
         names: Boolean = true,
         format: ((Double) -> String)? = null
     ): SankeyParts {
-        val words = SankeyWords(PantrixStrings(), format, names, rtl = false)
+        val words = SankeyWords(PantrixStrings.English, format, names, rtl = false)
         return SankeyParts(model, look, words, SankeyNodes(6f, 4f))
     }
 
@@ -167,13 +167,15 @@ class SankeyModelTest {
         assertEquals(listOf(listOf(1, 0, 2), listOf(3, 4)), back.columns)
         // Two ends that one source feeds alike keep the order they were given in.
         assertEquals(listOf(listOf(0), listOf(1, 2)), model("axy", link("a>y", 1), link("a>x", 1)).columns)
-        // Where a node stands is how far down its own column it is, whatever the size of that column: S, alone
-        // in its column, stands halfway down, under P, the first of three, and over R, the last of them.
+        // Where a node stands is how far down its own column it is, whatever the size of that column: Y stands by P,
+        // the first of three, and X by what S sends it past the three of them.
         val middles = arrayOf(link("s>p", 1), link("s>q", 1), link("s>r", 1), link("q>y", 0.01), link("s>x", 1))
         val underTheFirst = model("spqrxy", *middles, link("p>y", 10), link("r>y", 0.01))
         assertEquals(listOf(listOf(0), listOf(1, 2, 3), listOf(5, 4)), underTheFirst.columns)
-        val overTheLast = model("spqryx", *middles, link("r>y", 10), link("p>y", 0.01))
-        assertEquals(listOf(listOf(0), listOf(1, 2, 3), listOf(5, 4)), overTheLast.columns)
+        // What S sends to X goes past them under the last, where it comes among nodes that stand as high as it: X
+        // stands under Y though Y has nearly all of its own from R.
+        val underTheLast = model("spqryx", *middles, link("r>y", 10), link("p>y", 0.01))
+        assertEquals(listOf(listOf(0), listOf(1, 2, 3), listOf(4, 5)), underTheLast.columns)
     }
 
     /**
@@ -314,18 +316,47 @@ class SankeyModelTest {
         assertEquals(listOf(196f, 196f, 10f, 10f), mirrored.map { it.x })
         assertTrue(parts(twoByTwo, names = false).lay(IntSize(212, 100), room()).words.isEmpty())
 
-        // Two hundred between the columns: a name of thirty-two letters and its two gaps has room, and one of
-        // thirty-three is cut to thirty-one and three dots.
+        // Two hundred between the columns, and a B across from it: a name of thirty letters has room beside it, the
+        // three gaps with them, and one of thirty-one is cut to twenty-nine and three dots.
         fun long(letters: Int): SankeyModel = SankeyModel(
             listOf(SankeyNode("a", "N".repeat(letters)), SankeyNode("b", "B")),
             listOf(link("a>b", 1))
         )
-        assertEquals(listOf("N".repeat(32), "B"), parts(long(32)).lay(IntSize(212, 100), room()).words.map { it.text })
-        val cut = parts(long(33)).lay(IntSize(212, 100), room()).words.map { it.text }
-        assertEquals(listOf("N".repeat(31) + "\u2026", "B"), cut)
+        assertEquals(listOf("N".repeat(30), "B"), parts(long(30)).lay(IntSize(212, 100), room()).words.map { it.text })
+        val cut = parts(long(31)).lay(IntSize(212, 100), room()).words.map { it.text }
+        assertEquals(listOf("N".repeat(29) + "\u2026", "B"), cut)
         // Three nodes three high and four apart: the second name would stand on the first, and the third is clear.
         val small = model("axyz", link("a>x", 1), link("a>y", 1), link("a>z", 1))
         assertEquals(listOf("A", "X", "Z"), parts(small).lay(IntSize(212, 17), room()).words.map { it.text })
+    }
+
+    /**
+     * The last two columns write into one room, from its two sides: two names that stand beside each other there
+     * share it and never lie on each other, a short one whole and a long one in what it leaves. A name with none
+     * across from it has all of the room.
+     */
+    @Test
+    fun two_names_across_from_each_other_share_the_room() {
+        fun facing(
+            first: Int,
+            second: Int,
+            rtl: Boolean = false
+        ): List<PlacedWords> {
+            val nodes = listOf(SankeyNode("a", "N".repeat(first)), SankeyNode("b", "M".repeat(second)))
+            return parts(SankeyModel(nodes, listOf(link("a>b", 1)))).lay(IntSize(212, 100), room(rtl)).words
+        }
+        // Three gaps of four: a hundred and eighty-eight for the two, thirty-one letters.
+        assertEquals(listOf(15, 15), facing(40, 40).map { it.text.length }, "half of it each")
+        assertEquals(listOf(10, 21), facing(10, 40).map { it.text.length }, "what the first leaves")
+        assertEquals(listOf(21, 10), facing(40, 10).map { it.text.length }, "what the second leaves")
+        listOf(false, true).forEach { rtl ->
+            val (one, other) = facing(40, 40, rtl).sortedBy { it.x }
+            assertTrue(one.x + one.text.length * 6 + 4 <= other.x, "$one lies on $other")
+        }
+        // Across from nothing: X stands at the top and the long name in the middle of both.
+        val nodes = listOf(SankeyNode("a", "N".repeat(32)), SankeyNode("x", "X"), SankeyNode("y", "Y"))
+        val apart = SankeyModel(nodes, listOf(link("a>x", 1), link("a>y", 1)))
+        assertEquals(32, parts(apart).lay(IntSize(212, 100), room()).words.first().text.length)
     }
 
     /** Two nodes, and two links, built alike are one; each thing one is built from tells it from another. */

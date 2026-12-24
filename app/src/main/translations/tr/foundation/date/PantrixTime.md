@@ -9,6 +9,9 @@ Günün bir saati: 24 saatlik bir saatte bir saat, bir dakika ve bir saniye; gü
 > A time is written in twenty-four hours whatever the language: `toString` is what is kept and sent. What a screen shows is the language's, `PantrixStrings.time`, by twelve hours in English.
 Bir saat dil ne olursa olsun 24 saatle yazılır: saklanan ve gönderilen `toString`'dir. Ekranın gösterdiği dilin yazımıdır, `PantrixStrings.time`; İngilizcede 12 saatle.
 
+> `IllegalArgumentException` where the hour, the minute or the second is not one of a clock's.
+`IllegalArgumentException`, saat, dakika ya da saniye bir saatinkilerden biri değilse.
+
 > The hour, 0 for the one after midnight to 23.
 Saat: gece yarısından sonraki için 0'dan 23'e.
 
@@ -32,3 +35,6 @@ Cihazın saatinin şu an saniyesine kadar gösterdiği saat.
 
 > The time ISO 8601 writes as `text`: `14:05`, or `14:05:30` with its seconds, each part in two digits, as `toString` writes it.
 ISO 8601'in `text` olarak yazdığı saat: `14:05` ya da saniyesiyle `14:05:30`, her parçası iki rakam, `toString`'in yazdığı gibi.
+
+> `IllegalArgumentException` where `text` is not written so, or is not a time of a clock.
+`IllegalArgumentException`, `text` böyle yazılmamışsa ya da bir saatin gösterebileceği bir an değilse.

@@ -352,11 +352,16 @@ private val DarkColors: PantrixColors = PantrixColors(
  * colour of its neutral container. So the disabled pair is looked at last. A fill that is a role's gets the role's
  * content colour, which reads on it, and the disabled content colour is the answer only for a fill that is nothing
  * but the disabled container. What is disabled asks for `disabledContent` itself.
+ *
+ * `onSurface` used as a fill, as a tooltip is filled, takes `textInverse`, the ink the set keeps for it. It is looked
+ * at after the roles as well.
  */
 public fun PantrixColors.contentColorFor(container: Color): Color = if (isGround(container)) {
     Color.Unspecified
 } else {
-    roles().firstNotNullOfOrNull { role -> role.contentColorFor(container) } ?: disabledContentFor(container)
+    roles().firstNotNullOfOrNull { role -> role.contentColorFor(container) }
+        ?: textInverse.takeIf { container == onSurface }
+        ?: disabledContentFor(container)
 }
 
 /** Whether [color] is one of the set's own grounds: its background, or its surface. */

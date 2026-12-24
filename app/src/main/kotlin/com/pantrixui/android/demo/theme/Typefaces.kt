@@ -1,5 +1,6 @@
 package com.pantrixui.android.demo.theme
 
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import com.pantrixui.android.demo.R
 import com.pantrixui.android.foundation.token.typography.PantrixFont
@@ -23,16 +24,27 @@ val PlusJakartaSans: PantrixTypeface = PantrixTypeface(
 )
 
 /**
- * Uygulamanın kendi dosyalarından Poppins: yedi ağırlık, her biri ayrı bir dosya. SemiBold'u yoktur: o ağırlıktaki
- * bir metin komşu bir ağırlıkla çizilir. Lisansı, SIL Open Font License 1.1, dosyaların yanında:
- * `assets/licenses/poppins_ofl.txt`.
+ * Uygulamanın kendi dosyalarından Poppins: sekiz ağırlık, her biri ayrı bir dosya. Lisansı, SIL Open Font License 1.1,
+ * dosyaların yanında: `assets/licenses/poppins_ofl.txt`.
  */
 val Poppins: PantrixTypeface = PantrixTypeface(
     PantrixFont(R.font.poppins_thin, FontWeight.Thin),
     PantrixFont(R.font.poppins_light, FontWeight.Light),
     PantrixFont(R.font.poppins_regular, FontWeight.Normal),
     PantrixFont(R.font.poppins_medium, FontWeight.Medium),
+    PantrixFont(R.font.poppins_semibold, FontWeight.SemiBold),
     PantrixFont(R.font.poppins_bold, FontWeight.Bold),
     PantrixFont(R.font.poppins_extra_bold, FontWeight.ExtraBold),
     PantrixFont(R.font.poppins_black, FontWeight.Black)
+)
+
+/**
+ * Uygulamanın kendi dosyalarından JetBrains Mono: kodun yazı tipi, üç dosya. Temaya `codeTypeface` ile verilir; bir
+ * cihazın eş aralıklı yazı tipi üreticiden üreticiye değişir, bu her birinde aynıdır. Yorumlar eğik dosyayla yazılır.
+ * Lisansı, SIL Open Font License 1.1, dosyaların yanında: `assets/licenses/jetbrains_mono_ofl.txt`.
+ */
+val JetBrainsMono: PantrixTypeface = PantrixTypeface(
+    PantrixFont(R.font.jetbrainsmono_regular, FontWeight.Normal),
+    PantrixFont(R.font.jetbrainsmono_bold, FontWeight.Bold),
+    PantrixFont(R.font.jetbrainsmono_italic, FontWeight.Normal, FontStyle.Italic)
 )

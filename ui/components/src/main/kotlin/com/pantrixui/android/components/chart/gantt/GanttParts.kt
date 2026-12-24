@@ -266,7 +266,7 @@ internal class GanttParts(
     fun textOf(index: Int): String {
         val start = words.time.place(model.starts[index], words.unit)
         val end = words.time.place(model.ends[index], words.unit)
-        val whole = if (model.isMoment(index)) start else start + BETWEEN + end
+        val whole = if (model.isMoment(index)) start else words.strings.valueRange(start, end)
         val done = model.doneOf(index)?.let { words.strings.percent(it) }
         return if (done == null) whole else "$whole ($done)"
     }
@@ -282,11 +282,12 @@ internal class GanttParts(
      * tasks, called by its own name. Null for a task in neither: its name is in its row of the tooltip.
      */
     override fun headingOf(index: Int): String? = model.tasks.getOrNull(index)?.let { task ->
-        listOfNotNull(task.group, task.row).joinToString(", ").ifEmpty { null }
+        listOfNotNull(task.group, task.row).joinToString(words.strings.listSeparator).ifEmpty { null }
     }
 
     override fun said(index: Int): String? = pointAt(index)?.let { point ->
-        listOfNotNull(headingOf(index), point.name).joinToString(", ") + ": " + point.text
+        val whose = listOfNotNull(headingOf(index), point.name).joinToString(words.strings.listSeparator)
+        words.strings.named(whose, point.text)
     }
 
     override fun reported(index: Int): String = model.tasks[index].key
@@ -300,6 +301,3 @@ internal class GanttParts(
         room: TileRoom
     ): TileGeometry = layTasks(size, room)
 }
-
-/** What stands between a task's start and its end as they are written: a dash, with room about it. */
-private const val BETWEEN = " \u2013 "

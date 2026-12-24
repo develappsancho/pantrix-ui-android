@@ -5,8 +5,8 @@ import java.awt.image.BufferedImage
 /**
  * The parity of a module's screenshots (docs/JETPACK_COMPOSE_LIBRARY.md, 6): each image the module records is laid
  * beside the Android image of the same scene in Pantrix UI's Compose Multiplatform library, pixel by pixel. An image
- * that differs, or that the other library has not, is a finding, unless the module's known image differences account
- * for it.
+ * that differs, that the other library has not, or that is there and was never drawn here is a finding, unless the
+ * module's known image differences account for it.
  */
 internal object ImageParity {
     /** How [actual] differs from [expected], or null where the two are the same pixels. */
@@ -85,6 +85,11 @@ internal sealed interface ImageDifference {
     /** The other library has no image of this scene. */
     data object Missing : ImageDifference {
         override val text: String get() = "not in the other library"
+    }
+
+    /** The other library has an image of a scene that this one has not. */
+    data object NotHere : ImageDifference {
+        override val text: String get() = "in the other library, and not here"
     }
 }
 

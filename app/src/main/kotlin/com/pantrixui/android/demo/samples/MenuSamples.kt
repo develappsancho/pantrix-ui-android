@@ -48,10 +48,10 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
  * satırın eylemleri. Scrim yoktur, sayfa çevresinde görünmeye devam eder; panel çapasının (`anchor`) yanında durur
  * ve içerik kaydıkça onunla birlikte yer değiştirir.
  *
- * Menü kendini kapatmaz. Bir satırı seçmek, dışına basmak, geri hareketi ve Escape `onDismissRequest`'i çağırır;
- * kapatan, `visible`'ı false yapan çağırandır. Seçilen satırın `onClick`'i menüden kapanması istendikten sonra
- * çağrılır: satır yalnızca ne yaptığını söyler, menüyü kapatmayı düşünmez. Dışarıya ilk basış yalnızca kapatır:
- * altındaki şeye basılmış olmaz.
+ * Menü kendini kapatmaz. Bir satırı seçmek, dışına basmak, geri hareketi, Escape ve çapanın kaydırılıp görünmez olması
+ * `onDismissRequest`'i çağırır; kapatan, `visible`'ı false yapan çağırandır. Seçilen satırın `onClick`'i menüden
+ * kapanması istendikten sonra çağrılır: satır yalnızca ne yaptığını söyler, menüyü kapatmayı düşünmez. Dışarıya ilk
+ * basış yalnızca kapatır: altındaki şeye basılmış olmaz.
  *
  * - **Satırlar.** `PantrixMenuItem` bir etiket, önünde bir simge (`icon`), sonunda bir kısayol (`shortcut`) ve altında
  *   ikinci, daha küçük bir satır (`supportingText`, yazısı `supportingTextStyle`) alır. Grupların arasına bir
@@ -568,9 +568,9 @@ internal fun MenuOwnStyle() {
 }
 
 /**
- * `colors` menüye temanın değil, verilen renkleri verir: burada temanın hiçbir rolünde olmayan, uygulamanın kendi
- * moru. `MenuColors`'ın yalnızca verilen alanları değişir, gerisi temanın kalır: silen satır yine temanın `danger`
- * rengindedir.
+ * `colors` menüye temanın değil, verilen renkleri verir: burada temanın hiçbir rolünde olmayan, uygulamanın kendi moru.
+ * `MenuColors`'ın yalnızca verilen alanları değişir, gerisi temanın kalır. Silen satır da (`destructive`) bu dolguda
+ * okunan bir renk alır: temanın `danger`'ı yalnızca temanın kendi zeminlerinde okunur.
  *
  * Temanın ikinci ve soluk yazı renkleri yalnızca temanın kendi zeminleri içindir. Bu dolguda kısayol satırın renginde,
  * seçilemeyen satır o rengin bir payında çizilir. Grupların arasındaki çizgiye renk verilmez: dolgunun üstünde o da
@@ -599,7 +599,12 @@ internal fun MenuOwnColors() {
                 tagKey = "open_pro_menu"
             )
         },
-        colors = MenuColors(container = own.container, content = own.onContainer, border = own.color),
+        colors = MenuColors(
+            container = own.container,
+            content = own.onContainer,
+            destructive = PantrixTheme.colors.danger.onContainer,
+            border = own.color
+        ),
         presentation = OverlayPresentation.Popover,
         tagKey = "pro_menu"
     ) {

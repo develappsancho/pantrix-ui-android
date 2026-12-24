@@ -39,7 +39,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   basış, noktanın `value`'sunda adımı, `from`'unda adımın başladığı seviyeyi alır.
  * - **Değer etiketleri.** `labels` her çubuğun neyi gösterdiğini ucuna yazar: yukarı gidenin üstüne, aşağı gidenin
  *   altına.
- * - **Yatay.** `horizontal = true` kalemleri grafiğin yanından aşağı dizer; her çubuk üstündekinin bittiği yerden
+ * - **Yatay.** `orientation = ChartOrientation.Horizontal` kalemleri grafiğin yanından aşağı dizer; her çubuk üstündekinin bittiği yerden
  *   başlar, ekleyen sağa, götüren sola gider (sağdan sola okunan dilde tersi). Değerler grafiğin altına yazılır.
  * - **Otomasyon.** Grafik, olduğu `PantrixChart` gibi etiketlenir: `Chart_<tagKey>`. Tek serisinin anahtarı
  *   `steps`'tir.
@@ -111,7 +111,7 @@ internal fun WaterfallChartLabels() {
 }
 
 /**
- * Aynı çeyrek yatay (`horizontal = true`): kalemler grafiğin yanından aşağı dizilir ve her çubuk üstündekinin bittiği
+ * Aynı çeyrek yatay (`orientation = ChartOrientation.Horizontal`): kalemler grafiğin yanından aşağı dizilir ve her çubuk üstündekinin bittiği
  * yerden başlar. Kalemlerin adları uzun ya da kalemler çok olduğunda yatay şelale daha kolay okunur: dar bir telefon
  * ekranında da.
  */
@@ -124,7 +124,7 @@ internal fun WaterfallChartHorizontal() {
         y = { it.amount },
         name = "Nakit (bin TL)",
         total = { it.total },
-        horizontal = true,
+        orientation = ChartOrientation.Horizontal,
         labels = ChartDataLabels(),
         description = "Bir çeyreğin nakit akışı, yatay çubuklarla",
         tagKey = "horizontal_steps"
@@ -194,9 +194,9 @@ internal fun WaterfallChartPress() {
 }
 
 /**
- * Kısa yazılışın açtığı grafik: tek bir `WaterfallSeries` taşıyan bir `PantrixChart`. Kısa yazılışın `horizontal =
- * true`'su uzun yazılışta `orientation = ChartOrientation.Horizontal`'dır; seri anahtarını ve adını kendisi taşır.
- * Şelaleyi başka şeylerle bir arada isteyen ekran bu yazılışı kullanır: burada kapanış hedefini gösteren bir çizgi.
+ * Kısa yazılışın açtığı grafik: tek bir `WaterfallSeries` taşıyan bir `PantrixChart`. Uzun yazılışta seri anahtarını ve
+ * adını kendisi taşır; `orientation` iki yazılışta da aynıdır. Şelaleyi başka şeylerle bir arada isteyen ekran bu
+ * yazılışı kullanır: burada kapanış hedefini gösteren bir çizgi.
  */
 @DemoExample(DemoComponent.WaterfallChart, "Uzun yazılış", uses = ["CashMove", "QUARTER_CASH"])
 @Composable

@@ -9,13 +9,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.button.ButtonColors
@@ -212,7 +221,10 @@ private fun fitting(
     else -> ((room - tall) / row - 1).coerceIn(1, rows)
 }
 
-/** A row of the card: the sample of the value's series, the series' name and the value, at its end. */
+/**
+ * A row of the card: the sample of the value's series, the series' name and the value, at its end. A value too long
+ * for the row is cut and leaves the name its share: a value with no name says nothing where there are several.
+ */
 @Composable
 private fun TooltipRow(
     point: ChartPoint,
@@ -227,21 +239,63 @@ private fun TooltipRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         SwatchBox(swatch, point.color, style, look.paint.tooltipContainer)
-        PantrixText(
-            text = point.name,
-            modifier = Modifier.weight(1f).padding(end = style.tooltipHorizontalPadding),
-            style = type,
-            color = look.paint.tooltipLabel,
-            maxLines = 1
-        )
-        PantrixText(
-            text = point.text,
-            style = type.copy(fontWeight = FontWeight.SemiBold),
-            color = look.paint.tooltipText,
-            maxLines = 1
+        Layout(
+            modifier = Modifier.weight(1f),
+            content = {
+                PantrixText(text = point.name, style = type, color = look.paint.tooltipLabel, maxLines = 1)
+                PantrixText(
+                    text = point.text,
+                    style = type.copy(fontWeight = FontWeight.SemiBold),
+                    color = look.paint.tooltipText,
+                    maxLines = 1
+                )
+            },
+            measurePolicy = remember(style) { NameAndValue(style.tooltipHorizontalPadding + style.swatchGap) }
         )
     }
 }
+
+/**
+ * A name and a value on one line, [gap] apart at the least, the value at the end. Where the two do not fit, the name
+ * has what the value leaves, and never less than [NAME_LEAST] of the line unless it is shorter than that itself: past
+ * that it is the value that is cut.
+ */
+private class NameAndValue(private val gap: Dp) : MeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<Measurable>,
+        constraints: Constraints
+    ): MeasureResult {
+        val (name, value) = measurables
+        val between = gap.roundToPx()
+        val nameWants = name.maxIntrinsicWidth(Constraints.Infinity)
+        val wide = if (constraints.hasBoundedWidth) {
+            constraints.maxWidth
+        } else {
+            nameWants + between + value.maxIntrinsicWidth(Constraints.Infinity)
+        }
+        val nameKeeps = minOf(nameWants, (wide * NAME_LEAST).toInt())
+        val said = value.measure(Constraints(maxWidth = (wide - nameKeeps - between).coerceAtLeast(0)))
+        val named = name.measure(Constraints(maxWidth = (wide - said.width - between).coerceAtLeast(0)))
+        val tall = maxOf(named.height, said.height)
+        return layout(wide, tall) {
+            named.placeRelative(0, (tall - named.height) / 2)
+            said.placeRelative(wide - said.width, (tall - said.height) / 2)
+        }
+    }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int
+    ): Int = measurables.sumOf { it.maxIntrinsicWidth(height) } + gap.roundToPx()
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int
+    ): Int = measurables.maxOf { it.minIntrinsicHeight(Constraints.Infinity) }
+}
+
+/** The least of a row's line that the name of a series has, however long the value is: two fifths. */
+private const val NAME_LEAST = 0.4f
 
 /**
  * The close at the head of a card held open, in the card's quieter colour: a small button with no fill, named by the

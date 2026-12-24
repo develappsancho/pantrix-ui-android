@@ -107,7 +107,8 @@ class FieldLabelTest {
         }
         val label = onNodeWithText("Name", useUnmergedTree = true).fetchSemanticsNode()
         val layout = mutableListOf<TextLayoutResult>()
-        label.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layout)
+        val read = label.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layout)
+        assertEquals(true, read, "the label gave its layout")
         assertEquals(FontWeight.Bold, layout.single().layoutInput.style.fontWeight, "the label's weight")
         // The field is its label, the gap and its box: what is under the label is the gap and the box's height.
         val field = onNodeWithTag("TextField_styled").fetchSemanticsNode().boundsInRoot

@@ -44,6 +44,7 @@ internal enum class ScatterSlot {
  * @property plot Lays the plot out in a box of a size, from the left or from the right.
  * @property boxed The points a screen reader has boxes for, as they stand in a plot, in the boxes' order: read as
  *   the boxes are placed.
+ * @property hides Whether a point, as it stands in a plot, is out of view: its box is as large as nothing then.
  * @property pointed The point that is pointed at, as it stands in a plot, or null: read as the tooltip is placed,
  *   so that a pointer going from point to point moves the tooltip and lays nothing out again.
  */
@@ -53,6 +54,7 @@ internal class ScatterMeasurePolicy(
     private val holder: ScatterHolder,
     private val plot: (IntSize, Boolean) -> ScatterGeometry,
     private val boxed: (ScatterGeometry) -> List<DrawnDot>,
+    private val hides: (DrawnDot, ScatterGeometry) -> Boolean,
     private val pointed: (ScatterGeometry) -> DrawnDot?
 ) : MeasurePolicy {
     override fun MeasureScope.measure(
@@ -76,7 +78,7 @@ internal class ScatterMeasurePolicy(
         val dots = boxed(geometry)
         val smallest = SMALLEST_BOX.toPx()
         val boxes = measurables.filter { it.layoutId is Int }.mapNotNull { box ->
-            dots.getOrNull(box.layoutId as Int)?.let { dot -> box.over(dot, origin, smallest) }
+            dots.getOrNull(box.layoutId as Int)?.let { dot -> box.over(dot, origin, smallest, hides(dot, geometry)) }
         }
         val tooltip = measurables.firstOrNull { it.layoutId == ScatterSlot.Tooltip }
             ?.measure(Constraints(maxWidth = canvas.width, maxHeight = canvas.height))
@@ -97,13 +99,16 @@ internal class ScatterMeasurePolicy(
 
     /**
      * The box of a point: as large as the point, and no smaller than [smallest], which a finger that feels for the
-     * point can find, with its middle on the point's.
+     * point can find, with its middle on the point's. That of a point out of view, [hidden], is as large as nothing, so
+     * that a screen reader has no stop there.
      */
     private fun Measurable.over(
         dot: DrawnDot,
         origin: IntOffset,
-        smallest: Float
+        smallest: Float,
+        hidden: Boolean
     ): Pair<Placeable, IntOffset> {
+        if (hidden) return measure(Constraints.fixed(0, 0)) to origin
         val side = maxOf(dot.radius * 2f, smallest).roundToInt().coerceAtLeast(1)
         val at = IntOffset((dot.center.x - side / 2f).roundToInt(), (dot.center.y - side / 2f).roundToInt())
         return measure(Constraints.fixed(side, side)) to origin + at

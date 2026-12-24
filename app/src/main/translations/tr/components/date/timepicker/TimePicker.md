@@ -15,14 +15,17 @@ Sütunlardan seçilen bir saat: saatler, dakikalar ve 12 saatlik bir saatte gün
 > The picker is the choice itself, and stands where it is put: in the page, or in a `PantrixPopover`, a `PantrixDialog` or a `PantrixSheet` that a button or a field opens. It paints no ground of its own and holds nothing of the choice: `selected` is the caller's, and a press on a value hands `onSelect` the whole time it makes, the other columns kept as they are. With nothing chosen, an hour comes with its first minute, and a minute with the first hour the picker takes. A time it shows that is to be taken only on a press of OK is the caller's draft.
 Seçici seçimin kendisidir ve konduğu yerde durur: sayfada ya da bir düğmenin ya da alanın açtığı bir `PantrixPopover`, `PantrixDialog` veya `PantrixSheet` içinde. Kendi zeminini boyamaz ve seçimden bir şey tutmaz: `selected` çağıranındır, bir değere basmak onun yaptığı bütün saati `onSelect`'e verir, öteki sütunlar olduğu gibi kalır. Seçim yokken bir saat ilk dakikasıyla, bir dakika seçicinin aldığı ilk saatle gelir. Ancak Tamam'a basınca alınacak bir saat çağıranın taslağıdır.
 
-> The values a picker cannot take are drawn faint and cannot be pressed: the minutes before `minTime` and after `maxTime`, and the hours none of whose minutes are between them. The minutes are `minuteStep` apart.
-Seçicinin alamadığı değerler soluk çizilir ve basılamaz: `minTime`'dan önceki ve `maxTime`'dan sonraki dakikalar, hiçbir dakikası arada kalmayan saatler. Dakikalar `minuteStep` arayladır.
+> The values a picker cannot take are drawn faint and cannot be pressed: the minutes before `minTime` and after `maxTime`, and the hours none of whose minutes are between them. With nothing chosen, each column is shown from the first value it takes. The minutes are `minuteStep` apart.
+Seçicinin alamadığı değerler soluk çizilir ve basılamaz: `minTime`'dan önceki ve `maxTime`'dan sonraki dakikalar, hiçbir dakikası arada kalmayan saatler. Seçim yokken her sütun, aldığı ilk değerden başlayarak gösterilir. Dakikalar `minuteStep` arayladır.
 
 > Each column is one stop for Tab, on its chosen value, and its keys choose as they walk: the arrows the value below and above, Home and End the first and the last, Page Down and Page Up six hours or fifteen minutes on, and typed digits the value they write, `1` then `4` the fourteenth hour; the arrows across go to the column beside. A screen reader hears each column by its name and each value as a button, and is told politely the time a press or a key chose.
 Her sütun seçili değerinde tek bir Tab durağıdır ve tuşları gezdikçe seçer: oklar alttaki ve üstteki değeri, Home ve End ilkini ve sonuncusunu, Page Down ve Page Up altı saat ya da on beş dakika ötesini, yazılan rakamlar yazdıkları değeri; `1` sonra `4` on dördüncü saattir; yandaki oklar yandaki sütuna geçer. Ekran okuyucu her sütunu adıyla, her değeri bir düğme olarak duyar; bir basışın ya da tuşun seçtiği saat kibarca söylenir.
 
 > Times are `PantrixTime`s, with no library of dates: docs/guide/date-time/DATE_TIME_GUIDE.md turns them into an app's own, and a day and a time into a moment.
 Saatler `PantrixTime`'dır, tarih kütüphanesi gerekmez: docs/guide/date-time/DATE_TIME_GUIDE.md onları uygulamanın kendi türüne, bir gün ile bir saati de bir ana çevirir.
+
+> `IllegalArgumentException` where `minuteStep` is not one of 1 to 60.
+`IllegalArgumentException`, `minuteStep` 1 ile 60 arasında değilse.
 
 > the chosen time, or null while none is. Its seconds are kept in every time a press makes of it.
 seçili saat; seçim yokken null. Saniyeleri, bir basışın ondan yaptığı her saatte korunur.

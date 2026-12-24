@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.common.disabledOnAFill
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
@@ -212,12 +213,9 @@ internal fun FileDropColors?.orTheme(): FileDropPaint {
         overBorder = own.overBorder.takeOrElse { primary.color },
         error = own.error.takeOrElse { theme.danger.color },
         supporting = own.supporting.takeOrElse { theme.textSecondary },
-        disabled = if (onAGround) theme.textDisabled else content.copy(alpha = content.alpha * DISABLED_ON_A_FILL)
+        disabled = if (onAGround) theme.textDisabled else content.disabledOnAFill()
     )
 }
-
-/** How much of the content's colour a zone that takes nothing keeps on a fill, as a tree's row does. */
-private const val DISABLED_ON_A_FILL = 0.38f
 
 /**
  * [PantrixFileItem]'s geometry: a row for a file the app took, with its icon, its name and size, and the button that

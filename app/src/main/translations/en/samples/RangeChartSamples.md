@@ -126,8 +126,8 @@ The line shows the lunch break (`marks`): which shift takes it in is read.
 > Yatay vardiyalar
 Shifts across
 
-> Aynı vardiyalar yatay (`horizontal = true`): ekipler grafiğin yanından aşağı dizilir, her vardiya başladığı saatten bittiği saate soldan sağa uzanır, bir çizelgedeki gibi. Saatler grafiğin altına yazılır; öğle arası çizgisi grafiği yukarıdan aşağı keser.
-The same shifts, horizontal (`horizontal = true`): the teams are set down the side of the chart, and each shift goes from the left, from the hour it starts at to the hour it ends at, as on a timetable. The hours are written under the chart; the lunch break's line cuts the chart from top to bottom.
+> Aynı vardiyalar yatay (`orientation = ChartOrientation.Horizontal`): ekipler grafiğin yanından aşağı dizilir, her vardiya başladığı saatten bittiği saate soldan sağa uzanır, bir çizelgedeki gibi. Saatler grafiğin altına yazılır; öğle arası çizgisi grafiği yukarıdan aşağı keser.
+The same shifts, horizontal (`orientation = ChartOrientation.Horizontal`): the teams are set down the side of the chart, and each shift goes from the left, from the hour it starts at to the hour it ends at, as on a timetable. The hours are written under the chart; the lunch break's line cuts the chart from top to bottom.
 
 > Kesik çizgiler ve işaretler
 Dashed lines and marks
@@ -180,8 +180,8 @@ It is the short way of writing a `PantrixChart` with a single `RangeSeries`. The
 > **Değer etiketleri.** `labels` iki değeri aralığın iki ucuna yazar: üsttekini üstüne, alttakini altına.
 **Value labels.** `labels` writes the two values at the two ends of the range: the higher over it, the lower under it.
 
-> **Yatay.** `horizontal = true` yerleri grafiğin yanından aşağı dizer, aralıklar boyunca uzanır: bir çizelgedeki vardiyalar gibi. Değerler grafiğin altına yazılır.
-**Horizontal.** `horizontal = true` sets the places down the side of the chart, and the ranges go along it: like the shifts of a timetable. The values are written under the chart.
+> **Yatay.** `orientation = ChartOrientation.Horizontal` yerleri grafiğin yanından aşağı dizer, aralıklar boyunca uzanır: bir çizelgedeki vardiyalar gibi. Değerler grafiğin altına yazılır.
+**Horizontal.** `orientation = ChartOrientation.Horizontal` sets the places down the side of the chart, and the ranges go along it: like the shifts of a timetable. The values are written under the chart.
 
 > **Başka serilerle.** Bandın üstünde bir çizgi (sınırlarının içinde bir tahmin) ya da tek grafikte iki aralık isteyen grafik bir `PantrixChart`'tır: aralık için bir `RangeSeries`, çizgi için bir `LineSeries` alır.
 **With other series.** A chart that wants a line over the band (a forecast within its bounds), or two ranges in one chart, is a `PantrixChart`: it takes a `RangeSeries` for the range and a `LineSeries` for the line.

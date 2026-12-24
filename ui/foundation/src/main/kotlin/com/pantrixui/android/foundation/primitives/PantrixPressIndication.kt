@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.opacity.PantrixOpacity
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -29,7 +30,7 @@ import kotlinx.coroutines.launch
  */
 public class PantrixPressIndication(
     private val pressColor: Color = Color.Black,
-    private val pressAlpha: Float = 0.1f
+    private val pressAlpha: Float = PantrixOpacity.Press
 ) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode {
         return PantrixPressIndicationNode(
@@ -135,7 +136,7 @@ private class PantrixPressIndicationNode(
  * @param pressAlpha How strong the cover is at a full press, from 0 to 1: 0.1 unless given.
  */
 @Composable
-public fun pantrixPressIndication(pressAlpha: Float = 0.1f): PantrixPressIndication {
+public fun pantrixPressIndication(pressAlpha: Float = PantrixOpacity.Press): PantrixPressIndication {
     // Use white color in dark mode for better visibility
     val pressColor = if (PantrixTheme.colors.background.luminance() < 0.5f) {
         Color.White // Dark mode: use white for brightening effect
@@ -156,7 +157,7 @@ public fun pantrixPressIndication(pressAlpha: Float = 0.1f): PantrixPressIndicat
 @Composable
 public fun pantrixPressIndicationWithColor(
     pressColor: Color,
-    pressAlpha: Float = 0.1f
+    pressAlpha: Float = PantrixOpacity.Press
 ): PantrixPressIndication {
     return remember(pressColor, pressAlpha) { PantrixPressIndication(pressColor, pressAlpha) }
 }

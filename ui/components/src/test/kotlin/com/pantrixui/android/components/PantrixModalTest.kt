@@ -34,6 +34,7 @@ import com.pantrixui.android.components.overlay.modal.ModalPosition
 import com.pantrixui.android.components.overlay.modal.PantrixModal
 import com.pantrixui.android.foundation.analytics.PantrixAnalytics
 import com.pantrixui.android.testing.RecordingAnalytics
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test

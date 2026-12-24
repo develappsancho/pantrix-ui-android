@@ -13,6 +13,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -42,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -60,14 +60,20 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.max
-import com.pantrixui.android.components.common.underAPointer
+import com.pantrixui.android.components.common.ControlFill
 import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.badge.PantrixBadgedBox
 import com.pantrixui.android.components.elements.divider.PantrixDivider
@@ -77,24 +83,25 @@ import com.pantrixui.android.components.elements.scrollbar.pantrixVerticalScroll
 import com.pantrixui.android.components.elements.selection.disclosure
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
+import com.pantrixui.android.components.navigation.common.walkedByArrows
 import com.pantrixui.android.components.overlay.anchored.PantrixAnchoredLabel
 import com.pantrixui.android.components.overlay.anchored.PantrixAnchoredOverlay
 import com.pantrixui.android.components.overlay.popover.PopoverAlignment
 import com.pantrixui.android.components.overlay.popover.PopoverSide
 import com.pantrixui.android.components.overlay.popover.PopoverStyle
-import com.pantrixui.android.components.overlay.tooltip.PantrixTooltip
+import com.pantrixui.android.components.overlay.tooltip.TaggedTooltip
 import com.pantrixui.android.foundation.a11y.focusRing
 import com.pantrixui.android.foundation.diagnostics.ContrastNeed
 import com.pantrixui.android.foundation.diagnostics.ContrastPair
 import com.pantrixui.android.foundation.diagnostics.checkContrast
-import com.pantrixui.android.foundation.icons.PantrixIcons
+import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.overlay.PantrixTransient
-import com.pantrixui.android.foundation.primitives.pantrixPressIndicationWithColor
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.style.toShape
 import kotlinx.coroutines.delay
+import java.util.Locale
 
 /**
  * A destination on the rail: its icon in a square as tall as a row, with the bar on the rail's edge while it is
@@ -112,12 +119,12 @@ internal fun RailDestination(
     val pressed = Modifier.selectable(
         selected = current,
         interactionSource = source,
-        indication = pantrixPressIndicationWithColor(ink),
+        indication = null,
         enabled = item.enabled,
         role = Role.Tab,
         onClick = { onSelect(item.key) }
     )
-    PantrixTooltip(text = item.label, side = PopoverSide.End, tagKey = item.tagKey ?: item.key) {
+    TaggedTooltip(text = item.label, tag = look.tagOf("Tooltip", item), side = PopoverSide.End) {
         RailRow(item, look.tagOf("Item", item), look, source, pressed, RailMarks(fill, ink, marked = current))
     }
 }
@@ -135,9 +142,9 @@ internal fun RailSection(
 ) {
     val holds = item.key == place.holding
     if (place.flyout == SidebarFlyout.Panel) {
-        PanelSection(item, holds, open = place.panel == item.key, look, actions.panel)
+        PanelSection(item, holds, open = place.panel == item.key, look, actions)
     } else {
-        PopupSection(item, holds, place.selected, look, actions.select)
+        PopupSection(item, holds, place.selected, look, actions)
     }
 }
 
@@ -152,14 +159,17 @@ private fun PanelSection(
     holds: Boolean,
     open: Boolean,
     look: SidebarLook,
-    onPanel: (String) -> Unit
+    actions: SidebarActions
 ) {
     val (fill, ink) = look.paint.destination(holds || open, item.enabled)
     val source = remember { MutableInteractionSource() }
     val focus = remember { FocusRequester() }
     FocusBackOnceClosed(open, focus)
-    val pressed = Modifier.focusRequester(focus).opening(item, source, ink, open) { onPanel(item.key) }
-    PantrixTooltip(text = item.label, side = PopoverSide.End, tagKey = item.tagKey ?: item.key) {
+    val pressed = Modifier.focusRequester(focus).opening(item, source, open) {
+        actions.told(item.key, !open)
+        actions.panel(item.key)
+    }
+    TaggedTooltip(text = item.label, tag = look.tagOf("Tooltip", item), side = PopoverSide.End) {
         RailRow(item, look.tagOf("Section", item), look, source, pressed, RailMarks(fill, ink, marked = holds))
     }
 }
@@ -204,7 +214,7 @@ private fun PopupSection(
     holds: Boolean,
     selected: String?,
     look: SidebarLook,
-    onSelect: (String) -> Unit
+    actions: SidebarActions
 ) {
     val (fill, ink) = look.paint.destination(holds, item.enabled)
     val source = remember { MutableInteractionSource() }
@@ -216,14 +226,17 @@ private fun PopupSection(
     val popover = PantrixTheme.style(PopoverStyle)
     val choose: (String) -> Unit = { key ->
         state.close()
-        onSelect(key)
+        actions.select(key)
     }
     val pressed = Modifier
         .onPreviewKeyEvent { event -> false.also { if (event.presses()) state.byKey = true } }
         // The card a press opened has the pointer and the keyboard: only TalkBack reaches the section under it, and
         // what it asks of an open one is to close it.
-        .opening(item, source, ink, open = state.pinned, onClose = { state.pinned = false }) {
-            state.press(pointerRests = overTheRow)
+        .opening(item, source, open = state.pinned, onClose = {
+            state.pinned = false
+            actions.told(item.key, false)
+        }) {
+            if (state.press(pointerRests = overTheRow)) actions.told(item.key, true)
         }
     PantrixAnchoredOverlay(
         visible = state.pinned,
@@ -276,14 +289,16 @@ private class FlyoutState {
 
     /**
      * A press on the section. A pointer that rests on it has brought the card up already, and its click changes
-     * nothing; a key, a finger and TalkBack had none, and open the card for themselves.
+     * nothing; a key, a finger and TalkBack had none, and open the card for themselves. Whether it opened it.
      */
-    fun press(pointerRests: Boolean) {
-        if (byKey || !pointerRests) {
+    fun press(pointerRests: Boolean): Boolean {
+        val opens = byKey || !pointerRests
+        if (opens) {
             pinned = true
             hovering = false
         }
         byKey = false
+        return opens
     }
 
     /**
@@ -340,12 +355,11 @@ private fun KeyEvent.presses(): Boolean =
 private fun Modifier.opening(
     item: SidebarItem,
     source: MutableInteractionSource,
-    ink: Color,
     open: Boolean,
     onClose: (() -> Unit)? = null,
     onPress: () -> Unit
 ): Modifier = this
-    .clickable(source, pantrixPressIndicationWithColor(ink), item.enabled, role = Role.Button, onClick = onPress)
+    .clickable(source, indication = null, item.enabled, role = Role.Button, onClick = onPress)
     .disclosure(open = open, enabled = item.enabled, onExpand = onPress, onCollapse = onClose ?: onPress)
 
 /**
@@ -363,6 +377,11 @@ private class RailMarks(
  * A row of the rail: the icon in a square as tall as a row and never smaller than Android's touch target, with
  * the focus ring, the pointer's mark and the press's inside the square, and the bar on the rail's edge beside it.
  * The row is taller than its square by a gap, so that two filled rows never touch.
+ *
+ * The square's fill is cut to its shape and the icon is not: a badge on the icon's corner reaches past the square,
+ * and a count too long for the rail stands as much nearer the icon's start.
+ *
+ * @param pressed the row's press, without an indication: the fill draws it.
  */
 @SuppressLint("ModifierParameter") // What a press on the row does: the row takes no modifier of its own.
 @Composable
@@ -401,23 +420,77 @@ private fun RailRow(
                 }
                 .size(square)
                 .focusRing(source, shape, ring, platform.focusRingWidth, inset = true)
-                .clip(shape)
-                .background(marks.fill, shape)
-                .underAPointer(source, marks.ink)
                 .then(pressed),
             contentAlignment = Alignment.Center
         ) {
+            ControlFill(source, shape, marks.ink, fill = Modifier.background(marks.fill, shape))
+            val iconSize = style.collapsedIconSize.toDp()
+            val besideTheIcon = (style.collapsedWidth - iconSize) / 2
             // The name is not written on the rail: the icon carries it for TalkBack.
-            PantrixBadgedBox(badge = { SidebarBadge(item.badge) }) {
-                PantrixIcon(
-                    imageVector = item.icon ?: PantrixIcons.ChevronForward,
-                    contentDescription = item.label,
-                    size = style.collapsedIconSize.toDp(),
-                    tint = marks.ink
-                )
+            PantrixBadgedBox(badge = { SidebarBadge(item.badge, Modifier.keptInTheRail(besideTheIcon)) }) {
+                if (item.icon == null) {
+                    Initial(item.label, iconSize, marks.ink)
+                } else {
+                    PantrixIcon(
+                        imageVector = item.icon,
+                        contentDescription = item.label,
+                        size = iconSize,
+                        tint = marks.ink
+                    )
+                }
             }
         }
     }
+}
+
+/**
+ * What stands on the rail for a row without an icon: the first letter of its [label], in the [size] of an icon, which
+ * the reader's text size does not change as it does not an icon's. It is read out as the whole label.
+ */
+@Composable
+private fun Initial(
+    label: String,
+    size: Dp,
+    ink: Color
+) {
+    val type = PantrixTheme.typography.label
+    val tall = with(LocalDensity.current) { (size * INITIAL_SCALE).toSp() }
+    Box(
+        modifier = Modifier.size(size).clearAndSetSemantics { contentDescription = label },
+        contentAlignment = Alignment.Center
+    ) {
+        PantrixText(
+            text = initialOf(label, PantrixTheme.locale),
+            style = type.copy(fontSize = tall, lineHeight = tall, fontWeight = FontWeight.SemiBold),
+            color = ink,
+            maxLines = 1
+        )
+    }
+}
+
+/** The first letter of [label] as a capital of [locale]'s, whole where it takes two characters: an emoji does. */
+internal fun initialOf(
+    label: String,
+    locale: PantrixLocale
+): String {
+    val written = label.trimStart()
+    val first = if (written.firstOrNull()?.isHighSurrogate() == true) written.take(2) else written.take(1)
+    return first.uppercase(Locale.forLanguageTag(locale.languageTag))
+}
+
+/** How tall the letter of a row without an icon is set, of the icon's size: a capital then stands as an icon does. */
+private const val INITIAL_SCALE = 0.8f
+
+/**
+ * Keeps a badge on the corner of a rail's icon inside the rail, which has [room] past the icon's end: a badged box
+ * puts the badge's round end on the corner, and a count so long that it would run over the rail's edge from there is
+ * drawn nearer the icon's start by as much.
+ */
+private fun Modifier.keptInTheRail(room: Dp): Modifier = layout { measurable, constraints ->
+    val badge = measurable.measure(constraints)
+    val reach = badge.width - minOf(badge.width, badge.height) / 2
+    val over = (reach - room.roundToPx()).coerceAtLeast(0)
+    layout(badge.width, badge.height) { badge.placeRelative(-over, 0) }
 }
 
 /**
@@ -468,7 +541,11 @@ internal fun FlyoutCard(
         Column(modifier = Modifier.padding(vertical = spacing.xs)) {
             FlyoutHeader(section, look)
             PantrixDivider(modifier = Modifier.padding(vertical = spacing.xs), color = look.paint.divider)
-            Column(modifier = Modifier.pantrixVerticalScroll(scroll, color = look.paint.quiet)) {
+            Column(
+                modifier = Modifier
+                    .pantrixVerticalScroll(scroll, color = look.paint.quiet)
+                    .walkedByArrows(Orientation.Vertical)
+            ) {
                 section.children.forEach { child ->
                     Destination(child, child.key == selected, look, onSelect, detail = true)
                 }
@@ -579,7 +656,12 @@ private fun PanelColumn(
     ) {
         FlyoutHeader(section, look)
         PantrixDivider(modifier = Modifier.padding(vertical = spacing.xs), color = look.paint.divider)
-        Column(modifier = Modifier.weight(1f).pantrixVerticalScroll(rememberScrollState(), color = look.paint.quiet)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .pantrixVerticalScroll(rememberScrollState(), color = look.paint.quiet)
+                .walkedByArrows(Orientation.Vertical)
+        ) {
             section.children.forEach { child ->
                 Destination(child, child.key == selected, look, onSelect, detail = true)
             }

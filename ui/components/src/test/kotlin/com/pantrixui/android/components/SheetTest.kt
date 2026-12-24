@@ -76,6 +76,7 @@ import com.pantrixui.android.foundation.token.density.PantrixDensity
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeByFrame
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -881,6 +882,33 @@ class SheetTest {
     }
 
     /**
+     * A sheet leaves as it was last asked for: a caller that uses one sheet for several things, and forgets which it
+     * was as it closes, sees it go back to its own side and not to the bottom.
+     */
+    @Test
+    fun a_sheet_leaves_by_the_edge_it_was_last_given() = runComposeUiTest {
+        var kind by mutableStateOf<SheetEdge?>(SheetEdge.End)
+        setContent {
+            TestTheme(motion = NORMAL_IS_LONG) {
+                PantrixSheet(
+                    visible = kind != null,
+                    onDismissRequest = { kind = null },
+                    title = TITLE,
+                    edge = kind ?: SheetEdge.Bottom,
+                    fullScreen = kind == null,
+                    tagKey = "sort"
+                ) { PantrixText("One") }
+            }
+        }
+        untilShown()
+        mainClock.autoAdvance = false
+        val before = onNodeWithTag(SHEET).fetchSemanticsNode().boundsInRoot
+        kind = null
+        val lefts = sheetEdgesFrameByFrame { it.left }
+        assertTrue(lefts.last() > before.left + before.width / 2, "it went to its side: from ${before.left} to $lefts")
+    }
+
+    /**
      * The scrim fades for as long as the sheet slides: in over the slow duration, out over the normal one. Its
      * strength is read off a corner of the window, where nothing else is drawn, frame by frame. Each theme here has
      * one long duration, and the others are over in two frames.
@@ -1061,13 +1089,13 @@ class SheetTest {
         assertEquals("Files", analytics.events.single().screen)
     }
 
-    /** The strip of scrim is air, and a denser theme keeps less of it above a tall sheet. */
+    /** The strip of scrim is a target for a tap, and a denser theme keeps all of it above a tall sheet. */
     @Test
-    fun a_denser_theme_keeps_a_narrower_strip_above_a_tall_sheet() = runComposeUiTest {
+    fun a_denser_theme_keeps_the_strip_above_a_tall_sheet() = runComposeUiTest {
         setContent { TestTheme(density = PantrixDensity.Compact) { SortSheet(rows = LONG_ROWS, touch = true) } }
         untilShown()
         waitForIdle()
-        assertEquals((MARGIN * PantrixDensity.Compact.scale).roundToInt().toFloat(), sheet().top - window().top)
+        assertEquals(MARGIN.toFloat(), sheet().top - window().top)
     }
 
     /** A sheet opened from a dark part of a light screen is called inside that part's theme, and is dark. */

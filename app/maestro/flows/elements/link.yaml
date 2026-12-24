@@ -36,6 +36,11 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_linkinsideasentence"
+      CODE: "CodeBlock_copy_linkinsideasentence"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_linkrowoflinks"
       CODE: "CodeBlock_copy_linkrowoflinks"
 - runFlow:

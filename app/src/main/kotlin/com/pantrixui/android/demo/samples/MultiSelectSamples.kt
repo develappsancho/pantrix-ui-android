@@ -36,7 +36,8 @@ import kotlinx.coroutines.launch
 /**
  * Bir listeden birden çok seçim: bir sayfanın daraltıldığı projeler, bir dükkânın açık olduğu günler. Bir Select'in
  * kutusu ve listesidir; farkı satırlarındadır: her seçenek bir onay kutusudur, basmak işaretler ya da işareti kaldırır
- * ve liste bir sonraki seçim için açık kalır. Dışına basmak, geri hareketi ve Escape listeyi kapatır.
+ * ve liste bir sonraki seçim için açık kalır. Dışına basmak, geri hareketi, Escape ve kutunun kaydırılıp görünmez
+ * olması listeyi kapatır.
  *
  * Seçim bileşenin değil çağıranındır: `selected` kümesi verilir, `onSelectionChange` yeni kümenin tamamını ister.
  *

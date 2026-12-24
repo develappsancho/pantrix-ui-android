@@ -51,8 +51,11 @@ son sekmenin hemen ardında, satırda ve onunla birlikte kayan: yeni bir sekme a
 > the row's automation key: the row is `Tabs_<tagKey>`, and its tabs are named inside it, `Tabs_<tagKey>.Tab_<key>`, so that two rows with the same tabs are told apart. A selection is reported as a `Tabs` event that carries the tab's index and whether a press or a key chose it, and never its label.
 Satırın otomasyon anahtarı: satır `Tabs_<tagKey>` olur, sekmeleri de onun içinde adlandırılır, `Tabs_<tagKey>.Tab_<key>`. Böylece aynı sekmeleri taşıyan iki satır birbirinden ayrılır. Bir seçim `Tabs` olayı olarak bildirilir: olay sekmenin sırasını ve seçimin basışla mı tuşla mı yapıldığını taşır, etiketini hiçbir zaman taşımaz.
 
-> One tab of `PantrixTabs`: its label, an icon before it, a badge after it, and a key for automation.
-`PantrixTabs`'in bir sekmesi: etiketi, önünde bir ikon, arkasında bir rozet ve otomasyon için bir anahtar.
+> One tab of `PantrixTabs`: its label, an icon or a slot before it, a slot and a badge after it, and a key for automation.
+`PantrixTabs`'ın bir sekmesi: etiketi, önünde bir ikon ya da bir yuva, ardında bir yuva ve bir rozet, ve otomasyon için bir anahtar.
+
+> Two tabs are equal when what they hold is: the slots by the lambdas themselves, which a list of tabs made anew each time it is drawn gives anew. Keep such a list in a `remember` where it is long or drawn often.
+İki sekme, tuttukları eşit olunca eşittir: yuvalar, lambdaların kendileriyle karşılaştırılır ve her çizilişte yeniden kurulan bir sekme listesi onları yeniden verir. Uzun ya da sık çizilen böyle bir listeyi bir `remember` içinde tut.
 
 > The visible text, and the tab's name for a screen reader.
 Görünen metin ve sekmenin ekran okuyucu için adı.
@@ -72,32 +75,11 @@ Sekmeyi, bir belgeninki gibi, kapatmak için çağrılır: sekmenin sonunda odak
 > Whether the tab's document has changes that are not saved: a dot at the tab's end, where its cross is, as an editor shows it. The cross takes the dot's place under a pointer and while the tab has the focus, and a press on the dot closes the tab as one on the cross does. A screen reader hears that the tab is unsaved, after its label.
 Sekmenin belgesinde kaydedilmemiş değişiklikler olup olmadığı: sekmenin sonunda, çarpısının yerinde bir nokta, bir düzenleyicinin gösterdiği gibi. Bir işaretçinin altında ve sekme odaktayken noktanın yerini çarpı alır; noktaya basmak da çarpıya basmak gibi sekmeyi kapatır. Ekran okuyucu, etiketinden sonra sekmenin kaydedilmediğini duyar.
 
+> What stands before the label in place of `icon`: no larger than the style's icon size, in the label's colour of the tab's state, selected, not selected or disabled, which it may set otherwise for itself. Null leaves the icon as it is.
+Etiketin önünde, `icon`'un yerinde duran: stilin ikon boyutundan büyük değildir; etiketin, sekmenin hâline (seçili, seçili değil ya da devre dışı) göre olan rengindedir ve kendi rengini kendisi de verebilir. Null, ikonu olduğu gibi bırakır.
+
+> What follows the label at the icon's distance, before the `badge`, in the label's colour and type: a word about what the tab shows, a small `PantrixTag` that says it is new. It takes its room before the label, which is cut where the tab is narrow. The tab is named by its label, and a screen reader hears the slot's words after it.
+Etiketi, `badge`'den önce, ikonun aralığıyla izleyen: etiketin renginde ve yazısıyla; sekmenin gösterdiği hakkında bir söz, yeni olduğunu söyleyen küçük bir `PantrixTag`. Yerini etiketten önce alır; sekme darsa kesilen etikettir. Sekme etiketiyle adlandırılır, ekran okuyucu yuvanın sözlerini ondan sonra okur.
+
 > The tab's automation key, the same in every language: the tab is `Tab_<tagKey>`, or `Tab_<index>` without one, inside the tag of a row that has a key: `Tabs_mail.Tab_inbox`.
 Sekmenin otomasyon anahtarı, her dilde aynıdır: sekme `Tab_<tagKey>`, anahtar verilmezse `Tab_<index>` olur. Anahtarı olan bir satırda satırın etiketinin içindedir: `Tabs_mail.Tab_inbox`.
-
-> A badge on a tab of `PantrixTabs`: a count, or a dot where there is nothing to count.
-`PantrixTabs`'in bir sekmesindeki rozet: bir sayı, sayılacak bir şey yoksa bir nokta.
-
-> The badge comes after the tab's label, and takes its room from the label where the tab is narrow: a long label is cut, and the badge is whole. It is a `PantrixBadge`, as large as that is and in its colours, on a tab of any state.
-Rozet sekmenin etiketinden sonra gelir ve sekme dar kaldığında yerini etiketten alır: uzun etiket kısaltılır, rozet bütün kalır. Rozet bir `PantrixBadge`'dir: sekme hangi durumda olursa olsun onun boyutunda ve onun renklerindedir.
-
-> A screen reader hears `contentDescription` after the tab's label, as a part of the tab: "Inbox, 3 unread". A number alone would say nothing of what it counts, so the badge is silent without one, which is right only where the label says it already. It has no default for that reason: null is a decision.
-Ekran okuyucu `contentDescription`'ı sekmenin etiketinden sonra, sekmenin parçası olarak okur: "Gelen kutusu, 3 okunmamış". Tek başına bir sayı neyi saydığını söylemez, bu yüzden açıklaması olmayan rozet sessiz kalır. Bu ancak etiket onu zaten söylüyorsa doğrudur. Varsayılanının olmaması bundandır: null vermek bir karardır.
-
-> What a screen reader says of the badge, after the tab's label, or null to say nothing.
-Ekran okuyucunun rozet için, sekmenin etiketinden sonra söylediği. Hiçbir şey söylememesi için null.
-
-> The number to show, or null for a dot. Above `maxCount` it reads that number and a plus, as a badge's does: `99+` unless told. A Long, as a log's entries can pass what an Int holds; the constructor that takes an Int makes the same badge. A count below zero is drawn as `0`.
-Gösterilecek sayı; nokta için null. `maxCount`'un üstünde, bir rozetinki gibi, o sayıyı ve bir artıyı yazar: söylenmedikçe `99+`. Bir günlüğün kayıtları bir Int'in tuttuğunu aşabildiği için bir Long'dur; Int alan kurucu aynı rozeti kurar. Sıfırın altındaki bir sayı `0` olarak çizilir.
-
-> The colour role the badge is filled from.
-Rozetin dolgusunu aldığı renk rolü.
-
-> The badge's own colours, in place of its tone's: the ones it sets, with the tone's for the rest.
-Rozetin, tonunun renkleri yerine kendi renkleri: verdikleri kullanılır, gerisi tonunkidir.
-
-> The largest number that is written out, as `PantrixBadge`'s: a tab whose count runs into the hundreds, as a log's entries, raises it to `999` and reads `186` where `99+` would hide how many. It has to be positive, and a `compact` badge has none.
-Tam yazılan en büyük sayı, `PantrixBadge`'inki gibi: sayısı yüzleri bulan bir sekme, bir günlüğün kayıtları gibi, onu `999`'a çıkarır ve `99+`'nın kaç olduğunu gizleyeceği yerde `186` yazar. Pozitif olmalıdır; `compact` bir rozetin böyle bir sınırı yoktur.
-
-> Whether the count is written short, by the thousand, as a card writes its figure: `884.4K` and `1.2M`, in the theme's language as `PantrixStrings.compact` writes it, `884,4 B` in Turkish. Below a thousand it is written whole, and `maxCount` does not cut it. A screen reader still hears `contentDescription`.
-Sayının bir kartın rakamı gibi binlerle kısaltılarak yazılıp yazılmadığı: `884.4K` ve `1.2M`, temanın dilinde `PantrixStrings.compact`'ın yazdığı gibi, Türkçede `884,4 B`. Binin altında tam yazılır ve `maxCount` onu kesmez. Ekran okuyucu yine `contentDescription`'ı duyar.

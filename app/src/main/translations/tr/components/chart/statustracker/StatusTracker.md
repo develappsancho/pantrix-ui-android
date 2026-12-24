@@ -15,8 +15,8 @@ Bir durum izleyici: bir dizi adım, bir sıra blok olarak; her blok, o adımda o
 > **Pointing at a block.** A pointer over a block points at it; a finger does by a tap, and a tap on the block it points at lets go of it. With the keyboard the row is one stop for Tab: the arrows go from block to block, Home and End to the first and the last, and Escape lets go. The block is told to `state`, as a selection whose `x` is its place counted from nought. A press, Enter or Space on it calls `onSelect`.
 **Bir bloğu göstermek.** Bir bloğun üstündeki imleç onu gösterir; parmak bir dokunuşla gösterir, gösterdiği bloğa bir dokunuş da onu bırakır. Klavyeyle sıra Tab için tek bir duraktır: oklar bloktan bloğa gider, Home ve End ilkine ve sonuncusuna, Escape bırakır. Blok, `x`'i sıfırdan sayılan yeri olan bir seçim olarak `state`'e söylenir. Üstünde bir basış, Enter ya da Space `onSelect`'i çağırır.
 
-> **To a screen reader** the row is its `description`, then each block by its name, in the blocks' order. A row of more than two hundred blocks is told by its description alone.
-**Ekran okuyucu için** sıra `description`'ıdır, sonra adıyla her blok, blokların sırasıyla. İki yüzden çok bloğu olan bir sıra yalnızca açıklamasıyla anlatılır.
+> **To a screen reader** the row is its `description`, then each block by its name, in the blocks' order. A row of more than two hundred blocks is told by its description alone. What the keys go to is said as they go to it.
+**Ekran okuyucu için** sıra `description`'ıdır, sonra adıyla her blok, blokların sırasıyla. İki yüzden çok bloğu olan bir sıra yalnızca açıklamasıyla anlatılır. Tuşların gittiği yer, gidildikçe söylenir.
 
 > In a language read from the right the first block stands at the right, and the arrows go the way they point.
 Sağdan okunan bir dilde ilk blok sağda durur ve oklar gösterdikleri yöne gider.
@@ -29,6 +29,9 @@ izleyicinin modifier'ı.
 
 > whether the name of the block that is pointed at is written under the row. The line's room is kept whether a block is pointed at or not, so that the row does not move.
 gösterilen bloğun adının sıranın altına yazılıp yazılmadığı. Satırın yeri, bir blok gösterilse de gösterilmese de tutulur; böylece sıra yerinden oynamaz.
+
+> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button. The line under the row is not in it.
+grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur. Blokların altındaki yazı satırı dosyada yoktur.
 
 > what the reader points at: the tracker's own where none is given.
 okuyucunun gösterdiği: verilmezse izleyicinin kendisininki.
@@ -44,9 +47,6 @@ bu izleyicinin kendi geometrisi: burada verilen alanlar, gerisi temanınkiyle.
 
 > this tracker's own colours, where they are not the theme's.
 bu izleyicinin kendi renkleri, temanınkiler olmadıkları yerde.
-
-> what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such button. The line under the row is not in it.
-grafiği uygulamanın dışına PNG, SVG ya da PDF olarak çıkarmayı sağlayan şey: grafiğin üstündeki bir düğme onun o anki hâlinin dosyasını üretip verir (bkz. `ChartExport`). `null`, grafikte böyle bir düğme yoktur. Blokların altındaki yazı satırı dosyada yoktur.
 
 > the tracker's automation key: the tracker is `StatusTracker_<tagKey>`, its row `StatusTracker_<tagKey>.Blocks`, a block `StatusTracker_<tagKey>.Block_<number>` counted from one and the line under the row `StatusTracker_<tagKey>.Caption`. A press on a block is reported as a `StatusTracker` `select` event with the block's number. Nothing of the names is reported.
 izleyicinin otomasyon anahtarı: izleyici `StatusTracker_<tagKey>`, sırası `StatusTracker_<tagKey>.Blocks`, bir blok, birden sayılarak, `StatusTracker_<tagKey>.Block_<number>` ve sıranın altındaki satır `StatusTracker_<tagKey>.Caption` olur. Bir bloğa basış, bloğun numarasıyla bir `StatusTracker` `select` olayı olarak bildirilir. Adlardan hiçbir şey bildirilmez.

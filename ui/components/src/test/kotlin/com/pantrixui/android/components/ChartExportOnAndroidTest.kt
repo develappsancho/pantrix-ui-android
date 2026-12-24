@@ -60,6 +60,33 @@ class ChartExportOnAndroidTest {
         val drawn = (0 until picture.width).count { x -> picture.getPixel(x, 184) != GROUND.toArgb() }
         assertTrue("nothing of the chart across the picture's middle", drawn > 20)
     }
+
+    @Test
+    fun an_svg_holds_the_lines_and_the_words_of_the_chart() = runComposeUiTest {
+        val svg = ChartExport(listOf(ChartExportFormat.Svg), "sales") { files += it }
+        setContent { Themed { Sales(svg) } }
+        onNodeWithTag(EXPORT).performClick()
+        waitForIdle()
+        val written = files.single().bytes.decodeToString()
+        assertTrue("an SVG begins as one does: ${written.take(80)}", written.startsWith("<svg"))
+        MONTHS.forEach { (month, _) -> assertTrue("$month is not in it", ">$month<" in written) }
+        val steps = Regex(" d=\"([^\"]*)\"").findAll(written).sumOf { it.groupValues[1].count(Char::isLetter) }
+        assertTrue("$steps steps of paths", steps > MONTHS.size * 2)
+        assertTrue("the run of colour under the line", "<linearGradient" in written)
+    }
+
+    @Test
+    fun a_pdf_is_made_of_the_chart() = runComposeUiTest {
+        val pdf = ChartExport(listOf(ChartExportFormat.Pdf), "sales") { files += it }
+        setContent { Themed { Sales(pdf) } }
+        onNodeWithTag(EXPORT).performClick()
+        waitForIdle()
+        val file = files.single()
+        assertEquals("sales.pdf" to "application/pdf", file.name to file.mimeType)
+        val written = file.bytes.decodeToString()
+        assertTrue(written.startsWith("%PDF-1.4\n") && written.trimEnd().endsWith("%%EOF"))
+        assertTrue("no path is in it", Regex("[0-9.]+ [0-9.]+ l\\b").containsMatchIn(written))
+    }
 }
 
 @Composable

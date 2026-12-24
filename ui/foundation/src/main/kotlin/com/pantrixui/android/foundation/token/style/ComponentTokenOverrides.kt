@@ -13,14 +13,20 @@ import com.pantrixui.android.foundation.token.shape.ShapeSpec
  *
  * @property shapes The shapes the brand sets, as steps of its shape scale.
  * @property dimensions The sizes the brand sets: heights, paddings, icon sizes.
+ * @property flags What the brand turns on or off: a bar's hairline (`"navigationBar.divider"`), a switch's thumb that
+ *   stays light (`"switch.thumbAlwaysLight"`).
+ * @property millis The times the brand sets, in milliseconds: how long a pointer rests before a tooltip
+ *   (`"tooltip.pointerRestMillis"`).
  */
 @Immutable
 public class ComponentTokenOverrides(
     public val shapes: Map<String, ShapeRole> = emptyMap(),
-    public val dimensions: Map<String, Dp> = emptyMap()
+    public val dimensions: Map<String, Dp> = emptyMap(),
+    public val flags: Map<String, Boolean> = emptyMap(),
+    public val millis: Map<String, Int> = emptyMap()
 ) {
     private val components: Set<String> =
-        (shapes.keys + dimensions.keys).mapTo(HashSet()) { it.substringBefore('.') }
+        (shapes.keys + dimensions.keys + flags.keys + millis.keys).mapTo(HashSet()) { it.substringBefore('.') }
 
     /** Whether any path belongs to [component], a style's name such as `"button"`. */
     public fun hasOverridesFor(component: String): Boolean = component in components
@@ -39,12 +45,22 @@ public class ComponentTokenOverrides(
     public fun iconSize(path: String): IconSizeSpec = dimensions[path]?.let { IconSizeSpec.Fixed(it) }
         ?: IconSizeSpec.Unspecified
 
+    /** Whether what [path] names is on, or null, which leaves the preset's. */
+    public fun flag(path: String): Boolean? = flags[path]
+
+    /** The time set at [path], in milliseconds, or null, which leaves the preset's. */
+    public fun millis(path: String): Int? = millis[path]
+
     override fun equals(other: Any?): Boolean = this === other ||
-        (other is ComponentTokenOverrides && shapes == other.shapes && dimensions == other.dimensions)
+        (
+            other is ComponentTokenOverrides && shapes == other.shapes && dimensions == other.dimensions &&
+                flags == other.flags && millis == other.millis
+        )
 
-    override fun hashCode(): Int = 31 * shapes.hashCode() + dimensions.hashCode()
+    override fun hashCode(): Int = arrayOf(shapes, dimensions, flags, millis).contentHashCode()
 
-    override fun toString(): String = "ComponentTokenOverrides(shapes=$shapes, dimensions=$dimensions)"
+    override fun toString(): String =
+        "ComponentTokenOverrides(shapes=$shapes, dimensions=$dimensions, flags=$flags, millis=$millis)"
 
     /** Holds [None], the overrides that change nothing. */
     public companion object {

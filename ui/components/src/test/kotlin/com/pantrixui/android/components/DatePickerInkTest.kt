@@ -79,11 +79,17 @@ class DatePickerInkTest {
         assertEquals(paint.previewContainer, day(marks(banded = true, preview = true)).band)
     }
 
-    /** In a calendar that takes no choice everything is the disabled colour, and a chosen day the disabled fill. */
+    /**
+     * In a calendar that takes no choice everything is the disabled colour, and a chosen day the disabled fill: its
+     * band is fainter, so that a range's two ends are told from the days between them.
+     */
     @Test
     fun a_calendar_that_takes_no_choice_is_faint_throughout() {
         val disabled = state(enabled = false)
-        assertEquals(ink(off, paint.disabled, none, off), day(marks(chosen = true, banded = true), disabled))
+        assertEquals(
+            ink(off, paint.disabled, none, off.copy(alpha = off.alpha / 2)),
+            day(marks(chosen = true, banded = true), disabled)
+        )
         assertEquals(paint.disabled, day(state = state(enabled = false, today = true)).ring)
         assertEquals(paint.disabled, day(state = state(enabled = false, today = true)).number)
         assertEquals(none, day(state = state(enabled = false, hovered = true, choosable = false)).fill)

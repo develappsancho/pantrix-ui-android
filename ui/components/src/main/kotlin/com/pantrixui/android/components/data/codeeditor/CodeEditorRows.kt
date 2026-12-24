@@ -6,6 +6,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import com.pantrixui.android.components.data.common.withTabs
 
 /**
  * Where a line's marks, matches and selection are drawn: the line at [line], which starts at [lineStart] in the text
@@ -117,7 +118,7 @@ internal class LineRows(
     }
 
     private fun layoutOf(text: String): TextLayoutResult = measurer.measure(
-        AnnotatedString(text.take(LONG_LINE)),
+        AnnotatedString(text.take(LONG_LINE)).withTabs(look.tabs),
         look.type,
         constraints = Constraints(maxWidth = room)
     )

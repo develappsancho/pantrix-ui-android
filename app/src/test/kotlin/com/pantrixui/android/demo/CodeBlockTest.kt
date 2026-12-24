@@ -107,7 +107,7 @@ class CodeBlockTest {
 
     /**
      * Bir sayı kodda da kütüphanenin JSON görünümünde de aynı renktedir: katalogda ikisi aynı sayfada durur ve bir
-     * sayı iki ayrı şey gibi okunmamalıdır. `@` ile başlayan bir ad o renkte değildir: temanın `danger` rolündedir.
+     * sayı iki ayrı şey gibi okunmamalıdır. `@` ile başlayan bir ad o renkte değildir: temanın `textSecondary`'sidir.
      */
     @Test
     fun a_number_is_written_as_the_json_view_writes_one_and_an_annotation_is_not() =
@@ -126,7 +126,7 @@ class CodeBlockTest {
             val code = inksOf(ANNOTATION) + inksOf(ASSIGNED)
             val json = inksOf("\"answer\": $NUMBER")
             assertEquals(json.getValue(NUMBER), code[NUMBER], "a number, in a JSON document and in the code")
-            assertEquals(theme.danger.color, code[ANNOTATION], "an annotation")
+            assertEquals(theme.textSecondary, code[ANNOTATION], "an annotation")
         }
 
     /** İngilizce uygulamada snackbar olanı İngilizce söyler: kopyalananı da, kopyalanamayanı da. */

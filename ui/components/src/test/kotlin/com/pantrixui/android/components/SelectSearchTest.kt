@@ -49,6 +49,8 @@ import com.pantrixui.android.components.overlay.select.SelectStyle
 import com.pantrixui.android.components.overlay.select.actionThatChooses
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.testing.leaveTouchModeAsAKeyDoes
+import com.pantrixui.android.testing.pressAsTheWindowDoes
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs

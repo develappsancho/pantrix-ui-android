@@ -6,8 +6,9 @@
 #   maestro test -e APP_ID=com.pantrixui.android.demo.debug -e LINK_SCHEME=pantrixui-android-debug \
 #     --exclude-tags fold app/maestro
 #
-# or ./gradlew :app:maestroTest, which builds and installs the debug build first. The flows leave the demo's settings as
-# they found them.
+# or ./gradlew :app:maestroTest, which builds and installs the debug build first. The demo keeps its settings
+# from one start to the next, so every flow starts it by subflows/launch_fresh.yaml, with the settings it opens with on
+# a device that has never had it.
 #
 # - flows/shell: the app's shell, its sections, catalogue and settings.
 # - flows/<section>: a flow for each page of the catalogue, in the folder of its section. It opens the page by its

@@ -40,7 +40,7 @@ something surprising — flag it, even if it is unrelated to the task at hand. I
 | `ui/annotations` | `com.pantrixui.android.annotations`: `@PantrixComponent`, `@PantrixExample`, `@PantrixComponentPart` |
 | `ui/foundation` | `com.pantrixui.android.foundation`: the theme and presets, the tokens, accessibility, the adaptive window, languages, the platform's services |
 | `ui/components` | `com.pantrixui.android.components`: the 108 components, in `elements`, `inputs`, `container`, `navigation`, `overlay`, `date`, `data` and `chart`, with what siblings share in `common`. `screenshots/` holds each scene's two images |
-| `ui/testing` | `com.pantrixui.android.testing`: helpers for an app's tests: finding by tag, `PantrixTestTheme`, doubles of the platform's services, assertions, and a test clock that announces what the test changed |
+| `ui/testing` | `com.pantrixui.android.testing`: helpers for an app's tests: finding by tag, `PantrixTestTheme`, doubles of the platform's services, assertions, a test clock that announces what the test changed, and what Android tells an overlay's window (`Windows.kt`) |
 | `ui/material3` | `com.pantrixui.android.material3`: the bridge between Pantrix's theme and Material 3's, the one module that may use Material |
 | `tooling/detekt-rules` | `com.pantrixui.android.detekt`: the rule set `PantrixUIRule`, the library's rules and the ones an app keeps |
 | `app` | The demo, `com.pantrixui.android.demo`: `samples/` (one file per page), `navigation/DemoComponent.kt` (the pages and their sections), `translations/`; `app/maestro`, a Maestro flow for each page in its section's folder (opened by `pantrixui-android://page/<key>`), the shell's and the foldable's, run by `:app:maestroTest` and kept with the pages by `MaestroFlowsTest` |

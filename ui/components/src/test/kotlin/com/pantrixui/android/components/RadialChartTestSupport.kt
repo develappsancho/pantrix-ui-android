@@ -19,12 +19,12 @@ import com.pantrixui.android.components.chart.common.ChartPoint
 import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartTooltip
+import com.pantrixui.android.components.chart.common.RadialGrid
 import com.pantrixui.android.components.chart.common.pointAbout
 import com.pantrixui.android.components.chart.common.rememberChartState
 import com.pantrixui.android.components.chart.polar.PantrixPolarChart
 import com.pantrixui.android.components.chart.polar.PolarSeries
 import com.pantrixui.android.components.chart.radar.PantrixRadarChart
-import com.pantrixui.android.components.chart.radar.RadarGrid
 import com.pantrixui.android.components.chart.radar.RadarSeries
 
 /** The radar chart of the tests, and its parts. */
@@ -79,7 +79,7 @@ internal fun Webs(
     width: Dp = ROUND_WIDTH,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
-    grid: RadarGrid = RadarGrid.Polygon,
+    grid: RadialGrid = RadialGrid.Polygon,
     legend: ChartLegend? = ChartLegend(),
     tooltip: ChartTooltip? = ChartTooltip(),
     state: ChartState = rememberChartState(),
@@ -117,7 +117,7 @@ internal fun Rose(
     hole: Float = 0f,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
-    grid: RadarGrid = RadarGrid.Circle,
+    grid: RadialGrid = RadialGrid.Circle,
     legend: ChartLegend? = ChartLegend(),
     tooltip: ChartTooltip? = ChartTooltip(),
     state: ChartState = rememberChartState(),

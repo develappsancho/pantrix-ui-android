@@ -25,10 +25,10 @@ import com.pantrixui.android.components.container.tab.TabItem
 import com.pantrixui.android.components.container.tab.TabsColors
 import com.pantrixui.android.components.container.tab.TabsStyle
 import com.pantrixui.android.components.data.tag.PantrixTag
+import com.pantrixui.android.components.elements.badge.ItemBadge
 import com.pantrixui.android.components.elements.badge.PantrixBadge
 import com.pantrixui.android.components.elements.radiobutton.PantrixRadioButton
 import com.pantrixui.android.components.elements.text.PantrixText
-import com.pantrixui.android.components.navigation.common.NavigationBadge
 import com.pantrixui.android.components.navigation.sidebar.PantrixSidebar
 import com.pantrixui.android.components.navigation.sidebar.SidebarGroup
 import com.pantrixui.android.components.navigation.sidebar.SidebarItem
@@ -111,7 +111,7 @@ class ConsoleSlotsTest {
         }
         onNodeWithText("87", useUnmergedTree = true).assertExists()
         assertTrue(boundsOfText("87").left >= boundsOfText("Crashes").right, "the badge after the name")
-        assertNotEquals(SidebarItem("a", "A"), SidebarItem("a", "A", badge = NavigationBadge(null, 1)))
+        assertNotEquals(SidebarItem("a", "A"), SidebarItem("a", "A", badge = ItemBadge(null, 1)))
     }
 
     /** A popover's room and shadow are part of its style, and merge as its other fields do. */
@@ -196,7 +196,7 @@ class ConsoleSlotsTest {
 
     private val ownLine = Color(0xFFE5007A)
 
-    private val crashes = SidebarItem("crashes", "Crashes", badge = NavigationBadge("87 new", 87))
+    private val crashes = SidebarItem("crashes", "Crashes", badge = ItemBadge("87 new", 87))
 
     private fun ComposeUiTest.boundsOfText(text: String): Rect =
         onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot

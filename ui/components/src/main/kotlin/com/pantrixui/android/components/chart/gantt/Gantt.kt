@@ -125,9 +125,10 @@ public class GanttTask(
  * bar is ringed, the tooltip shown for it, and it is told to [state], as a selection whose `x` is the task's key.
  * A press, Enter or Space on it calls [onSelect].
  *
- * **To a screen reader** the chart is its [description], and where the line at [today] is drawn, the word for
- * today and its day; then each task with its group and its row where it has them, its name, when it starts and
- * ends, and how much of it is done, in the order of the tasks.
+ * **To a screen reader** the chart is its [description], and where the line at [today] is drawn, the word for today and
+ * its day; then each task with its group and its row where it has them, its name, when it starts and ends, and how much
+ * of it is done, in the order of the tasks. What the keys go to is said as they go to it. Looked at closer, the chart
+ * says which part of it is in view, and what is out of view is not read.
  *
  * **Its size.** The chart is as wide as it is given room, and as tall as its modifier says; given no height, it
  * is as tall as its rows need: thirty-two dp a lane, a group's header among them, under them a line of writing for
@@ -152,11 +153,22 @@ public class GanttTask(
  *   screen's clock ([LocalPantrixClock]).
  * @param today the moment the chart is read at: a line is drawn at it where it lies between the start of the first
  *   task and the end of the last. `null` draws none.
+ * @param weekends whether the Saturdays and Sundays of the chart's time, by its clock, are shaded. None are where a
+ *   day is narrower than two pixels.
  * @param names whether the tasks' names are written beside their rows. Without them the bars have the whole width,
  *   and the names stay in the tooltip and for a screen reader.
  * @param tooltip what is shown for the task that is pointed at: its group and its row as the heading, where it
  *   has them, and under it its name, when it starts and ends, and how much of it is done. A task has no place to
  *   share and no line through it: `shared`, `crosshair` and `format` are not read. `null` shows none.
+ * @param zoom what lets the reader look closer at a part of the chart's time, as a chart with axes is looked at
+ *   closer along its places (see `ChartZoom`): a wheel with Ctrl, two fingers, plus and minus on the
+ *   chart, and its buttons bring a part of the time into view, as wide as the chart; a drag of the mouse and the
+ *   buttons move along it, and the arrows bring the task they go to into view. What lies past the part in view is
+ *   cut off at the time's two ends; the names stay. The part is kept in [state], as its `window`. A Gantt chart has
+ *   no navigator: its `navigator` is not read, nor is its `fitValues`. `null`, the chart shows all its time.
+ * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
+ *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
+ *   button.
  * @param empty what the chart shows while it has no value to draw, in the place of the theme's words for it ("No
  *   data"), which a screen reader is then not told either. `null` writes the words.
  * @param state what the reader points at: the chart's own where none is given.
@@ -168,17 +180,6 @@ public class GanttTask(
  * @param style this chart's own geometry: the fields set here, with the theme's for the rest. A bar's corners are
  *   as round as `barRadius` says, and the lines at the marks of time as wide as `gridWidth`.
  * @param colors this chart's own colours, where they are not the theme's.
- * @param weekends whether the Saturdays and Sundays of the chart's time, by its clock, are shaded. None are where a
- *   day is narrower than two pixels.
- * @param export what lets the reader take the chart out of the app as a PNG, an SVG or a PDF: a button over the
- *   chart makes the file of it as it is and hands it over (see `ChartExport`). `null`, the chart has no such
- *   button.
- * @param zoom what lets the reader look closer at a part of the chart's time, as a chart with axes is looked at
- *   closer along its places (see `ChartZoom`): a wheel with Ctrl, two fingers, plus and minus on the
- *   chart, and its buttons bring a part of the time into view, as wide as the chart; a drag of the mouse and the
- *   buttons move along it, and the arrows bring the task they go to into view. What lies past the part in view is
- *   cut off at the time's two ends; the names stay. The part is kept in [state], as its `window`. A Gantt chart has
- *   no navigator: its `navigator` is not read, nor is its `fitValues`. `null`, the chart shows all its time.
  * @param tagKey the chart's automation key: the chart is `Gantt_<tagKey>`, its rows together `Gantt_<tagKey>.Plot`,
  *   a task `Gantt_<tagKey>.Task_<number>`, counted from one, and the tooltip `Gantt_<tagKey>.Tooltip`. A press on a
  *   task is reported as a `Gantt` `select` event with the task's key. Nothing of its moments is reported.
@@ -222,17 +223,17 @@ public fun PantrixGanttChart(
     modifier: Modifier = Modifier,
     time: ChartTime? = null,
     today: Instant? = null,
+    weekends: Boolean = false,
     names: Boolean = true,
     tooltip: ChartTooltip? = ChartTooltip(),
+    zoom: ChartZoom? = null,
+    export: ChartExport? = null,
     empty: (@Composable () -> Unit)? = null,
     state: ChartState = rememberChartState(),
     description: String? = null,
     onSelect: ((ChartPoint) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
-    weekends: Boolean = false,
-    export: ChartExport? = null,
-    zoom: ChartZoom? = null,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("Gantt", tagKey = tagKey)
@@ -257,7 +258,7 @@ public fun PantrixGanttChart(
     // writing, and its gap from the rows.
     val writing = rememberChartWriting()
     val line = with(LocalDensity.current) { writing.size(A_DIGIT).height.toDp() } + resolved.labelGap
-    val said = now?.let { strings.today + ": " + words.time.place(it, words.unit) }
+    val said = now?.let { strings.named(strings.today, words.time.place(it, words.unit)) }
     val buttons = if (export != null || zoom?.buttons == true) ZOOM_BUTTON + resolved.labelGap else 0.dp
     TileBox(
         parts = parts,
@@ -272,7 +273,8 @@ public fun PantrixGanttChart(
             zoom = zoom
         ),
         state = state,
-        description = listOfNotNull(description ?: strings.chartOf(tasks.map { it.name }), said).joinToString(". "),
+        description = listOfNotNull(description ?: strings.chartOf(tasks.map { it.name }), said)
+            .joinToString(strings.sentenceSeparator),
         onSelect = onSelect,
         // As tall as it is told; told nothing, as tall as its rows need, and its own buttons over them.
         modifier = modifier.height(

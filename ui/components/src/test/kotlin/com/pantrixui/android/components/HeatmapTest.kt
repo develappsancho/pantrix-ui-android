@@ -34,6 +34,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartLegend
 import com.pantrixui.android.components.chart.common.ChartLegendPosition
 import com.pantrixui.android.components.chart.common.ChartPoint
@@ -41,7 +42,6 @@ import com.pantrixui.android.components.chart.common.ChartSelection
 import com.pantrixui.android.components.chart.common.ChartState
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartTooltip
-import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.l10n.PantrixLocale
 import com.pantrixui.android.testing.RecordingAnalytics
@@ -343,7 +343,7 @@ class HeatmapTest {
     @Test
     fun the_scale_stands_where_the_legend_says() = runComposeUiTest {
         var legend by mutableStateOf<ChartLegend?>(ChartLegend())
-        var scale by mutableStateOf(HeatmapScale())
+        var scale by mutableStateOf(ChartColorScale())
         var data by mutableStateOf(SLOTS)
         setContent { TestTheme { Grid(data = data, scale = scale, legend = legend) } }
         val plot = boundsOf(HEATMAP_PLOT)
@@ -351,7 +351,7 @@ class HeatmapTest {
         assertTrue(boundsOf(HEATMAP_LEGEND).top >= plot.bottom + 8.dp, "under the cells, a gap from them")
         assertEquals(listOf("0", "100"), textsUnder(HEATMAP_LEGEND))
         legend = ChartLegend(position = ChartLegendPosition.End)
-        scale = HeatmapScale(min = 10.0, max = 200.0)
+        scale = ChartColorScale(min = 10.0, max = 200.0)
         waitForIdle()
         assertTrue(boundsOf(HEATMAP_LEGEND).left >= boundsOf(HEATMAP_PLOT).right + 8.dp, "beside the cells")
         assertEquals(listOf("200", "10"), textsUnder(HEATMAP_LEGEND), "the most at the top")
@@ -419,22 +419,22 @@ class HeatmapTest {
     @Test
     fun a_scale_that_makes_no_sense_is_refused() {
         val refusals = listOf(
-            "A scale has no fewer shades than none: -1" to { HeatmapScale(steps = -1) },
+            "A scale has no fewer shades than none: -1" to { ChartColorScale(steps = -1) },
             // With halves: a browser writes a whole Double with no fraction, and the others with one.
-            "A scale goes from its least up to its most: 5.5 to 5.5" to { HeatmapScale(min = 5.5, max = 5.5) },
-            "A scale goes from its least up to its most: 9.5 to 1.5" to { HeatmapScale(min = 9.5, max = 1.5) },
-            "A scale ends at a number: NaN to null" to { HeatmapScale(min = Double.NaN) },
-            "A scale ends at a number: null to Infinity" to { HeatmapScale(max = Double.POSITIVE_INFINITY) }
+            "A scale goes from its least up to its most: 5.5 to 5.5" to { ChartColorScale(min = 5.5, max = 5.5) },
+            "A scale goes from its least up to its most: 9.5 to 1.5" to { ChartColorScale(min = 9.5, max = 1.5) },
+            "A scale ends at a number: NaN to null" to { ChartColorScale(min = Double.NaN) },
+            "A scale ends at a number: null to Infinity" to { ChartColorScale(max = Double.POSITIVE_INFINITY) }
         )
         refusals.forEach { (message, scale) ->
             assertEquals(message, assertFailsWith<IllegalArgumentException> { scale() }.message)
         }
-        val one = HeatmapScale(min = 0.0, max = 10.0, steps = 5)
-        assertEquals(one, HeatmapScale(min = 0.0, max = 10.0, steps = 5))
-        assertEquals(one.hashCode(), HeatmapScale(min = 0.0, max = 10.0, steps = 5).hashCode())
-        val others = listOf(HeatmapScale(1.0, 10.0, 5), HeatmapScale(0.0, 11.0, 5), HeatmapScale(0.0, 10.0, 4))
+        val one = ChartColorScale(min = 0.0, max = 10.0, steps = 5)
+        assertEquals(one, ChartColorScale(min = 0.0, max = 10.0, steps = 5))
+        assertEquals(one.hashCode(), ChartColorScale(min = 0.0, max = 10.0, steps = 5).hashCode())
+        val others = listOf(ChartColorScale(1.0, 10.0, 5), ChartColorScale(0.0, 11.0, 5), ChartColorScale(0.0, 10.0, 4))
         others.forEach { other -> assertTrue(one != other, "$other is another scale") }
-        assertTrue(one != HeatmapScale(0.0, 10.0, 5, TOLD_APART.primary.color), "and so is one of another colour")
+        assertTrue(one != ChartColorScale(0.0, 10.0, 5, TOLD_APART.primary.color), "and so is one of another colour")
     }
 
     private fun ComposeUiTest.plot(): SemanticsNodeInteraction = onNodeWithTag(HEATMAP_PLOT)

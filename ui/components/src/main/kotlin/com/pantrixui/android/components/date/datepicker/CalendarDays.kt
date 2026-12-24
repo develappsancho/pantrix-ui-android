@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
@@ -71,6 +72,7 @@ import com.pantrixui.android.components.elements.iconbutton.IconOnlyButton
 import com.pantrixui.android.components.elements.selection.disclosure
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
 import com.pantrixui.android.components.elements.selection.rememberPartTestTagAsWritten
+import com.pantrixui.android.components.elements.selection.walkingShowsTheFocus
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.foundation.a11y.focusRing
@@ -87,6 +89,9 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * button that shows the years in place of the days and back, where the calendar takes days of more than one year. An
  * arrow past the calendar's first or last month cannot be pressed; while the years are on show the arrows are hidden,
  * from the eye and from a screen reader.
+ *
+ * The row is as tall as the style's day, whatever the calendar's width: in a calendar narrower than seven of them the
+ * days get smaller with it, and the arrows keep the room a finger needs.
  */
 @Composable
 internal fun CalendarTitle(
@@ -100,7 +105,7 @@ internal fun CalendarTitle(
     val strings = PantrixTheme.strings
     val canTurn = look.enabled && !walk.years
     Row(
-        modifier = Modifier.calendarRow(look.style.cellSize),
+        modifier = Modifier.fillMaxWidth().height(look.style.cellSize),
         verticalAlignment = Alignment.CenterVertically
     ) {
         MonthArrow(
@@ -365,6 +370,7 @@ private fun DayCell(
         modifier = modifier
             .pantrixTestTag(rememberPartTestTagAsWritten(look.tag, look.tagKey, part = "Day", key = keyOf(day)))
             .drawBehind { if (marks.banded) drawBand(marks, ink.band, fraction) }
+            .walkingShowsTheFocus()
             .onKeyEvent { event -> walk.walked(event, day, look, bounds, strings) }
             .focusRequester(requester)
             .thenIf(condition = day == stop && look.stopFocus != null) { focusRequester(look.stopFocus!!) }
@@ -400,7 +406,7 @@ private fun Modifier.daySaid(
 ): Modifier = semantics {
     contentDescription = strings.longDate(day.day, day.month, day.year)
     val said = places.map(strings::placeWords) + listOfNotNull(strings.today.takeIf { today })
-    if (said.isNotEmpty()) stateDescription = said.joinToString(", ")
+    if (said.isNotEmpty()) stateDescription = said.joinToString(strings.listSeparator)
     collectionItemInfo = at
 }
 
@@ -441,11 +447,17 @@ internal fun DatePickerPaint.inkOf(
         else -> disabled
     },
     band = when {
-        !state.enabled -> disabledContainer
+        // Fainter than its two ends, which are in the whole of that colour.
+        !state.enabled -> disabledContainer.copy(alpha = disabledContainer.alpha * DISABLED_BAND_SHARE)
+
         marks.preview -> previewContainer
+
         else -> rangeContainer
     }
 )
+
+/** How much of the disabled fill the days between a range's two ends take in a calendar that takes no choice. */
+private const val DISABLED_BAND_SHARE = 0.5f
 
 private fun DatePickerPaint.fillOf(
     marks: DayMarks,

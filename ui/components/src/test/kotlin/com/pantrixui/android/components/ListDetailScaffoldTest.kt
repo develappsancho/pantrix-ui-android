@@ -74,6 +74,7 @@ import com.pantrixui.android.foundation.adaptive.WindowFold
 import com.pantrixui.android.foundation.adaptive.WindowPosture
 import com.pantrixui.android.foundation.platform.PantrixPointerIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.testing.leaveTouchModeAsAKeyDoes
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs

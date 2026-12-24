@@ -50,8 +50,9 @@ import kotlin.math.roundToInt
  *   `footnote` ve `caption`; kimlik taşıyan metin için `code`.
  * - **Stili verilmeyen yazı `label`'dır.** `PantrixText`, `PantrixLink` ve `PantrixAutoText` kendilerine `style`
  *   verilmediğinde temel yazıyla, `LocalPantrixTextStyle` ile yazılır. Tema onu `label`'la başlatır: bir kontrolün
- *   etiketinin stili. Bir bölüm kendi temel yazısını `ProvidePantrixTextStyle` ile verir. Compose Foundation'ın
- *   `BasicText`'i bu değeri okumaz: stili verilmeyen `BasicText` sistemin yazı tipiyle yazar.
+ *   etiketinin stili. Bir kartın, dialog'un ve popover'ın içinde temel yazı `body`'dir. Bir bölüm kendi temel yazısını
+ *   `ProvidePantrixTextStyle` ile verir. Compose Foundation'ın `BasicText`'i bu değeri okumaz: stili verilmeyen
+ *   `BasicText` sistemin yazı tipiyle yazar.
  * - **Rolüyle anılan stil.** `TypeRole` ölçeğin bir rolüdür; `PantrixTheme.typography[TypeRole.Body]` onun
  *   stilidir. Bir bileşenin stili yazı tipi tutmadan rolü söyler: metin alanları `TextFieldStyle.textRole` ile, `body`
  *   ile yazar.

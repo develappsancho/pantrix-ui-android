@@ -151,9 +151,10 @@ internal inline fun DrawScope.cutAt(
 }
 
 /**
- * A band from one rectangle to another: it leaves the one level and arrives at the other level, bending halfway
- * between them. It is fainter than the rectangles; while a value is pointed at, the bands of that value are drawn
- * stronger and every other one fainter still. It comes in with the rectangles, by growing clearer.
+ * A band from one rectangle to another: it leaves the one level and arrives at the other level, bending halfway between
+ * them, and goes level past what stands between the two. It is fainter than the rectangles; while a value is pointed
+ * at, the bands of that value are drawn stronger and every other one fainter still. It comes in with the rectangles, by
+ * growing clearer.
  */
 internal fun DrawScope.drawRibbon(
     ribbon: Ribbon,
@@ -165,13 +166,20 @@ internal fun DrawScope.drawRibbon(
         ribbon.from == pointed || ribbon.to == pointed || ribbon.index == pointed -> RIBBON_POINTED
         else -> RIBBON_ASIDE
     }
-    val halfway = (ribbon.start.x + ribbon.end.x) / 2f
     val foot = ribbon.width
     val band = Path().apply {
-        moveTo(ribbon.start.x, ribbon.start.y)
-        cubicTo(halfway, ribbon.start.y, halfway, ribbon.end.y, ribbon.end.x, ribbon.end.y)
-        lineTo(ribbon.end.x, ribbon.end.y + foot)
-        cubicTo(halfway, ribbon.end.y + foot, halfway, ribbon.start.y + foot, ribbon.start.x, ribbon.start.y + foot)
+        ribbon.bends.forEachIndexed { place, bend ->
+            val (start, end) = bend.start to bend.end
+            val halfway = (start.x + end.x) / 2f
+            if (place == 0) moveTo(start.x, start.y) else lineTo(start.x, start.y)
+            cubicTo(halfway, start.y, halfway, end.y, end.x, end.y)
+        }
+        ribbon.bends.asReversed().forEach { bend ->
+            val (start, end) = bend.start to bend.end
+            val halfway = (start.x + end.x) / 2f
+            lineTo(end.x, end.y + foot)
+            cubicTo(halfway, end.y + foot, halfway, start.y + foot, start.x, start.y + foot)
+        }
         close()
     }
     drawPath(band, ribbon.color.copy(alpha = ribbon.color.alpha * share * shown))

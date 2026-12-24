@@ -150,9 +150,34 @@ public fun PantrixTooltip(
     tagKey: String? = null,
     anchor: @Composable () -> Unit
 ) {
+    TaggedTooltip(
+        text = text,
+        tag = rememberPantrixTestTag("Tooltip", tagKey = tagKey),
+        modifier = modifier,
+        side = side,
+        enabled = enabled,
+        state = state,
+        style = style,
+        colors = colors,
+        anchor = anchor
+    )
+}
+
+/** [PantrixTooltip] with its whole [tag], for a component whose tooltips are parts of it. */
+@Composable
+internal fun TaggedTooltip(
+    text: String,
+    tag: String?,
+    modifier: Modifier = Modifier,
+    side: PopoverSide = PopoverSide.Top,
+    enabled: Boolean = true,
+    state: PantrixTooltipState = rememberPantrixTooltipState(),
+    style: TooltipStyle? = null,
+    colors: TooltipColors? = null,
+    anchor: @Composable () -> Unit
+) {
     val resolved = PantrixTheme.style(TooltipStyle, style)
     val paint = colors.orTheme()
-    val tag = rememberPantrixTestTag("Tooltip", tagKey = tagKey)
     val scope = rememberCoroutineScope()
     val triggers = remember(state, scope) { TooltipTriggers(state, scope) }
     // Turned off, or with its control under a modal layer, nothing brings the tooltip up, and whatever did is undone,

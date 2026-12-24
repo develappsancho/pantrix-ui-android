@@ -106,14 +106,17 @@ internal class TileMeasurePolicy(
 
     /**
      * The boxes a screen reader finds the rectangles by, each as large as its rectangle and where it is; a box
-     * whose value has no rectangle is left out.
+     * whose value has no rectangle is left out. One whose value is out of view, where a part of the chart is in it, is
+     * as wide as nothing: a screen reader has no stop there, as it has none at a place out of an axis chart's view.
      */
     private fun boxesOn(
         geometry: TileGeometry,
         measurables: List<Measurable>
     ): List<Pair<IntOffset, Placeable>> = measurables.mapNotNull { box ->
-        geometry.of(box.layoutId as? Int ?: NONE)?.rect?.let { rect ->
-            val across = rect.width.roundToInt().coerceAtLeast(1)
+        geometry.of(box.layoutId as? Int ?: NONE)?.let { tile ->
+            val rect = tile.rect
+            val seen = geometry.window?.shows(tile) != false
+            val across = if (seen) rect.width.roundToInt().coerceAtLeast(1) else 0
             val down = rect.height.roundToInt().coerceAtLeast(1)
             IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) to box.measure(Constraints.fixed(across, down))
         }

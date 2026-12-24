@@ -12,8 +12,11 @@ Uygulamanın üst düzey hedefleri, geniş bir pencerenin başlangıç kenarınd
 > It takes a bar's destinations and is told where the app is as a bar is: the key of the current destination in `selected`, and a press reported in `onSelect`, the current destination's too. A screen that shows a bar in a narrow window and a rail in a wide one gives both the one list, and the one set of colours.
 Bir bar'ın hedeflerini alır ve uygulamanın nerede olduğunu bar gibi öğrenir: bulunulan hedefin anahtarı `selected` ile verilir, bir basış `onSelect` ile bildirilir, bulunulan hedefe basılması da. Dar pencerede bar, geniş pencerede ray gösteren bir ekran ikisine de aynı listeyi ve aynı renk kümesini verir.
 
-> The destinations stand one under another from the top, under an optional `header`: a button that opens a menu, or the screen's main action. Where they are taller than the rail they scroll, and the header stays. A destination is a tab to TalkBack, which says its label, then what its badge says, and whether it is the one selected.
-Hedefler üstten başlayarak alt alta durur, isteğe bağlı bir `header`'ın altında: menüyü açan bir düğme ya da ekranın ana işi. Raydan uzun olduklarında kayarlar, başlık yerinde kalır. TalkBack için bir hedef sekmedir: TalkBack etiketini, sonra rozetinin söylediğini ve seçili olup olmadığını söyler.
+> The destinations stand one under another from the top, under an optional `header`: a button that opens a menu, or the screen's main action. A `footer` stands at the rail's bottom, for what is not a destination of the app's: its settings, or the person who is signed in. Where the destinations are taller than the room between the two they scroll, and the two stay; where they are not, `alignment` says where in it they stand. A destination is a tab to TalkBack, which says its label, then what its badge says, and whether it is the one selected.
+Hedefler üstten başlayarak alt alta durur, üstlerinde isteğe bağlı bir `header` ile: bir menüyü açan bir düğme ya da ekranın ana işi. Rayın dibinde bir `footer` durur, uygulamanın bir hedefi olmayan şey için: ayarları ya da oturum açan kişi. Hedefler ikisinin arasındaki yerden uzunsa kayar, ikisi yerinde kalır; değilse o yerin neresinde duracaklarını `alignment` söyler. Bir hedef TalkBack için bir sekmedir: etiketini, ardından rozetinin söylediğini ve seçili olup olmadığını okur.
+
+> Each destination is a stop of Tab's, and the up and the down arrow take the focus from one to the next without choosing it: Enter or Space does.
+Her hedef Tab'ın bir durağıdır; yukarı ve aşağı ok odağı birinden ötekine taşır ve onu seçmez: seçen Enter ya da boşluk tuşudur.
 
 > The rail is as tall as the room it is given, which has to have an end: a scaffold's side bar has. There it is given the scaffold's `insets`: its fill runs behind the system's bars, and what it holds stays clear of them.
 Ray kendisine verilen yerin boyu kadardır ve o yerin bir sonu olmalıdır: bir scaffold'un yan bar'ının vardır. Orada raya scaffold'un `insets`'i verilir: dolgusu sistem çubuklarının arkasına uzanır, içindekiler çubukların dışında kalır.
@@ -44,6 +47,15 @@ Hedeflerin üstünde, rayın genişliğinin ortasında durur. İçindeki bir yaz
 
 > the room the rail keeps clear at its top, its bottom and its start, with its fill behind it: what a scaffold gives its side bar.
 Rayın üstte, altta ve başlangıç kenarında boş bıraktığı pay. Dolgusu bu payın arkasına uzanır. Bir scaffold'un yan bar'ına verdiği paydır.
+
+> under the destinations, at the bottom of the rail and in the middle of its width. What is in it takes its colour as the `header`'s does.
+hedeflerin altında, rayın dibinde ve genişliğinin ortasında. İçindeki, rengini `header`'ınki gibi alır.
+
+> where the destinations stand in the room the header and the footer leave: at its top, or in its middle or at its bottom, nearer the hand that holds a tablet.
+hedeflerin, başlığın ve alt yuvanın bıraktığı yerde nerede durduğu: üstünde, ortasında ya da altında, bir tableti tutan ele daha yakın.
+
+> which destinations write their label under their icon: every one unless told otherwise. One that writes none is named by it for TalkBack, and shows it in a tooltip at the rail's end.
+hangi hedeflerin etiketini ikonunun altına yazacağı: başka bir şey söylenmedikçe hepsi. Yazmayanın adı TalkBack için yine etiketidir ve rayın bitiş kenarındaki bir tooltip'te görünür.
 
 > a locale-independent key for automation: the rail's tag is `NavigationRail_<tagKey>`, and its destinations are named inside it, `NavigationRail_<tagKey>.Item_<destination's key>`.
 Otomasyon için, dilden bağımsız bir anahtar: rayın test etiketi `NavigationRail_<tagKey>` olur, hedefleri de onun içinde adlandırılır: `NavigationRail_<tagKey>.Item_<destination's key>`.

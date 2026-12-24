@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.components.common.disabledOnAFill
 import com.pantrixui.android.components.elements.divider.asLineOnAFill
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.color.contentOn
@@ -30,7 +31,8 @@ import com.pantrixui.android.foundation.token.typography.TypeRole
  * the edges of the window, and its rows.
  *
  * The box is no part of it: a select's box is a text field's box, and is drawn by `TextFieldStyle`. The list is as
- * wide as the box, or [minListWidth] where that is more, and has the box's corners unless a product gives it its own.
+ * wide as the box, or [minListWidth] where that is more. Its corners are its own, [shape], the ones a text field's box
+ * starts with: a box given other corners by its style leaves the list's as they are.
  *
  * The air follows density: the gap, the margin, the padding above the first row and below the last, a row's height
  * and the padding and the gap inside it. The tallest height, the corners, the shadow and the icon do not. A row is
@@ -223,6 +225,7 @@ internal data class SelectPaint(
     val selectedContent: Color,
     val disabled: Color,
     val quiet: Color,
+    val hint: Color,
     val border: Color,
     val ring: Color,
     val selectedRing: Color
@@ -264,8 +267,9 @@ internal fun SelectColors?.orTheme(): SelectPaint {
                 otherwise = theme.primary.onContainer
             )
         },
-        disabled = if (onAGround) theme.textDisabled else content.copy(alpha = content.alpha * DISABLED_ON_A_FILL),
+        disabled = if (onAGround) theme.textDisabled else content.disabledOnAFill(),
         quiet = if (onAGround) theme.textSecondary else content,
+        hint = if (onAGround) theme.textSecondary else content.copy(alpha = content.alpha * HINT_ON_A_FILL_SHARE),
         // The divider, not the border colour: the edge is decoration around what the list holds, not a control's.
         // The theme draws that line for its own grounds. On a fill it is told by what is written there.
         border = own.border.takeOrElse { if (onAGround) theme.divider else content.asLineOnAFill() },
@@ -276,5 +280,5 @@ internal fun SelectColors?.orTheme(): SelectPaint {
     )
 }
 
-/** How much of the rows' colour a row that cannot be chosen keeps on a fill for which the theme names no such text. */
-private const val DISABLED_ON_A_FILL = 0.38f
+/** How much of the rows' own colour the words of an empty search field keep on a fill: less than what is typed. */
+private const val HINT_ON_A_FILL_SHARE = 0.7f

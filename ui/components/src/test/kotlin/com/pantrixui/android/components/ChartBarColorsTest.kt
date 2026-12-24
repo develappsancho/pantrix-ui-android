@@ -24,6 +24,7 @@ import com.pantrixui.android.components.chart.bar.PantrixBarChart
 import com.pantrixui.android.components.chart.cartesian.BarSeries
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
 import com.pantrixui.android.components.chart.cartesian.ChartSeries
+import com.pantrixui.android.components.chart.cartesian.ChartStacking
 import com.pantrixui.android.components.chart.cartesian.ChartValue
 import com.pantrixui.android.components.chart.cartesian.LineSeries
 import com.pantrixui.android.components.chart.common.ChartFill
@@ -176,7 +177,7 @@ class ChartBarColorsTest {
                         x = { it.first },
                         values = listOf(ChartValue("a", "A") { it.second }, ChartValue("b", "B") { it.second * 2 }),
                         modifier = Modifier.height(TALL),
-                        stacked = stacked,
+                        stacking = if (stacked) ChartStacking.Normal else null,
                         yAxis = ChartAxis(min = 0.0, max = 400.0),
                         legend = null,
                         tooltip = null,
@@ -216,7 +217,7 @@ class ChartBarColorsTest {
                         values = listOf(ChartValue("a", "A") { it.second }, ChartValue("b", "B") { it.second }),
                         modifier = Modifier.height(TALL),
                         fill = ChartFill.Solid,
-                        stacked = stacked,
+                        stacking = if (stacked) ChartStacking.Normal else null,
                         yAxis = ChartAxis(min = 0.0, max = 400.0, grid = false),
                         legend = null,
                         tooltip = null,

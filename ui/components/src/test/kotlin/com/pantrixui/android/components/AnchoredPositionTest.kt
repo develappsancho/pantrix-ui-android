@@ -378,6 +378,22 @@ class AnchoredPositionTest {
         assertEquals(IntOffset(50, 408), provider.calculatePosition(told, UNTOLD, LayoutDirection.Ltr, CONTENT))
     }
 
+    /**
+     * An overlay that grows while it is open takes the side that has the room for it at its tallest, and is there still
+     * once it has grown. Where neither side has that room it is placed as it is, by its own size.
+     */
+    @Test
+    fun an_overlay_that_grows_opens_where_it_will_have_its_room() {
+        val low = IntRect(left = 100, top = 600, right = 200, bottom = 640)
+        val tall = IntSize(CONTENT.width, 400)
+        assertEquals(648, place(PopoverSide.Bottom, low).y)
+        assertEquals(600 - GAP - CONTENT.height, place(PopoverSide.Bottom, low, tallest = tall.height).y)
+        assertEquals(600 - GAP - tall.height, place(PopoverSide.Bottom, low, content = tall, tallest = tall.height).y)
+        assertEquals(148, place(PopoverSide.Bottom, tallest = tall.height).y)
+        assertEquals(148, place(PopoverSide.Top, tallest = tall.height).y)
+        assertEquals(648, place(PopoverSide.Bottom, low, tallest = 700).y)
+    }
+
     @Suppress("LongParameterList") // One for each thing a place is counted from.
     private fun place(
         side: PopoverSide,
@@ -387,8 +403,9 @@ class AnchoredPositionTest {
         window: IntSize = WINDOW,
         content: IntSize = CONTENT,
         room: IntRect = IntRect(left = 0, top = 0, right = window.width, bottom = window.height),
-        keepsItsSide: Boolean = false
-    ): IntOffset = AnchoredPositionProvider(side, alignment, GAP, MARGIN, room, keepsItsSide)
+        keepsItsSide: Boolean = false,
+        tallest: Int = 0
+    ): IntOffset = AnchoredPositionProvider(side, alignment, GAP, MARGIN, room, keepsItsSide, tallest)
         .calculatePosition(anchor, UNTOLD, direction, content)
 
     private companion object {

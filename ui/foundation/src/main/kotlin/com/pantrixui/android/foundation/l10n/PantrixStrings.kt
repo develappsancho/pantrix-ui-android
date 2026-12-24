@@ -5,15 +5,18 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.pantrixui.android.foundation.date.PantrixDate
 import kotlin.math.round
+import kotlin.properties.PropertyDelegateProvider
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
 
 /**
  * What components say or announce themselves, in one language. [forLocale] picks the pack for a locale, and English
  * stands in for a language without one.
  *
- * Every field's default is its English. An app's own pack names the fields it has words for,
- * `PantrixStrings(loading = "Laden", close = "Schließen")`, and goes on compiling when a new component brings a new
- * field: that one is said in English until the pack has words for it, which is heard and can be mended, where a
- * build that broke could not ship.
+ * An app's own pack, or a word of its own in one of these, is a [copy] that sets what it has words for:
+ * `PantrixStrings.English.copy { close = "Schließen" }`. It goes on compiling when a new component brings a new
+ * word: that one is said in the language the copy was made of until the pack has it, which is heard and can be
+ * mended, where a build that broke could not ship.
  *
  * @property loading What a spinner, a skeleton and a loading button are announced as.
  * @property on A toggle's state when it is on, as a screen reader reads it out.
@@ -333,235 +336,246 @@ import kotlin.math.round
  *   the label's words.
  * @property cancel What the button that leaves something without doing it is called: a command palette's over the
  *   whole of a phone's screen, beside its field.
+ * @property minusSign What stands before a quantity below nought: `-`, and in Arabic one that keeps its place before
+ *   the digits where the words around the number run the other way. [decimal], [compact] and [percent] write with it.
+ * @property namedTemplate What something comes to after its name, with `{label}` and `{value}`: `Mar: 237`. What a
+ *   chart says a place, a slice or a mark is, and what it writes beside a name in its legend. [named] fills it in.
+ * @property valueRangeTemplate The two ends of what goes from one value to another, with `{first}` and `{last}`:
+ *   `200 – 300`. A chart's band and a task's start and end are written so. [valueRange] fills it in.
+ * @property sentenceSeparator What stands between two things a screen reader is told one after the other, each a
+ *   sentence of its own: the full stop and its space.
  */
 @Immutable
 @Suppress("TooManyFunctions") // One function for each sentence a value is written into, and the sentences are many.
-public data class PantrixStrings(
-    public val loading: String = "Loading",
-    public val on: String = "On",
-    public val off: String = "Off",
-    public val indeterminate: String = "Partially selected",
-    public val invalidInput: String = "Invalid input",
-    public val required: String = "Required",
-    public val close: String = "Close",
-    public val clear: String = "Clear",
-    public val characterCountTemplate: String = "Characters entered: {count} of {max}",
-    public val showPassword: String = "Show password",
-    public val hidePassword: String = "Hide password",
-    public val removeTemplate: String = "Remove {label}",
-    public val noOptions: String = "No options",
-    public val noMatches: String = "No matches",
-    public val search: String = "Search",
-    public val back: String = "Back",
-    public val expanded: String = "Expanded",
-    public val collapsed: String = "Collapsed",
-    public val breadcrumb: String = "Breadcrumb",
-    public val currentPage: String = "Current page",
-    public val showFullPath: String = "Show full path",
-    public val previousSlide: String = "Previous slide",
-    public val nextSlide: String = "Next slide",
-    public val slidePositionTemplate: String = "Slide {position} of {count}",
-    public val pauseSlides: String = "Pause slides",
-    public val playSlides: String = "Play slides",
-    public val itemCountTemplate: String = "Items: {count}",
-    public val jsonUnreadableTemplate: String = "JSON could not be read: line {line}, column {column}",
-    public val copy: String = "Copy",
-    public val copied: String = "Copied",
-    public val levelTemplate: String = "Level {level}",
-    public val pagination: String = "Pagination",
-    public val previousPage: String = "Previous page",
-    public val nextPage: String = "Next page",
-    public val pageTemplate: String = "Page {page}",
-    public val pageOfTemplate: String = "Page {page} of {count}",
-    public val firstPage: String = "First page",
-    public val lastPage: String = "Last page",
-    public val perPage: String = "Per page",
-    public val goToPage: String = "Go to page",
-    public val sortedAscending: String = "Sorted ascending",
-    public val sortedDescending: String = "Sorted descending",
-    public val notSorted: String = "Not sorted",
-    public val sortOrderTemplate: String = "Sort order {position}",
-    public val selectRow: String = "Select row",
-    public val selectRowTemplate: String = "Select {label}",
-    public val selectAllRows: String = "Select all rows",
-    public val rowDetails: String = "Details",
-    public val rowDetailsTemplate: String = "Details of {label}",
-    public val noRows: String = "No rows",
-    public val rowRangeTemplate: String = "{first}–{last} of {count}",
-    public val selectedCountTemplate: String = "{count} selected",
-    public val columnWidthTemplate: String = "Width of {label}",
-    public val chart: String = "Chart",
-    public val flowFromTemplate: String = "From {label}",
-    public val flowToTemplate: String = "To {label}",
-    public val openingValue: String = "Open",
-    public val highestValue: String = "High",
-    public val lowestValue: String = "Low",
-    public val closingValue: String = "Close",
-    public val zoomIn: String = "Zoom in",
-    public val zoomOut: String = "Zoom out",
-    public val resetZoom: String = "Reset zoom",
-    public val scrollBack: String = "Scroll back",
-    public val scrollForward: String = "Scroll forward",
-    public val rangeInView: String = "Range in view",
-    public val rangeTemplate: String = "{first} to {last}",
-    public val exportChart: String = "Export",
-    public val noData: String = "No data",
-    public val total: String = "Total",
-    public val moreTemplate: String = "+{count} more",
-    public val monthNames: List<String> = ENGLISH_MONTHS,
-    public val dayMonthTemplate: String = "{month} {day}",
-    public val monthYearTemplate: String = "{month} {year}",
-    public val dateTemplate: String = "{month} {day}, {year}",
-    public val digits: String = "0123456789",
-    public val decimalSeparator: String = ".",
-    public val groupSeparator: String = ",",
-    public val percentTemplate: String = "{number}%",
-    public val thousandsTemplate: String = "{number}K",
-    public val millionsTemplate: String = "{number}M",
-    public val billionsTemplate: String = "{number}B",
-    public val trillionsTemplate: String = "{number}T",
-    public val shareOfFirstTemplate: String = "{label} of the first",
-    public val shareOfPreviousTemplate: String = "{label} of the previous",
-    public val others: String = "Other",
-    public val today: String = "Today",
-    public val commands: String = "Commands",
-    public val searchCommands: String = "Search commands",
-    public val chooseFiles: String = "Choose files",
-    public val orDropHere: String = "or drop them here",
-    public val dropToAdd: String = "Drop to add",
-    public val filesAddedTemplate: String = "Files added: {count}",
-    public val filesRejectedTemplate: String = "Files not accepted: {count}",
-    public val bytesTemplate: String = "{number} B",
-    public val kilobytesTemplate: String = "{number} KB",
-    public val megabytesTemplate: String = "{number} MB",
-    public val gigabytesTemplate: String = "{number} GB",
-    public val longMonthNames: List<String> = ENGLISH_LONG_MONTHS,
-    public val weekdayNames: List<String> = ENGLISH_WEEKDAYS,
-    public val shortWeekdayNames: List<String> = ENGLISH_SHORT_WEEKDAYS,
-    public val longDateTemplate: String = "{weekday}, {month} {day}, {year}",
-    public val longMonthYearTemplate: String = "{month} {year}",
-    public val previousMonth: String = "Previous month",
-    public val nextMonth: String = "Next month",
-    public val chooseYear: String = "Choose year",
-    public val rangeStart: String = "Range start",
-    public val inRange: String = "In range",
-    public val rangeEnd: String = "Range end",
-    public val hour: String = "Hour",
-    public val minute: String = "Minute",
-    public val period: String = "AM/PM",
-    public val am: String = "AM",
-    public val pm: String = "PM",
-    public val twelveHourTemplate: String = "{time} {period}",
-    public val timeWords: PantrixTimeWords = PantrixTimeWords.English,
-    public val quickSelect: String = "Quick select",
-    public val dateQuickSelect: String = "Date quick select",
-    public val commonlyUsed: String = "Commonly used",
-    public val recentlyUsed: String = "Recently used",
-    public val lastTime: String = "Last",
-    public val nextTime: String = "Next",
-    public val apply: String = "Apply",
-    public val update: String = "Update",
-    public val refresh: String = "Refresh",
-    public val previousTimeWindow: String = "Previous time window",
-    public val nextTimeWindow: String = "Next time window",
-    public val absoluteTime: String = "Absolute",
-    public val relativeTime: String = "Relative",
-    public val nowTime: String = "Now",
-    public val nowTimeExplained: String =
-        "Setting the time to now means that on every refresh this time is set to the time of the refresh.",
-    public val setStartToNow: String = "Set start date and time to now",
-    public val setEndToNow: String = "Set end date and time to now",
-    public val startDate: String = "Start date",
-    public val endDate: String = "End date",
-    public val needsUpdating: String = "Needs updating",
-    public val invalidDate: String = "Invalid date",
-    public val showDates: String = "Show dates",
-    public val thisWeek: String = "This week",
-    public val thisMonth: String = "This month",
-    public val thisYear: String = "This year",
-    public val yesterday: String = "Yesterday",
-    public val weekToDate: String = "Week to date",
-    public val monthToDate: String = "Month to date",
-    public val yearToDate: String = "Year to date",
-    public val timeTense: String = "Time tense",
-    public val timeValue: String = "Time value",
-    public val timeUnit: String = "Time unit",
-    public val autoRefresh: String = "Auto refresh",
-    public val refreshEvery: String = "Refresh every",
-    public val timeZone: String = "Time zone",
-    public val secondsShort: String = "s",
-    public val minutesShort: String = "m",
-    public val hoursShort: String = "h",
-    public val dayLetters: String = "DD",
-    public val monthLetters: String = "MM",
-    public val yearLetters: String = "YYYY",
-    public val day: String = "Day",
-    public val month: String = "Month",
-    public val year: String = "Year",
-    public val openCalendar: String = "Open calendar",
-    public val dateFormatTemplate: String = "Enter the date as {pattern}",
-    public val noSuchDay: String = "There is no such day",
-    public val dayNotAllowed: String = "This day cannot be chosen",
-    public val dateBetweenTemplate: String = "Choose a day from {start} to {end}",
-    public val dateFromTemplate: String = "Choose {start} or a later day",
-    public val dateUntilTemplate: String = "Choose {end} or an earlier day",
-    public val hourLetters: String = "HH",
-    public val minuteLetters: String = "MM",
-    public val chooseTime: String = "Choose time",
-    public val timeFormatTemplate: String = "Enter the time as {pattern}",
-    public val noSuchTime: String = "There is no such time",
-    public val timeBetweenTemplate: String = "Choose a time from {start} to {end}",
-    public val timeFromTemplate: String = "Choose {start} or a later time",
-    public val timeUntilTemplate: String = "Choose {end} or an earlier time",
-    public val listWidth: String = "List width",
-    public val supportingPaneWidth: String = "Supporting pane width",
-    public val diagnostics: String = "Diagnostics",
-    public val findingCountTemplate: String = "Findings: {count}",
-    public val notOnScreen: String = "Not on screen",
-    public val moreActions: String = "More actions",
-    public val overLimitTemplate: String = "{count} over the limit",
-    public val tooLong: String = "Too long",
-    public val replace: String = "Replace",
-    public val replaceAll: String = "Replace all",
-    public val matchCase: String = "Match case",
-    public val wholeWord: String = "Whole word",
-    public val regularExpression: String = "Regular expression",
-    public val previousMatch: String = "Previous match",
-    public val nextMatch: String = "Next match",
-    public val matchPositionTemplate: String = "{position} of {count}",
-    public val matchCountTemplate: String = "Matches: {count}",
-    public val invalidRegularExpression: String = "Invalid regular expression",
-    public val indent: String = "Indent",
-    public val undo: String = "Undo",
-    public val redo: String = "Redo",
-    public val caretLeft: String = "Move left",
-    public val caretRight: String = "Move right",
-    public val caretUp: String = "Move up",
-    public val caretDown: String = "Move down",
-    public val codeEditor: String = "Code editor",
-    public val codeEditorKeysTemplate: String = "{label}. Tab indents. Press Escape, then Tab, to leave.",
-    public val paneSize: String = "Pane size",
-    public val fitToView: String = "Fit to view",
-    public val itemPositionTemplate: String = "{position} of {count}",
-    public val statusBar: String = "Status",
-    public val diffRemovedTemplate: String = "Removed, line {line}",
-    public val diffAddedTemplate: String = "Added, line {line}",
-    public val diffUnchangedLinesTemplate: String = "Unchanged lines: {count}",
-    public val diffSummaryTemplate: String = "Added: {added}, removed: {removed}",
-    public val diffNoChanges: String = "No changes",
-    public val diffChange: String = "Change",
-    public val fullDateTemplate: String = "{month} {day}, {year}",
-    public val listPairTemplate: String = "{first} and {second}",
-    public val listSeparator: String = ", ",
-    public val listEndTemplate: String = "{rest}, and {last}",
-    public val listOrPairTemplate: String = "{first} or {second}",
-    public val listOrEndTemplate: String = "{rest}, or {last}",
-    public val othersTemplate: String = "{count} more",
-    public val unsaved: String = "Unsaved",
-    public val searching: String = "Searching",
-    public val optional: String = "Optional",
-    public val cancel: String = "Cancel"
-) {
+public class PantrixStrings private constructor(private val words: Words) {
+    public val loading: String get() = words.loading
+    public val on: String get() = words.on
+    public val off: String get() = words.off
+    public val indeterminate: String get() = words.indeterminate
+    public val invalidInput: String get() = words.invalidInput
+    public val required: String get() = words.required
+    public val close: String get() = words.close
+    public val clear: String get() = words.clear
+    public val characterCountTemplate: String get() = words.characterCountTemplate
+    public val showPassword: String get() = words.showPassword
+    public val hidePassword: String get() = words.hidePassword
+    public val removeTemplate: String get() = words.removeTemplate
+    public val noOptions: String get() = words.noOptions
+    public val noMatches: String get() = words.noMatches
+    public val search: String get() = words.search
+    public val back: String get() = words.back
+    public val expanded: String get() = words.expanded
+    public val collapsed: String get() = words.collapsed
+    public val breadcrumb: String get() = words.breadcrumb
+    public val currentPage: String get() = words.currentPage
+    public val showFullPath: String get() = words.showFullPath
+    public val previousSlide: String get() = words.previousSlide
+    public val nextSlide: String get() = words.nextSlide
+    public val slidePositionTemplate: String get() = words.slidePositionTemplate
+    public val pauseSlides: String get() = words.pauseSlides
+    public val playSlides: String get() = words.playSlides
+    public val itemCountTemplate: String get() = words.itemCountTemplate
+    public val jsonUnreadableTemplate: String get() = words.jsonUnreadableTemplate
+    public val copy: String get() = words.copy
+    public val copied: String get() = words.copied
+    public val levelTemplate: String get() = words.levelTemplate
+    public val pagination: String get() = words.pagination
+    public val previousPage: String get() = words.previousPage
+    public val nextPage: String get() = words.nextPage
+    public val pageTemplate: String get() = words.pageTemplate
+    public val pageOfTemplate: String get() = words.pageOfTemplate
+    public val firstPage: String get() = words.firstPage
+    public val lastPage: String get() = words.lastPage
+    public val perPage: String get() = words.perPage
+    public val goToPage: String get() = words.goToPage
+    public val sortedAscending: String get() = words.sortedAscending
+    public val sortedDescending: String get() = words.sortedDescending
+    public val notSorted: String get() = words.notSorted
+    public val sortOrderTemplate: String get() = words.sortOrderTemplate
+    public val selectRow: String get() = words.selectRow
+    public val selectRowTemplate: String get() = words.selectRowTemplate
+    public val selectAllRows: String get() = words.selectAllRows
+    public val rowDetails: String get() = words.rowDetails
+    public val rowDetailsTemplate: String get() = words.rowDetailsTemplate
+    public val noRows: String get() = words.noRows
+    public val rowRangeTemplate: String get() = words.rowRangeTemplate
+    public val selectedCountTemplate: String get() = words.selectedCountTemplate
+    public val columnWidthTemplate: String get() = words.columnWidthTemplate
+    public val chart: String get() = words.chart
+    public val flowFromTemplate: String get() = words.flowFromTemplate
+    public val flowToTemplate: String get() = words.flowToTemplate
+    public val openingValue: String get() = words.openingValue
+    public val highestValue: String get() = words.highestValue
+    public val lowestValue: String get() = words.lowestValue
+    public val closingValue: String get() = words.closingValue
+    public val zoomIn: String get() = words.zoomIn
+    public val zoomOut: String get() = words.zoomOut
+    public val resetZoom: String get() = words.resetZoom
+    public val scrollBack: String get() = words.scrollBack
+    public val scrollForward: String get() = words.scrollForward
+    public val rangeInView: String get() = words.rangeInView
+    public val rangeTemplate: String get() = words.rangeTemplate
+    public val exportChart: String get() = words.exportChart
+    public val noData: String get() = words.noData
+    public val total: String get() = words.total
+    public val moreTemplate: String get() = words.moreTemplate
+    public val monthNames: List<String> get() = words.monthNames
+    public val dayMonthTemplate: String get() = words.dayMonthTemplate
+    public val monthYearTemplate: String get() = words.monthYearTemplate
+    public val dateTemplate: String get() = words.dateTemplate
+    public val digits: String get() = words.digits
+    public val decimalSeparator: String get() = words.decimalSeparator
+    public val groupSeparator: String get() = words.groupSeparator
+    public val percentTemplate: String get() = words.percentTemplate
+    public val thousandsTemplate: String get() = words.thousandsTemplate
+    public val millionsTemplate: String get() = words.millionsTemplate
+    public val billionsTemplate: String get() = words.billionsTemplate
+    public val trillionsTemplate: String get() = words.trillionsTemplate
+    public val shareOfFirstTemplate: String get() = words.shareOfFirstTemplate
+    public val shareOfPreviousTemplate: String get() = words.shareOfPreviousTemplate
+    public val others: String get() = words.others
+    public val today: String get() = words.today
+    public val commands: String get() = words.commands
+    public val searchCommands: String get() = words.searchCommands
+    public val chooseFiles: String get() = words.chooseFiles
+    public val orDropHere: String get() = words.orDropHere
+    public val dropToAdd: String get() = words.dropToAdd
+    public val filesAddedTemplate: String get() = words.filesAddedTemplate
+    public val filesRejectedTemplate: String get() = words.filesRejectedTemplate
+    public val bytesTemplate: String get() = words.bytesTemplate
+    public val kilobytesTemplate: String get() = words.kilobytesTemplate
+    public val megabytesTemplate: String get() = words.megabytesTemplate
+    public val gigabytesTemplate: String get() = words.gigabytesTemplate
+    public val longMonthNames: List<String> get() = words.longMonthNames
+    public val weekdayNames: List<String> get() = words.weekdayNames
+    public val shortWeekdayNames: List<String> get() = words.shortWeekdayNames
+    public val longDateTemplate: String get() = words.longDateTemplate
+    public val longMonthYearTemplate: String get() = words.longMonthYearTemplate
+    public val previousMonth: String get() = words.previousMonth
+    public val nextMonth: String get() = words.nextMonth
+    public val chooseYear: String get() = words.chooseYear
+    public val rangeStart: String get() = words.rangeStart
+    public val inRange: String get() = words.inRange
+    public val rangeEnd: String get() = words.rangeEnd
+    public val hour: String get() = words.hour
+    public val minute: String get() = words.minute
+    public val period: String get() = words.period
+    public val am: String get() = words.am
+    public val pm: String get() = words.pm
+    public val twelveHourTemplate: String get() = words.twelveHourTemplate
+    public val timeWords: PantrixTimeWords get() = words.timeWords
+    public val quickSelect: String get() = words.quickSelect
+    public val dateQuickSelect: String get() = words.dateQuickSelect
+    public val commonlyUsed: String get() = words.commonlyUsed
+    public val recentlyUsed: String get() = words.recentlyUsed
+    public val lastTime: String get() = words.lastTime
+    public val nextTime: String get() = words.nextTime
+    public val apply: String get() = words.apply
+    public val update: String get() = words.update
+    public val refresh: String get() = words.refresh
+    public val previousTimeWindow: String get() = words.previousTimeWindow
+    public val nextTimeWindow: String get() = words.nextTimeWindow
+    public val absoluteTime: String get() = words.absoluteTime
+    public val relativeTime: String get() = words.relativeTime
+    public val nowTime: String get() = words.nowTime
+    public val nowTimeExplained: String get() = words.nowTimeExplained
+    public val setStartToNow: String get() = words.setStartToNow
+    public val setEndToNow: String get() = words.setEndToNow
+    public val startDate: String get() = words.startDate
+    public val endDate: String get() = words.endDate
+    public val needsUpdating: String get() = words.needsUpdating
+    public val invalidDate: String get() = words.invalidDate
+    public val showDates: String get() = words.showDates
+    public val thisWeek: String get() = words.thisWeek
+    public val thisMonth: String get() = words.thisMonth
+    public val thisYear: String get() = words.thisYear
+    public val yesterday: String get() = words.yesterday
+    public val weekToDate: String get() = words.weekToDate
+    public val monthToDate: String get() = words.monthToDate
+    public val yearToDate: String get() = words.yearToDate
+    public val timeTense: String get() = words.timeTense
+    public val timeValue: String get() = words.timeValue
+    public val timeUnit: String get() = words.timeUnit
+    public val autoRefresh: String get() = words.autoRefresh
+    public val refreshEvery: String get() = words.refreshEvery
+    public val timeZone: String get() = words.timeZone
+    public val secondsShort: String get() = words.secondsShort
+    public val minutesShort: String get() = words.minutesShort
+    public val hoursShort: String get() = words.hoursShort
+    public val dayLetters: String get() = words.dayLetters
+    public val monthLetters: String get() = words.monthLetters
+    public val yearLetters: String get() = words.yearLetters
+    public val day: String get() = words.day
+    public val month: String get() = words.month
+    public val year: String get() = words.year
+    public val openCalendar: String get() = words.openCalendar
+    public val dateFormatTemplate: String get() = words.dateFormatTemplate
+    public val noSuchDay: String get() = words.noSuchDay
+    public val dayNotAllowed: String get() = words.dayNotAllowed
+    public val dateBetweenTemplate: String get() = words.dateBetweenTemplate
+    public val dateFromTemplate: String get() = words.dateFromTemplate
+    public val dateUntilTemplate: String get() = words.dateUntilTemplate
+    public val hourLetters: String get() = words.hourLetters
+    public val minuteLetters: String get() = words.minuteLetters
+    public val chooseTime: String get() = words.chooseTime
+    public val timeFormatTemplate: String get() = words.timeFormatTemplate
+    public val noSuchTime: String get() = words.noSuchTime
+    public val timeBetweenTemplate: String get() = words.timeBetweenTemplate
+    public val timeFromTemplate: String get() = words.timeFromTemplate
+    public val timeUntilTemplate: String get() = words.timeUntilTemplate
+    public val listWidth: String get() = words.listWidth
+    public val supportingPaneWidth: String get() = words.supportingPaneWidth
+    public val diagnostics: String get() = words.diagnostics
+    public val findingCountTemplate: String get() = words.findingCountTemplate
+    public val notOnScreen: String get() = words.notOnScreen
+    public val moreActions: String get() = words.moreActions
+    public val overLimitTemplate: String get() = words.overLimitTemplate
+    public val tooLong: String get() = words.tooLong
+    public val replace: String get() = words.replace
+    public val replaceAll: String get() = words.replaceAll
+    public val matchCase: String get() = words.matchCase
+    public val wholeWord: String get() = words.wholeWord
+    public val regularExpression: String get() = words.regularExpression
+    public val previousMatch: String get() = words.previousMatch
+    public val nextMatch: String get() = words.nextMatch
+    public val matchPositionTemplate: String get() = words.matchPositionTemplate
+    public val matchCountTemplate: String get() = words.matchCountTemplate
+    public val invalidRegularExpression: String get() = words.invalidRegularExpression
+    public val indent: String get() = words.indent
+    public val undo: String get() = words.undo
+    public val redo: String get() = words.redo
+    public val caretLeft: String get() = words.caretLeft
+    public val caretRight: String get() = words.caretRight
+    public val caretUp: String get() = words.caretUp
+    public val caretDown: String get() = words.caretDown
+    public val codeEditor: String get() = words.codeEditor
+    public val codeEditorKeysTemplate: String get() = words.codeEditorKeysTemplate
+    public val paneSize: String get() = words.paneSize
+    public val fitToView: String get() = words.fitToView
+    public val itemPositionTemplate: String get() = words.itemPositionTemplate
+    public val statusBar: String get() = words.statusBar
+    public val diffRemovedTemplate: String get() = words.diffRemovedTemplate
+    public val diffAddedTemplate: String get() = words.diffAddedTemplate
+    public val diffUnchangedLinesTemplate: String get() = words.diffUnchangedLinesTemplate
+    public val diffSummaryTemplate: String get() = words.diffSummaryTemplate
+    public val diffNoChanges: String get() = words.diffNoChanges
+    public val diffChange: String get() = words.diffChange
+    public val fullDateTemplate: String get() = words.fullDateTemplate
+    public val listPairTemplate: String get() = words.listPairTemplate
+    public val listSeparator: String get() = words.listSeparator
+    public val listEndTemplate: String get() = words.listEndTemplate
+    public val listOrPairTemplate: String get() = words.listOrPairTemplate
+    public val listOrEndTemplate: String get() = words.listOrEndTemplate
+    public val othersTemplate: String get() = words.othersTemplate
+    public val unsaved: String get() = words.unsaved
+    public val searching: String get() = words.searching
+    public val optional: String get() = words.optional
+    public val cancel: String get() = words.cancel
+    public val minusSign: String get() = words.minusSign
+    public val namedTemplate: String get() = words.namedTemplate
+    public val valueRangeTemplate: String get() = words.valueRangeTemplate
+    public val sentenceSeparator: String get() = words.sentenceSeparator
+
     init {
         require(digits.length == DIGITS) { "Numbers are written with ten digits, nought to nine: \"$digits\"" }
         require(decimalSeparator.isNotEmpty() && decimalSeparator != groupSeparator) {
@@ -596,7 +610,37 @@ public data class PantrixStrings(
         }
         require(START_PLACEHOLDER in timeFromTemplate) { "A first time goes where {start} is: \"$timeFromTemplate\"" }
         require(END_PLACEHOLDER in timeUntilTemplate) { "A last time goes where {end} is: \"$timeUntilTemplate\"" }
+        require(LABEL_PLACEHOLDER in namedTemplate && VALUE_PLACEHOLDER in namedTemplate) {
+            "What something comes to stands beside its name, {label} and {value}: \"$namedTemplate\""
+        }
+        require(FIRST_PLACEHOLDER in valueRangeTemplate && LAST_PLACEHOLDER in valueRangeTemplate) {
+            "A range of values says where its two ends go, {first} and {last}: \"$valueRangeTemplate\""
+        }
     }
+
+    /**
+     * These words with the ones [change] sets in place of their own, and the rest as they are:
+     *
+     * ```
+     * val german = PantrixStrings.English.copy {
+     *     loading = "Laden"
+     *     close = "Schließen"
+     * }
+     * ```
+     *
+     * A pack that could not be written with, one whose digits are not ten or whose template leaves out the number it
+     * is for, throws an `IllegalArgumentException`.
+     */
+    public fun copy(change: Words.() -> Unit): PantrixStrings =
+        PantrixStrings(Words(from = words).apply(change).seal())
+
+    /** Whether [other] is a pack of the same words, whichever way each was made. */
+    override fun equals(other: Any?): Boolean =
+        this === other || (other is PantrixStrings && words.said == other.words.said)
+
+    override fun hashCode(): Int = words.said.hashCode()
+
+    override fun toString(): String = words.said.entries.joinToString(prefix = "PantrixStrings(", postfix = ")")
 
     /**
      * [value] in this language's digits: `12` as `12`, and as `١٢` where the digits are Arabic's. A sign before the
@@ -1009,6 +1053,24 @@ public data class PantrixStrings(
     ): String = rangeTemplate.replace(FIRST_PLACEHOLDER, first).replace(LAST_PLACEHOLDER, last)
 
     /**
+     * `{first} – {last}` as `200 – 300`: the two ends of what goes from the value written [first] to the one written
+     * [last], as a chart writes a band and says it.
+     */
+    public fun valueRange(
+        first: String,
+        last: String
+    ): String = valueRangeTemplate.replace(FIRST_PLACEHOLDER, first).replace(LAST_PLACEHOLDER, last)
+
+    /**
+     * `{label}: {value}` as `Mar: 237`: what the thing called [label] comes to, or is, [value] being that as it is
+     * written.
+     */
+    public fun named(
+        label: String,
+        value: String
+    ): String = namedTemplate.replace(LABEL_PLACEHOLDER, label).replace(VALUE_PLACEHOLDER, value)
+
+    /**
      * The short name of the month [month] of a year, counted from one for January: `Oct` for ten. A month before
      * the first is taken for January and one past the twelfth for December.
      */
@@ -1205,6 +1267,282 @@ public data class PantrixStrings(
         list(items, conjunction)
     }
 
+    /**
+     * The words of a pack while [PantrixStrings.copy] sets them: each is the pack's property of the same name, which
+     * says what it is for, and starts as the pack that is copied has it. Once the copy is made they are the pack's,
+     * and setting one throws an `IllegalStateException`.
+     */
+    @Suppress("UndocumentedPublicProperty") // Each is documented once, as the pack's property of its name.
+    public class Words internal constructor(from: Words?) {
+        private val before: Map<String, Any>? = from?.said
+        private val kept = LinkedHashMap<String, Any>()
+        private var sealed = false
+
+        /** Every word by its name, in the order the names are written here. */
+        internal val said: Map<String, Any> get() = kept
+
+        public var loading: String by word("Loading")
+        public var on: String by word("On")
+        public var off: String by word("Off")
+        public var indeterminate: String by word("Partially selected")
+        public var invalidInput: String by word("Invalid input")
+        public var required: String by word("Required")
+        public var close: String by word("Close")
+        public var clear: String by word("Clear")
+        public var characterCountTemplate: String by word("Characters entered: {count} of {max}")
+        public var showPassword: String by word("Show password")
+        public var hidePassword: String by word("Hide password")
+        public var removeTemplate: String by word("Remove {label}")
+        public var noOptions: String by word("No options")
+        public var noMatches: String by word("No matches")
+        public var search: String by word("Search")
+        public var back: String by word("Back")
+        public var expanded: String by word("Expanded")
+        public var collapsed: String by word("Collapsed")
+        public var breadcrumb: String by word("Breadcrumb")
+        public var currentPage: String by word("Current page")
+        public var showFullPath: String by word("Show full path")
+        public var previousSlide: String by word("Previous slide")
+        public var nextSlide: String by word("Next slide")
+        public var slidePositionTemplate: String by word("Slide {position} of {count}")
+        public var pauseSlides: String by word("Pause slides")
+        public var playSlides: String by word("Play slides")
+        public var itemCountTemplate: String by word("Items: {count}")
+        public var jsonUnreadableTemplate: String by word("JSON could not be read: line {line}, column {column}")
+        public var copy: String by word("Copy")
+        public var copied: String by word("Copied")
+        public var levelTemplate: String by word("Level {level}")
+        public var pagination: String by word("Pagination")
+        public var previousPage: String by word("Previous page")
+        public var nextPage: String by word("Next page")
+        public var pageTemplate: String by word("Page {page}")
+        public var pageOfTemplate: String by word("Page {page} of {count}")
+        public var firstPage: String by word("First page")
+        public var lastPage: String by word("Last page")
+        public var perPage: String by word("Per page")
+        public var goToPage: String by word("Go to page")
+        public var sortedAscending: String by word("Sorted ascending")
+        public var sortedDescending: String by word("Sorted descending")
+        public var notSorted: String by word("Not sorted")
+        public var sortOrderTemplate: String by word("Sort order {position}")
+        public var selectRow: String by word("Select row")
+        public var selectRowTemplate: String by word("Select {label}")
+        public var selectAllRows: String by word("Select all rows")
+        public var rowDetails: String by word("Details")
+        public var rowDetailsTemplate: String by word("Details of {label}")
+        public var noRows: String by word("No rows")
+        public var rowRangeTemplate: String by word("{first}–{last} of {count}")
+        public var selectedCountTemplate: String by word("{count} selected")
+        public var columnWidthTemplate: String by word("Width of {label}")
+        public var chart: String by word("Chart")
+        public var flowFromTemplate: String by word("From {label}")
+        public var flowToTemplate: String by word("To {label}")
+        public var openingValue: String by word("Open")
+        public var highestValue: String by word("High")
+        public var lowestValue: String by word("Low")
+        public var closingValue: String by word("Close")
+        public var zoomIn: String by word("Zoom in")
+        public var zoomOut: String by word("Zoom out")
+        public var resetZoom: String by word("Reset zoom")
+        public var scrollBack: String by word("Scroll back")
+        public var scrollForward: String by word("Scroll forward")
+        public var rangeInView: String by word("Range in view")
+        public var rangeTemplate: String by word("{first} to {last}")
+        public var exportChart: String by word("Export")
+        public var noData: String by word("No data")
+        public var total: String by word("Total")
+        public var moreTemplate: String by word("+{count} more")
+        public var monthNames: List<String> by word(ENGLISH_MONTHS)
+        public var dayMonthTemplate: String by word("{month} {day}")
+        public var monthYearTemplate: String by word("{month} {year}")
+        public var dateTemplate: String by word("{month} {day}, {year}")
+        public var digits: String by word("0123456789")
+        public var decimalSeparator: String by word(".")
+        public var groupSeparator: String by word(",")
+        public var percentTemplate: String by word("{number}%")
+        public var thousandsTemplate: String by word("{number}K")
+        public var millionsTemplate: String by word("{number}M")
+        public var billionsTemplate: String by word("{number}B")
+        public var trillionsTemplate: String by word("{number}T")
+        public var shareOfFirstTemplate: String by word("{label} of the first")
+        public var shareOfPreviousTemplate: String by word("{label} of the previous")
+        public var others: String by word("Other")
+        public var today: String by word("Today")
+        public var commands: String by word("Commands")
+        public var searchCommands: String by word("Search commands")
+        public var chooseFiles: String by word("Choose files")
+        public var orDropHere: String by word("or drop them here")
+        public var dropToAdd: String by word("Drop to add")
+        public var filesAddedTemplate: String by word("Files added: {count}")
+        public var filesRejectedTemplate: String by word("Files not accepted: {count}")
+        public var bytesTemplate: String by word("{number} B")
+        public var kilobytesTemplate: String by word("{number} KB")
+        public var megabytesTemplate: String by word("{number} MB")
+        public var gigabytesTemplate: String by word("{number} GB")
+        public var longMonthNames: List<String> by word(ENGLISH_LONG_MONTHS)
+        public var weekdayNames: List<String> by word(ENGLISH_WEEKDAYS)
+        public var shortWeekdayNames: List<String> by word(ENGLISH_SHORT_WEEKDAYS)
+        public var longDateTemplate: String by word("{weekday}, {month} {day}, {year}")
+        public var longMonthYearTemplate: String by word("{month} {year}")
+        public var previousMonth: String by word("Previous month")
+        public var nextMonth: String by word("Next month")
+        public var chooseYear: String by word("Choose year")
+        public var rangeStart: String by word("Range start")
+        public var inRange: String by word("In range")
+        public var rangeEnd: String by word("Range end")
+        public var hour: String by word("Hour")
+        public var minute: String by word("Minute")
+        public var period: String by word("AM/PM")
+        public var am: String by word("AM")
+        public var pm: String by word("PM")
+        public var twelveHourTemplate: String by word("{time} {period}")
+        public var timeWords: PantrixTimeWords by word(PantrixTimeWords.English)
+        public var quickSelect: String by word("Quick select")
+        public var dateQuickSelect: String by word("Date quick select")
+        public var commonlyUsed: String by word("Commonly used")
+        public var recentlyUsed: String by word("Recently used")
+        public var lastTime: String by word("Last")
+        public var nextTime: String by word("Next")
+        public var apply: String by word("Apply")
+        public var update: String by word("Update")
+        public var refresh: String by word("Refresh")
+        public var previousTimeWindow: String by word("Previous time window")
+        public var nextTimeWindow: String by word("Next time window")
+        public var absoluteTime: String by word("Absolute")
+        public var relativeTime: String by word("Relative")
+        public var nowTime: String by word("Now")
+        public var nowTimeExplained: String by word(
+            "Setting the time to now means that on every refresh this time is set to the time of the refresh."
+        )
+        public var setStartToNow: String by word("Set start date and time to now")
+        public var setEndToNow: String by word("Set end date and time to now")
+        public var startDate: String by word("Start date")
+        public var endDate: String by word("End date")
+        public var needsUpdating: String by word("Needs updating")
+        public var invalidDate: String by word("Invalid date")
+        public var showDates: String by word("Show dates")
+        public var thisWeek: String by word("This week")
+        public var thisMonth: String by word("This month")
+        public var thisYear: String by word("This year")
+        public var yesterday: String by word("Yesterday")
+        public var weekToDate: String by word("Week to date")
+        public var monthToDate: String by word("Month to date")
+        public var yearToDate: String by word("Year to date")
+        public var timeTense: String by word("Time tense")
+        public var timeValue: String by word("Time value")
+        public var timeUnit: String by word("Time unit")
+        public var autoRefresh: String by word("Auto refresh")
+        public var refreshEvery: String by word("Refresh every")
+        public var timeZone: String by word("Time zone")
+        public var secondsShort: String by word("s")
+        public var minutesShort: String by word("m")
+        public var hoursShort: String by word("h")
+        public var dayLetters: String by word("DD")
+        public var monthLetters: String by word("MM")
+        public var yearLetters: String by word("YYYY")
+        public var day: String by word("Day")
+        public var month: String by word("Month")
+        public var year: String by word("Year")
+        public var openCalendar: String by word("Open calendar")
+        public var dateFormatTemplate: String by word("Enter the date as {pattern}")
+        public var noSuchDay: String by word("There is no such day")
+        public var dayNotAllowed: String by word("This day cannot be chosen")
+        public var dateBetweenTemplate: String by word("Choose a day from {start} to {end}")
+        public var dateFromTemplate: String by word("Choose {start} or a later day")
+        public var dateUntilTemplate: String by word("Choose {end} or an earlier day")
+        public var hourLetters: String by word("HH")
+        public var minuteLetters: String by word("MM")
+        public var chooseTime: String by word("Choose time")
+        public var timeFormatTemplate: String by word("Enter the time as {pattern}")
+        public var noSuchTime: String by word("There is no such time")
+        public var timeBetweenTemplate: String by word("Choose a time from {start} to {end}")
+        public var timeFromTemplate: String by word("Choose {start} or a later time")
+        public var timeUntilTemplate: String by word("Choose {end} or an earlier time")
+        public var listWidth: String by word("List width")
+        public var supportingPaneWidth: String by word("Supporting pane width")
+        public var diagnostics: String by word("Diagnostics")
+        public var findingCountTemplate: String by word("Findings: {count}")
+        public var notOnScreen: String by word("Not on screen")
+        public var moreActions: String by word("More actions")
+        public var overLimitTemplate: String by word("{count} over the limit")
+        public var tooLong: String by word("Too long")
+        public var replace: String by word("Replace")
+        public var replaceAll: String by word("Replace all")
+        public var matchCase: String by word("Match case")
+        public var wholeWord: String by word("Whole word")
+        public var regularExpression: String by word("Regular expression")
+        public var previousMatch: String by word("Previous match")
+        public var nextMatch: String by word("Next match")
+        public var matchPositionTemplate: String by word("{position} of {count}")
+        public var matchCountTemplate: String by word("Matches: {count}")
+        public var invalidRegularExpression: String by word("Invalid regular expression")
+        public var indent: String by word("Indent")
+        public var undo: String by word("Undo")
+        public var redo: String by word("Redo")
+        public var caretLeft: String by word("Move left")
+        public var caretRight: String by word("Move right")
+        public var caretUp: String by word("Move up")
+        public var caretDown: String by word("Move down")
+        public var codeEditor: String by word("Code editor")
+        public var codeEditorKeysTemplate: String by word("{label}. Tab indents. Press Escape, then Tab, to leave.")
+        public var paneSize: String by word("Pane size")
+        public var fitToView: String by word("Fit to view")
+        public var itemPositionTemplate: String by word("{position} of {count}")
+        public var statusBar: String by word("Status")
+        public var diffRemovedTemplate: String by word("Removed, line {line}")
+        public var diffAddedTemplate: String by word("Added, line {line}")
+        public var diffUnchangedLinesTemplate: String by word("Unchanged lines: {count}")
+        public var diffSummaryTemplate: String by word("Added: {added}, removed: {removed}")
+        public var diffNoChanges: String by word("No changes")
+        public var diffChange: String by word("Change")
+        public var fullDateTemplate: String by word("{month} {day}, {year}")
+        public var listPairTemplate: String by word("{first} and {second}")
+        public var listSeparator: String by word(", ")
+        public var listEndTemplate: String by word("{rest}, and {last}")
+        public var listOrPairTemplate: String by word("{first} or {second}")
+        public var listOrEndTemplate: String by word("{rest}, or {last}")
+        public var othersTemplate: String by word("{count} more")
+        public var unsaved: String by word("Unsaved")
+        public var searching: String by word("Searching")
+        public var optional: String by word("Optional")
+        public var cancel: String by word("Cancel")
+        public var minusSign: String by word("-")
+        public var namedTemplate: String by word("{label}: {value}")
+        public var valueRangeTemplate: String by word("{first} \u2013 {last}")
+        public var sentenceSeparator: String by word(". ")
+
+        /** These words as a pack holds them: none of them can be set any more. */
+        internal fun seal(): Words = apply { sealed = true }
+
+        /** A word that starts as the pack copied has it, and in the first pack of all as [first], which is English. */
+        private fun <T : Any> word(first: T): Word<T> = Word(first)
+
+        /** One word of [Words], kept by its name. */
+        private inner class Word<T : Any>(private val first: T) :
+            PropertyDelegateProvider<Words, Word<T>>,
+            ReadWriteProperty<Words, T> {
+            override fun provideDelegate(
+                thisRef: Words,
+                property: KProperty<*>
+            ): Word<T> = apply { kept[property.name] = before?.get(property.name) ?: first }
+
+            @Suppress("UNCHECKED_CAST") // Only the word of this name is set under it, and a word is of one type.
+            override fun getValue(
+                thisRef: Words,
+                property: KProperty<*>
+            ): T = kept.getValue(property.name) as T
+
+            override fun setValue(
+                thisRef: Words,
+                property: KProperty<*>,
+                value: T
+            ) {
+                check(!sealed) { "The words of a pack are set in PantrixStrings.copy, and not after it" }
+                kept[property.name] = value
+            }
+        }
+    }
+
     /** The built-in packs, and [forLocale] to pick one. */
     public companion object {
         /**
@@ -1221,321 +1559,331 @@ public data class PantrixStrings(
             else -> English
         }
 
+        /**
+         * English: what each word starts as. A pack of another language is a copy of it, and what that leaves out is
+         * said in English.
+         */
+        public val English: PantrixStrings = PantrixStrings(Words(from = null).seal())
+
         /** Pantrix's words in Arabic. */
-        public val Arabic: PantrixStrings = PantrixStrings(
-            loading = "جارٍ التحميل",
-            on = "مفعّل",
-            off = "معطّل",
-            indeterminate = "محدد جزئيًا",
-            invalidInput = "إدخال غير صالح",
-            required = "مطلوب",
-            close = "إغلاق",
-            clear = "مسح",
-            characterCountTemplate = "الأحرف المُدخلة: {count} من {max}",
-            showPassword = "إظهار كلمة المرور",
-            hidePassword = "إخفاء كلمة المرور",
-            removeTemplate = "إزالة {label}",
-            noOptions = "لا توجد خيارات",
-            noMatches = "لا توجد نتائج مطابقة",
-            search = "بحث",
-            back = "رجوع",
-            expanded = "موسّع",
-            collapsed = "مطوي",
-            breadcrumb = "مسار التنقل",
-            currentPage = "الصفحة الحالية",
-            showFullPath = "إظهار المسار الكامل",
-            previousSlide = "الشريحة السابقة",
-            nextSlide = "الشريحة التالية",
-            slidePositionTemplate = "الشريحة {position} من {count}",
-            pauseSlides = "إيقاف الشرائح مؤقتًا",
-            playSlides = "تشغيل الشرائح",
-            itemCountTemplate = "عدد العناصر: {count}",
-            jsonUnreadableTemplate = "تعذّرت قراءة JSON: السطر {line}، العمود {column}",
-            copy = "نسخ",
-            copied = "تم النسخ",
-            levelTemplate = "المستوى {level}",
-            pagination = "ترقيم الصفحات",
-            previousPage = "الصفحة السابقة",
-            nextPage = "الصفحة التالية",
-            pageTemplate = "الصفحة {page}",
-            pageOfTemplate = "الصفحة {page} من {count}",
-            firstPage = "الصفحة الأولى",
-            lastPage = "الصفحة الأخيرة",
-            perPage = "لكل صفحة",
-            goToPage = "الانتقال إلى الصفحة",
-            sortedAscending = "مرتب تصاعديًا",
-            sortedDescending = "مرتب تنازليًا",
-            notSorted = "غير مرتب",
-            sortOrderTemplate = "ترتيب الفرز {position}",
-            selectRow = "تحديد الصف",
-            selectRowTemplate = "تحديد {label}",
-            selectAllRows = "تحديد كل الصفوف",
-            rowDetails = "التفاصيل",
-            rowDetailsTemplate = "تفاصيل {label}",
-            noRows = "لا توجد صفوف",
-            rowRangeTemplate = "{first}–{last} من {count}",
-            selectedCountTemplate = "تم تحديد {count}",
-            columnWidthTemplate = "عرض {label}",
-            chart = "مخطط",
-            flowFromTemplate = "من {label}",
-            flowToTemplate = "إلى {label}",
-            shareOfFirstTemplate = "{label} من الأولى",
-            shareOfPreviousTemplate = "{label} من السابقة",
-            openingValue = "الافتتاح",
-            highestValue = "الأعلى",
-            lowestValue = "الأدنى",
-            closingValue = "الإغلاق",
-            zoomIn = "تكبير",
-            zoomOut = "تصغير",
-            resetZoom = "إعادة ضبط التكبير",
-            scrollBack = "تمرير للخلف",
-            scrollForward = "تمرير للأمام",
-            rangeInView = "النطاق المعروض",
-            rangeTemplate = "من {first} إلى {last}",
-            exportChart = "تصدير",
-            noData = "لا توجد بيانات",
-            total = "المجموع",
-            others = "أخرى",
-            today = "اليوم",
-            commands = "الأوامر",
-            searchCommands = "البحث في الأوامر",
-            chooseFiles = "اختر ملفات",
-            orDropHere = "أو أفلتها هنا",
-            dropToAdd = "أفلت للإضافة",
-            filesAddedTemplate = "الملفات المضافة: {count}",
-            filesRejectedTemplate = "الملفات غير المقبولة: {count}",
-            bytesTemplate = "{number} بايت",
-            kilobytesTemplate = "{number} كيلوبايت",
-            megabytesTemplate = "{number} ميغابايت",
-            gigabytesTemplate = "{number} غيغابايت",
-            moreTemplate = "+{count} أخرى",
+        public val Arabic: PantrixStrings = English.copy {
+            loading = "جارٍ التحميل"
+            on = "مفعّل"
+            off = "معطّل"
+            indeterminate = "محدد جزئيًا"
+            invalidInput = "إدخال غير صالح"
+            required = "مطلوب"
+            close = "إغلاق"
+            clear = "مسح"
+            characterCountTemplate = "الأحرف المُدخلة: {count} من {max}"
+            showPassword = "إظهار كلمة المرور"
+            hidePassword = "إخفاء كلمة المرور"
+            removeTemplate = "إزالة {label}"
+            noOptions = "لا توجد خيارات"
+            noMatches = "لا توجد نتائج مطابقة"
+            search = "بحث"
+            back = "رجوع"
+            expanded = "موسّع"
+            collapsed = "مطوي"
+            breadcrumb = "مسار التنقل"
+            currentPage = "الصفحة الحالية"
+            showFullPath = "إظهار المسار الكامل"
+            previousSlide = "الشريحة السابقة"
+            nextSlide = "الشريحة التالية"
+            slidePositionTemplate = "الشريحة {position} من {count}"
+            pauseSlides = "إيقاف الشرائح مؤقتًا"
+            playSlides = "تشغيل الشرائح"
+            itemCountTemplate = "عدد العناصر: {count}"
+            jsonUnreadableTemplate = "تعذّرت قراءة JSON: السطر {line}، العمود {column}"
+            copy = "نسخ"
+            copied = "تم النسخ"
+            levelTemplate = "المستوى {level}"
+            pagination = "ترقيم الصفحات"
+            previousPage = "الصفحة السابقة"
+            nextPage = "الصفحة التالية"
+            pageTemplate = "الصفحة {page}"
+            pageOfTemplate = "الصفحة {page} من {count}"
+            firstPage = "الصفحة الأولى"
+            lastPage = "الصفحة الأخيرة"
+            perPage = "لكل صفحة"
+            goToPage = "الانتقال إلى الصفحة"
+            sortedAscending = "مرتب تصاعديًا"
+            sortedDescending = "مرتب تنازليًا"
+            notSorted = "غير مرتب"
+            sortOrderTemplate = "ترتيب الفرز {position}"
+            selectRow = "تحديد الصف"
+            selectRowTemplate = "تحديد {label}"
+            selectAllRows = "تحديد كل الصفوف"
+            rowDetails = "التفاصيل"
+            rowDetailsTemplate = "تفاصيل {label}"
+            noRows = "لا توجد صفوف"
+            rowRangeTemplate = "{first}–{last} من {count}"
+            selectedCountTemplate = "تم تحديد {count}"
+            columnWidthTemplate = "عرض {label}"
+            chart = "مخطط"
+            flowFromTemplate = "من {label}"
+            flowToTemplate = "إلى {label}"
+            shareOfFirstTemplate = "{label} من الأولى"
+            shareOfPreviousTemplate = "{label} من السابقة"
+            openingValue = "الافتتاح"
+            highestValue = "الأعلى"
+            lowestValue = "الأدنى"
+            closingValue = "الإغلاق"
+            zoomIn = "تكبير"
+            zoomOut = "تصغير"
+            resetZoom = "إعادة ضبط التكبير"
+            scrollBack = "تمرير للخلف"
+            scrollForward = "تمرير للأمام"
+            rangeInView = "النطاق المعروض"
+            rangeTemplate = "من {first} إلى {last}"
+            exportChart = "تصدير"
+            noData = "لا توجد بيانات"
+            total = "المجموع"
+            others = "أخرى"
+            today = "اليوم"
+            commands = "الأوامر"
+            searchCommands = "البحث في الأوامر"
+            chooseFiles = "اختر ملفات"
+            orDropHere = "أو أفلتها هنا"
+            dropToAdd = "أفلت للإضافة"
+            filesAddedTemplate = "الملفات المضافة: {count}"
+            filesRejectedTemplate = "الملفات غير المقبولة: {count}"
+            bytesTemplate = "{number} بايت"
+            kilobytesTemplate = "{number} كيلوبايت"
+            megabytesTemplate = "{number} ميغابايت"
+            gigabytesTemplate = "{number} غيغابايت"
+            moreTemplate = "+{count} أخرى"
             // Arabic names a month the same way, short or in full.
-            monthNames = ARABIC_MONTHS,
-            longMonthNames = ARABIC_MONTHS,
-            weekdayNames = listOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"),
+            monthNames = ARABIC_MONTHS
+            longMonthNames = ARABIC_MONTHS
+            weekdayNames = listOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
             // A calendar writes a day over its column by one letter of its name.
-            shortWeekdayNames = listOf("ن", "ث", "ر", "خ", "ج", "س", "ح"),
-            longDateTemplate = "{weekday}، {day} {month} {year}",
-            previousMonth = "الشهر السابق",
-            nextMonth = "الشهر التالي",
-            chooseYear = "اختر السنة",
-            rangeStart = "بداية النطاق",
-            inRange = "ضمن النطاق",
-            rangeEnd = "نهاية النطاق",
-            hour = "الساعة",
-            minute = "الدقيقة",
-            period = "ص/م",
-            am = "ص",
-            pm = "م",
-            timeWords = PantrixTimeWords.Arabic,
-            quickSelect = "اختيار سريع",
-            dateQuickSelect = "اختيار سريع للتاريخ",
-            commonlyUsed = "الأكثر استخدامًا",
-            recentlyUsed = "المستخدمة مؤخرًا",
-            lastTime = "آخر",
-            nextTime = "القادم",
-            apply = "تطبيق",
-            update = "تحديث",
-            refresh = "إعادة تحميل",
-            previousTimeWindow = "الفترة الزمنية السابقة",
-            nextTimeWindow = "الفترة الزمنية التالية",
-            absoluteTime = "مطلق",
-            relativeTime = "نسبي",
-            nowTime = "الآن",
-            nowTimeExplained = "ضبط الوقت على الآن يعني أنه عند كل تحديث يُضبط هذا الوقت على وقت التحديث.",
-            setStartToNow = "اضبط تاريخ البدء ووقته على الآن",
-            setEndToNow = "اضبط تاريخ الانتهاء ووقته على الآن",
-            startDate = "تاريخ البدء",
-            endDate = "تاريخ الانتهاء",
-            needsUpdating = "يحتاج إلى تحديث",
-            invalidDate = "تاريخ غير صالح",
-            showDates = "إظهار التواريخ",
-            thisWeek = "هذا الأسبوع",
-            thisMonth = "هذا الشهر",
-            thisYear = "هذا العام",
-            yesterday = "أمس",
-            weekToDate = "من بداية الأسبوع حتى الآن",
-            monthToDate = "من بداية الشهر حتى الآن",
-            yearToDate = "من بداية العام حتى الآن",
-            timeTense = "اتجاه الوقت",
-            timeValue = "قيمة الوقت",
-            timeUnit = "وحدة الوقت",
-            autoRefresh = "تحديث تلقائي",
-            refreshEvery = "التحديث كل",
-            timeZone = "المنطقة الزمنية",
-            secondsShort = "ث",
-            minutesShort = "د",
-            hoursShort = "س",
-            dayLetters = "يوم",
-            monthLetters = "شهر",
-            yearLetters = "سنة",
-            day = "يوم",
-            month = "شهر",
-            year = "سنة",
-            openCalendar = "فتح التقويم",
-            dateFormatTemplate = "اكتب التاريخ بالشكل {pattern}",
-            noSuchDay = "لا يوجد يوم كهذا",
-            dayNotAllowed = "لا يمكن اختيار هذا اليوم",
-            dateBetweenTemplate = "اختر يومًا من {start} إلى {end}",
-            dateFromTemplate = "اختر {start} أو يومًا بعده",
-            dateUntilTemplate = "اختر {end} أو يومًا قبله",
-            hourLetters = "ساعة",
-            minuteLetters = "دقيقة",
-            chooseTime = "اختيار الوقت",
-            timeFormatTemplate = "اكتب الوقت بالشكل {pattern}",
-            noSuchTime = "لا يوجد وقت كهذا",
-            timeBetweenTemplate = "اختر وقتًا من {start} إلى {end}",
-            timeFromTemplate = "اختر {start} أو وقتًا بعده",
-            timeUntilTemplate = "اختر {end} أو وقتًا قبله",
-            listWidth = "عرض القائمة",
-            supportingPaneWidth = "عرض اللوحة الداعمة",
-            diagnostics = "التشخيص",
-            findingCountTemplate = "النتائج: {count}",
-            notOnScreen = "ليس على الشاشة",
-            moreActions = "إجراءات أخرى",
-            overLimitTemplate = "تجاوز الحد بمقدار {count}",
-            tooLong = "النص طويل جدًا",
-            replace = "استبدال",
-            replaceAll = "استبدال الكل",
-            matchCase = "مطابقة حالة الأحرف",
-            wholeWord = "كلمة كاملة",
-            regularExpression = "تعبير نمطي",
-            previousMatch = "المطابقة السابقة",
-            nextMatch = "المطابقة التالية",
-            matchPositionTemplate = "{position} من {count}",
-            matchCountTemplate = "عدد المطابقات: {count}",
-            invalidRegularExpression = "تعبير نمطي غير صالح",
-            indent = "زيادة المسافة البادئة",
-            undo = "تراجع",
-            redo = "إعادة",
-            caretLeft = "انتقل يسارًا",
-            caretRight = "انتقل يمينًا",
-            caretUp = "انتقل لأعلى",
-            caretDown = "انتقل لأسفل",
-            codeEditor = "محرر الشيفرة",
-            codeEditorKeysTemplate = "{label}. يضيف Tab مسافة بادئة. للخروج اضغط Escape ثم Tab.",
-            paneSize = "حجم اللوحة",
-            fitToView = "ملاءمة للعرض",
-            itemPositionTemplate = "{position} من {count}",
-            statusBar = "الحالة",
-            diffRemovedTemplate = "محذوف، السطر {line}",
-            diffAddedTemplate = "مضاف، السطر {line}",
-            diffUnchangedLinesTemplate = "أسطر دون تغيير: {count}",
-            diffSummaryTemplate = "المضاف: {added}، المحذوف: {removed}",
-            diffNoChanges = "لا تغييرات",
-            diffChange = "تغيير",
-            fullDateTemplate = "{day} {month} {year}",
-            listPairTemplate = "{first} و{second}",
-            listSeparator = "، ",
-            listEndTemplate = "{rest}، و{last}",
-            listOrPairTemplate = "{first} أو {second}",
-            listOrEndTemplate = "{rest} أو {last}",
-            othersTemplate = "{count} أخرى",
-            unsaved = "غير محفوظ",
-            searching = "جارٍ البحث",
-            optional = "اختياري",
-            cancel = "إلغاء",
-            dayMonthTemplate = "{day} {month}",
-            dateTemplate = "{day} {month} {year}",
-            digits = "٠١٢٣٤٥٦٧٨٩",
+            shortWeekdayNames = listOf("ن", "ث", "ر", "خ", "ج", "س", "ح")
+            longDateTemplate = "{weekday}، {day} {month} {year}"
+            previousMonth = "الشهر السابق"
+            nextMonth = "الشهر التالي"
+            chooseYear = "اختر السنة"
+            rangeStart = "بداية النطاق"
+            inRange = "ضمن النطاق"
+            rangeEnd = "نهاية النطاق"
+            hour = "الساعة"
+            minute = "الدقيقة"
+            period = "ص/م"
+            am = "ص"
+            pm = "م"
+            timeWords = PantrixTimeWords.Arabic
+            quickSelect = "اختيار سريع"
+            dateQuickSelect = "اختيار سريع للتاريخ"
+            commonlyUsed = "الأكثر استخدامًا"
+            recentlyUsed = "المستخدمة مؤخرًا"
+            lastTime = "آخر"
+            nextTime = "القادم"
+            apply = "تطبيق"
+            update = "تحديث"
+            refresh = "إعادة تحميل"
+            previousTimeWindow = "الفترة الزمنية السابقة"
+            nextTimeWindow = "الفترة الزمنية التالية"
+            absoluteTime = "مطلق"
+            relativeTime = "نسبي"
+            nowTime = "الآن"
+            nowTimeExplained = "ضبط الوقت على الآن يعني أنه عند كل تحديث يُضبط هذا الوقت على وقت التحديث."
+            setStartToNow = "اضبط تاريخ البدء ووقته على الآن"
+            setEndToNow = "اضبط تاريخ الانتهاء ووقته على الآن"
+            startDate = "تاريخ البدء"
+            endDate = "تاريخ الانتهاء"
+            needsUpdating = "يحتاج إلى تحديث"
+            invalidDate = "تاريخ غير صالح"
+            showDates = "إظهار التواريخ"
+            thisWeek = "هذا الأسبوع"
+            thisMonth = "هذا الشهر"
+            thisYear = "هذا العام"
+            yesterday = "أمس"
+            weekToDate = "من بداية الأسبوع حتى الآن"
+            monthToDate = "من بداية الشهر حتى الآن"
+            yearToDate = "من بداية العام حتى الآن"
+            timeTense = "اتجاه الوقت"
+            timeValue = "قيمة الوقت"
+            timeUnit = "وحدة الوقت"
+            autoRefresh = "تحديث تلقائي"
+            refreshEvery = "التحديث كل"
+            timeZone = "المنطقة الزمنية"
+            secondsShort = "ث"
+            minutesShort = "د"
+            hoursShort = "س"
+            dayLetters = "يوم"
+            monthLetters = "شهر"
+            yearLetters = "سنة"
+            day = "يوم"
+            month = "شهر"
+            year = "سنة"
+            openCalendar = "فتح التقويم"
+            dateFormatTemplate = "اكتب التاريخ بالشكل {pattern}"
+            noSuchDay = "لا يوجد يوم كهذا"
+            dayNotAllowed = "لا يمكن اختيار هذا اليوم"
+            dateBetweenTemplate = "اختر يومًا من {start} إلى {end}"
+            dateFromTemplate = "اختر {start} أو يومًا بعده"
+            dateUntilTemplate = "اختر {end} أو يومًا قبله"
+            hourLetters = "ساعة"
+            minuteLetters = "دقيقة"
+            chooseTime = "اختيار الوقت"
+            timeFormatTemplate = "اكتب الوقت بالشكل {pattern}"
+            noSuchTime = "لا يوجد وقت كهذا"
+            timeBetweenTemplate = "اختر وقتًا من {start} إلى {end}"
+            timeFromTemplate = "اختر {start} أو وقتًا بعده"
+            timeUntilTemplate = "اختر {end} أو وقتًا قبله"
+            listWidth = "عرض القائمة"
+            supportingPaneWidth = "عرض اللوحة الداعمة"
+            diagnostics = "التشخيص"
+            findingCountTemplate = "النتائج: {count}"
+            notOnScreen = "ليس على الشاشة"
+            moreActions = "إجراءات أخرى"
+            overLimitTemplate = "تجاوز الحد بمقدار {count}"
+            tooLong = "النص طويل جدًا"
+            replace = "استبدال"
+            replaceAll = "استبدال الكل"
+            matchCase = "مطابقة حالة الأحرف"
+            wholeWord = "كلمة كاملة"
+            regularExpression = "تعبير نمطي"
+            previousMatch = "المطابقة السابقة"
+            nextMatch = "المطابقة التالية"
+            matchPositionTemplate = "{position} من {count}"
+            matchCountTemplate = "عدد المطابقات: {count}"
+            invalidRegularExpression = "تعبير نمطي غير صالح"
+            indent = "زيادة المسافة البادئة"
+            undo = "تراجع"
+            redo = "إعادة"
+            caretLeft = "انتقل يسارًا"
+            caretRight = "انتقل يمينًا"
+            caretUp = "انتقل لأعلى"
+            caretDown = "انتقل لأسفل"
+            codeEditor = "محرر الشيفرة"
+            codeEditorKeysTemplate = "{label}. يضيف Tab مسافة بادئة. للخروج اضغط Escape ثم Tab."
+            paneSize = "حجم اللوحة"
+            fitToView = "ملاءمة للعرض"
+            itemPositionTemplate = "{position} من {count}"
+            statusBar = "الحالة"
+            diffRemovedTemplate = "محذوف، السطر {line}"
+            diffAddedTemplate = "مضاف، السطر {line}"
+            diffUnchangedLinesTemplate = "أسطر دون تغيير: {count}"
+            diffSummaryTemplate = "المضاف: {added}، المحذوف: {removed}"
+            diffNoChanges = "لا تغييرات"
+            diffChange = "تغيير"
+            fullDateTemplate = "{day} {month} {year}"
+            listPairTemplate = "{first} و{second}"
+            listSeparator = "، "
+            listEndTemplate = "{rest}، و{last}"
+            listOrPairTemplate = "{first} أو {second}"
+            listOrEndTemplate = "{rest} أو {last}"
+            othersTemplate = "{count} أخرى"
+            unsaved = "غير محفوظ"
+            searching = "جارٍ البحث"
+            optional = "اختياري"
+            cancel = "إلغاء"
+            dayMonthTemplate = "{day} {month}"
+            dateTemplate = "{day} {month} {year}"
+            digits = "٠١٢٣٤٥٦٧٨٩"
             // Arabic's own marks for a fraction and for a group, and its percent sign with the mark after it that
             // keeps the sign on the number's side where the words around it run the other way.
-            decimalSeparator = "\u066B",
-            groupSeparator = "\u066C",
-            percentTemplate = "{number}\u066A\u061C",
-            thousandsTemplate = "{number}\u00A0ألف",
-            millionsTemplate = "{number}\u00A0مليون",
-            billionsTemplate = "{number}\u00A0مليار",
+            decimalSeparator = "\u066B"
+            groupSeparator = "\u066C"
+            percentTemplate = "{number}\u066A\u061C"
+            thousandsTemplate = "{number}\u00A0ألف"
+            millionsTemplate = "{number}\u00A0مليون"
+            billionsTemplate = "{number}\u00A0مليار"
             trillionsTemplate = "{number}\u00A0ترليون"
-        )
+            minusSign = "\u061C-"
+            namedTemplate = "{label}: {value}"
+            valueRangeTemplate = "{first} \u2013 {last}"
+            sentenceSeparator = ". "
+        }
 
         /** Pantrix's words in Turkish. */
-        public val Turkish: PantrixStrings = PantrixStrings(
-            loading = "Yükleniyor",
-            on = "Açık",
-            off = "Kapalı",
-            indeterminate = "Kısmen seçili",
-            invalidInput = "Geçersiz giriş",
-            required = "Zorunlu",
-            close = "Kapat",
-            clear = "Temizle",
-            characterCountTemplate = "Girilen karakter sayısı: {count}, en fazla {max}",
-            showPassword = "Şifreyi göster",
-            hidePassword = "Şifreyi gizle",
-            removeTemplate = "{label} öğesini kaldır",
-            noOptions = "Seçenek yok",
-            noMatches = "Eşleşme yok",
-            search = "Ara",
-            back = "Geri",
-            expanded = "Genişletildi",
-            collapsed = "Daraltıldı",
-            breadcrumb = "Gezinti yolu",
-            currentPage = "Geçerli sayfa",
-            showFullPath = "Tüm yolu göster",
-            previousSlide = "Önceki slayt",
-            nextSlide = "Sonraki slayt",
-            slidePositionTemplate = "Slayt {position} / {count}",
-            pauseSlides = "Slaytları duraklat",
-            playSlides = "Slaytları oynat",
-            itemCountTemplate = "Öğe sayısı: {count}",
-            jsonUnreadableTemplate = "JSON okunamadı: satır {line}, sütun {column}",
-            copy = "Kopyala",
-            copied = "Kopyalandı",
-            levelTemplate = "Düzey {level}",
-            pagination = "Sayfalama",
-            previousPage = "Önceki sayfa",
-            nextPage = "Sonraki sayfa",
-            pageTemplate = "Sayfa {page}",
-            pageOfTemplate = "Sayfa {page} / {count}",
-            firstPage = "İlk sayfa",
-            lastPage = "Son sayfa",
-            perPage = "Sayfa başına",
-            goToPage = "Sayfaya git",
-            sortedAscending = "Artan sıralı",
-            sortedDescending = "Azalan sıralı",
-            notSorted = "Sıralı değil",
-            sortOrderTemplate = "Sıralama önceliği {position}",
-            selectRow = "Satırı seç",
-            selectRowTemplate = "{label} satırını seç",
-            selectAllRows = "Tüm satırları seç",
-            rowDetails = "Ayrıntılar",
-            rowDetailsTemplate = "{label} ayrıntıları",
-            noRows = "Satır yok",
-            rowRangeTemplate = "{first}–{last} / {count}",
-            selectedCountTemplate = "{count} seçili",
-            columnWidthTemplate = "{label} genişliği",
-            chart = "Grafik",
-            flowFromTemplate = "Kaynak: {label}",
-            flowToTemplate = "Hedef: {label}",
-            shareOfFirstTemplate = "ilk aşamaya göre {label}",
-            shareOfPreviousTemplate = "öncekine göre {label}",
-            openingValue = "Açılış",
-            highestValue = "En yüksek",
-            lowestValue = "En düşük",
-            closingValue = "Kapanış",
-            zoomIn = "Yakınlaştır",
-            zoomOut = "Uzaklaştır",
-            resetZoom = "Yakınlaştırmayı sıfırla",
-            scrollBack = "Geri kaydır",
-            scrollForward = "İleri kaydır",
-            rangeInView = "Görünen aralık",
-            rangeTemplate = "{first} – {last}",
-            exportChart = "Dışa aktar",
-            noData = "Veri yok",
-            total = "Toplam",
-            others = "Diğer",
-            today = "Bugün",
-            commands = "Komutlar",
-            searchCommands = "Komutlarda ara",
-            chooseFiles = "Dosya seçin",
-            orDropHere = "ya da buraya bırakın",
-            dropToAdd = "Eklemek için bırakın",
-            filesAddedTemplate = "Eklenen dosya: {count}",
-            filesRejectedTemplate = "Kabul edilmeyen dosya: {count}",
+        public val Turkish: PantrixStrings = English.copy {
+            loading = "Yükleniyor"
+            on = "Açık"
+            off = "Kapalı"
+            indeterminate = "Kısmen seçili"
+            invalidInput = "Geçersiz giriş"
+            required = "Zorunlu"
+            close = "Kapat"
+            clear = "Temizle"
+            characterCountTemplate = "Girilen karakter sayısı: {count}, en fazla {max}"
+            showPassword = "Şifreyi göster"
+            hidePassword = "Şifreyi gizle"
+            removeTemplate = "{label} öğesini kaldır"
+            noOptions = "Seçenek yok"
+            noMatches = "Eşleşme yok"
+            search = "Ara"
+            back = "Geri"
+            expanded = "Genişletildi"
+            collapsed = "Daraltıldı"
+            breadcrumb = "Gezinti yolu"
+            currentPage = "Geçerli sayfa"
+            showFullPath = "Tüm yolu göster"
+            previousSlide = "Önceki slayt"
+            nextSlide = "Sonraki slayt"
+            slidePositionTemplate = "Slayt {position} / {count}"
+            pauseSlides = "Slaytları duraklat"
+            playSlides = "Slaytları oynat"
+            itemCountTemplate = "Öğe sayısı: {count}"
+            jsonUnreadableTemplate = "JSON okunamadı: satır {line}, sütun {column}"
+            copy = "Kopyala"
+            copied = "Kopyalandı"
+            levelTemplate = "Düzey {level}"
+            pagination = "Sayfalama"
+            previousPage = "Önceki sayfa"
+            nextPage = "Sonraki sayfa"
+            pageTemplate = "Sayfa {page}"
+            pageOfTemplate = "Sayfa {page} / {count}"
+            firstPage = "İlk sayfa"
+            lastPage = "Son sayfa"
+            perPage = "Sayfa başına"
+            goToPage = "Sayfaya git"
+            sortedAscending = "Artan sıralı"
+            sortedDescending = "Azalan sıralı"
+            notSorted = "Sıralı değil"
+            sortOrderTemplate = "Sıralama önceliği {position}"
+            selectRow = "Satırı seç"
+            selectRowTemplate = "{label} satırını seç"
+            selectAllRows = "Tüm satırları seç"
+            rowDetails = "Ayrıntılar"
+            rowDetailsTemplate = "{label} ayrıntıları"
+            noRows = "Satır yok"
+            rowRangeTemplate = "{first}–{last} / {count}"
+            selectedCountTemplate = "{count} seçili"
+            columnWidthTemplate = "{label} genişliği"
+            chart = "Grafik"
+            flowFromTemplate = "Kaynak: {label}"
+            flowToTemplate = "Hedef: {label}"
+            shareOfFirstTemplate = "ilk aşamaya göre {label}"
+            shareOfPreviousTemplate = "öncekine göre {label}"
+            openingValue = "Açılış"
+            highestValue = "En yüksek"
+            lowestValue = "En düşük"
+            closingValue = "Kapanış"
+            zoomIn = "Yakınlaştır"
+            zoomOut = "Uzaklaştır"
+            resetZoom = "Yakınlaştırmayı sıfırla"
+            scrollBack = "Geri kaydır"
+            scrollForward = "İleri kaydır"
+            rangeInView = "Görünen aralık"
+            rangeTemplate = "{first} – {last}"
+            exportChart = "Dışa aktar"
+            noData = "Veri yok"
+            total = "Toplam"
+            others = "Diğer"
+            today = "Bugün"
+            commands = "Komutlar"
+            searchCommands = "Komutlarda ara"
+            chooseFiles = "Dosya seçin"
+            orDropHere = "ya da buraya bırakın"
+            dropToAdd = "Eklemek için bırakın"
+            filesAddedTemplate = "Eklenen dosya: {count}"
+            filesRejectedTemplate = "Kabul edilmeyen dosya: {count}"
             // A kilobyte and the larger kinds are written in Turkish as in English: 1,2 KB.
-            bytesTemplate = "{number} bayt",
-            moreTemplate = "+{count} daha",
-            monthNames = listOf("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"),
+            bytesTemplate = "{number} bayt"
+            moreTemplate = "+{count} daha"
+            monthNames = listOf("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara")
             longMonthNames = listOf(
                 "Ocak",
                 "Şubat",
@@ -1549,147 +1897,144 @@ public data class PantrixStrings(
                 "Ekim",
                 "Kasım",
                 "Aralık"
-            ),
-            weekdayNames = listOf("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"),
-            shortWeekdayNames = listOf("Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"),
-            longDateTemplate = "{day} {month} {year} {weekday}",
-            previousMonth = "Önceki ay",
-            nextMonth = "Sonraki ay",
-            chooseYear = "Yıl seçin",
-            rangeStart = "Aralığın başı",
-            inRange = "Aralıkta",
-            rangeEnd = "Aralığın sonu",
-            hour = "Saat",
-            minute = "Dakika",
-            period = "ÖÖ/ÖS",
-            am = "ÖÖ",
-            pm = "ÖS",
-            twelveHourTemplate = "{period} {time}",
-            timeWords = PantrixTimeWords.Turkish,
-            quickSelect = "Hızlı seçim",
-            dateQuickSelect = "Tarih hızlı seçimi",
-            commonlyUsed = "Sık kullanılanlar",
-            recentlyUsed = "Son kullanılanlar",
-            lastTime = "Son",
-            nextTime = "Önümüzdeki",
-            apply = "Uygula",
-            update = "Güncelle",
-            refresh = "Yenile",
-            previousTimeWindow = "Önceki zaman aralığı",
-            nextTimeWindow = "Sonraki zaman aralığı",
-            absoluteTime = "Mutlak",
-            relativeTime = "Göreli",
-            nowTime = "Şimdi",
-            nowTimeExplained = "Zamanı şimdiye ayarlamak, her yenilemede bu zamanın yenilemenin anı olması demektir.",
-            setStartToNow = "Başlangıç tarihini ve saatini şimdiye ayarla",
-            setEndToNow = "Bitiş tarihini ve saatini şimdiye ayarla",
-            startDate = "Başlangıç tarihi",
-            endDate = "Bitiş tarihi",
-            needsUpdating = "Güncellenmeli",
-            invalidDate = "Geçersiz tarih",
-            showDates = "Tarihleri göster",
-            thisWeek = "Bu hafta",
-            thisMonth = "Bu ay",
-            thisYear = "Bu yıl",
-            yesterday = "Dün",
-            weekToDate = "Haftanın başından bugüne",
-            monthToDate = "Ayın başından bugüne",
-            yearToDate = "Yılın başından bugüne",
-            timeTense = "Zamanın yönü",
-            timeValue = "Zamanın miktarı",
-            timeUnit = "Zamanın birimi",
-            autoRefresh = "Otomatik yenileme",
-            refreshEvery = "Yenileme aralığı",
-            timeZone = "Saat dilimi",
-            secondsShort = "sn",
-            minutesShort = "dk",
-            hoursShort = "sa",
-            dayLetters = "GG",
-            monthLetters = "AA",
-            yearLetters = "YYYY",
-            day = "Gün",
-            month = "Ay",
-            year = "Yıl",
-            openCalendar = "Takvimi aç",
-            dateFormatTemplate = "Tarih {pattern} biçiminde olmalı",
-            noSuchDay = "Böyle bir gün yok",
-            dayNotAllowed = "Bu gün seçilemez",
-            dateBetweenTemplate = "{start} ile {end} arasında bir gün seçin",
-            dateFromTemplate = "{start} ya da sonrasında bir gün seçin",
-            dateUntilTemplate = "{end} ya da öncesinde bir gün seçin",
-            hourLetters = "SS",
-            minuteLetters = "DD",
-            chooseTime = "Saati seç",
-            timeFormatTemplate = "Saat {pattern} biçiminde olmalı",
-            noSuchTime = "Böyle bir saat yok",
-            timeBetweenTemplate = "{start} ile {end} arasında bir saat seçin",
-            timeFromTemplate = "{start} ya da sonrasında bir saat seçin",
-            timeUntilTemplate = "{end} ya da öncesinde bir saat seçin",
-            listWidth = "Liste genişliği",
-            supportingPaneWidth = "Destek paneli genişliği",
-            diagnostics = "Tanılama",
-            findingCountTemplate = "Bulgular: {count}",
-            notOnScreen = "Ekranda değil",
-            moreActions = "Diğer eylemler",
-            overLimitTemplate = "{count} karakter fazla",
-            tooLong = "Çok uzun",
-            replace = "Değiştir",
-            replaceAll = "Tümünü değiştir",
-            matchCase = "Büyük-küçük harfe duyarlı",
-            wholeWord = "Tam sözcük",
-            regularExpression = "Düzenli ifade",
-            previousMatch = "Önceki eşleşme",
-            nextMatch = "Sonraki eşleşme",
-            matchPositionTemplate = "{position} / {count}",
-            matchCountTemplate = "Eşleşme sayısı: {count}",
-            invalidRegularExpression = "Geçersiz düzenli ifade",
-            indent = "Girinti ekle",
-            undo = "Geri al",
-            redo = "Yinele",
-            caretLeft = "Sola git",
-            caretRight = "Sağa git",
-            caretUp = "Yukarı git",
-            caretDown = "Aşağı git",
-            codeEditor = "Kod düzenleyici",
-            codeEditorKeysTemplate = "{label}. Tab girinti ekler. Çıkmak için Escape'e, sonra Tab'a basın.",
-            paneSize = "Bölme boyutu",
-            fitToView = "Görünüme sığdır",
-            itemPositionTemplate = "{count} öğeden {position}.",
-            statusBar = "Durum",
-            diffRemovedTemplate = "Çıkan, satır {line}",
-            diffAddedTemplate = "Eklenen, satır {line}",
-            diffUnchangedLinesTemplate = "Değişmeyen satır: {count}",
-            diffSummaryTemplate = "Eklenen: {added}, çıkan: {removed}",
-            diffNoChanges = "Değişiklik yok",
-            diffChange = "Değişiklik",
-            fullDateTemplate = "{day} {month} {year}",
-            listPairTemplate = "{first} ve {second}",
-            listSeparator = ", ",
-            listEndTemplate = "{rest} ve {last}",
-            listOrPairTemplate = "{first} veya {second}",
-            listOrEndTemplate = "{rest} veya {last}",
-            othersTemplate = "{count} tane daha",
-            unsaved = "Kaydedilmedi",
-            searching = "Aranıyor",
-            optional = "İsteğe bağlı",
-            cancel = "Vazgeç",
-            dayMonthTemplate = "{day} {month}",
-            dateTemplate = "{day} {month} {year}",
-            decimalSeparator = ",",
-            groupSeparator = ".",
-            percentTemplate = "%{number}",
+            )
+            weekdayNames = listOf("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
+            shortWeekdayNames = listOf("Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz")
+            longDateTemplate = "{day} {month} {year} {weekday}"
+            previousMonth = "Önceki ay"
+            nextMonth = "Sonraki ay"
+            chooseYear = "Yıl seçin"
+            rangeStart = "Aralığın başı"
+            inRange = "Aralıkta"
+            rangeEnd = "Aralığın sonu"
+            hour = "Saat"
+            minute = "Dakika"
+            period = "ÖÖ/ÖS"
+            am = "ÖÖ"
+            pm = "ÖS"
+            twelveHourTemplate = "{period} {time}"
+            timeWords = PantrixTimeWords.Turkish
+            quickSelect = "Hızlı seçim"
+            dateQuickSelect = "Tarih hızlı seçimi"
+            commonlyUsed = "Sık kullanılanlar"
+            recentlyUsed = "Son kullanılanlar"
+            lastTime = "Son"
+            nextTime = "Önümüzdeki"
+            apply = "Uygula"
+            update = "Güncelle"
+            refresh = "Yenile"
+            previousTimeWindow = "Önceki zaman aralığı"
+            nextTimeWindow = "Sonraki zaman aralığı"
+            absoluteTime = "Mutlak"
+            relativeTime = "Göreli"
+            nowTime = "Şimdi"
+            nowTimeExplained = "Zamanı şimdiye ayarlamak, her yenilemede bu zamanın yenilemenin anı olması demektir."
+            setStartToNow = "Başlangıç tarihini ve saatini şimdiye ayarla"
+            setEndToNow = "Bitiş tarihini ve saatini şimdiye ayarla"
+            startDate = "Başlangıç tarihi"
+            endDate = "Bitiş tarihi"
+            needsUpdating = "Güncellenmeli"
+            invalidDate = "Geçersiz tarih"
+            showDates = "Tarihleri göster"
+            thisWeek = "Bu hafta"
+            thisMonth = "Bu ay"
+            thisYear = "Bu yıl"
+            yesterday = "Dün"
+            weekToDate = "Haftanın başından bugüne"
+            monthToDate = "Ayın başından bugüne"
+            yearToDate = "Yılın başından bugüne"
+            timeTense = "Zamanın yönü"
+            timeValue = "Zamanın miktarı"
+            timeUnit = "Zamanın birimi"
+            autoRefresh = "Otomatik yenileme"
+            refreshEvery = "Yenileme aralığı"
+            timeZone = "Saat dilimi"
+            secondsShort = "sn"
+            minutesShort = "dk"
+            hoursShort = "sa"
+            dayLetters = "GG"
+            monthLetters = "AA"
+            yearLetters = "YYYY"
+            day = "Gün"
+            month = "Ay"
+            year = "Yıl"
+            openCalendar = "Takvimi aç"
+            dateFormatTemplate = "Tarih {pattern} biçiminde olmalı"
+            noSuchDay = "Böyle bir gün yok"
+            dayNotAllowed = "Bu gün seçilemez"
+            dateBetweenTemplate = "{start} ile {end} arasında bir gün seçin"
+            dateFromTemplate = "{start} ya da sonrasında bir gün seçin"
+            dateUntilTemplate = "{end} ya da öncesinde bir gün seçin"
+            hourLetters = "SS"
+            minuteLetters = "DD"
+            chooseTime = "Saati seç"
+            timeFormatTemplate = "Saat {pattern} biçiminde olmalı"
+            noSuchTime = "Böyle bir saat yok"
+            timeBetweenTemplate = "{start} ile {end} arasında bir saat seçin"
+            timeFromTemplate = "{start} ya da sonrasında bir saat seçin"
+            timeUntilTemplate = "{end} ya da öncesinde bir saat seçin"
+            listWidth = "Liste genişliği"
+            supportingPaneWidth = "Destek paneli genişliği"
+            diagnostics = "Tanılama"
+            findingCountTemplate = "Bulgular: {count}"
+            notOnScreen = "Ekranda değil"
+            moreActions = "Diğer eylemler"
+            overLimitTemplate = "{count} karakter fazla"
+            tooLong = "Çok uzun"
+            replace = "Değiştir"
+            replaceAll = "Tümünü değiştir"
+            matchCase = "Büyük-küçük harfe duyarlı"
+            wholeWord = "Tam sözcük"
+            regularExpression = "Düzenli ifade"
+            previousMatch = "Önceki eşleşme"
+            nextMatch = "Sonraki eşleşme"
+            matchPositionTemplate = "{position} / {count}"
+            matchCountTemplate = "Eşleşme sayısı: {count}"
+            invalidRegularExpression = "Geçersiz düzenli ifade"
+            indent = "Girinti ekle"
+            undo = "Geri al"
+            redo = "Yinele"
+            caretLeft = "Sola git"
+            caretRight = "Sağa git"
+            caretUp = "Yukarı git"
+            caretDown = "Aşağı git"
+            codeEditor = "Kod düzenleyici"
+            codeEditorKeysTemplate = "{label}. Tab girinti ekler. Çıkmak için Escape'e, sonra Tab'a basın."
+            paneSize = "Bölme boyutu"
+            fitToView = "Görünüme sığdır"
+            itemPositionTemplate = "{count} öğeden {position}."
+            statusBar = "Durum"
+            diffRemovedTemplate = "Çıkan, satır {line}"
+            diffAddedTemplate = "Eklenen, satır {line}"
+            diffUnchangedLinesTemplate = "Değişmeyen satır: {count}"
+            diffSummaryTemplate = "Eklenen: {added}, çıkan: {removed}"
+            diffNoChanges = "Değişiklik yok"
+            diffChange = "Değişiklik"
+            fullDateTemplate = "{day} {month} {year}"
+            listPairTemplate = "{first} ve {second}"
+            listSeparator = ", "
+            listEndTemplate = "{rest} ve {last}"
+            listOrPairTemplate = "{first} veya {second}"
+            listOrEndTemplate = "{rest} veya {last}"
+            othersTemplate = "{count} tane daha"
+            unsaved = "Kaydedilmedi"
+            searching = "Aranıyor"
+            optional = "İsteğe bağlı"
+            cancel = "Vazgeç"
+            dayMonthTemplate = "{day} {month}"
+            dateTemplate = "{day} {month} {year}"
+            decimalSeparator = ","
+            groupSeparator = "."
+            percentTemplate = "%{number}"
             // A space that no line breaks at, between the number and what it is counted in.
-            thousandsTemplate = "{number}\u00A0B",
-            millionsTemplate = "{number}\u00A0Mn",
-            billionsTemplate = "{number}\u00A0Mr",
+            thousandsTemplate = "{number}\u00A0B"
+            millionsTemplate = "{number}\u00A0Mn"
+            billionsTemplate = "{number}\u00A0Mr"
             trillionsTemplate = "{number}\u00A0Tn"
-        )
-
-        /**
-         * English: every field's own default. A pack of another language names each field, and one it leaves out
-         * is said in English.
-         */
-        public val English: PantrixStrings = PantrixStrings()
+            namedTemplate = "{label}: {value}"
+            valueRangeTemplate = "{first} \u2013 {last}"
+            sentenceSeparator = ". "
+        }
     }
 }
 
@@ -1713,6 +2058,7 @@ private const val COUNT_PLACEHOLDER = "{count}"
 private const val PAGE_PLACEHOLDER = "{page}"
 private const val MAX_PLACEHOLDER = "{max}"
 private const val LABEL_PLACEHOLDER = "{label}"
+private const val VALUE_PLACEHOLDER = "{value}"
 private const val POSITION_PLACEHOLDER = "{position}"
 private const val LINE_PLACEHOLDER = "{line}"
 private const val ADDED_PLACEHOLDER = "{added}"

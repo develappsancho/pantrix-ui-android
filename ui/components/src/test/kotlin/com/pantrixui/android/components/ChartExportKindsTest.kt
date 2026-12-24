@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.pantrixui.android.components.chart.cartesian.ChartAxis
 import com.pantrixui.android.components.chart.cartesian.ChartTime
+import com.pantrixui.android.components.chart.common.ChartColorScale
 import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLook
 import com.pantrixui.android.components.chart.common.ChartSelection
@@ -53,7 +54,6 @@ import com.pantrixui.android.components.chart.funnel.PantrixFunnelChart
 import com.pantrixui.android.components.chart.gantt.GanttTask
 import com.pantrixui.android.components.chart.gantt.PantrixGanttChart
 import com.pantrixui.android.components.chart.gauge.PantrixGauge
-import com.pantrixui.android.components.chart.heatmap.HeatmapScale
 import com.pantrixui.android.components.chart.heatmap.HeatmapScalePicture
 import com.pantrixui.android.components.chart.heatmap.HeatmapShades
 import com.pantrixui.android.components.chart.heatmap.PantrixHeatmap
@@ -63,7 +63,6 @@ import com.pantrixui.android.components.chart.pie.PantrixPieChart
 import com.pantrixui.android.components.chart.pie.PieSlice
 import com.pantrixui.android.components.chart.polar.PantrixPolarChart
 import com.pantrixui.android.components.chart.polar.PolarSeries
-import com.pantrixui.android.components.chart.progresscircle.PantrixProgressCircle
 import com.pantrixui.android.components.chart.radar.PantrixRadarChart
 import com.pantrixui.android.components.chart.radar.RadarSeries
 import com.pantrixui.android.components.chart.sankey.PantrixSankeyChart
@@ -76,6 +75,7 @@ import com.pantrixui.android.components.chart.statustracker.PantrixStatusTracker
 import com.pantrixui.android.components.chart.statustracker.StatusBlock
 import com.pantrixui.android.components.chart.treemap.PantrixTreemap
 import com.pantrixui.android.components.chart.treemap.TreemapItem
+import com.pantrixui.android.components.elements.progresscircle.PantrixProgressCircle
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.RecordingAnalytics
@@ -534,7 +534,7 @@ class ChartExportKindsTest {
         setContent { TestTheme { writing = rememberChartWriting() } }
         waitForIdle()
         val style = ChartStyle(legendGap = 8.dp, swatchSize = 12.dp, swatchGap = 4.dp, barRadius = 0.dp)
-        val shades = HeatmapShades(HeatmapScale(), least = 1.0, most = 4.0, ChartLook(style, PLAIN_LOOK.paint, null))
+        val shades = HeatmapShades(ChartColorScale(), least = 1.0, most = 4.0, ChartLook(style, PLAIN_LOOK.paint, null))
         val picture = HeatmapScalePicture(shades, { "${it.toInt()}" }, checkNotNull(writing))
 
         fun drawn(direction: LayoutDirection): List<VectorStep> {

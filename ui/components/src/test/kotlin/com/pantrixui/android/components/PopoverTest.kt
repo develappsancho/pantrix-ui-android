@@ -66,6 +66,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
@@ -94,6 +95,10 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.testing.RecordingAnalytics
 import com.pantrixui.android.testing.advanceTimeBy
 import com.pantrixui.android.testing.advanceTimeByFrame
+import com.pantrixui.android.testing.leaveTouchModeAsAKeyDoes
+import com.pantrixui.android.testing.pressAsTheWindowDoes
+import com.pantrixui.android.testing.pressOutsideThePopup
+import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -101,6 +106,7 @@ import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -532,23 +538,21 @@ class PopoverTest {
         onNodeWithTag(POPOVER).assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, TITLE))
     }
 
-    /** A popover is a small surface: its title is set in the theme's body, a step above a text of no style under it. */
+    /** A popover is a small surface: its title is as large as the text under it, and is told from it by its weight. */
     @Test
-    fun the_title_is_set_in_the_theme_s_body_a_step_above_the_text_under_it() = runComposeUiTest {
+    fun the_title_is_set_in_the_theme_s_body_a_weight_above_the_text_under_it() = runComposeUiTest {
         lateinit var body: TextStyle
-        lateinit var label: TextStyle
         setContent {
             TestTheme {
                 body = PantrixTheme.typography.body
-                label = PantrixTheme.typography.label
                 OnThePage { DeliveryPopover() }
             }
         }
         val title = onNodeWithText(TITLE).textLayout().layoutInput.style
         assertEquals(body.fontSize, title.fontSize)
-        assertEquals(body.fontWeight, title.fontWeight)
+        assertEquals(FontWeight.SemiBold, title.fontWeight)
         assertEquals(body.lineHeight, title.lineHeight)
-        assertTrue(body.fontSize > label.fontSize, "the body type is no larger than a text's own")
+        assertTrue(FontWeight.SemiBold > assertNotNull(body.fontWeight), "the body type is as heavy as the title")
     }
 
     @Test

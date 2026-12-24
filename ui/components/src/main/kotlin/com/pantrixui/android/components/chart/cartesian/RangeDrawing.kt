@@ -3,10 +3,10 @@ package com.pantrixui.android.components.chart.cartesian
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
+import com.pantrixui.android.components.chart.common.ChartCurve
 import com.pantrixui.android.components.chart.common.ChartDash
+import com.pantrixui.android.components.chart.common.ChartDecimation
 import com.pantrixui.android.components.chart.common.ChartLook
 import com.pantrixui.android.components.chart.common.ChartMarker
 import com.pantrixui.android.components.chart.common.ChartPattern
@@ -19,7 +19,8 @@ import com.pantrixui.android.components.chart.export.dashed
 /**
  * A range: a bar at each place from the one of its two values to the other, or a band from place to place between
  * the line through the values it reaches and the line through those it starts from, with the two lines and their
- * marks as the series says.
+ * marks as the series says. A band of more places in view than the chart's decimation lets be is thinned as a line is,
+ * by both of its lines, drawn straight from one place to the next, and has no marks.
  */
 @Suppress("LongParameterList") // What is drawn, where it stands among the chart's bars, and what it is drawn with.
 internal fun DrawScope.drawRangeSeries(
@@ -38,9 +39,11 @@ internal fun DrawScope.drawRangeSeries(
     } else {
         val width = look.style.lineWidth.toPx()
         val drawing = BandDrawing(color, width, run.dashIn(look), pattern)
-        stretchesOf(geometry.endsOf(levels), connect = false).forEach { stretch ->
-            drawBand(stretch, series, drawing)
-            drawBandMarks(stretch, run.markerIn(look), color, look.style.markerSize.toPx())
+        val ends = geometry.endsOf(levels)
+        val dense = look.decimation.thins(ends.size, geometry.plot.width)
+        stretchesOf(ends, connect = false).forEach { stretch ->
+            drawBand(look.decimation.thinBand(stretch, geometry.plot.width), series, drawing, dense)
+            if (!dense) drawBandMarks(stretch, run.markerIn(look), color, look.style.markerSize.toPx())
         }
     }
 }
@@ -75,12 +78,13 @@ private class BandDrawing(
  * between its two lines as much of the colour as the [series] says, hatched with its texture, and the two lines,
  * each as wide as [drawing] says, where it draws them. A stretch of one place is a line from the value it starts
  * from to the value it reaches, in the tint where the series draws no lines: a band through one place would be
- * nothing at all.
+ * nothing at all. A [dense] one, which was thinned, goes straight from one place to the next.
  */
 private fun DrawScope.drawBand(
     stretch: List<Pair<Offset, Offset>>,
     series: RangeSeries<*>,
-    drawing: BandDrawing
+    drawing: BandDrawing,
+    dense: Boolean
 ) {
     val color = drawing.color
     val width = drawing.width
@@ -88,15 +92,13 @@ private fun DrawScope.drawBand(
     if (stretch.size > 1) {
         val reached = stretch.map { it.first }
         val started = stretch.map { it.second }
-        val band = PathTracer().apply { traceBetween(reached, started, series.curve) }.path
+        val curve = if (dense) ChartCurve.Linear else series.curve
+        val band = roomOfDense(reached, started, width).takeIf { dense }
+            ?: PathTracer().apply { traceBetween(reached, started, curve) }.path
         drawPath(band, tint)
         drawPattern(drawing.pattern, band, color.copy(alpha = HATCH))
         if (series.lines) {
-            val effect = dashed(drawing.dash, width)
-            val stroke = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = effect)
-            listOf(reached, started).forEach { edge ->
-                drawPath(PathTracer().apply { trace(edge, series.curve) }.path, color, style = stroke)
-            }
+            listOf(reached, started).forEach { drawTraced(it, curve, color, width, drawing.dash, dense) }
         }
     } else {
         val (reached, started) = stretch.single()
@@ -109,9 +111,23 @@ private fun DrawScope.drawBand(
 }
 
 /**
- * Where the two ends of a range stand at each place of the plot: the value it reaches, and under or over it the
- * value it starts from. Null at a place where it has none.
+ * Where the two ends of a range stand at each place of the plot that is in sight: the value it reaches, and under or
+ * over it the value it starts from. Null at a place where it has none.
  */
-internal fun PlotGeometry.endsOf(levels: RunLevels): List<Pair<Offset, Offset>?> = levels.to.mapIndexed { index, to ->
-    point(index, to)?.let { reached -> reached to Offset(reached.x, y(levels.from[index])) }
+internal fun PlotGeometry.endsOf(levels: RunLevels): List<Pair<Offset, Offset>?> = inSight.map { index ->
+    point(index, levels.to[index])?.let { reached -> reached to Offset(reached.x, y(levels.from[index])) }
+}
+
+/**
+ * The places of [stretch] that this decimation keeps on a plot [width] pixels wide: those it keeps of the line through
+ * the values the band reaches, and those it keeps of the line through the values it starts from.
+ */
+internal fun ChartDecimation?.thinBand(
+    stretch: List<Pair<Offset, Offset>>,
+    width: Float
+): List<Pair<Offset, Offset>> {
+    if (!thins(stretch.size, width)) return stretch
+    val places = stretch.indices.toList()
+    val kept = thin(places, width) { stretch[it].first } + thin(places, width) { stretch[it].second }
+    return kept.toHashSet().sorted().map(stretch::get)
 }

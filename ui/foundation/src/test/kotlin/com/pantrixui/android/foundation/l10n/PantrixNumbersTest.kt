@@ -37,9 +37,9 @@ class PantrixNumbersTest {
         assertEquals("1234567.5", english.decimal(1234567.5, grouped = false))
         assertEquals("1234567,5", turkish.decimal(1234567.5, grouped = false))
         // A language that writes its digits in one run says so with no mark between groups.
-        assertEquals("1234567.5", PantrixStrings(groupSeparator = "").decimal(1234567.5))
+        assertEquals("1234567.5", PantrixStrings.English.copy { groupSeparator = "" }.decimal(1234567.5))
         // A mark of more than one sign goes between the groups whole.
-        assertEquals("1 . 234 . 567", PantrixStrings(groupSeparator = " . ").decimal(1234567))
+        assertEquals("1 . 234 . 567", PantrixStrings.English.copy { groupSeparator = " . " }.decimal(1234567))
     }
 
     /**
@@ -108,7 +108,7 @@ class PantrixNumbersTest {
     fun what_is_under_nought_has_a_minus_and_what_rounds_to_nought_has_none() {
         assertEquals("-1,234.5", english.decimal(-1234.5))
         assertEquals("-1.234,5", turkish.decimal(-1234.5))
-        assertEquals("-١٢\u066B٥", arabic.decimal(-12.5))
+        assertEquals("\u061C-١٢\u066B٥", arabic.decimal(-12.5))
         assertEquals("-0.01", english.decimal(-0.006))
         // A nought among its digits does not make a quantity nought: before the mark, or after it.
         assertEquals("-10", english.decimal(-10))
@@ -151,7 +151,7 @@ class PantrixNumbersTest {
     fun what_has_no_digits_is_written_as_what_it_is() {
         assertEquals("NaN", english.decimal(Double.NaN))
         assertEquals("\u221E", english.decimal(Double.POSITIVE_INFINITY))
-        assertEquals("-\u221E", arabic.decimal(Double.NEGATIVE_INFINITY))
+        assertEquals("\u061C-\u221E", arabic.decimal(Double.NEGATIVE_INFINITY))
         assertEquals("NaN", turkish.compact(Double.NaN))
         assertEquals("\u221E", english.compact(Double.POSITIVE_INFINITY))
         assertEquals("-\u221E", english.percent(Double.NEGATIVE_INFINITY))
@@ -255,18 +255,22 @@ class PantrixNumbersTest {
     /** A pack of an app's own writes with the marks, the digits and the words it is given. */
     @Test
     fun a_pack_writes_with_the_marks_and_the_words_it_is_given() {
-        val swiss = PantrixStrings(decimalSeparator = ".", groupSeparator = "'", percentTemplate = "{number} %")
+        val swiss = PantrixStrings.English.copy {
+            decimalSeparator = "."
+            groupSeparator = "'"
+            percentTemplate = "{number} %"
+        }
         assertEquals("1'234'567.5", swiss.decimal(1234567.5))
         assertEquals("26 %", swiss.percent(0.256))
-        val own = PantrixStrings(digits = "abcdefghij")
+        val own = PantrixStrings.English.copy { digits = "abcdefghij" }
         assertEquals("bca.f", own.decimal(120.5))
         assertEquals("b.cK", own.compact(1234))
-        val german = PantrixStrings(
-            decimalSeparator = ",",
-            groupSeparator = ".",
-            thousandsTemplate = "{number} Tsd.",
+        val german = PantrixStrings.English.copy {
+            decimalSeparator = ","
+            groupSeparator = "."
+            thousandsTemplate = "{number} Tsd."
             millionsTemplate = "{number} Mio."
-        )
+        }
         assertEquals("1,2 Tsd.", german.compact(1234))
         assertEquals("2,5 Mio.", german.compact(2.5e6))
         // What it has no word of its own for is said as English says it.
@@ -305,18 +309,24 @@ class PantrixNumbersTest {
      */
     @Test
     fun marks_and_templates_that_cannot_be_read_are_refused() {
-        val none = assertFailsWith<IllegalArgumentException> { PantrixStrings(decimalSeparator = "") }
+        val none = assertFailsWith<IllegalArgumentException> { PantrixStrings.English.copy { decimalSeparator = "" } }
         assertTrue("fraction" in none.message.orEmpty(), none.message)
-        val same = assertFailsWith<IllegalArgumentException> { PantrixStrings(decimalSeparator = ",") }
+        val same = assertFailsWith<IllegalArgumentException> { PantrixStrings.English.copy { decimalSeparator = "," } }
         assertTrue("\",\"" in same.message.orEmpty(), same.message)
         // The Turkish marks the other way round are a pack like any other.
-        assertEquals("1.234,5", PantrixStrings(decimalSeparator = ",", groupSeparator = ".").decimal(1234.5))
+        assertEquals(
+            "1.234,5",
+            PantrixStrings.English.copy {
+                decimalSeparator = ","
+                groupSeparator = "."
+            }.decimal(1234.5)
+        )
         listOf<(String) -> PantrixStrings>(
-            { PantrixStrings(percentTemplate = it) },
-            { PantrixStrings(thousandsTemplate = it) },
-            { PantrixStrings(millionsTemplate = it) },
-            { PantrixStrings(billionsTemplate = it) },
-            { PantrixStrings(trillionsTemplate = it) }
+            { PantrixStrings.English.copy { percentTemplate = it } },
+            { PantrixStrings.English.copy { thousandsTemplate = it } },
+            { PantrixStrings.English.copy { millionsTemplate = it } },
+            { PantrixStrings.English.copy { billionsTemplate = it } },
+            { PantrixStrings.English.copy { trillionsTemplate = it } }
         ).forEach { pack ->
             val refused = assertFailsWith<IllegalArgumentException> { pack("no number") }
             assertTrue("\"no number\"" in refused.message.orEmpty(), "it names the template: ${refused.message}")

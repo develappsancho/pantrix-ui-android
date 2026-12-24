@@ -36,9 +36,9 @@ import com.pantrixui.android.components.chart.export.ChartExport
  *
  * Each area is drawn over the one before it, and all of them from nought: a later series covers an earlier one where
  * it is the larger, which the fading [fill] lets through. Give the larger series first. Where the values are parts
- * of a whole they are [stacked]: each area stands on the one before it, and the topmost line is the whole. Stacked
- * by their shares, as [stacking] says, the topmost line is a hundred percent all along, and the areas show how the
- * whole is shared out from place to place.
+ * of a whole they are given a [stacking]: each area stands on the one before it, and the topmost line is the whole.
+ * Stacked by their shares, the topmost line is a hundred percent all along, and the areas show how the whole is
+ * shared out from place to place.
  *
  * ```
  * PantrixAreaChart(
@@ -57,9 +57,8 @@ import com.pantrixui.android.components.chart.export.ChartExport
  * @param curve how each line goes from a point to the next.
  * @param fill what the room under each line is filled with: its colour fading down to nought, or a tint of it.
  * @param missing what a line does at a row that has no value.
- * @param stacked whether each area stands on the one before it, in the order of [values], and not on nought.
- * @param stacking how the stacked areas stand on one another: as their values, or as their shares of the stack.
- *   Areas that are not [stacked] have no stack for it to go by.
+ * @param stacking how the areas stand on one another, in the order of [values]: as their values, or as their shares of
+ *   the stack. `null` stands each on nought.
  * @param labels the values written over the points of every line, where they have room. `null` writes none.
  * @param xAxis the axis of the places, under the chart. `null` draws nothing of it.
  * @param yAxis the axis of the values, beside the chart. `null` draws nothing of it.
@@ -129,8 +128,7 @@ public fun <T> PantrixAreaChart(
     curve: ChartCurve = ChartCurve.Linear,
     fill: ChartFill = ChartFill.Gradient,
     missing: ChartMissing = ChartMissing.Gap,
-    stacked: Boolean = false,
-    stacking: ChartStacking = ChartStacking.Normal,
+    stacking: ChartStacking? = null,
     labels: ChartDataLabels? = null,
     xAxis: ChartAxis? = ChartAxis(),
     yAxis: ChartAxis? = ChartAxis(),
@@ -149,6 +147,7 @@ public fun <T> PantrixAreaChart(
     colors: ChartColors? = null,
     tagKey: String? = null
 ) {
+    val stacked = stacking != null
     val series = remember(data, x, values, curve, fill, missing, stacked, labels) {
         values.map { value ->
             LineSeries(
@@ -177,7 +176,7 @@ public fun <T> PantrixAreaChart(
         yAxis = yAxis,
         secondYAxis = secondYAxis,
         marks = marks,
-        stacking = stacking,
+        stacking = stacking ?: ChartStacking.Normal,
         legend = legend,
         tooltip = tooltip,
         zoom = zoom,

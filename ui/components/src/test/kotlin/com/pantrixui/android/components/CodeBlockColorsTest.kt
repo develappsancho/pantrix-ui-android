@@ -69,10 +69,10 @@ class CodeBlockColorsTest {
         }
         assertEquals(THEME, none)
         assertEquals(THEME, empty)
-        // The quiet colour is the comments', the punctuation's and the numbers'; a property is drawn as a type and a
-        // tag as a keyword. No other two parts share one.
+        // The quiet colour is the comments', the annotations', the punctuation's and the numbers'; a property is drawn
+        // as a type and a tag as a keyword. No other two parts share one.
         val told = CodeTokenKind.entries.map { THEME.of(it) } + THEME.lineNumber + THEME.border + THEME.container
-        assertEquals(told.size - 4, told.toSet().size, "two parts of the theme's paint are one colour")
+        assertEquals(told.size - 5, told.toSet().size, "two parts of the theme's paint are one colour")
         assertEquals(THEME.type, THEME.property)
         assertEquals(THEME.keyword, THEME.tag)
     }
@@ -584,7 +584,7 @@ class CodeBlockColorsTest {
             string = TOLD_APART.success.color,
             number = TOLD_APART.warning.color,
             punctuation = TOLD_APART.textSecondary,
-            annotation = TOLD_APART.danger.color,
+            annotation = TOLD_APART.textSecondary,
             lineNumber = TOLD_APART.textSecondary,
             border = TOLD_APART.divider,
             ring = TOLD_APART.focusRing,

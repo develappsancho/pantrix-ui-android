@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -39,6 +40,8 @@ import com.pantrixui.android.components.elements.segmentbutton.SegmentOption
 import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.pantrixTextLinkStyles
+import com.pantrixui.android.components.inputs.textfield.PantrixTextField
+import com.pantrixui.android.components.inputs.textfield.TextFieldColors
 import com.pantrixui.android.components.navigation.breadcrumb.BreadcrumbItem
 import com.pantrixui.android.components.navigation.breadcrumb.PantrixBreadcrumb
 import com.pantrixui.android.components.navigation.common.NavigationColors
@@ -122,6 +125,32 @@ class FocusRingColorTest {
         ink = OWN_PINK
         waitForIdle()
         assertEquals(setOf(OWN_PINK), ringOf(STAND, "Button_ring", RINGS + OWN_PINK), "where another is written")
+    }
+
+    /**
+     * A button in a text field's slot: on the field's own box the theme's ring, and on a fill the field was given what
+     * is typed on it, though the icons there are in the theme's ink still.
+     */
+    @Test
+    fun the_ring_of_a_button_in_a_field_is_what_is_typed_on_the_field_s_own_fill() = runComposeUiTest {
+        var own by mutableStateOf<TextFieldColors?>(null)
+        setKeyboardContent {
+            TestTheme(colors = TOLD_APART) {
+                key(own) {
+                    Stand(filled = false) {
+                        PantrixTextField(
+                            state = rememberTextFieldState(),
+                            trailingIcon = { PantrixButton(text = "Go", onClick = {}, tagKey = "ring") },
+                            colors = own
+                        )
+                    }
+                }
+            }
+        }
+        assertEquals(setOf(TOLD_APART.focusRing), ringOf(STAND, "Button_ring", RINGS + OWN_TEAL))
+        own = TextFieldColors(container = FILL, text = OWN_TEAL)
+        waitForIdle()
+        assertEquals(setOf(OWN_TEAL), ringOf(STAND, "Button_ring", RINGS + OWN_TEAL))
     }
 
     /** A chip's cross has its ring inside the chip: on the chip's own fill it is what the chip writes there. */

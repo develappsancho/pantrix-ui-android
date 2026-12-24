@@ -1,6 +1,9 @@
 package com.pantrixui.android.components.chart.scatter
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
@@ -71,7 +74,10 @@ internal class ScatterHand(
      * pointed at itself: a point that another chart with the same state points at is not this chart's to let go of.
      */
     private var mine: ChartSelection? = null
-    private var byKeys: Boolean = false
+    private var byKeys: Boolean by mutableStateOf(false)
+
+    /** What the keys have gone to and still point at, which a screen reader is told: null where nothing is. */
+    val goneTo: ChartSelection? get() = state.selection?.takeIf { byKeys && it == mine }
 
     private val state: ChartState get() = pointing.state
 
@@ -206,4 +212,4 @@ private fun letGo(state: ChartState): Boolean {
 }
 
 /** Whether this point is in [box], its edges too: a point at the most of an axis stands on its edge. */
-private fun Offset.inside(box: Rect): Boolean = x in box.left..box.right && y in box.top..box.bottom
+internal fun Offset.inside(box: Rect): Boolean = x in box.left..box.right && y in box.top..box.bottom

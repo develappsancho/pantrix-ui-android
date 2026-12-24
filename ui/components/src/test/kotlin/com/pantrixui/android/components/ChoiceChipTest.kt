@@ -56,8 +56,8 @@ import kotlin.test.assertEquals
 
 /**
  * A choice: one chip of a row in which one is chosen, heard as a radio button, chosen once and not again, with a mark
- * or an icon before its label and a count after it in its slots, and outlined where its colours give the chosen one
- * an edge.
+ * or an icon before its label and a count after it in its slots, and outlined where its colours give the chosen one an
+ * edge.
  */
 @RunWith(RobolectricTestRunner::class)
 class ChoiceChipTest {

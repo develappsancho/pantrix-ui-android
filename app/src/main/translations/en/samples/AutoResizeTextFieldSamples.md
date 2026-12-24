@@ -102,6 +102,9 @@ Keep typing: the text shrinks down to its smallest size, the theme's `footnote` 
 > "Günlük limit 50.000 TL"
 "Daily limit 50.000 TL"
 
+> "125000000000000,00"
+"125000000000000.00"
+
 > "Bakiye"
 "Balance"
 

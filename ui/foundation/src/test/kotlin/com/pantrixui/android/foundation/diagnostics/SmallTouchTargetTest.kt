@@ -63,6 +63,15 @@ class SmallTouchTargetTest {
         assertEquals(emptyList(), findings.all)
     }
 
+    /** A window that has no size yet, a tab opened behind another, lays its controls out in no room at all. */
+    @Test
+    fun a_control_in_no_room_at_all_is_no_finding() = runComposeUiTest {
+        val findings = PantrixFindings()
+        setContent { PantrixTheme(diagnostics = findings) { Room(0.dp) } }
+        mainClock.advanceTimeBy(A_SECOND)
+        assertEquals(emptyList(), findings.all)
+    }
+
     @Test
     fun a_control_squeezed_for_a_moment_as_a_row_opens_is_no_finding() = runComposeUiTest {
         mainClock.autoAdvance = false

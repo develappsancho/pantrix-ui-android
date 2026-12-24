@@ -4,8 +4,8 @@ appId: ${APP_ID}
 tags:
   - shell
 ---
-- launchApp:
-    stopApp: true
+- runFlow:
+    file: ../../subflows/launch_fresh.yaml
 - runFlow:
     file: ../../subflows/open_section.yaml
     env:

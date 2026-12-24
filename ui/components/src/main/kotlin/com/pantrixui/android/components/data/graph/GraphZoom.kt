@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.annotations.PantrixComponentPart
 import com.pantrixui.android.components.elements.button.ButtonSize
 import com.pantrixui.android.components.elements.iconbutton.PantrixIconButton
+import com.pantrixui.android.components.elements.iconbutton.laidOutAsItsIcon
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.testing.TestScope
@@ -53,6 +54,17 @@ public fun PantrixGraphZoom(
     modifier: Modifier = Modifier,
     tagKey: String? = null
 ) {
+    GraphZoomRow(state, modifier, tagKey, button = Modifier)
+}
+
+/** [PantrixGraphZoom], with [button] on each of its buttons. */
+@Composable
+private fun GraphZoomRow(
+    state: GraphState,
+    modifier: Modifier,
+    tagKey: String?,
+    button: Modifier
+) {
     val strings = PantrixTheme.strings
     Row(
         modifier = modifier
@@ -66,6 +78,7 @@ public fun PantrixGraphZoom(
                 imageVector = PantrixIcons.ZoomOut,
                 contentDescription = strings.zoomOut,
                 onClick = state::zoomOut,
+                modifier = button,
                 size = ButtonSize.Small,
                 enabled = state.canZoomOut,
                 tagKey = "zoom_out"
@@ -82,6 +95,7 @@ public fun PantrixGraphZoom(
                 imageVector = PantrixIcons.ZoomIn,
                 contentDescription = strings.zoomIn,
                 onClick = state::zoomIn,
+                modifier = button,
                 size = ButtonSize.Small,
                 enabled = state.canZoomIn,
                 tagKey = "zoom_in"
@@ -90,6 +104,7 @@ public fun PantrixGraphZoom(
                 imageVector = PantrixIcons.FitScreen,
                 contentDescription = strings.fitToView,
                 onClick = state::fit,
+                modifier = button,
                 size = ButtonSize.Small,
                 tagKey = "fit"
             )
@@ -97,7 +112,10 @@ public fun PantrixGraphZoom(
     }
 }
 
-/** The graph's own zoom buttons, on a card of their own in its corner. */
+/**
+ * The graph's own zoom buttons, on a card of their own in its corner. They stand closer than a screen's own would, so
+ * that the card covers less of the graph: what is round each still takes a finger.
+ */
 @Composable
 internal fun CornerZoom(
     state: GraphState,
@@ -112,7 +130,12 @@ internal fun CornerZoom(
             .border(look.style.borderWidth, look.paint.border, shape)
             .padding(ZOOM_ROW_PADDING)
     ) {
-        PantrixGraphZoom(state = state, tagKey = look.tagKey)
+        GraphZoomRow(
+            state = state,
+            modifier = Modifier,
+            tagKey = look.tagKey,
+            button = Modifier.laidOutAsItsIcon(CORNER_BUTTON)
+        )
     }
 }
 
@@ -130,6 +153,9 @@ private const val COMPONENT = "GraphZoom"
 /** The room between the buttons, and the least width of the percentage, which keeps the row still as it changes. */
 private val GAP = 2.dp
 private val PERCENT_WIDTH = 40.dp
+
+/** How large each of the graph's own zoom buttons is laid out, on every side. */
+private val CORNER_BUTTON = 32.dp
 
 /** The room around the graph's own zoom buttons, on their card. */
 private val ZOOM_ROW_PADDING = 4.dp

@@ -1,5 +1,6 @@
 package com.pantrixui.android.components
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -42,7 +43,7 @@ class FunnelEndsTest {
                         modifier = Modifier.size(400.dp, 300.dp),
                         tooltip = null,
                         shape = FunnelShape.Steps,
-                        horizontal = true,
+                        orientation = Orientation.Horizontal,
                         stageHead = { stage ->
                             inks += LocalPantrixContentColor.current
                             PantrixText("Head ${stage.key}")

@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -99,15 +100,19 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
+import com.pantrixui.android.components.common.InkOnAFill
+import com.pantrixui.android.components.common.LocalInkOnAFill
 import com.pantrixui.android.components.common.edge
 import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.elements.form.FormField
 import com.pantrixui.android.components.elements.form.FormState
+import com.pantrixui.android.components.elements.form.boundTo
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.SizedText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.components.inputs.common.forAHandler
+import com.pantrixui.android.components.inputs.common.forActions
 import com.pantrixui.android.foundation.a11y.minTouchTarget
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.diagnostics.checkContrast
@@ -598,7 +603,7 @@ public fun PantrixTextField(
     val action = rememberFormAction(sync, form.takeIf { submits }, options.imeAction, onKeyboardAction)
     TextFieldCore(
         state = sync.state,
-        modifier = modifier.focusRequester(field.focusRequester).onFocusChanged { sync.focusChanged(it.isFocused) },
+        modifier = modifier.boundTo(field).onFocusChanged { sync.focusChanged(it.isFocused) },
         enabled = enabled,
         readOnly = readOnly,
         error = field.error != null,
@@ -705,6 +710,8 @@ internal fun StateFieldEngine(
     // The message says what to put right, so it is what is announced. The general word stands in for an error with
     // no message.
     val announced = (parts.errorSaid ?: parts.supportingText ?: PantrixTheme.strings.invalidInput).takeIf { error }
+    // The name of a field of several lines is inside it (see NamedInside).
+    val nameOnTheField = parts.contentDescription.takeIf { singleLine }
     val onClear = rememberClear(component, focusRequester, tag) { state.clearText() }
     FocusIsReported(component, focused, tag)
 
@@ -720,7 +727,8 @@ internal fun StateFieldEngine(
                 .focusRequester(focusRequester)
                 .tabMovesTheFocusOn(focusManager, singleLine)
                 // The limit is told by the input transformation that keeps it.
-                .fieldSemantics(announced, input.contentType, parts.contentDescription, maxLength = null),
+                .fieldSemantics(announced, input.contentType, nameOnTheField, maxLength = null)
+                .wholeInView(singleLine),
             enabled = enabled,
             readOnly = readOnly,
             inputTransformation = input.inputTransformation,
@@ -735,7 +743,9 @@ internal fun StateFieldEngine(
             decorator = { innerTextField ->
                 // The text's length is read here and not in the field, so that a keystroke recomposes the
                 // decoration only.
-                decoration(FieldFrame(state.text.length, source, scrollState, onClear), innerTextField)
+                NamedInside(parts.contentDescription.takeUnless { singleLine }) {
+                    decoration(FieldFrame(state.text.length, source, scrollState, onClear), innerTextField)
+                }
             }
         )
     }
@@ -825,6 +835,8 @@ internal fun ValueFieldEngine(
     val focused by source.collectIsFocusedAsState()
     val singleLine = input.singleLine
     val announced = (parts.errorSaid ?: parts.supportingText ?: PantrixTheme.strings.invalidInput).takeIf { error }
+    // The name of a field of several lines is inside it (see NamedInside).
+    val nameOnTheField = parts.contentDescription.takeIf { singleLine }
     val onClear = rememberClear(component, focusRequester, tag) { onValueChange("") }
     val limit = input.maxLength
     FocusIsReported(component, focused, tag)
@@ -842,11 +854,12 @@ internal fun ValueFieldEngine(
                 .minTouchTarget(PantrixTheme.platform.minTouchTarget)
                 .focusRequester(focusRequester)
                 .tabMovesTheFocusOn(focusManager, singleLine)
-                .fieldSemantics(announced, input.contentType, parts.contentDescription, limit),
+                .fieldSemantics(announced, input.contentType, nameOnTheField, limit)
+                .wholeInView(singleLine),
             enabled = enabled,
             readOnly = readOnly,
             textStyle = textStyle,
-            keyboardOptions = input.keyboardOptions,
+            keyboardOptions = input.keyboardOptions.forActions(input.keyboardActions, singleLine),
             keyboardActions = input.keyboardActions,
             singleLine = singleLine,
             maxLines = input.maxLines,
@@ -855,10 +868,33 @@ internal fun ValueFieldEngine(
             interactionSource = source,
             cursorBrush = caretBrush(cursorColor, errorColor, error),
             decorationBox = { innerTextField ->
-                // This text field does not tell how far its text is scrolled.
-                decoration(FieldFrame(value.length, source, scrollState = null, onClear), innerTextField)
+                NamedInside(parts.contentDescription.takeUnless { singleLine }) {
+                    // This text field does not tell how far its text is scrolled.
+                    decoration(FieldFrame(value.length, source, scrollState = null, onClear), innerTextField)
+                }
             }
         )
+    }
+}
+
+/**
+ * A field's [content] with its [name] inside it, as its label is, and merged into it: what a field of several lines is
+ * called where it has no label. On the field itself the name would cost TalkBack its steps by the line and by the page
+ * (AndroidComposeViewAccessibilityDelegateCompat, "We only traverse the text when contentDescription is not set"). Null
+ * leaves the content as it is.
+ */
+@Composable
+private fun NamedInside(
+    name: String?,
+    content: @Composable () -> Unit
+) {
+    if (name == null) {
+        content()
+    } else {
+        Box(propagateMinConstraints = true) {
+            content()
+            Box(Modifier.matchParentSize().semantics { contentDescription = name })
+        }
     }
 }
 
@@ -1067,6 +1103,7 @@ private fun FieldBox(
     val interactionSource = frame.interactionSource
     val shape = style.shape.forLines(look.singleLine).toShape()
     val tint = if (look.enabled) look.colors.icon else colors.disabledContent
+    val ink = inkOnAFieldsFill(look.colors.container, look.colors.text)
     val slot = style.iconSize.toDp() + style.iconPadding * 2
     val clears = parts.showClearButton && look.editable && length > 0
     val button = frame.button
@@ -1074,12 +1111,12 @@ private fun FieldBox(
         {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (clears) {
-                    IconSlot(slot, tint) {
+                    IconSlot(slot, tint, ink) {
                         ClearButton(component, style.iconSize.toDp(), style.iconPadding, tint, tagKey, frame.onClear)
                     }
                 }
-                if (button != null) IconSlot(slot, tint) { button(style.iconSize.toDp(), style.iconPadding, tint) }
-                parts.trailingIcon?.let { icon -> IconSlot(slot, tint, icon) }
+                if (button != null) IconSlot(slot, tint, ink) { button(style.iconSize.toDp(), style.iconPadding, tint) }
+                parts.trailingIcon?.let { icon -> IconSlot(slot, tint, ink, icon) }
             }
         }
     } else {
@@ -1099,7 +1136,7 @@ private fun FieldBox(
         textGrows = look.fit == null,
         alignTextTop = !look.singleLine,
         slotsAtTop = !look.singleLine,
-        leading = parts.leadingIcon?.let { icon -> { IconSlot(slot, tint, icon) } },
+        leading = parts.leadingIcon?.let { icon -> { IconSlot(slot, tint, ink, icon) } },
         text = {
             val placeholder = parts.placeholder.takeIf { length == 0 }
             val named = parts.placeholder == parts.contentDescription
@@ -1213,16 +1250,37 @@ private fun AffixedText(
     }
 }
 
-/** A slot at the box's end, at least [size] each way, that gives what is put in it the colour an icon takes there. */
+/**
+ * A slot at the box's end, at least [size] each way, that gives what is put in it the colour an icon takes there, and
+ * tells it what is typed on a fill of the field's own ([inkOnAFieldsFill]): a button's focus ring is drawn in that.
+ */
 @Composable
 internal fun IconSlot(
     size: Dp,
     tint: Color,
+    ink: Color?,
     content: @Composable () -> Unit
 ) {
     Box(modifier = Modifier.sizeIn(minWidth = size, minHeight = size), contentAlignment = Alignment.Center) {
-        CompositionLocalProvider(LocalPantrixContentColor provides tint, content = content)
+        CompositionLocalProvider(
+            LocalPantrixContentColor provides tint,
+            LocalInkOnAFill provides ink?.let { InkOnAFill(given = tint, ink = it) },
+            content = content
+        )
     }
+}
+
+/** [text], what is typed in a field on [container], or null where that is one of the theme's own grounds or clear. */
+@Composable
+@ReadOnlyComposable
+internal fun inkOnAFieldsFill(
+    container: Color,
+    text: Color
+): Color? {
+    val theme = PantrixTheme.colors
+    val ground = container.alpha == 0f || container == theme.surface || container == theme.background ||
+        container == theme.neutral.container
+    return if (ground) null else text
 }
 
 /**

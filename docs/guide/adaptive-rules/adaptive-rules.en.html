@@ -1,0 +1,394 @@
+<!doctype html>
+<!--
+  The source of adaptive-rules.en.png; its Turkish is adaptive-rules.html and adaptive-rules.png. When the rules change
+  the two are changed together and both pictures are made again, as adaptive-rules.html says, with this file's names.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pantrix UI Android: adaptive rules</title>
+<style>
+  @font-face {
+    font-family: 'Plus Jakarta Sans';
+    src: url('../../../ui/foundation/src/main/res/font/plus_jakarta_sans.ttf') format('truetype');
+    font-weight: 200 800;
+  }
+  :root {
+    --bg: #F8FAFC; --card: #FFFFFF; --line: #E2E8F0; --line-strong: #CBD5E1;
+    --text: #0F172A; --text-2: #475569; --text-3: #64748B;
+    --primary: #2563EB; --primary-soft: #EFF6FF; --primary-line: #93C5FD; --primary-container: #DBEAFE;
+    --hinge: #DC2626; --nav: #E2E8F0; --frame: #0F172A;
+    --ok: #15803D; --ok-bg: #DCFCE7; --wait: #B45309; --wait-bg: #FEF3C7; --plan: #1D4ED8; --plan-bg: #DBEAFE;
+    --none: #475569; --none-bg: #F1F5F9;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    width: 1440px; background: var(--bg); color: var(--text);
+    font-family: 'Plus Jakarta Sans', -apple-system, 'Helvetica Neue', sans-serif;
+    font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+    padding: 56px 56px 52px;
+  }
+  code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9em; color: #1E293B; }
+  .eyebrow { color: var(--primary); font-weight: 700; font-size: 14px; }
+  h1 { font-size: 44px; line-height: 1.1; margin: 6px 0 10px; font-weight: 800; letter-spacing: -0.02em; }
+  .lead { font-size: 18px; line-height: 1.5; color: var(--text-2); max-width: 980px; margin: 0; }
+  h2 { font-size: 23px; font-weight: 800; letter-spacing: -0.01em; margin: 44px 0 18px; }
+  h2 small { font-size: 14px; font-weight: 600; color: var(--text-3); margin-left: 10px; letter-spacing: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .grid { display: grid; gap: 16px; }
+
+  /* The principles */
+  .principles { grid-template-columns: repeat(5, 1fr); margin-top: 30px; }
+  .principle { padding: 14px 16px 15px; display: flex; gap: 12px; align-items: flex-start; }
+  .principle b { display: block; font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .principle span { display: block; color: var(--text-2); font-size: 12.5px; line-height: 1.4; margin-top: 3px; }
+  .num {
+    flex: none; width: 24px; height: 24px; border-radius: 12px; background: var(--primary-container); color: #1E3A8A;
+    font-weight: 800; font-size: 12.5px; display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+
+  /* A device and what it says */
+  .stage {
+    background: var(--bg); border-radius: 10px; height: 168px; display: flex; align-items: center;
+    justify-content: center;
+  }
+  .classes { grid-template-columns: repeat(5, 1fr); }
+  .class, .posture { padding: 16px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; }
+  .head b { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .head i { font-style: normal; color: var(--primary); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+  .where { color: var(--text-2); font-size: 13px; line-height: 1.4; margin: 3px 0 0; min-height: 55px; }
+  .rows { margin-top: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 13px; }
+  .row span { color: var(--text-3); }
+  .row b { font-weight: 700; }
+
+  /* Height */
+  .height { margin-top: 16px; padding: 18px 20px; display: grid; grid-template-columns: 250px 1fr 1.25fr; gap: 28px; align-items: center; }
+  .height .stage { height: 118px; }
+  .height h3, .who h3, .notes h3 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: 13px; background: var(--bg); white-space: nowrap; }
+  .chip b { font-weight: 700; }
+  .chip i { font-style: normal; color: var(--primary); font-weight: 700; margin-left: 6px; }
+  .height p { margin: 10px 0 0; color: var(--text-2); font-size: 13px; }
+  ul { margin: 0; padding-left: 18px; color: var(--text-2); }
+  li { margin: 4px 0; font-size: 13px; }
+  li b { color: var(--text); font-weight: 700; }
+
+  /* Postures */
+  .postures { grid-template-columns: repeat(4, 1fr); }
+  .posture .head { display: block; }
+  .posture .sub { color: var(--primary); font-weight: 700; font-size: 12.5px; margin-top: 1px; }
+  .posture ul { margin-top: 10px; }
+  .who { margin-top: 16px; padding: 18px 20px; display: grid; grid-template-columns: 250px 1fr; gap: 28px; align-items: start; }
+  .who p { margin: 0; color: var(--text-2); font-size: 13px; }
+  .sources { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .source { border-left: 2px solid var(--line); padding: 1px 0 1px 12px; }
+  .source b { display: block; font-size: 14px; font-weight: 700; }
+  .source span { display: block; color: var(--text-2); font-size: 12.5px; line-height: 1.4; margin: 2px 0 7px; min-height: 35px; }
+  .tag { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); }
+  .tag.wait { background: var(--wait-bg); color: var(--wait); }
+  .tag.plan { background: var(--plan-bg); color: var(--plan); }
+  .tag.none { background: var(--none-bg); color: var(--none); }
+
+  /* The lower half */
+  .lower { grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .lower h2 { margin-top: 44px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+  .sizes col:nth-child(1) { width: 24%; } .sizes col:nth-child(2) { width: 23%; }
+  .sizes col:nth-child(3) { width: 16%; } .sizes col:nth-child(4) { width: 16%; }
+  .table { padding: 6px 20px 8px; }
+  th { text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); font-weight: 700; padding: 13px 10px 11px 0; }
+  td { padding: 11px 10px 11px 0; border-top: 1px dashed var(--line); vertical-align: top; line-height: 1.35; }
+  td:first-child { font-weight: 700; }
+  .targets col:nth-child(1) { width: 24%; }
+  .targets td b { font-weight: 700; }
+  .notes { padding: 6px 20px 8px; }
+  .note { display: grid; grid-template-columns: 118px 1fr; gap: 14px; padding: 12px 0; border-top: 1px dashed var(--line); }
+  .note:first-child { border-top: 0; }
+  .note b { font-weight: 700; }
+  .note div { color: var(--text-2); font-size: 13px; line-height: 1.5; }
+  .gap { height: 16px; }
+
+  /* Today */
+  .today { margin-top: 16px; padding: 16px 20px 6px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 26px; }
+  .today div { display: flex; align-items: baseline; gap: 9px; font-size: 13px; padding-bottom: 10px; }
+  .today span { color: var(--text-2); }
+  footer { margin-top: 26px; color: var(--text-3); font-size: 12.5px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+  <div class="eyebrow">Pantrix UI Android · Jetpack Compose</div>
+  <h1>Adaptive rules</h1>
+  <p class="lead">One interface for phones, tablets, foldables and Chromebooks. The window chooses the layout, not the device; on a foldable the hinge counts too. This page sums the rules up: their reasons, and what the library does today, are in <code>ADAPTIVE_RULES_GUIDE.en.md</code>.</p>
+
+  <div class="grid principles">
+    <div class="card principle"><div class="num">1</div><div><b>The window, not the device</b><span>A split screen and a Chromebook's window change size freely.</span></div></div>
+    <div class="card principle"><div class="num">2</div><div><b>The width chooses the layout</b><span>The height says whether there is room to stack.</span></div></div>
+    <div class="card principle"><div class="num">3</div><div><b>A screen looks at the window, a component at its box</b><span>A component does not know where it will be put.</span></div></div>
+    <div class="card principle"><div class="num">4</div><div><b>A finger and a mouse take the same target</b><span>The touch target is 48 dp on a tablet with a mouse too.</span></div></div>
+    <div class="card principle"><div class="num">5</div><div><b>Content is called from one place</b><span>What is around it changes; the selection, the scrolling and the text are kept.</span></div></div>
+  </div>
+
+  <h2>Window classes <small>width, dp</small></h2>
+  <div class="grid classes">
+    <div class="card class">
+      <div class="stage">
+        <svg width="74" height="140" viewBox="0 0 74 140" fill="none">
+          <rect x="1.25" y="1.25" width="71.5" height="137.5" rx="12" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="11" width="56" height="100" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="9" y="117" width="56" height="13" rx="4" fill="var(--nav)"/>
+        </svg>
+      </div>
+      <div class="head"><b>Compact</b><i>&lt; 600</i></div>
+      <p class="where">A phone, a foldable's cover screen</p>
+      <div class="rows">
+        <div class="row"><span>Margin</span><b>16</b></div>
+        <div class="row"><span>Gutter</span><b>16</b></div>
+      </div>
+    </div>
+    <div class="card class">
+      <div class="stage">
+        <svg width="118" height="140" viewBox="0 0 118 140" fill="none">
+          <rect x="1.25" y="1.25" width="115.5" height="137.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="14" height="120" rx="4" fill="var(--nav)"/>
+          <rect x="29" y="10" width="80" height="120" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="head"><b>Medium</b><i>600–839</i></div>
+      <p class="where">A tablet held upright, an open foldable, a split screen</p>
+      <div class="rows">
+        <div class="row"><span>Margin</span><b>24</b></div>
+        <div class="row"><span>Gutter</span><b>16</b></div>
+      </div>
+    </div>
+    <div class="card class">
+      <div class="stage">
+        <svg width="176" height="124" viewBox="0 0 176 124" fill="none">
+          <rect x="1.25" y="1.25" width="173.5" height="121.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="14" height="104" rx="4" fill="var(--nav)"/>
+          <rect x="29" y="10" width="54" height="104" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="89" y="10" width="78" height="104" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="head"><b>Expanded</b><i>840–1199</i></div>
+      <p class="where">A tablet on its side, a phone on its side</p>
+      <div class="rows">
+        <div class="row"><span>Margin</span><b>24</b></div>
+        <div class="row"><span>Gutter</span><b>24</b></div>
+      </div>
+    </div>
+    <div class="card class">
+      <div class="stage">
+        <svg width="190" height="132" viewBox="0 0 190 132" fill="none">
+          <rect x="1.25" y="1.25" width="187.5" height="117.5" rx="8" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="36" height="100" rx="4" fill="var(--nav)"/>
+          <rect x="51" y="10" width="130" height="9" rx="3" fill="var(--nav)"/>
+          <rect x="51" y="25" width="130" height="85" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="70" y="124" width="50" height="6" rx="3" fill="var(--frame)"/>
+        </svg>
+      </div>
+      <div class="head"><b>Large</b><i>1200–1599</i></div>
+      <p class="where">A large tablet, a Chromebook's window</p>
+      <div class="rows">
+        <div class="row"><span>Margin</span><b>32</b></div>
+        <div class="row"><span>Gutter</span><b>24</b></div>
+      </div>
+    </div>
+    <div class="card class">
+      <div class="stage">
+        <svg width="212" height="126" viewBox="0 0 212 126" fill="none">
+          <rect x="1.25" y="1.25" width="209.5" height="111.5" rx="8" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="36" height="94" rx="4" fill="var(--nav)"/>
+          <rect x="51" y="10" width="152" height="9" rx="3" fill="var(--nav)"/>
+          <rect x="51" y="25" width="60" height="79" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="117" y="25" width="86" height="79" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="78" y="118" width="56" height="6" rx="3" fill="var(--frame)"/>
+        </svg>
+      </div>
+      <div class="head"><b>ExtraLarge</b><i>≥ 1600</i></div>
+      <p class="where">An external screen, a wide Chromebook window</p>
+      <div class="rows">
+        <div class="row"><span>Margin</span><b>32</b></div>
+        <div class="row"><span>Gutter</span><b>24</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card height">
+    <div class="stage">
+      <svg width="190" height="92" viewBox="0 0 190 92" fill="none">
+        <rect x="1.25" y="1.25" width="187.5" height="89.5" rx="12" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+        <rect x="10" y="9" width="14" height="74" rx="4" fill="var(--nav)"/>
+        <rect x="30" y="9" width="150" height="9" rx="3" fill="var(--nav)"/>
+        <rect x="148" y="10.5" width="30" height="6" rx="3" fill="var(--primary)"/>
+        <rect x="30" y="24" width="150" height="59" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div>
+      <h3>Height</h3>
+      <div class="chips">
+        <div class="chip"><b>Compact</b><i>&lt; 480</i></div>
+        <div class="chip"><b>Medium</b><i>480–899</i></div>
+        <div class="chip"><b>Expanded</b><i>≥ 900</i></div>
+      </div>
+      <p>A phone held on its side comes out Expanded by its width (a phone of 411 dp: 891 × 411 dp), but has no room up and down: every bar that lies across takes a seventh of the screen.</p>
+    </div>
+    <div>
+      <h3>The short window rule <span style="color: var(--text-3); font-weight: 600; font-size: 13px;">while the height is Compact</span></h3>
+      <ul>
+        <li>The width still chooses the layout: <b>the navigation is at the side</b>.</li>
+        <li><b>No fixed bar at the bottom</b>; the main action is in the header.</li>
+        <li><b>No sheet from the bottom</b>: a menu and a confirmation are popovers, a form a side sheet.</li>
+        <li>The tabletop posture is outside this rule.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Foldable postures</h2>
+  <div class="grid postures">
+    <div class="card posture">
+      <div class="stage">
+        <svg width="66" height="140" viewBox="0 0 66 140" fill="none">
+          <rect x="1.25" y="1.25" width="63.5" height="137.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="8" y="10" width="50" height="102" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="8" y="118" width="50" height="13" rx="4" fill="var(--nav)"/>
+        </svg>
+      </div>
+      <div class="head"><b>Closed</b><div class="sub">Cover screen · Compact, no hinge</div></div>
+      <ul>
+        <li>The same as the phone's layout.</li>
+        <li>Opened, it goes on with the same screen, selection and place.</li>
+      </ul>
+    </div>
+    <div class="card posture">
+      <div class="stage">
+        <svg width="150" height="140" viewBox="0 0 150 140" fill="none">
+          <rect x="1.25" y="1.25" width="147.5" height="137.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="14" height="120" rx="4" fill="var(--nav)"/>
+          <rect x="29" y="10" width="112" height="120" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="75" y1="4" x2="75" y2="136" stroke="var(--line-strong)" stroke-width="1.5" stroke-dasharray="3 4"/>
+        </svg>
+      </div>
+      <div class="head"><b>Open, flat</b><div class="sub">A hinge · the screen in one piece</div></div>
+      <ul>
+        <li>The layout of its class.</li>
+        <li>No need to keep away from the hinge: the screen goes on.</li>
+      </ul>
+    </div>
+    <div class="card posture">
+      <div class="stage">
+        <svg width="150" height="140" viewBox="0 0 150 140" fill="none">
+          <rect x="1.25" y="1.25" width="147.5" height="137.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="9" y="10" width="12" height="120" rx="4" fill="var(--nav)"/>
+          <rect x="27" y="10" width="41" height="120" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="82" y="10" width="59" height="120" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="75" y1="2.5" x2="75" y2="137.5" stroke="var(--hinge)" stroke-width="2" stroke-dasharray="4 4"/>
+        </svg>
+      </div>
+      <div class="head"><b>Book</b><div class="sub">Half open · the hinge upright</div></div>
+      <ul>
+        <li>Two panes part exactly at the hinge.</li>
+        <li>Nothing comes on the hinge; controls do not stand near it.</li>
+      </ul>
+    </div>
+    <div class="card posture">
+      <div class="stage">
+        <svg width="172" height="132" viewBox="0 0 172 132" fill="none">
+          <rect x="1.25" y="1.25" width="169.5" height="129.5" rx="11" fill="#fff" stroke="var(--frame)" stroke-width="2.5"/>
+          <rect x="10" y="10" width="152" height="46" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="10" y="76" width="152" height="30" rx="5" fill="var(--nav)"/>
+          <rect x="10" y="112" width="152" height="10" rx="4" fill="var(--line-strong)"/>
+          <line x1="2.5" y1="66" x2="169.5" y2="66" stroke="var(--hinge)" stroke-width="2" stroke-dasharray="4 4"/>
+        </svg>
+      </div>
+      <div class="head"><b>Tabletop</b><div class="sub">Half open · the hinge lying across</div></div>
+      <ul>
+        <li>The upper half is for what is looked at.</li>
+        <li>Controls, forms and navigation are in the lower half.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card who">
+    <div>
+      <h3>Who tells of the hinge</h3>
+      <p>The window knows the posture: <code>window.posture</code>. A screen does not ask the device's name or model.</p>
+    </div>
+    <div class="sources">
+      <div class="source"><b>The system</b><span>Jetpack WindowManager, <code>FoldingFeature</code></span><div class="tag ok">Read</div></div>
+      <div class="source"><b>A foldable of one screen</b><span>The hinge parts only while it is half open.</span><div class="tag plan">Half open</div></div>
+      <div class="source"><b>A device of two screens</b><span>The hinge parts at every angle.</span><div class="tag plan">At every angle</div></div>
+      <div class="source"><b>The app</b><span>One that reads the hinge itself gives the theme the posture.</span><div class="tag none">posture = …</div></div>
+    </div>
+  </div>
+
+  <div class="grid lower">
+    <div>
+      <h2>What changes with the size <small>the components' defaults today</small></h2>
+      <div class="card table sizes">
+        <table>
+          <colgroup><col><col><col><col><col></colgroup>
+          <tr><th></th><th>Compact</th><th>Medium</th><th>Expanded</th><th>Large and above</th></tr>
+          <tr><td>Navigation</td><td>Navigation bar at the bottom</td><td>Rail at the side</td><td>Rail; from 1088 dp a sidebar</td><td>Sidebar at the side</td></tr>
+          <tr><td>The page's title</td><td>In the top bar</td><td>In the top bar</td><td>At the content's head</td><td>At the content's head</td></tr>
+          <tr><td>List and detail</td><td>One pane; the detail in the list's place</td><td>One pane; the detail in the list's place</td><td>Side by side</td><td>Side by side; an extra pane too</td></tr>
+          <tr><td>Supporting pane</td><td>Sheet from the bottom</td><td>Sheet from the side</td><td>Pane at the side</td><td>Pane at the side</td></tr>
+          <tr><td>A row's menu, a date picker</td><td>Sheet from the bottom</td><td>Popover</td><td>Popover</td><td>Popover</td></tr>
+          <tr><td>Confirmation</td><td>Dialog in the middle</td><td>Dialog in the middle</td><td>Dialog in the middle</td><td>Dialog in the middle</td></tr>
+          <tr><td>The page's actions</td><td>In the header, as icons</td><td>In the header, with labels</td><td>In the header, with labels</td><td>In the header, with labels</td></tr>
+        </table>
+      </div>
+      <div class="gap"></div>
+      <div class="card table targets">
+        <table>
+          <colgroup><col><col></colgroup>
+          <tr><th>Input</th><th>Rule</th></tr>
+          <tr><td>Touch target</td><td><b>48 dp</b>, on a tablet with a mouse too</td></tr>
+          <tr><td>Size seen</td><td>The component's own style's; the room around it goes by the finger</td></tr>
+          <tr><td>Hover</td><td>What shows there is reached by the keyboard and by touch as well</td></tr>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>How it is written</h2>
+      <div class="card notes">
+        <div class="note"><b>Window</b><div><code>PantrixTheme.window</code>: <code>widthClass</code>, <code>byWidth(…)</code>, <code>isNarrow</code>, <code>isShort</code>. The layout goes by the class and not by the size; a class with no design of its own follows the one below.</div></div>
+        <div class="note"><b>Measures</b><div>The margin is <code>PantrixTheme.layout.margin</code>, the gutter <code>.gutter</code>, the number of columns <code>.columns</code>, the greatest width of content <code>.maxContentWidth</code>; none is chosen by hand. The density scales the air alone.</div></div>
+        <div class="note"><b>Component</b><div>It does not ask the window. It learns of its place with <code>BoxWithPantrixWindow</code> and asks its box the same questions.</div></div>
+        <div class="note"><b>Posture</b><div><code>window.posture</code>: <code>isBook</code>, <code>isTabletop</code>, <code>separatingFold</code>. No content is put on a hinge that parts the window.</div></div>
+        <div class="note"><b>Input</b><div><code>PantrixTheme.platform.minTouchTarget</code>. The size that is seen is the component's style's, the room around it goes by the finger. Hover is only a help.</div></div>
+        <div class="note"><b>Hiding</b><div>What is hidden for want of room is not lost, it is moved elsewhere. Changing it is often better: a button with a label becomes an icon in a narrow place.</div></div>
+        <div class="note"><b>State</b><div>Content is not called from each branch of the layout. Content that changes its place is moved with <code>movableContentOf</code>; state to be kept is in <code>rememberSaveable</code>.</div></div>
+        <div class="note"><b>Theme</b><div>One root theme. For a part that looks different a second theme is opened inside, given only what changes: <code>PantrixTheme(darkTheme = true) { … }</code>. A test and a preview pin the window: <code>PantrixTheme(window = PantrixWindow(DpSize(…)))</code>.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>What there is today</h2>
+  <div class="card today" style="margin-top: 0;">
+    <div><b class="tag ok">There</b><span>The window, the classes, the helpers</span></div>
+    <div><b class="tag ok">There</b><span>The layout measures, the columns, the greatest width of content</span></div>
+    <div><b class="tag ok">There</b><span>A component's own box</span></div>
+    <div><b class="tag ok">There</b><span>The touch target</span></div>
+    <div><b class="tag ok">There</b><span>The posture: from Jetpack WindowManager</span></div>
+    <div><b class="tag ok">There</b><span>Two panes, the number of panes</span></div>
+    <div><b class="tag ok">There</b><span>Scaffold: the navigation's place, the tabletop posture</span></div>
+    <div><b class="tag ok">There</b><span>Inheriting in a theme inside a theme</span></div>
+    <div><b class="tag ok">There</b><span>The navigation components</span></div>
+    <div><b class="tag ok">There</b><span>List and detail, the supporting pane, the tabletop layout</span></div>
+    <div><b class="tag ok">There</b><span>Sheets and menus that adapt, layers at the hinge</span></div>
+  </div>
+
+  <footer><span>Pantrix UI Android · docs/guide/adaptive-rules/ADAPTIVE_RULES_GUIDE.en.md</span><span>24 December 2026</span></footer>
+  <script>
+    document.fonts.ready.then(function () {
+      document.body.setAttribute('data-height', document.documentElement.scrollHeight);
+      document.body.setAttribute('data-font', document.fonts.check("700 14px 'Plus Jakarta Sans'"));
+    });
+  </script>
+</body>
+</html>

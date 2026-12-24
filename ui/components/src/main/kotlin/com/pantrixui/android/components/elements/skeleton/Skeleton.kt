@@ -201,6 +201,7 @@ private fun SkeletonColors.brushAt(progress: Float?): Brush = if (progress == nu
  * A placeholder for a paragraph: [lines] skeleton lines [lineHeight] tall, the last one shorter, each in [colors]
  * where they are not the theme's. The column carries one [contentDescription] for all of them.
  *
+ * @param lines how many lines the placeholder has, one or more.
  * @param modifier the column's modifier: its width, above all.
  * @param tagKey the column's automation key: it is `SkeletonText_<tagKey>`, and its lines have no tags of their own.
  *   Without one it has no tag.
@@ -228,6 +229,7 @@ public fun PantrixSkeletonText(
     contentDescription: String? = PantrixTheme.strings.loading,
     tagKey: String? = null
 ) {
+    require(lines > 0) { "lines must be positive, was $lines" }
     val tag = if (tagKey != null) rememberPantrixTestTag(component = "SkeletonText", tagKey = tagKey) else null
     Column(
         modifier = modifier.pantrixTestTag(tag).checkName("SkeletonText", contentDescription).semantics {

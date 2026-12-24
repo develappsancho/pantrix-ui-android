@@ -24,10 +24,10 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.pantrixui.android.components.chart.progresscircle.PantrixProgressCircle
-import com.pantrixui.android.components.chart.progresscircle.ProgressCircleStyle
-import com.pantrixui.android.components.chart.progresscircle.progressOf
 import com.pantrixui.android.components.container.surface.PantrixSurface
+import com.pantrixui.android.components.elements.progresscircle.PantrixProgressCircle
+import com.pantrixui.android.components.elements.progresscircle.ProgressCircleStyle
+import com.pantrixui.android.components.elements.progresscircle.progressOf
 import com.pantrixui.android.foundation.token.motion.PantrixMotion
 import com.pantrixui.android.testing.advanceTimeBy
 import com.pantrixui.android.testing.advanceTimeByFrame

@@ -100,8 +100,8 @@ class ChartTest {
         assertEquals("Feb: Desktop 3.000.000, Mobile 80", saidOf(chartPlace(2)))
         locale = PantrixLocale.Arabic
         waitForIdle()
-        assertEquals("مخطط: Desktop, Mobile", saidOf(CHART_PLOT))
-        assertEquals("Feb: Desktop ٣٬٠٠٠٬٠٠٠, Mobile ٨٠", saidOf(chartPlace(2)))
+        assertEquals("مخطط: Desktop، Mobile", saidOf(CHART_PLOT))
+        assertEquals("Feb: Desktop ٣٬٠٠٠٬٠٠٠، Mobile ٨٠", saidOf(chartPlace(2)))
     }
 
     /** With one series there is no other to tell it from: a place is its name and its value. */
@@ -306,6 +306,28 @@ class ChartTest {
             }
         }
         assertEquals(listOf("Apr: 460 in all", "desktop=400, mobile=60"), tooltipTexts())
+    }
+
+    /**
+     * A value too long for the tooltip's card is cut, and the name of its series keeps its place in the row: with no
+     * name beside them, several values say nothing.
+     */
+    @Test
+    fun a_long_value_leaves_the_name_of_its_series_in_the_tooltip() = runComposeUiTest {
+        val state = ChartState().also { it.selection = ChartSelection("Apr") }
+        setContent {
+            TestTheme {
+                Box(Modifier.width(240.dp)) {
+                    Visits(tooltip = ChartTooltip(format = { "${it.toInt()} $LONG_UNIT" }), state = state)
+                }
+            }
+        }
+        val inTheCard = hasAnyAncestor(hasTestTag(CHART_TOOLTIP))
+
+        fun text(said: String) = onNode(inTheCard and hasText(said, substring = true), useUnmergedTree = true)
+        val name = text("Desktop").textLayout()
+        assertTrue(!name.isLineEllipsized(0) && name.size.width > 0, "the name is cut: ${name.size}")
+        assertTrue(text("400 $LONG_UNIT").textLayout().isLineEllipsized(0), "the long value is not cut")
     }
 
     /**
@@ -822,5 +844,8 @@ class ChartTest {
 
         /** As many places as a chart gives a screen reader a stop for. */
         const val MANY = 200
+
+        /** A unit long enough to take a card's whole row by itself. */
+        const val LONG_UNIT = "visits counted from the first of the month to its last day"
     }
 }

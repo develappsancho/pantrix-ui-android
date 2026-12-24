@@ -563,7 +563,8 @@ class JsonViewToolsTest {
         advanceTimeBy(COPIED_MILLIS - A_MOMENT * 2)
         assertEquals(2, clipboard.writes)
         onNodeWithTag(JSON_COPY).assertContentDescriptionEquals("Copied")
-        advanceTimeBy(A_MOMENT * 4)
+        // The button had its own name for two moments between the two copies.
+        advanceTimeBy(A_MOMENT * 5)
         onNodeWithTag(JSON_COPY).assertContentDescriptionEquals("Copy")
     }
 

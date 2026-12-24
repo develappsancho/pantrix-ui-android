@@ -27,8 +27,8 @@ Köşeleri, genişlikleri ve gölgesi stilinindir (`PopoverStyle`).
 > whether the popover is shown. It enters and leaves with the theme's motion.
 Popover'ın görünüp görünmediği. Temanın hareketiyle girer ve çıkar.
 
-> called for a press outside, Escape and back while `dismissible`. The popover stays until `visible` is false.
-`dismissible` açıkken dışına basılınca, Escape'e ya da geri tuşuna basılınca çağrılır. Popover, `visible` false olana kadar kalır.
+> called for a press outside, Escape, back and an anchor that is scrolled out of view, while `dismissible`. The popover stays until `visible` is false.
+`dismissible` açıkken dışına basılınca, Escape'e ya da geri tuşuna basılınca ve çapası kaydırılıp görünmez olunca çağrılır. Popover, `visible` false olana kadar kalır.
 
 > what the popover is placed beside: the control that opens it, laid out where this is called and as that place asks. The popover is placed against its layout box, the room of its touch target included.
 Popover'ın yanında durduğu şey: onu açan kontrol. Bu kontrol, popover'ın çağrıldığı yerde ve o yerin istediği gibi yerleşir. Popover onun yerleşim kutusuna göre konumlanır, dokunma hedefinin kapladığı yer de bu kutunun içindedir.
@@ -45,8 +45,8 @@ Popover'ın o yan boyunca çapayla nasıl hizalanacağı.
 > a heading at the top of the popover, which stays in view while what is under it scrolls, and what a screen reader announces as the popover appears. Give one to a popover of more than a line.
 Popover'ın en üstündeki başlık. Altındakiler kayarken görünür kalır ve popover açılırken ekran okuyucu onu duyurur. Bir satırdan uzun her popover'a verilir.
 
-> whether a press outside, Escape, back and a screen reader's dismiss action ask to close. Turn it off only for a popover that something in `content` closes.
-Dışına basmanın, Escape'in, geri tuşunun ve ekran okuyucunun kapatma eyleminin kapanmasını isteyip istemediği. Yalnızca `content`'teki bir şeyin kapattığı bir popover için false yapılır.
+> whether a press outside, Escape, back, a screen reader's dismiss action and an anchor scrolled out of view ask to close. Turn it off only for a popover that something in `content` closes.
+dışına basmanın, Escape'in, geri tuşunun, ekran okuyucunun kapatma eyleminin ve kaydırılıp görünmez olan bir çapanın kapanmasını isteyip istemediği. Yalnızca `content` içindeki bir şeyin kapattığı bir popover için kapatın.
 
 > this call's own style: over every enclosing one and under the density. Only the fields it sets change.
 Bu çağrının kendi stili: çevresindeki her stili ezer, yoğunluk ona da uygulanır. Yalnızca verdiği alanlar değişir.
@@ -57,8 +57,11 @@ Bu çağrının kendi renkleri. Yalnızca verdikleri değişir, gerisi temanınk
 > how the popover is shown: beside its anchor, by default; as a sheet from the bottom of the window, the `title` its heading and `content` under it with the popover's own padding at its sides; or the one in a narrow window and the other in a wider one. Chosen as it opens, it stays until it has closed.
 popover'ın nasıl gösterildiği: varsayılan çapanının yanında; pencerenin altından bir sheet olarak, başlığı `title`, altında `content`, yanlarında popover'ın kendi boşluğuyla; ya da dar bir pencerede biri, daha geniş pencerede öteki. Açılırken seçilir, kapanana kadar kalır.
 
+> whether a press outside the popover goes on to what it lands on as well as asking to close, as it does outside a layer of a web page: with several popovers side by side, a filter bar's, one press goes from one to the next. False keeps the press: the first one outside only closes. Shown as a sheet, a popover passes none: a sheet is modal.
+popover'ın dışına basmanın, kapanmayı istemekle birlikte bastığı şeye de ulaşıp ulaşmadığı, bir web sayfasının katmanının dışında olduğu gibi: yan yana birkaç popover varken, bir süzgeç satırında, tek basış birinden ötekine geçer. False basışı tutar: dışarıdaki ilk basış yalnızca kapatır. Sheet olarak gösterilen bir popover hiçbirini geçirmez: sheet modaldır.
+
 > a locale-independent key for automation: the popover's tag is `Popover_<tagKey>`, on the popover as it is drawn, and on the sheet where it is shown as one.
 otomasyon için yerele bağlı olmayan bir anahtar: popover'ın etiketi `Popover_<tagKey>`'dir, çizildiği hâliyle popover'ın üstünde, sheet olarak gösterildiğinde de sheet'in üstünde.
 
-> what the popover holds, in a column under the title.
-Popover'ın içindekiler, başlığın altında bir sütun hâlinde.
+> what the popover holds, in a column under the title. A text in it that is given no style is set in the theme's `body`.
+Popover'ın içindekiler, başlığın altında bir sütun hâlinde. İçindeki, stili verilmeyen bir metin temanın `body`'siyle yazılır.

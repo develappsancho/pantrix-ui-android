@@ -3,10 +3,10 @@ package com.pantrixui.android.components.overlay.multiselect
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.elements.form.FormField
+import com.pantrixui.android.components.elements.form.boundTo
 import com.pantrixui.android.components.inputs.textfield.TextFieldColors
 import com.pantrixui.android.components.inputs.textfield.TextFieldStyle
 import com.pantrixui.android.components.overlay.common.OverlayPresentation
@@ -18,6 +18,7 @@ import com.pantrixui.android.components.overlay.select.SelectOption
 import com.pantrixui.android.components.overlay.select.SelectSlots
 import com.pantrixui.android.components.overlay.select.SelectStyle
 import com.pantrixui.android.components.overlay.select.SelectWords
+import com.pantrixui.android.foundation.theme.PantrixTheme
 
 /**
  * Several choices out of a list the control opens: the projects a page is narrowed to, the days a shop is open.
@@ -168,12 +169,13 @@ public fun <T> PantrixMultiSelect(
     tagKey: String? = null
 ) {
     val chosen = options.indices.filter { options[it].value in selected }
+    val between = PantrixTheme.strings.listSeparator
     SelectField(
         kind = SelectKind(COMPONENT, several = true, searchable, searchPlaceholder),
         options = options,
         chosen = chosen.toSet(),
         // The chosen labels in the options' own order, whichever was ticked first.
-        valueText = if (chosen.isEmpty()) null else valueText ?: chosen.joinToString(SEPARATOR) { options[it].label },
+        valueText = if (chosen.isEmpty()) null else valueText ?: chosen.joinToString(between) { options[it].label },
         onPick = { index ->
             val value = options[index].value
             onSelectionChange(if (value in selected) selected - value else selected + value)
@@ -256,7 +258,7 @@ public fun <T> PantrixMultiSelect(
             // Ticking is the whole of what is done here: the field is checked now, and not when the focus leaves.
             field.onFocusLost()
         },
-        modifier = modifier.focusRequester(field.focusRequester),
+        modifier = modifier.boundTo(field),
         enabled = enabled,
         label = label,
         placeholder = placeholder,
@@ -281,6 +283,3 @@ public fun <T> PantrixMultiSelect(
 }
 
 private const val COMPONENT = "MultiSelect"
-
-/** Between the chosen labels in the box. */
-private const val SEPARATOR = ", "

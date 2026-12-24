@@ -146,10 +146,12 @@ public class ChartState(hidden: Set<String> = emptySet()) {
          */
         val Saver: Saver<ChartState, List<String>> = Saver(
             save = { state ->
-                listOf(state.window, state.valueWindow).flatMap { listOf("${it.start}", "${it.endInclusive}") } +
+                listOf(FORM) +
+                    listOf(state.window, state.valueWindow).flatMap { listOf("${it.start}", "${it.endInclusive}") } +
                     state.hidden
             },
-            restore = { kept ->
+            restore = { saved ->
+                val kept = saved.drop(1)
                 val ends = kept.take(ENDS).mapNotNull(String::toFloatOrNull)
                 ChartState(kept.drop(ENDS).toSet()).also { state ->
                     if (ends.size == ENDS) {
@@ -161,6 +163,9 @@ public class ChartState(hidden: Set<String> = emptySet()) {
                 }
             }
         )
+
+        /** The form of a saved state, its first text, so that a later version can tell one an earlier one saved. */
+        private const val FORM = "form:1"
 
         /** Two parts have four ends. */
         private const val ENDS = 4

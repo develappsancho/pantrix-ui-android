@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isFocused
@@ -190,6 +192,31 @@ class CarouselAutoAdvanceTest {
             stay(rest = true)
             assertEquals(held % SLIDES + 1, slideOnScreen(), "let go by $what")
         }
+    }
+
+    /**
+     * The focus a keyboard brings into the carousel holds it. A mouse pressed elsewhere takes that focus away, as
+     * Android does with one pressed on nothing that takes it, and the carousel turns again.
+     */
+    @Test
+    fun a_keyboard_s_focus_holds_the_carousel_until_a_mouse_is_pressed_elsewhere() = runComposeUiTest {
+        setKeyboardContent {
+            Moving {
+                var shown by remember { mutableIntStateOf(0) }
+                Column {
+                    Show(page = shown, onPageChange = { shown = it })
+                    Box(Modifier.pantrixTestTag(OUTSIDE).size(40.dp).focusable())
+                }
+            }
+        }
+        onNodeWithTag(VIEW).requestFocus()
+        repeat(2) { stay() }
+        assertEquals(1, slideOnScreen(), "with the keyboard in it the carousel turned by itself")
+        onNodeWithTag(OUTSIDE).performMouseInput { click() }
+        waitForIdle()
+        onNodeWithTag(VIEW).assertIsNotFocused()
+        stay()
+        assertEquals(2, slideOnScreen(), "with the mouse gone the carousel stood still")
     }
 
     /**

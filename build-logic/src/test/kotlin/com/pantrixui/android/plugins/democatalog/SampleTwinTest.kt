@@ -165,15 +165,15 @@ class SampleTwinTest {
         // An annotation's arguments are read by the build, not drawn: the title has its own entry, as a text.
         assertFalse("> \"Dosya menüsü\"" in asked, asked.toString())
         assertFalse("> \"ROWS\"" in asked, asked.toString())
-        // A string that is only a value put in, and one without a letter, say nothing in any language.
+        // A string that is only a value put in says nothing in any language. A number is written in one, 48.2 here.
         assertFalse("> \"\$count\"" in asked, asked.toString())
-        assertFalse("> \"48,2\"" in asked, asked.toString())
         assertEquals(
             listOf(
                 "> \"Yeniden adlandır\"",
                 "> \"Yeniden adlandır seçildi\"",
                 "> \"Sil\"",
                 "> \"\${ROWS.size} satır, seçili: \$chosen\"",
+                "> \"48,2\"",
                 "> // YANLIŞ: satırın adı iki yerde yazılı.",
                 "> // sonda bir not"
             ),
@@ -181,10 +181,33 @@ class SampleTwinTest {
         )
     }
 
+    /**
+     * A text of the data that the code compares is translated in both places at once, so that the comparison still
+     * holds. One that is only compared is a key, and so is one that names something elsewhere.
+     */
+    @Test
+    fun a_text_that_is_compared_is_translated_with_the_data_it_is_compared_with() {
+        val compared =
+            """
+            package com.pantrixui.android.demo.samples
+
+            private val ORDERS = listOf("Teslim edildi", "Yolda")
+
+            internal fun left() = ORDERS.count { it != "Teslim edildi" }
+
+            internal fun isTurkish() = locale.language == "tr"
+            """.trimIndent()
+        val english = Translations(mapOf(file to "> \"Teslim edildi\"\n\"Delivered\""), under = Translations.DEMO)
+        val text = SampleTwin(KotlinSource(path, compared), english).text
+        assertTrue("listOf(\"Delivered\", \"Yolda\")" in text, text)
+        assertTrue("it != \"Delivered\"" in text, text)
+        assertEquals(mapOf(file to listOf("\"Yolda\"")), english.untranslated)
+    }
+
     @Test
     fun without_its_english_the_twin_is_its_source_in_another_package() {
         val (twin, english) = twin(memory = "")
         assertEquals(source.replace("demo.samples\n", "demo.samples.en\n"), twin.text)
-        assertEquals(6, english.untranslated.getValue(file).size)
+        assertEquals(7, english.untranslated.getValue(file).size)
     }
 }

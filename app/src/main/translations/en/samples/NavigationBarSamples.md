@@ -42,6 +42,15 @@ Press a destination, then press the same one again: that is reported too. The li
 > "$unread okunmamış"
 "$unread unread"
 
+> "Ana sayfa"
+"Home"
+
+> "Hepsi"
+"All"
+
+> "Bildirimler"
+"Alerts"
+
 > "Klasörler"
 "Folders"
 
@@ -60,8 +69,8 @@ Press a destination, then press the same one again: that is reported too. The li
 > Üç hedef, birinde sayı
 Three destinations, with a count on one
 
-> Posta uygulamasının üç hedefi. "Gelen kutusu"ndaki rozet okunmamışları sayar: `NavigationBadge(contentDescription, count)`. Hedef açılınca sayı sıfırlanır ve rozet kalkar: sayacak bir şey kalmadığında `badge` null verilir. "Yıldızlı"nın `selectedIcon`'u vardır: seçiliyken yıldızın yerine o çizilir. Bir uygulama oraya ikonun dolu hâlini verir; `PantrixIcons`'ta dolu hâller olmadığı için burada başka bir ikon duruyor.
-The three destinations of a mail app. The badge on "Inbox" counts the unread: `NavigationBadge(contentDescription, count)`. When the destination is opened the count goes to zero and the badge goes away: with nothing left to count, `badge` is given null. "Starred" has a `selectedIcon`: while it is selected, that is drawn in place of the star. An app gives the icon's filled form there; `PantrixIcons` has no filled forms, so another icon stands here.
+> Posta uygulamasının üç hedefi. "Gelen kutusu"ndaki rozet okunmamışları sayar: `ItemBadge(contentDescription, count)`. Hedef açılınca sayı sıfırlanır ve rozet kalkar: sayacak bir şey kalmadığında `badge` null verilir. "Yıldızlı"nın `selectedIcon`'u vardır: seçiliyken yıldızın yerine o çizilir. Bir uygulama oraya ikonun dolu hâlini verir; `PantrixIcons`'ta dolu hâller olmadığı için burada başka bir ikon duruyor.
+The three destinations of a mail app. The badge on "Inbox" counts the unread: `ItemBadge(contentDescription, count)`. When the destination is opened the count goes to zero and the badge goes away: with nothing left to count, `badge` is given null. "Starred" has a `selectedIcon`: while it is selected, that is drawn in place of the star. An app gives the icon's filled form there; `PantrixIcons` has no filled forms, so another icon stands here.
 
 > Rozetin `contentDescription`'ı zorunludur ve hedefin adından sonra okunur: "Gelen kutusu, 3 okunmamış". Tek başına bir sayı neyi saydığını söylemez; null vermek, adın bunu zaten söylediği yerde verilen bir karardır.
 The badge's `contentDescription` is required and is read after the destination's name: "Inbox, 3 unread". A number alone does not say what it counts; giving null is a decision, made where the name says it already.
@@ -120,11 +129,20 @@ There is no scaffold here: 24dp stand in for the insets, and the line inside the
 > Yalnızca ikonlarıyla
 With their icons alone
 
-> `showLabels = false` hedefleri yalnızca ikonlarıyla bırakır: bar yine 64dp'dir, ikonlar ortasında durur. Bir hedefin adı TalkBack'e söylenir; bir hedefe uzun bas, adı bar'ın üstünde bir tooltip'te görünür. Bir fare üstünde beklerken ve klavyenin odağı hedefteyken de görünür.
-`showLabels = false` leaves the destinations with their icons alone: the bar is still 64dp, and the icons stand in its middle. A destination's name is told to TalkBack; press a destination long, and its name shows in a tooltip over the bar. It shows while a mouse rests on it and while the keyboard's focus is on it too.
+> `labels = NavigationLabels.Never` hedefleri yalnızca ikonlarıyla bırakır: bar yine 64dp'dir, ikonlar ortasında durur. Bir hedefin adı TalkBack'e söylenir; bir hedefe uzun bas, adı bar'ın üstünde bir tooltip'te görünür. Bir fare üstünde beklerken ve klavyenin odağı hedefteyken de görünür.
+`labels = NavigationLabels.Never` leaves the destinations their icons alone: the bar is 64dp all the same, and the icons stand in its middle. TalkBack is told a destination's name; press a destination and hold, and its name shows in a tooltip above the bar. It shows too while a mouse rests on the destination and while the keyboard's focus is on it.
 
 > Etiketsiz bir bar, ikonları herkesin tanıdığı hedefler içindir: adını bilmeden tanınmayan bir ikonun yanında etiket kalır.
 A bar without labels is for destinations whose icons everyone knows: an icon that is not known without its name keeps its label.
+
+> Yalnızca bulunulan hedefin adı
+Only the name of the destination the app is at
+
+> `labels = NavigationLabels.Selected` yalnızca bulunulan hedefin adını yazar: ikonu yukarı çıkar, adı altında belirir. Ötekiler ikonlarıyla durur; hiçbir hedef büyüyüp küçülmez. Adı yazılmayan bir hedefe uzun bas: adı bir tooltip'te görünür, TalkBack de onu söyler.
+`labels = NavigationLabels.Selected` writes the name of the destination the app is at alone: its icon goes up and its name appears under it. The others stand with their icons; no destination grows or shrinks. Press a destination whose name is not written and hold: its name shows in a tooltip, and TalkBack says it.
+
+> Bulunulan hedefin ikonu doludur: `selectedIcon`'a `PantrixIcons`'ın dolu biçimleri verildi. Takılı bir klavyeyle bar'a gelip oklarla gez, Enter ile seç.
+The icon of the destination the app is at is filled: `selectedIcon` was given the filled forms of `PantrixIcons`. Come to the bar with a connected keyboard, go along it with the arrows and choose with Enter.
 
 > Uygulamanın üst düzey hedefleri, ekranın alt kenarında: üç ile beş hedef, biri uygulamanın o an bulunduğu yer. Telefonun ve dar pencerenin gezinmesidir. Bu uygulamanın kendi gezinmesi de 600dp'den dar bir pencerede bir `PantrixNavigationBar`'dır.
 The app's top-level destinations along the bottom of the screen: three to five of them, one of them where the app is now. It is the navigation of a phone and of a narrow window. This app's own navigation is a `PantrixNavigationBar` too, in a window narrower than 600dp.
@@ -138,8 +156,8 @@ Here the bars stand inside the page, in a bordered frame. On a real screen the b
 > **Hap ya da yalnızca renk.** Bulunulan hedef ikonunun arkasındaki bir hapla işaretlenir; `NavigationBarStyle`'ın `indicator` alanı `NavigationIndicator.None` ise yalnızca rengiyle.
 **A pill, or colour alone.** The current destination is marked by a pill behind its icon; by its colour alone where the `indicator` field of `NavigationBarStyle` is `NavigationIndicator.None`.
 
-> **Rozet.** `NavigationBadge` hedefin ikonuna bir sayı ya da bir nokta koyar. Rozetin üstü ikonun üstüyle aynı hizadadır: bar'ın dışına taşmaz. Sayı bir rozetinki gibi sınırlanır: "99+".
-**Badge.** `NavigationBadge` puts a count or a dot on the destination's icon. The badge's top is level with the icon's: it does not run out of the bar. The count is capped as a badge's is: "99+".
+> **Rozet.** `ItemBadge` hedefin ikonuna bir sayı ya da bir nokta koyar. Rozetin üstü ikonun üstüyle aynı hizadadır: bar'ın dışına taşmaz. Sayı bir rozetinki gibi sınırlanır: "99+".
+**Badge.** `ItemBadge` puts a count or a dot on the destination's icon. The badge's top is level with the icon's: it does not run out of the bar. The count is capped as a badge's is: "99+".
 
 > **Seçiliyken başka ikon.** `NavigationItem.selectedIcon` uygulama o hedefteyken `icon`'un yerine çizilir.
 **Another icon while selected.** `NavigationItem.selectedIcon` is drawn in place of `icon` while the app is at that destination.
@@ -156,8 +174,14 @@ Here the bars stand inside the page, in a bordered frame. On a real screen the b
 > **Sistem çubuğu.** `insets` bar'ın alt kenarda ve yanlarda boş bıraktığı paydır: dolgu payın arkasına uzanır, hedefler dışında kalır.
 **System bar.** `insets` is the room the bar keeps clear along the bottom edge and at its sides: the fill runs behind that room, and the destinations stay out of it.
 
-> **Etiketsiz hedef.** `showLabels = false` ikonları yalnız bırakır. Hedefin adı TalkBack'e söylenir; bir fare üstünde beklerken, klavyenin odağındayken ya da uzun basınca bar'ın üstünde bir tooltip'te görünür.
-**Destination without a label.** `showLabels = false` leaves the icons alone. The destination's name is told to TalkBack; it shows in a tooltip over the bar while a mouse rests on it, while it has the keyboard's focus, or after a long press.
+> **Etiketler.** `labels` hangi hedefin adını yazdığını söyler: verilmezse hepsi (`NavigationLabels.Always`). `Selected` yalnızca bulunulan hedefin adını yazar; ötekiler ikonlarıyla durur, hiçbir hedefin yeri değişmez. `Never` ikonları yalnız bırakır.
+**Labels.** `labels` says which destinations write their name: every one unless told otherwise (`NavigationLabels.Always`). `Selected` writes the name of the destination the app is at alone; the others stand with their icons, and no destination changes its place. `Never` leaves the icons alone.
+
+> **Etiketsiz hedef.** Adı TalkBack'e söylenir ve bir fare üstünde beklerken, klavyenin odağındayken ya da uzun basınca bar'ın üstünde bir tooltip'te görünür.
+**A destination with no label.** Its name is told to TalkBack, and shows in a tooltip above the bar while a mouse rests on it, while the keyboard's focus is on it and after a long press.
+
+> **Klavye.** Takılı bir klavyede her hedef Tab'ın bir durağıdır. Sol ve sağ oklar odağı hedeften hedefe taşır ve bir şey seçmez: seçen Enter ya da boşluk tuşudur.
+**Keyboard.** With a connected keyboard each destination is a stop for Tab. The left and right arrows take the focus from destination to destination and choose nothing: Enter or Space does.
 
 > **Ekran okuyucu.** Bir hedef sekme olarak okunur: adı, rozetinin söylediği ve seçili olup olmadığı. "Gelen kutusu, 3 okunmamış".
 **Screen reader.** A destination is read as a tab: its name, what its badge says, and whether it is selected. "Inbox, 3 unread".

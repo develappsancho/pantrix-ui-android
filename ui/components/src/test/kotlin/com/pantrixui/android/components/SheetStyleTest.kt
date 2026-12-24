@@ -70,14 +70,14 @@ class SheetStyleTest {
      * limits, and the corners, the shadow and the handle itself are no air at all: those hold.
      */
     @Test
-    fun density_scales_the_margin_and_the_room_around_the_handle_and_holds_the_rest() {
+    fun density_scales_the_room_around_the_handle_and_holds_the_rest() {
         assertSame(STYLE, STYLE.scaled(1f))
-        assertEquals(STYLE.with(margin = 24.dp, handlePadding = 5.dp), STYLE.scaled(0.5f))
+        assertEquals(STYLE.with(handlePadding = 5.dp), STYLE.scaled(0.5f))
         // A field that is not set stays so.
         assertEquals(SheetStyle(), SheetStyle().scaled(0.5f))
         PantrixDensity.entries.forEach { density ->
             assertEquals(
-                STYLE.with(margin = 48.dp * density.scale, handlePadding = 10.dp * density.scale),
+                STYLE.with(handlePadding = 10.dp * density.scale),
                 SheetStyle.resolve(density = density),
                 "at $density"
             )

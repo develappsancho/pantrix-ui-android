@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.data.common.SidewaysScroll
 import com.pantrixui.android.components.data.common.scrollsSideways
+import com.pantrixui.android.components.elements.scrollbar.scrollBars
 import com.pantrixui.android.components.elements.skeleton.PantrixSkeletonText
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.primitives.thenIf
@@ -84,8 +85,9 @@ internal fun <T> ListHead(
 
 /**
  * The names the records can be ordered by, side by side in a window that scrolls sideways where they do not fit it:
- * by a drag, by a wheel, and by the keyboard, which brings the name with the focus into view. Towards an end they go
- * on past, the names fade out under a soft shade at the window's edge: it tells that there are more that way.
+ * by a drag, by a wheel turned sideways, by the bar along the strip's foot, which a mouse drags, and by the keyboard,
+ * which brings the name with the focus into view. Towards an end they go on past, the names fade out under a soft
+ * shade at the window's edge: it tells that there are more that way.
  *
  * The name of the column the records are ordered by is in view when the list is first shown, and so is the name of
  * a column that comes into the order, or is turned round, later. The names are moved at once, by the shorter way and
@@ -108,6 +110,8 @@ private fun <T> Names(
     val keys = columns.map { it.key }
     val answered = remember { Answered() }
     val policy = remember(scroll, keys, sort, answered) { NamesPolicy(scroll, keys, sort, answered) }
+    // A mouse whose wheel turns up and down alone has no other way along the names than a thumb to drag.
+    val bars = rememberSidewaysScrollBars(scroll, rows = null)
     Layout(
         content = {
             columns.forEach { column ->
@@ -123,7 +127,10 @@ private fun <T> Names(
                 )
             }
         },
-        modifier = modifier.marksWhereNamesGoOn(look, scroll).scrollsSideways(scroll),
+        modifier = modifier
+            .scrollBars(bars.first, bars.second, look.paint.ink, topRoom = 0.dp)
+            .marksWhereNamesGoOn(look, scroll)
+            .scrollsSideways(scroll),
         measurePolicy = policy
     )
 }

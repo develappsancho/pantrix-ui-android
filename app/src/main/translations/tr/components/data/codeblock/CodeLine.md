@@ -21,8 +21,8 @@ Bir `PantrixCodeBlock`'un bir satırı: ne yazdığı, nasıl renklendirildiği 
 > What is said about a line is carried by the line and not kept beside the lines under its number: a number can name a line the block does not have.
 Bir satır hakkında söyleneni satırın kendisi taşır; satırların yanında, numarasının altında tutulmaz: bir numara, blokta olmayan bir satırı gösterebilir.
 
-> The line, without what ends it. A tab in it is laid out at Android's own stops: write the room as spaces where the columns are to line up.
-Satır; onu bitiren olmadan. İçindeki bir sekme Android'in kendi duraklarında dizilir: sütunların hizalanması gereken yerde boşluğu boşluk karakterleriyle yaz.
+> The line, without what ends it. A tab in it is laid out as wide as four spaces, wherever it stands in the line: write the room as spaces where columns are to line up after words of different lengths.
+Satır; onu bitiren olmadan. İçindeki bir sekme, satırın neresinde olursa olsun dört boşluk genişliğinde dizilir: farklı uzunlukta sözcüklerden sonra sütunların hizalanması gereken yerde boşluğu boşluk karakterleriyle yaz.
 
 > The runs of `text` that have a colour, each placed by the letters of this line.
 `text`'in rengi olan parçaları; her birinin yeri bu satırın harfleriyle sayılır.

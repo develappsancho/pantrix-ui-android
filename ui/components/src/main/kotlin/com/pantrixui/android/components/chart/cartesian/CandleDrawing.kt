@@ -60,6 +60,9 @@ internal fun PlotGeometry.candle(
  * A series of candles: at each place that has one, its wick and over it its body, or the line and the two ticks
  * of an OHLC bar, in the colour of the way the place closed or in the candle's own. The body of a rising candle of
  * a hollow series is its outline.
+ *
+ * Where several places share a column of pixels, the candles that lie whole under those after them are left out: the
+ * picture is the one it would be with them.
  */
 @Suppress("LongParameterList") // What is drawn, where it stands, and what it is drawn with.
 internal fun DrawScope.drawCandleSeries(
@@ -71,12 +74,24 @@ internal fun DrawScope.drawCandleSeries(
     look: ChartLook
 ) {
     val slot = slots.of(series.key) ?: return
-    geometry.inSight.forEach { index ->
-        val close = levels.to[index]
-        if (close != null) {
+    val candles = geometry.inSight.mapNotNull { index ->
+        levels.to[index]?.let { close ->
             val high = drawn.highs?.getOrNull(index)
             val low = drawn.lows?.getOrNull(index)
-            val candle = geometry.candle(index, slot, slots.count, levels.from[index], close, high, low)
+            index to geometry.candle(index, slot, slots.count, levels.from[index], close, high, low)
+        }
+    }
+    // The line a candle's wick is, or an OHLC bar: as wide as its body where the places are this near.
+    val thin = (if (series.kind == CandleKind.Candle) look.style.gridWidth else look.style.lineWidth).toPx()
+    val seen = if (geometry.crowded && candles.all { (_, candle) -> candle.body.width <= thin }) {
+        val marks = candles.map { (index, candle) -> candle.markAt(index, thin, look.paint.at(levels, index)) }
+        val shown = seenOf(marks, alike = false).toHashSet()
+        candles.filter { it.first in shown }
+    } else {
+        candles
+    }
+    seen.forEach { (index, candle) ->
+        levels.to[index]?.let { close ->
             val color = look.paint.at(levels, index)
             val hollow = series.hollow && close > levels.from[index]
             val texture = (if (levels.falls(index)) fallingPattern(look) else ChartPattern.None) to look.paint.ground
@@ -87,6 +102,26 @@ internal fun DrawScope.drawCandleSeries(
         }
     }
 }
+
+/**
+ * This candle, at the place [index], as a mark of a column of pixels, its line [thin] wide in [color]. The ticks of an
+ * OHLC bar reach half the line past its ends where it opened or closed there: what covers it has to reach as far, and
+ * it covers no more than its line does.
+ */
+private fun Candle.markAt(
+    index: Int,
+    thin: Float,
+    color: Color
+): ColumnMark = ColumnMark(
+    index = index,
+    left = body.left,
+    wide = body.width,
+    top = minOf(top, minOf(opens, closes) - thin / 2f),
+    foot = maxOf(foot, maxOf(opens, closes) + thin / 2f),
+    hides = color.alpha == 1f,
+    roundTop = thin / 2f,
+    roundFoot = thin / 2f
+)
 
 /**
  * A candle: its wick, [thin] wide, and its body over it; a [hollow] one has the outline of its body, as wide as the
