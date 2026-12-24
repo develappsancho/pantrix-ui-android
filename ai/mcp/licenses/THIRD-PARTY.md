@@ -29,6 +29,7 @@ of the other licences, and the licence files the bundled jars hold, are under `M
 <https://github.com/Kotlin/kotlinx.coroutines>. The Apache License 2.0.
 
 - `org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm`
+- `org.jetbrains.kotlinx:kotlinx-coroutines-slf4j`
 
 ## kotlinx.serialization
 
@@ -51,26 +52,63 @@ of the other licences, and the licence files the bundled jars hold, are under `M
 
 - `org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm`
 
+## kotlinx-datetime
+
+<https://github.com/Kotlin/kotlinx-datetime>. The Apache License 2.0.
+
+- `org.jetbrains.kotlinx:kotlinx-datetime-jvm`
+
 ## Ktor
 
 <https://ktor.io>. The Apache License 2.0.
 
+- `io.ktor:ktor-client-core-jvm`
 - `io.ktor:ktor-events-jvm`
 - `io.ktor:ktor-http-cio-jvm`
 - `io.ktor:ktor-http-jvm`
 - `io.ktor:ktor-io-jvm`
 - `io.ktor:ktor-network-jvm`
+- `io.ktor:ktor-openapi-schema-jvm`
 - `io.ktor:ktor-serialization-jvm`
 - `io.ktor:ktor-serialization-kotlinx-json-jvm`
 - `io.ktor:ktor-serialization-kotlinx-jvm`
+- `io.ktor:ktor-server-auth-api-key-jvm`
+- `io.ktor:ktor-server-auth-jvm`
 - `io.ktor:ktor-server-content-negotiation-jvm`
 - `io.ktor:ktor-server-core-jvm`
+- `io.ktor:ktor-server-csrf-jvm`
+- `io.ktor:ktor-server-routing-openapi-jvm`
+- `io.ktor:ktor-server-sessions-jvm`
 - `io.ktor:ktor-server-sse-jvm`
 - `io.ktor:ktor-server-websockets-jvm`
 - `io.ktor:ktor-sse-jvm`
 - `io.ktor:ktor-utils-jvm`
 - `io.ktor:ktor-websocket-serialization-jvm`
 - `io.ktor:ktor-websockets-jvm`
+
+## kaml
+
+<https://github.com/charleskorn/kaml>. The Apache License 2.0.
+
+- `com.charleskorn.kaml:kaml-jvm`
+
+## SnakeYAML Engine KMP
+
+<https://github.com/krzema12/snakeyaml-engine-kmp>. The Apache License 2.0.
+
+- `it.krzeminski:snakeyaml-engine-kmp-jvm`
+
+## Okio
+
+<https://github.com/square/okio>. The Apache License 2.0.
+
+- `com.squareup.okio:okio-jvm`
+
+## UrlEncoder
+
+<https://github.com/ethauvin/urlencoder>. The Apache License 2.0.
+
+- `net.thauvin.erik.urlencoder:urlencoder-lib-jvm`
 
 ## Typesafe Config
 

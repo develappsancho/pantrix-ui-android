@@ -197,7 +197,7 @@ There is no helper in the module for screenshot tests, and the module is not bou
 ```kotlin
 // The app module's build.gradle.kts.
 plugins {
-    id("io.github.takahirom.roborazzi") version "1.82.0"
+    id("io.github.takahirom.roborazzi") version "1.83.0"
 }
 
 roborazzi {
@@ -205,8 +205,8 @@ roborazzi {
 }
 
 dependencies {
-    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.82.0")
-    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.82.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.83.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.83.0")
 }
 
 tasks.withType<Test>().configureEach {
