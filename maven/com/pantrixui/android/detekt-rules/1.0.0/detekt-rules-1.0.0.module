@@ -1,0 +1,102 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.pantrixui.android",
+    "module": "detekt-rules",
+    "version": "1.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "detekt-rules-1.0.0.jar",
+          "url": "detekt-rules-1.0.0.jar",
+          "size": 104023,
+          "sha512": "9c072972c10c2d3a8df7aefe1369d7a75df4b6223f710e367de06b3e6f3bcbe80ba1350ce17101015cc4770d22ddf86fc5f051971eb28e73428c6a7673293d1e",
+          "sha256": "f38bc54adeba7174016dea613d41ca7d0e3d74157915bb81d29a87940af56ae1",
+          "sha1": "0e1665af318f1e1698ff015d5e8b84870cdb2b35",
+          "md5": "a30ace4a92127d74aa412b4c757b80ec"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "detekt-rules-1.0.0.jar",
+          "url": "detekt-rules-1.0.0.jar",
+          "size": 104023,
+          "sha512": "9c072972c10c2d3a8df7aefe1369d7a75df4b6223f710e367de06b3e6f3bcbe80ba1350ce17101015cc4770d22ddf86fc5f051971eb28e73428c6a7673293d1e",
+          "sha256": "f38bc54adeba7174016dea613d41ca7d0e3d74157915bb81d29a87940af56ae1",
+          "sha1": "0e1665af318f1e1698ff015d5e8b84870cdb2b35",
+          "md5": "a30ace4a92127d74aa412b4c757b80ec"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "detekt-rules-1.0.0-sources.jar",
+          "url": "detekt-rules-1.0.0-sources.jar",
+          "size": 27527,
+          "sha512": "c54be354cb543728bb844e4008a4b1be827b4d91ceff5d6a11970708984d06a35d42ae523215d230341f96c3afcbc8fb8ed8e2986bf08916a50507bfeddfaa3a",
+          "sha256": "4d735c43bfae140f6bddcc449f5d10c6203d75317a8fb378c12159cb6cfb00e2",
+          "sha1": "4eb6c8065e7ce11e4dac791b856c34cd800c6708",
+          "md5": "da8b9dc449b0ad7287cc807ad095c2f2"
+        }
+      ]
+    }
+  ]
+}
