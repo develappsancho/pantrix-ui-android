@@ -21,6 +21,10 @@ import java.time.LocalDate
  * Changes the library's version in the repository's own files, for the owner to read and commit: `version.properties`,
  * the head of both changelogs and every document whose code takes the library. To a release's version before it goes
  * out, `-Ppantrix.release.to=1.0.0`, and to the next one being built after it, `-Ppantrix.release.to=1.1.0-SNAPSHOT`.
+ *
+ * The repository is public, and an app that follows its README takes a version that is out: the README and the guides
+ * name the last release until the next one, and a version being built is named by the skill alone, which goes out with
+ * the version it is written for.
  */
 @DisableCachingByDefault(because = "It rewrites the repository's own files")
 abstract class ChangeVersionTask : DefaultTask() {
@@ -45,9 +49,13 @@ abstract class ChangeVersionTask : DefaultTask() {
     @get:Internal
     abstract val changelogTurkish: RegularFileProperty
 
-    /** The documents whose code takes the library: the README, the guides and the skill. */
+    /** The documents that name the last release: the README and the guides. */
     @get:Internal
     abstract val documents: ConfigurableFileCollection
+
+    /** The skill's documents, which name the version they are written for. */
+    @get:Internal
+    abstract val skill: ConfigurableFileCollection
 
     init {
         outputs.upToDateWhen { false }
@@ -67,7 +75,8 @@ abstract class ChangeVersionTask : DefaultTask() {
             put(propertiesFile, ReleaseText.properties(propertiesFile.readText(), to))
             put(changelog.get().asFile, changelog.get().asFile.headed(UNRELEASED, to, day))
             put(changelogTurkish.get().asFile, changelogTurkish.get().asFile.headed(UNRELEASED_TURKISH, to, day))
-            documents.files.forEach { put(it, ReleaseText.coordinates(it.readText(), from, to)) }
+            val naming = if (ReleaseText.isSnapshot(to)) skill.files else skill.files + documents.files
+            naming.forEach { put(it, ReleaseText.coordinates(it.readText(), to)) }
         }.filter { (file, text) -> file.readText() != text }
         files.forEach { (file, text) -> file.writeText(text) }
         logger.quiet("The version is $to, and was $from. Changed, for the owner to read and commit:")

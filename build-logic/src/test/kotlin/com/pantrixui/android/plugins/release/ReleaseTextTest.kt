@@ -15,24 +15,20 @@ class ReleaseTextTest {
     }
 
     @Test
-    fun only_the_library_s_own_artifacts_take_the_new_version() {
-        val text =
-            """
-            implementation("com.pantrixui.android:components:1.0.0")
-            detektPlugins("com.pantrixui.android:detekt-rules:1.0.0")
-            implementation("com.pantrixui:components:1.0.0")
-            implementation("org.example:thing:1.0.0")
-            implementation("com.pantrixui.android:components:1.0.0-SNAPSHOT")
-            """.trimIndent()
-        val expected =
-            """
-            implementation("com.pantrixui.android:components:1.1.0")
-            detektPlugins("com.pantrixui.android:detekt-rules:1.1.0")
-            implementation("com.pantrixui:components:1.0.0")
-            implementation("org.example:thing:1.0.0")
-            implementation("com.pantrixui.android:components:1.0.0-SNAPSHOT")
-            """.trimIndent()
-        assertEquals(expected, ReleaseText.coordinates(text, from = "1.0.0", to = "1.1.0"))
+    fun only_the_library_s_own_artifacts_take_the_new_version_whichever_they_named() {
+        val lines = listOf(
+            "implementation(\"com.pantrixui.android:components:1.0.0\")",
+            "detektPlugins(\"com.pantrixui.android:detekt-rules:1.0.0-SNAPSHOT\")",
+            "implementation(\"com.pantrixui:components:1.0.0\")",
+            "implementation(\"org.example:thing:1.0.0\")"
+        )
+        val expected = listOf(
+            "implementation(\"com.pantrixui.android:components:1.1.0\")",
+            "detektPlugins(\"com.pantrixui.android:detekt-rules:1.1.0\")",
+            "implementation(\"com.pantrixui:components:1.0.0\")",
+            "implementation(\"org.example:thing:1.0.0\")"
+        )
+        assertEquals(expected, lines.map { ReleaseText.coordinates(it, to = "1.1.0") })
     }
 
     @Test

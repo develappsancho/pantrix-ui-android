@@ -18,16 +18,14 @@ internal object ReleaseText {
     ): String = VERSION_LINE.replace(text) { "version=$to" }
 
     /**
-     * A document whose blocks of code take the library, with [to] in the place of [from] wherever it names an artifact
-     * of the library, `com.pantrixui.android:components:1.0.0`. Another library's version that happens to be the same
-     * is left as it is.
+     * A document whose blocks of code take the library, with [to] as the version of every artifact of the library it
+     * names, `com.pantrixui.android:components:1.0.0`, whichever version it named. Another library's version is left
+     * as it is.
      */
     fun coordinates(
         text: String,
-        from: String,
         to: String
-    ): String = Regex("""(com\.pantrixui\.android:[a-z0-9-]+:)${Regex.escape(from)}(?![\w.-])""")
-        .replace(text) { it.groupValues[1] + to }
+    ): String = COORDINATE.replace(text) { it.groupValues[1] + to }
 
     /**
      * A changelog whose part headed [unreleased] is the release [version] of the day [date].
@@ -77,6 +75,8 @@ internal object ReleaseText {
         part: String,
         at: String
     ): String = part.replace("](./", "]($at/")
+
+    private val COORDINATE = Regex("""(com\.pantrixui\.android:[a-z0-9-]+:)\d+\.\d+\.\d+(?:-[\w.]+)?""")
 
     private val VERSION_LINE = Regex("""^version=(\S+)$""", RegexOption.MULTILINE)
 }
