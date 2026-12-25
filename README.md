@@ -2,6 +2,10 @@
 
 Türkçesi: [README.tr.md](./README.tr.md)
 
+[![Version](https://img.shields.io/github/v/release/develappsancho/pantrix-ui-android?label=version)](https://github.com/develappsancho/pantrix-ui-android/releases/latest)
+![Android 7.0+ (API 24)](https://img.shields.io/badge/Android-7.0%2B%20%28API%2024%29-3DDC84)
+![Kotlin 2.5+](https://img.shields.io/badge/Kotlin-2.5%2B-7F52FF)
+
 Pantrix UI for Android alone: a design system on Google's Compose (`androidx.compose.*`), with no Material dependency
 and nothing of JetBrains' Compose. The components, their names, the tokens, the presets and the automation tags are
 those of Pantrix UI's Compose Multiplatform library; this one is written for Android, with Android's resources and

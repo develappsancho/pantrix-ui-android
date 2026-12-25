@@ -204,7 +204,7 @@ abstract class GenerateAiDocsTask : DefaultTask() {
         ).read()
         val catalog = readIn(AiLanguage.English)
         val readme = readme.get().asFile.readText()
-        val example = firstKotlinOf(readme)
+        val example = AiReadme.firstKotlinOf(readme)
         val skillsRoot = skillsRoot.get().asFile
         val skillFiles = skills.files.sortedBy(File::getPath).groupBy {
             it.relativeTo(skillsRoot).invariantSeparatorsPath.substringBefore('/')
@@ -217,7 +217,7 @@ abstract class GenerateAiDocsTask : DefaultTask() {
         folder.mkdirs()
         val base = baseUrl.get()
         val schemaFile = schema.get().asFile
-        val description = firstParagraphOf(readme)
+        val description = AiReadme.firstParagraphOf(readme)
         val json = AiJson(description = description, schema = base + schemaFile.name)
         File(folder, AiJson.FILE).writeText(json.of(catalog).text())
         schemaFile.copyTo(File(folder, schemaFile.name))
@@ -357,25 +357,6 @@ abstract class GenerateAiDocsTask : DefaultTask() {
             .associate { it.relativeTo(folder).invariantSeparatorsPath to it.readText() }
     }
 
-    /**
-     * The first paragraph of a Markdown document after its title and the line that leads to its other language, on
-     * one line.
-     */
-    private fun firstParagraphOf(markdown: String): String = markdown.lines()
-        .dropWhile { it.isBlank() || it.startsWith("#") || it.startsWith(AiGuides.TURKISH) }
-        .takeWhile { it.isNotBlank() }
-        .joinToString(" ") { it.trim() }
-
-    /** The code of the first block of Kotlin of a Markdown document, or null for a document that has none. */
-    private fun firstKotlinOf(markdown: String): String? {
-        val lines = markdown.lines()
-        val open = lines.indexOfFirst { it.trim() == KOTLIN_FENCE }
-        if (open < 0) return null
-        val close = lines.drop(open + 1).indexOfFirst { it.trim() == FENCE }
-        if (close < 0) return null
-        return lines.subList(open + 1, open + 1 + close).joinToString("\n")
-    }
-
     companion object {
         /** The folder a jar carries the documents in, the path a reader of its resources asks for. */
         const val FOLDER = "pantrix-ui-android"
@@ -389,8 +370,6 @@ abstract class GenerateAiDocsTask : DefaultTask() {
         /** The folder of the documents in Turkish: the pages', the guides' and the changelog's. */
         private const val TURKISH = "tr"
         private const val MARKDOWN = "md"
-        private const val FENCE = "```"
-        private const val KOTLIN_FENCE = "```kotlin"
 
         /** Where a source of the library is: its module's folder under `ui`, and its `main` source set. */
         private val LIBRARY_PATH = Regex("""^ui/([^/]+)/src/main/kotlin/""")
