@@ -501,14 +501,17 @@ yarım kalan ya da doğrulanamayan bir şey.
         tooltip).
     *   Ne: öteki 101 akış 1.0.0'a eşitlemeden sonra geçti; bunlar sahibinin kararıyla atlandı. Sayfaları Robolectric'te
         iki dilde sınanıyor.
-    *   Öneri: 1.0.1'den ya da 1.1.0'dan önce, bilgisayar boşken bütün takımı bir kez koşturmak.
+    *   Öneri: 1.1.0'dan önce, bilgisayar boşken bütün takımı bir kez koşturmak.
 
-*   [ ] **1.0.0'ın iOS kütüphanesi yazılırken bulunan hataları burada da var; 1.0.1'de Compose Multiplatform 1.0.1'e
+*   [ ] **1.0.0'ın iOS kütüphanesi yazılırken bulunan hataları burada da var; 1.1.0'da Compose Multiplatform 1.0.1'e
     eşitlenerek düzelecek (2026-12-29).**
     *   Nerede: listenin tamamı `pantrix-ui-ios`'un `docs/PANTRIX_FINDINGS.md`'sinde, 22 açık madde. Burada kod okunarak
         doğrulananlar aşağıda; hiçbiri çalıştırılarak denenmedi.
     *   Tarih ve saat alanları (`elements/form/FormField.kt`, `componentRule`): yarım yazılmış ya da aralığın dışındaki,
         zorunlu olmayan bir tarih hatasını gösteriyor ama formu geçiyor; form tarihsiz gönderiliyor. En önemlisi bu.
+        **Beklenmeden düzeltildi (2026-12-29):** alan, yazılanı `componentRule` ile forma söylüyor
+        (`PickerFieldBindings.kt`, `KeepsTheFormToWhatIsTyped`; `PickerFieldFormTest`). Eşitlemede öteki kütüphanenin
+        davranışıyla karşılaştırılır.
     *   `chart/cartesian/PlotCanvas.kt`, `PlotStrips`: `ChartTooltip(shared = false)` iken ekran okuyucu yalnız ilk
         seriye basabiliyor.
     *   `container/listdetail/ListDetailScaffold.kt`: düz açılmış bir katlanan telefonda, ray yer alınca iki panel
@@ -523,8 +526,9 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Bakılmayanlar: analitik örneğinin dört eksiği, ölçüm çubuğunun açıklamasının hizası, Navigation 3'ün yarıda
         kesilen dönüşü, demo'nun metinlerinin çoğu.
     *   Karar (sahibi, 2026-12-29): Compose Multiplatform 1.0.1 çıkınca sabitleme ona ilerletilir ve hepsi tek seferde
-        Android 1.0.1'de yayımlanır. O eşitlemede `known-image-differences.txt`'in `PantrixDatePicker*.png` satırı da
-        kalkar: o kütüphane takvimin başlık satırını aynı sürümde düzeltiyor.
+        Android 1.1.0'da yayımlanır: yeni stil ve renk alanları bir ara sürüm ister. O eşitlemede
+        `known-image-differences.txt`'in `PantrixDatePicker*.png` satırı da kalkar: o kütüphane takvimin başlık satırını
+        aynı sürümde düzeltiyor.
 
 ## 6. Notlar
 

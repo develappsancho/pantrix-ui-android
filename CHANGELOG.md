@@ -25,6 +25,17 @@ What changed in Pantrix UI Android, for someone who uses the library.
 - `PantrixMcp.server()` gives the `Server` of the protocol's Kotlin SDK 0.17.0, in place of 0.16.0, and the jar that
   runs by itself is 23 MB, in place of 19: it bundles what the SDK now brings, with its licences.
 
+### Fixed
+
+#### Components
+
+`com.pantrixui.android:components`
+
+- `PantrixDateTextField`, `PantrixDateFilledTextField`, `PantrixTimeTextField` and `PantrixTimeFilledTextField` bound to
+  a form's field hold the form while what is typed makes no day or time they take: a form was submitted without the
+  date where one that may be left out was half typed or out of the field's bounds. `FormState.reset` empties such digits
+  as well.
+
 ## [1.0.0] - 2026-12-24
 
 The first release. It follows the API of Pantrix UI's Compose Multiplatform library 1.0.0.

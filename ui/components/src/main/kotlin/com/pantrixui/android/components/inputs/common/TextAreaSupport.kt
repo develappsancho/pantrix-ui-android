@@ -19,8 +19,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
+import com.pantrixui.android.components.elements.form.ComponentRule
 import com.pantrixui.android.components.elements.form.FormField
-import com.pantrixui.android.components.elements.form.Rule
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.testing.LocalTestScope
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
@@ -117,7 +117,7 @@ internal fun BindsTheLimit(
 ) {
     DisposableEffect(field, maxLength, overLimit, message) {
         val rule = if (maxLength != null && overLimit == TextLimit.Allow) {
-            Rule<String> { value -> message.takeIf { value.length > maxLength } }
+            ComponentRule<String> { value, _ -> message.takeIf { value.length > maxLength } }
         } else {
             null
         }

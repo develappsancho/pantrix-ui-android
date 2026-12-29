@@ -239,3 +239,7 @@ PantrixCodeEditor(
 clock, which a test gives. `PantrixDateTextField` is typed in the language's own order and opens a picker;
 `PantrixDatePicker` is the calendar alone, `PantrixTimePicker` the clock alone, and `PantrixElasticDatePicker` a range
 of time, absolute or relative ("last 15 minutes").
+
+A date or a time field bound to a form's field says by itself what is wrong with what is typed: half a date, a day there
+is none of, one outside `minDate` and `maxDate`. The form is not submitted with it, a date that may be left out included,
+so no rule is written for that; `Rules.required` is for a date that has to be there.

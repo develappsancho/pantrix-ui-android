@@ -25,6 +25,17 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 - `PantrixMcp.server()`, protokolün Kotlin SDK'sının 0.16.0 yerine 0.17.0'ının `Server`'ını veriyor. Kendi başına
   çalışan jar da 19 MB yerine 23 MB: SDK'nın artık getirdiklerini, lisanslarıyla birlikte paketliyor.
 
+### Düzeltilenler
+
+#### Bileşenler
+
+`com.pantrixui.android:components`
+
+- Bir formun alanına bağlı `PantrixDateTextField`, `PantrixDateFilledTextField`, `PantrixTimeTextField` ve
+  `PantrixTimeFilledTextField`, yazılan kabul ettikleri bir gün ya da saat etmediği sürece formu tutuyor: zorunlu
+  olmayan bir tarih yarım yazıldığında ya da alanın sınırlarının dışında kaldığında form tarihsiz gönderiliyordu.
+  `FormState.reset` böyle rakamları da siliyor.
+
 ## [1.0.0] - 2026-12-24
 
 İlk sürüm. Pantrix UI'ın Compose Multiplatform kütüphanesinin 1.0.0'ının API'sini izler.

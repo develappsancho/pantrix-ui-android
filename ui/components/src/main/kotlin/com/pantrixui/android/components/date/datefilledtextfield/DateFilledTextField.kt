@@ -296,11 +296,12 @@ public fun PantrixDateFilledTextField(
 /**
  * A date field bound to a form's field: its day, its error and its name come from [field].
  *
- * The field's value is the day the date field holds, null while it holds none, and a change made to the value in
- * code, a reset among them, is written in. When the user leaves the field, the calendar not counting as leaving it,
- * the field is marked touched and checked. While it is in error its message takes the place of [supportingText], and
- * of the date field's own error. Digits that make no day leave the value null: give the field a rule for null where a
- * day is required, and its message is shown once the user has left. The field's id is the automation key,
+ * The field's value is the day the date field holds, null while it holds none, and a change made to the value in code,
+ * a reset among them, is written in. When the user leaves the field, the calendar not counting as leaving it, the field
+ * is marked touched and checked. While it is in error its message takes the place of [supportingText], and of the date
+ * field's own error. Digits that make no day the field takes hold the form, whether a day is required or not: it is not
+ * submitted with half a date, and the message is the date field's own. Give the field a rule for null where a day is
+ * required, and its message is shown once the user has left. The field's id is the automation key,
  * `DateFilledTextField_<id>`, and the form can send the focus here.
  *
  * @param field the form's field the date field shows and changes.

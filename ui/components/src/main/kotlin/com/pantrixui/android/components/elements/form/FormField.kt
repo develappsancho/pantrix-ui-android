@@ -2,6 +2,7 @@ package com.pantrixui.android.components.elements.form
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
@@ -66,10 +67,16 @@ public class FormField<T> internal constructor(
     internal var place: BoundFieldNode? = null
 
     /**
-     * A rule the component bound to the field brings of its own, checked after [rules]: a text area's limit, which
-     * its text may pass while it is typed and a submit may not. Null where the component brings none.
+     * What the component bound to the field checks of its own, after [rules]: a text area's limit, which its text may
+     * pass while it is typed and a submit may not, or digits that make no day in a date field, whose value is null as
+     * an empty field's is. Null where the component brings nothing. It is state, so that a screen that shows whether
+     * the form is valid hears of it.
      */
-    internal var componentRule: Rule<T>? = null
+    internal var componentRule: ComponentRule<T>? by mutableStateOf(null)
+
+    /** How often the field was [reset]: what the component bound to it holds beside the value goes with each. */
+    internal var resets: Int by mutableIntStateOf(0)
+        private set
 
     /**
      * Called by components on change. Re-validates only once the field has been touched.
@@ -78,9 +85,15 @@ public class FormField<T> internal constructor(
      */
     public fun onValueChange(newValue: T) {
         value = newValue
-        if (touched) {
-            validate()
-        }
+        checkAsTyped()
+    }
+
+    /**
+     * Checks a [touched] field while the user is at it: what is only not finished yet is no error then, and the message
+     * of one that was is taken away.
+     */
+    internal fun checkAsTyped() {
+        if (touched) check(typing = true)
     }
 
     /** Called by components on blur. Marks touched and validates, which is the usual moment to show an error. */
@@ -99,13 +112,18 @@ public class FormField<T> internal constructor(
     }
 
     /** Runs every rule and publishes the first failure. Returns true when the field is valid. */
-    public fun validate(): Boolean {
-        error = rules.firstNotNullOfOrNull { it.check(value) } ?: componentRule?.check(value)
+    public fun validate(): Boolean = check(typing = false)
+
+    private fun check(typing: Boolean): Boolean {
+        error = firstFailure(typing)
         return error == null
     }
 
     /** Whether the field would pass, without publishing an error the user has not earned yet. */
-    public fun isValid(): Boolean = rules.all { it.check(value) == null } && componentRule?.check(value) == null
+    public fun isValid(): Boolean = firstFailure(typing = false) == null
+
+    private fun firstFailure(typing: Boolean): String? =
+        rules.firstNotNullOfOrNull { it.check(value) } ?: componentRule?.check(value, typing)
 
     /**
      * Puts the field back as it was before the user touched it: [newValue] as its value, and no error.
@@ -116,10 +134,25 @@ public class FormField<T> internal constructor(
         value = newValue
         touched = false
         error = null
+        resets++
     }
 
     /** [reset] to the value the field started with. */
     internal fun reset() {
         reset(initial)
     }
+}
+
+/** What a component checks of the field it is bound to by itself ([FormField.componentRule]). */
+internal fun interface ComponentRule<T> {
+    /**
+     * What is wrong with what the component holds, or null.
+     *
+     * @param value the field's value.
+     * @param typing whether the user is still at it: what is not finished yet is not said to be wrong then.
+     */
+    fun check(
+        value: T,
+        typing: Boolean
+    ): String?
 }
