@@ -503,15 +503,20 @@ yarım kalan ya da doğrulanamayan bir şey.
         iki dilde sınanıyor.
     *   Öneri: 1.1.0'dan önce, bilgisayar boşken bütün takımı bir kez koşturmak.
 
-*   [ ] **1.0.0'ın iOS kütüphanesi yazılırken bulunan hataları burada da var; 1.1.0'da Compose Multiplatform 1.0.1'e
+*   [ ] **1.0.0'ın iOS kütüphanesi yazılırken bulunan hataları burada da var; 1.1.0'da Compose Multiplatform 1.1.0'a
     eşitlenerek düzelecek (2026-12-29).**
     *   Nerede: listenin tamamı `pantrix-ui-ios`'un `docs/PANTRIX_FINDINGS.md`'sinde, 22 açık madde. Burada kod okunarak
-        doğrulananlar aşağıda; hiçbiri çalıştırılarak denenmedi.
+        doğrulananlar aşağıda; takvimin boyundan başkası çalıştırılarak denenmedi.
     *   Tarih ve saat alanları (`elements/form/FormField.kt`, `componentRule`): yarım yazılmış ya da aralığın dışındaki,
         zorunlu olmayan bir tarih hatasını gösteriyor ama formu geçiyor; form tarihsiz gönderiliyor. En önemlisi bu.
         **Beklenmeden düzeltildi (2026-12-29):** alan, yazılanı `componentRule` ile forma söylüyor
-        (`PickerFieldBindings.kt`, `KeepsTheFormToWhatIsTyped`; `PickerFieldFormTest`). Eşitlemede öteki kütüphanenin
-        davranışıyla karşılaştırılır.
+        (`PickerFieldBindings.kt`, `KeepsTheFormToWhatIsTyped`; `PickerFieldFormTest`). Öteki kütüphane sıfırlamayı ve
+        `enabled = false`'u aynı biçimde düzeltti (onun oturumunun bildirdiği, 2026-12-29); eşitlemede karşılaştırılır.
+    *   `date/datepicker/DatePicker.kt`, `heightFor`: takvim, yerleştirilmeden önce sorulan boyunu
+        (`height(IntrinsicSize…)`) başlık satırını bir günün boyunda sayarak söylüyor; başlık 1.0.0'dan beri hücrenin
+        boyunda. Dar bir takvim söylediğinden uzun çıkıyor ve altındakinin üstüne taşıyor: ölçülen, 300 dp'de 10 dp,
+        260 dp'de 16 dp; 400 dp'de fark yok. Öteki kütüphanenin 1.1.0'ında boy şöyle: iç boşluk, `cellSize`, ara,
+        haftanın günleri ve genişliğin yedide birinin altı katı, yukarı yuvarlanmış.
     *   `chart/cartesian/PlotCanvas.kt`, `PlotStrips`: `ChartTooltip(shared = false)` iken ekran okuyucu yalnız ilk
         seriye basabiliyor.
     *   `container/listdetail/ListDetailScaffold.kt`: düz açılmış bir katlanan telefonda, ray yer alınca iki panel
@@ -525,10 +530,19 @@ yarım kalan ya da doğrulanamayan bir şey.
         görünmeden silinebiliyor; rayın, dolgulu alanın ve sheet'in on stil ve renk alanı yok.
     *   Bakılmayanlar: analitik örneğinin dört eksiği, ölçüm çubuğunun açıklamasının hizası, Navigation 3'ün yarıda
         kesilen dönüşü, demo'nun metinlerinin çoğu.
-    *   Karar (sahibi, 2026-12-29): Compose Multiplatform 1.0.1 çıkınca sabitleme ona ilerletilir ve hepsi tek seferde
+    *   Karar (sahibi, 2026-12-29): Compose Multiplatform 1.1.0 çıkınca sabitleme ona ilerletilir ve hepsi tek seferde
         Android 1.1.0'da yayımlanır: yeni stil ve renk alanları bir ara sürüm ister. O eşitlemede
         `known-image-differences.txt`'in `PantrixDatePicker*.png` satırı da kalkar: o kütüphane takvimin başlık satırını
         aynı sürümde düzeltiyor.
+
+*   [ ] **Etkin olmayan bir metin alanı, sınırını aşan metniyle formu tutuyor (2026-12-29).**
+    *   Nerede: `inputs/common/TextAreaSupport.kt`, `BindsTheLimit`; `PantrixTextArea` ve `PantrixFilledTextArea`,
+        `overLimit = TextLimit.Allow` (varsayılan) iken.
+    *   Ne: `enabled = false` iken de sınırın kuralı forma veriliyor: kullanıcı düzeltemeyeceği bir metin yüzünden formu
+        gönderemiyor. Denendi: `maxLength = 3`, etkin olmayan alan, uzun metin; form geçerli değil. 1.0.0'da da böyleydi.
+        Tarih ve saat alanları artık etkin değilken kural vermiyor, ikisi ayrı davranıyor.
+    *   Öneri: etkin olmayan alan kural vermesin. Üç kütüphanede birlikte değişir, sahibinin kararı; Compose
+        Multiplatform'un `docs/OPEN_ITEMS.md`'sinde de açık.
 
 ## 6. Notlar
 
