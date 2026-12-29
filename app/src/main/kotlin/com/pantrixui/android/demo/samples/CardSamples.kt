@@ -218,7 +218,13 @@ internal fun CardAsAButton() {
         PantrixText(text = "Sipariş #1043", style = PantrixTheme.typography.title)
         PantrixText(text = "Kartın tamamı tek bir düğme", color = PantrixTheme.colors.textSecondary)
     }
-    PantrixCard(modifier = Modifier.fillMaxWidth(), variant = CardVariant.Outlined, onClick = {}, enabled = false) {
+    PantrixCard(
+        modifier = Modifier.fillMaxWidth(),
+        variant = CardVariant.Outlined,
+        onClick = {},
+        enabled = false,
+        tagKey = "order_1039"
+    ) {
         PantrixText(text = "Sipariş #1039", style = PantrixTheme.typography.title)
         PantrixText(text = "İptal edildi, açılamaz")
     }

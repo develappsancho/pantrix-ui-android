@@ -87,6 +87,7 @@ import kotlin.math.roundToInt
  * @property quiet Whether the row is drawn fainter, as one that is not enabled is, and pressed all the same.
  * @property fill The fill of the caller's own the row lies on, or unspecified for the table's.
  * @property accent What the mark at the row's start edge means, or null for a row without one.
+ * @property lined Whether the row draws a line over itself: the first one does only under its group's heading.
  */
 @Immutable
 internal data class RowAt(
@@ -100,7 +101,8 @@ internal data class RowAt(
     val chosenColumn: String? = null,
     val quiet: Boolean = false,
     val fill: Color = Color.Unspecified,
-    val accent: DataTableTone? = null
+    val accent: DataTableTone? = null,
+    val lined: Boolean = index > 0
 ) {
     /** Whether what the row shows is drawn fainter: it is closed, or quiet. */
     val faint: Boolean get() = !enabled || quiet
@@ -196,7 +198,7 @@ internal fun <T> BodyRow(
     val paint = look.paintOf(at)
     val spans = frame.spansOf(row)
     val own = remember(frame, spans) { frame.spanned(spans) }
-    Column(modifier = Modifier.thenIf(at.index > 0) { lineAlong(look, top = true, between = true) }) {
+    Column(modifier = Modifier.thenIf(at.lined) { lineAlong(look, top = true, between = true) }) {
         TableRow(
             frame = own,
             minHeight = look.rowMinHeight,
@@ -337,8 +339,8 @@ private fun <T> BodyCell(
             }
             .thenIf(merged && chosen) { semantics(mergeDescendants = true) { selected = true } }
             .thenIf(chosen) {
-                // A row after the first draws a line over its top, after what it holds: the frame stands under it.
-                framedInItsRow(look.paint.cellFrame, under = if (at.index > 0) look.style.borderWidth else 0.dp)
+                // A row's line over its top is drawn after what the row holds: the frame stands under it.
+                framedInItsRow(look.paint.cellFrame, under = if (at.lined) look.style.borderWidth else 0.dp)
             }
             .thenIf(at.faint) { alpha(CLOSED_SHARE) }
             .padding(horizontal = look.style.cellPadding, vertical = look.style.cellVerticalPadding),
@@ -616,20 +618,22 @@ internal fun Modifier.framedInItsRow(
 }
 
 /**
- * A frame round what this is, [around] it on every side, over what lies there: a record's line in the list, which
- * stands among the record's other lines with room between them.
+ * A frame round what this is, over what lies there: [beside] it at its two sides, and [over] and under it. It is for
+ * a record's line in the list, which stands between two others of the record.
  */
 internal fun Modifier.framedAround(
     color: Color,
-    around: Dp
+    beside: Dp,
+    over: Dp
 ): Modifier = drawWithContent {
     drawContent()
     val stroke = CELL_FRAME.toPx()
-    val out = around.toPx()
+    val left = stroke / 2 - beside.toPx()
+    val top = stroke / 2 - over.toPx()
     drawRect(
         color = color,
-        topLeft = Offset(stroke / 2 - out, stroke / 2 - out),
-        size = Size(size.width + out * 2 - stroke, size.height + out * 2 - stroke),
+        topLeft = Offset(left, top),
+        size = Size(size.width - left * 2, size.height - top * 2),
         style = Stroke(width = stroke)
     )
 }

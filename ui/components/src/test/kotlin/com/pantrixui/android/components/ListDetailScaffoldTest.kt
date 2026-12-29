@@ -294,6 +294,48 @@ class ListDetailScaffoldTest {
     }
 
     /**
+     * A foldable that lies flat shows two panes from their least widths on: beside a rail its screen leaves the
+     * scaffold less than an Expanded room. Its fold divides nothing, so the list has a width of its own and the handle.
+     * A room as wide with no fold across it shows one pane.
+     */
+    @Test
+    fun a_fold_that_lies_flat_shows_two_panes_where_each_has_its_least_width() = runComposeUiTest {
+        val state = ListDetailState(initialSelectedKey = "a")
+        var width by mutableStateOf(820.dp)
+        var folded by mutableStateOf(true)
+        setContent {
+            TestTheme {
+                val flat = with(LocalDensity.current) {
+                    WindowFold(
+                        bounds = Rect(400.dp.toPx(), 0f, 400.dp.toPx(), 600.dp.toPx()),
+                        orientation = FoldOrientation.Vertical,
+                        isHalfOpened = false,
+                        isSeparating = false,
+                        isOccluding = false
+                    )
+                }
+                val size = DpSize(width, 600.dp)
+                val window = PantrixWindow(size, posture = WindowPosture(listOf(flat).filter { folded }))
+                PantrixWindowFrame(window, Modifier.size(size)) { Scaffold(state, size, resizable = true) }
+            }
+        }
+        assertBounds(LIST, left = 0.dp, width = 360.dp)
+        assertBounds(detailOf("a"), left = 376.dp, width = 444.dp)
+        assertTrue(exists(HANDLE), "a fold that lies flat places no pane")
+        // The list has 240dp at the least, the detail 320, and the gap is 16.
+        width = 576.dp
+        waitForIdle()
+        assertTrue(isPlaced(LIST) && isPlaced(detailOf("a")), "both have their least width")
+        width = 575.dp
+        waitForIdle()
+        assertFalse(isPlaced(LIST), "no room for both")
+        folded = false
+        width = 820.dp
+        waitForIdle()
+        assertFalse(isPlaced(LIST), "with no fold the room's width alone decides")
+    }
+
+    /**
      * From Large on the extra pane stands beside the detail once it is shown, its width at the end. Where there is no
      * room for three panes it is in the scaffold's own side sheet over the detail: at the end, over a scrim, under a
      * close button. It is one composition in both places, and what it remembers stays as it moves.

@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.data.codeblock.CodeBlockColors
 import com.pantrixui.android.components.data.codeblock.CodeBlockPaint
 import com.pantrixui.android.components.data.codeblock.CodeMark
+import com.pantrixui.android.components.data.codeblock.CodeToken
 import com.pantrixui.android.components.data.codeblock.CodeTokenKind
 import com.pantrixui.android.components.data.codeblock.CodeTone
 import com.pantrixui.android.components.data.codeblock.of
@@ -32,6 +33,8 @@ import com.pantrixui.android.components.data.codeblock.orTheme
 import com.pantrixui.android.components.data.codeeditor.CodeEditorColors
 import com.pantrixui.android.components.data.codeeditor.CodeEditorPaint
 import com.pantrixui.android.components.data.codeeditor.CodeEditorState
+import com.pantrixui.android.components.data.codeeditor.CodeHighlight
+import com.pantrixui.android.components.data.codeeditor.CodeHighlighter
 import com.pantrixui.android.components.data.codeeditor.CodeRangeMark
 import com.pantrixui.android.components.data.codeeditor.CodeRangeStyle
 import com.pantrixui.android.components.data.codeeditor.CodeSearch
@@ -112,6 +115,38 @@ class CodeEditorColorsTest {
         assertTrue(dot.center.y in row.top until row.bottom, "the dot stands on the line")
         assertNull(lines.boundsOf(danger, within = rowOf(0)), "something in the danger colour on the line before")
         assertNull(lines.boundsOf(danger, within = rowOf(2)), "something in the danger colour on the line after")
+    }
+
+    /**
+     * A marked line is written in the one colour the theme pairs with its band, whatever its parts are, the first line
+     * as any other. The lines beside it keep their parts' colours.
+     */
+    @Test
+    fun a_marked_line_is_written_in_the_one_colour_of_its_band() = runComposeUiTest {
+        var marked by mutableIntStateOf(1)
+        val state = CodeEditorState("WWW WWW\nWWW WWW\nWWW WWW")
+        setContent {
+            ColorPage(colors = TOLD_APART) {
+                PantrixCodeEditor(
+                    state = state,
+                    modifier = Modifier.width(240.dp).height(120.dp),
+                    highlighter = SecondWordAString,
+                    lineMarks = mapOf(marked to CodeMark(CodeTone.Warning)),
+                    colors = CodeEditorColors(string = OWN_TEAL),
+                    tagKey = "marked"
+                )
+            }
+        }
+        for (line in listOf(1, 0)) {
+            marked = line
+            waitForIdle()
+            val lines = drawnAs(LINES)
+            val code = rowOf(line).copy(left = CODE_FROM)
+            assertNull(lines.boundsOf(OWN_TEAL, within = code), "a part's own colour on the marked line $line")
+            val written = assertNotNull(lines.boundsOf(TOLD_APART.warning.onContainer, within = code), "line $line")
+            val part = assertNotNull(lines.boundsOf(OWN_TEAL, within = rowOf(2)), "a part of the line beside it")
+            assertTrue(written.width > part.width, "the whole line: $written, a part of which is $part")
+        }
     }
 
     /**
@@ -620,3 +655,18 @@ class CodeEditorColorsTest {
         fun rowOf(index: Int): IntRect = IntRect(0, OVER + ROW * index, 240 * PIXELS - 8, OVER + ROW * (index + 1))
     }
 }
+
+/** Colours each line from its fifth letter on, its second word, as a string. */
+private object SecondWordAString : CodeHighlighter<Unit> {
+    override val initialState = Unit
+
+    override fun highlight(
+        line: String,
+        state: Unit
+    ): CodeHighlight<Unit> {
+        val word = CodeToken(SECOND_WORD, line.length, CodeTokenKind.StringLiteral)
+        return CodeHighlight(listOf(word).filter { it.start < it.end }, state)
+    }
+}
+
+private const val SECOND_WORD = 4

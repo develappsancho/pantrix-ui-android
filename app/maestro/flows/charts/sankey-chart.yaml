@@ -28,6 +28,11 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_sankeychartshares"
+      CODE: "CodeBlock_copy_sankeychartshares"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_sankeychartpress"
       CODE: "CodeBlock_copy_sankeychartpress"
 - runFlow:

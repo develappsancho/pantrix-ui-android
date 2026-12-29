@@ -59,6 +59,28 @@ class TagRulesTest {
     }
 
     @Test
+    fun `a tag set with Pantrix's own modifier is a tag, on the control and not in what it holds`() {
+        val rule = UntaggedControl()
+        val own = "PantrixCard(modifier = Modifier.pantrixTestTag(tag), onClick = { open(id) }) { Order(id) }"
+        assertEquals(0, rule.lint("fun f() { $own }").size)
+        assertEquals(0, rule.lint("fun f() { PantrixCheckbox(checked, {}, Modifier.pantrixTestTag(tag)) }").size)
+        val inside = "PantrixCard(onClick = {}) { PantrixText(name, Modifier.pantrixTestTag(tag)) }"
+        assertEquals(1, rule.lint("fun f() { $inside }").size)
+    }
+
+    @Test
+    fun `a card and a tag that are pressed need a key, and ones that are only read do not`() {
+        val rule = UntaggedControl()
+        for (control in listOf("PantrixCard(%s) { Order(id) }", "PantrixTag(text = \"Beta\", %s)")) {
+            fun found(arguments: String): Int = rule.lint("fun f() { ${control.format(arguments)} }").size
+            assertEquals(1, found("onClick = { open(id) }"), control)
+            assertEquals(0, found("onClick = { open(id) }, tagKey = \"order\""), control)
+            assertEquals(0, found("onClick = null"), control)
+            assertEquals(0, found(""), control)
+        }
+    }
+
+    @Test
     fun `a graph, a toolbar and a status bar are controls`() {
         val rule = UntaggedControl()
         assertEquals(1, rule.lint("fun f() { PantrixGraph(nodes = cards, links = links) { Card(it) } }").size)

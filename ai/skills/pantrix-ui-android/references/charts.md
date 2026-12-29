@@ -22,7 +22,7 @@ state, TalkBack's reading and its tags. Each chart has a page of its own with ev
 | Bars round a middle: a value by direction or by month | `PantrixPolarChart` |
 | A grid of values: hours by weekdays | `PantrixHeatmap` |
 | Stages fewer and fewer get through | `PantrixFunnelChart`; a product's step funnel as `shape = FunnelShape.Steps`, `orientation = Orientation.Horizontal`, with `loss = FunnelLoss()` (its count's `format`, `countColor` and `countWeight`) and the step's own words in `stageHead` and `stageFoot` |
-| What flows from where to where | `PantrixSankeyChart` |
+| What flows from where to where | `PantrixSankeyChart`; each node's value or its share after its name with `labels = ChartDataLabels(format = …)`, and a flow set apart by `SankeyLink`'s `color` |
 | The tasks of a plan along time | `PantrixGanttChart` |
 
 ## Series from the app's rows

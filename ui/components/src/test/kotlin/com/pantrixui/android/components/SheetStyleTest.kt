@@ -43,6 +43,10 @@ class SheetStyleTest {
         assertEquals(base.with(handleWidth = 40.dp), base.merge(SheetStyle(handleWidth = 40.dp)))
         assertEquals(base.with(handleHeight = 6.dp), base.merge(SheetStyle(handleHeight = 6.dp)))
         assertEquals(base.with(handlePadding = 8.dp), base.merge(SheetStyle(handlePadding = 8.dp)))
+        assertEquals(base.with(horizontalPadding = 20.dp), base.merge(SheetStyle(horizontalPadding = 20.dp)))
+        val button = SheetStyle(closeButtonShape = ShapeRole.Medium)
+        assertEquals(base.with(closeButtonShape = ShapeRole.Medium), base.merge(button))
+        assertEquals(button, button.merge(SheetStyle()))
         assertEquals(base, base.merge(SheetStyle()))
         assertSame(base, base.merge(null))
     }
@@ -51,8 +55,9 @@ class SheetStyleTest {
     fun a_style_that_sets_nothing_has_nothing_set() {
         val unset = SheetStyle()
         assertEquals(ShapeSpec.Unspecified, unset.shape)
+        assertEquals(ShapeSpec.Unspecified, unset.closeButtonShape)
         assertEquals(
-            List(size = 7) { Dp.Unspecified },
+            List(size = 8) { Dp.Unspecified },
             listOf(
                 unset.maxWidth,
                 unset.sideWidth,
@@ -60,7 +65,8 @@ class SheetStyleTest {
                 unset.elevation,
                 unset.handleWidth,
                 unset.handleHeight,
-                unset.handlePadding
+                unset.handlePadding,
+                unset.horizontalPadding
             )
         )
     }
@@ -73,6 +79,8 @@ class SheetStyleTest {
     fun density_scales_the_room_around_the_handle_and_holds_the_rest() {
         assertSame(STYLE, STYLE.scaled(1f))
         assertEquals(STYLE.with(handlePadding = 5.dp), STYLE.scaled(0.5f))
+        val own = SheetStyle(horizontalPadding = 20.dp, closeButtonShape = ShapeRole.Medium)
+        assertEquals(own.with(horizontalPadding = 10.dp), own.scaled(0.5f), "the room at the title's sides is air")
         // A field that is not set stays so.
         assertEquals(SheetStyle(), SheetStyle().scaled(0.5f))
         PantrixDensity.entries.forEach { density ->
@@ -96,11 +104,13 @@ class SheetStyleTest {
         assertNotEquals(STYLE, STYLE.with(handleWidth = 33.dp))
         assertNotEquals(STYLE, STYLE.with(handleHeight = 5.dp))
         assertNotEquals(STYLE, STYLE.with(handlePadding = 11.dp))
+        assertNotEquals(STYLE, STYLE.with(horizontalPadding = 20.dp))
+        assertNotEquals(STYLE, STYLE.with(closeButtonShape = ShapeRole.Full))
         assertNotEquals<Any>(STYLE, ShapeRole.Large)
         assertEquals(
             "SheetStyle(shape=Large, maxWidth=${640.dp}, sideWidth=${400.dp}, margin=${48.dp}, " +
                 "elevation=${1.dp}, handleWidth=${32.dp}, handleHeight=${4.dp}, handlePadding=${10.dp}, " +
-                "shadow=Unspecified)",
+                "shadow=Unspecified, horizontalPadding=${Dp.Unspecified}, closeButtonShape=Unspecified)",
             STYLE.toString()
         )
     }
@@ -108,7 +118,7 @@ class SheetStyleTest {
     @Test
     fun a_brand_s_tokens_become_a_style_and_without_any_there_is_none() {
         val brand = ComponentTokenOverrides(
-            shapes = mapOf("sheet.shape" to ShapeRole.Full),
+            shapes = mapOf("sheet.shape" to ShapeRole.Full, "sheet.closeButtonShape" to ShapeRole.Medium),
             dimensions = mapOf(
                 "sheet.maxWidth" to 480.dp,
                 "sheet.sideWidth" to 320.dp,
@@ -116,7 +126,8 @@ class SheetStyleTest {
                 "sheet.elevation" to 3.dp,
                 "sheet.handleWidth" to 40.dp,
                 "sheet.handleHeight" to 6.dp,
-                "sheet.handlePadding" to 8.dp
+                "sheet.handlePadding" to 8.dp,
+                "sheet.horizontalPadding" to 20.dp
             )
         )
         assertEquals(
@@ -128,7 +139,9 @@ class SheetStyleTest {
                 elevation = 3.dp,
                 handleWidth = 40.dp,
                 handleHeight = 6.dp,
-                handlePadding = 8.dp
+                handlePadding = 8.dp,
+                horizontalPadding = 20.dp,
+                closeButtonShape = ShapeRole.Medium
             ),
             SheetStyle.brandOverride(brand)
         )
@@ -170,5 +183,18 @@ private fun SheetStyle.with(
     elevation: Dp = this.elevation,
     handleWidth: Dp = this.handleWidth,
     handleHeight: Dp = this.handleHeight,
-    handlePadding: Dp = this.handlePadding
-): SheetStyle = SheetStyle(shape, maxWidth, sideWidth, margin, elevation, handleWidth, handleHeight, handlePadding)
+    handlePadding: Dp = this.handlePadding,
+    horizontalPadding: Dp = this.horizontalPadding,
+    closeButtonShape: ShapeSpec = this.closeButtonShape
+): SheetStyle = SheetStyle(
+    shape = shape,
+    maxWidth = maxWidth,
+    sideWidth = sideWidth,
+    margin = margin,
+    elevation = elevation,
+    handleWidth = handleWidth,
+    handleHeight = handleHeight,
+    handlePadding = handlePadding,
+    horizontalPadding = horizontalPadding,
+    closeButtonShape = closeButtonShape
+)

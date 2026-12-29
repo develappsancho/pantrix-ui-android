@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.common.WrittenOn
@@ -79,6 +80,7 @@ import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContent
 import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.shadow.ShadowSpec
 import com.pantrixui.android.foundation.token.shadow.toShadow
+import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.toShape
 import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
 import kotlinx.coroutines.CoroutineScope
@@ -593,9 +595,10 @@ private fun Modifier.sheetGestures(
  * A [title] that is null or blank keeps no line: the close button alone stands on it, and with no close button there
  * is none, the content starting under the handle, or at the room a title's line would have stood at.
  *
- * The title stands at the sheet's padding from the start, and the close icon ends at the same padding from the end,
- * on the title's line. The button around the icon is larger than the icon, by its own container and by the touch
- * target: laid out as it is, it would push the icon in from the end and the title down from the top.
+ * The title stands at the sheet's padding from the start, the style's `horizontalPadding`, and the close icon ends at
+ * the same padding from the end, on the title's line. The button around the icon is larger than the icon, by its own
+ * container and by the touch target: laid out as it is, it would push the icon in from the end and the title down from
+ * the top.
  */
 @Composable
 internal fun SheetHeader(
@@ -609,7 +612,7 @@ internal fun SheetHeader(
     titleTrailing: (@Composable () -> Unit)? = null
 ) {
     val spacing = PantrixTheme.spacing
-    val closeIconSize = PantrixTheme.style(IconButtonStyle).forSize(CloseButtonSize).iconSize
+    val sides = style.horizontalPadding.takeOrElse { spacing.lg }
     val named = title?.takeIf { it.isNotBlank() }
     Column(modifier.fillMaxWidth()) {
         if (handle) DragHandle(style = style, color = colors.handle)
@@ -623,14 +626,14 @@ internal fun SheetHeader(
             if (named != null) {
                 PantrixText(
                     text = named,
-                    modifier = Modifier.weight(1f).padding(horizontal = spacing.lg),
+                    modifier = Modifier.weight(1f).padding(horizontal = sides),
                     style = PantrixTheme.typography.title,
                     color = colors.title,
                     role = TextRole.Heading(level = TITLE_HEADING_LEVEL)
                 )
                 // What the title's line holds at its end, in the title's type and colour, and read after it.
                 titleTrailing?.let { end ->
-                    Box(Modifier.padding(end = if (onClose != null) spacing.sm else spacing.lg)) {
+                    Box(Modifier.padding(end = if (onClose != null) spacing.sm else sides)) {
                         ProvidePantrixContentColor(colors.title) {
                             ProvidePantrixTextStyle(PantrixTheme.typography.title, end)
                         }
@@ -640,26 +643,49 @@ internal fun SheetHeader(
                 Spacer(Modifier.weight(1f))
             }
             if (onClose != null) {
-                IconOnlyButton(
-                    imageVector = PantrixIcons.Close,
-                    contentDescription = PantrixTheme.strings.close,
-                    onClick = onClose,
-                    modifier = Modifier.padding(end = spacing.lg).laidOutAsItsIcon(closeIconSize.toDp()),
-                    variant = ButtonVariant.Text,
-                    size = CloseButtonSize,
-                    enabled = true,
-                    shape = PantrixTheme.shapes.full,
-                    colors = ButtonColors(container = Color.Transparent, content = colors.closeIcon),
-                    // The sheet's own name for it: a press is reported under it, as automation finds the button by it.
-                    tag = closeTag,
-                    touchTarget = PantrixTheme.platform.minTouchTarget,
-                    interactionSource = null,
-                    insetRing = false,
-                    style = PantrixTheme.style(IconButtonStyle)
-                )
+                SheetCloseButton(style, colors, onClose, closeTag, Modifier.padding(end = sides))
             }
         }
     }
+}
+
+/**
+ * What closes a side sheet: the cross, laid out as large as its icon, or where the style has a `closeButtonShape` an
+ * outlined button of that shape with the cross in it, laid out as large as it is drawn. What is seen of it ends where
+ * the header does, and the rest of the room a finger needs hangs over what is around it.
+ */
+@Composable
+private fun SheetCloseButton(
+    style: SheetStyle,
+    colors: SheetColors,
+    onClose: () -> Unit,
+    tag: String?,
+    modifier: Modifier
+) {
+    val button = PantrixTheme.style(IconButtonStyle)
+    val sizes = button.forSize(CloseButtonSize)
+    val outlined = style.closeButtonShape != ShapeSpec.Unspecified
+    IconOnlyButton(
+        imageVector = PantrixIcons.Close,
+        contentDescription = PantrixTheme.strings.close,
+        onClick = onClose,
+        modifier = modifier.laidOutAsItsIcon(if (outlined) sizes.size else sizes.iconSize.toDp()),
+        variant = if (outlined) ButtonVariant.Outline else ButtonVariant.Text,
+        size = CloseButtonSize,
+        enabled = true,
+        shape = if (outlined) style.closeButtonShape.toShape() else PantrixTheme.shapes.full,
+        colors = ButtonColors(
+            container = if (outlined) colors.closeContainer else Color.Transparent,
+            content = colors.closeIcon,
+            border = if (outlined) colors.closeBorder else Color.Unspecified
+        ),
+        // The sheet's own name for it: a press is reported under it, as automation finds the button by it.
+        tag = tag,
+        touchTarget = PantrixTheme.platform.minTouchTarget,
+        interactionSource = null,
+        insetRing = false,
+        style = button
+    )
 }
 
 /**

@@ -153,6 +153,9 @@ class ComponentScreenshotTest {
     fun carousel() = capture("PantrixCarousel") { CarouselScene() }
 
     @Test
+    fun carousel_turning() = capture("PantrixCarouselTurning") { CarouselTurningScene() }
+
+    @Test
     fun code_block() = capture("PantrixCodeBlock") { CodeBlockScene() }
 
     @Test

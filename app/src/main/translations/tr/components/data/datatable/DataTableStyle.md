@@ -182,3 +182,6 @@ Satırların ve kolonların arasındaki çizgiler ve kenar. Temanın kendi zemin
 
 > The name and the arrow of the column the rows are in the order of: `headerContent` unless given, as a design that marks the sorting column in its brand's colour gives it. A column with a tone keeps the colour the theme pairs with its fill.
 Satırların dizildiği kolonun adı ve oku: verilmezse `headerContent`; sıralayan kolonu markasının rengiyle işaretleyen bir tasarım bunu verir. Tonu olan bir kolon, temanın onun dolgusuyla eşlediği rengi korur.
+
+> The least height of a group's heading, where the table's `rowGroup` gives its rows one: the `rowMinHeight` unless given. A table whose rows are tall gives a lower one, so that the heading does not weigh as much as a row. The `cellVerticalPadding` stands over and under what it holds, as in a cell.
+Tablonun `rowGroup`'u satırlarına bir grup verdiğinde grubun başlığının en az yüksekliği: verilmezse `rowMinHeight`. Satırları yüksek olan bir tablo daha alçağını verir ki başlık bir satır kadar ağır durmasın. Tuttuğu şeyin üstünde ve altında, bir hücredeki gibi, `cellVerticalPadding` durur.

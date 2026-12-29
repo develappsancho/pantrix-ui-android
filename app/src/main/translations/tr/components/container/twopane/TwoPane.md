@@ -80,3 +80,6 @@ Birinci panelin, ikincinin yanındayken genişliği, üstündeyken yüksekliği.
 
 > A size of its own: a list as wide as 360dp, whatever the window. A room smaller than it and the gap gives the first pane all there is.
 Kendine ait bir boyut: pencere ne olursa olsun 360dp genişliğinde bir liste. Yer bu boyut ile boşluktan küçükse birinci panel olanın hepsini alır.
+
+> **Each pane a window.** What a pane holds is told the pane as its window: `PantrixTheme.window`, its classes and `PantrixTheme.layout` answer for the pane's room, so that a list in a narrow pane lays itself out as on a phone. The posture stays the window's, and a fold is found where it crosses a pane. A pair that fills the window tells its panes their rooms at once; in one that takes a part of it, a pane is told its room a frame after it is laid out.
+**Her panel bir pencere.** Panelin içindekine panel pencere olarak söylenir: `PantrixTheme.window`, sınıfları ve `PantrixTheme.layout` panelin yerine göre cevap verir; böylece dar bir paneldeki liste kendini bir telefondaki gibi dizer. Duruş pencerenin kalır; kat yeri bir paneli kestiği yerde bulunur. Pencereyi dolduran bir çift panellerine yerlerini hemen söyler; pencerenin bir bölümünü alan bir çiftte panele yeri, yerleştirildikten bir kare sonra söylenir.

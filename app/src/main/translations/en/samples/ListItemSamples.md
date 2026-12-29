@@ -1,5 +1,29 @@
 # samples/ListItemSamples.kt
 
+> "Bütçe 2027"
+"Budget 2027"
+
+> "Elif Şahin bugün 12:40'ta değiştirdi"
+"Elif Şahin changed it today at 12:40"
+
+> "Taslak"
+"Draft"
+
+> "Sözleşme"
+"Contract"
+
+> "Favori · Mert Kaya dün değiştirdi"
+"Favourite · Mert Kaya changed it yesterday"
+
+> Açıklamanın başındaki işaret
+A mark before the supporting text
+
+> Açıklamanın başında kendi işareti (`supportingLeading`): paylaşılan bir dosyanın durumu bir etiketle, favori olduğu küçük bir ikonla, dosyayı kimin değiştirdiğinden önce. İşaret açıklamanın satırıyla ortalanır; dar bir ekranda önce açıklama kesilir. İkon yalnızca bir resimdir, dediğini açıklama sözle de yazar.
+A mark of the supporting text's own before it (`supportingLeading`): the state of a shared file in a tag, that it is a favourite in a small icon, before who changed the file. The mark stands in the middle of the text's line; on a narrow screen it is the text that is cut first. The icon is only a picture: the text says in words what it means.
+
+> **Açıklamanın başı.** `supportingLeading` açıklamanın satırını başlatır: bir etiket, küçük bir ikon, bir nokta. Açıklamanın ilk satırıyla ortalanır; ikisine yer yetmeyince açıklama kesilir, işaret bütün kalır.
+**Before the supporting text.** `supportingLeading` starts the supporting text's line: a tag, a small icon, a dot. It stands in the middle of the text's first line; where the two have no room the text is cut, and the mark stays whole.
+
 > Gelen kutusu
 An inbox
 

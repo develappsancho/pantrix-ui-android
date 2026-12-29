@@ -4,6 +4,7 @@ import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.testing.TestClock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -13,6 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -229,6 +231,74 @@ class ProductAnalyticsTest {
         assertEquals(1, calls, "a batch the user took back was tried again")
     }
 
+    /**
+     * Consent given again is another consent. A batch that was on its way when the first was taken back is dropped
+     * where it fails, and only what happened since is kept.
+     */
+    @Test
+    fun a_batch_of_a_consent_taken_back_is_not_kept_in_the_next_one() = runTest {
+        val answers = Answers()
+        val analytics = connector(answers.transport)
+        repeat(POLICY.batch) { analytics.track(more()) }
+        runCurrent()
+        analytics.consent = Consent.Denied
+        analytics.consent = Consent.Granted
+        analytics.track(pay())
+        answers.given[0].complete(false)
+        runCurrent()
+        assertEquals(Outcome.Withdrawn(count = POLICY.batch), analytics.log.value.last())
+        assertEquals(1, analytics.waitingEvents.value, "what happened since waits")
+        backgroundScope.launch { analytics.flush() }
+        runCurrent()
+        assertEquals(listOf("checkout_pay_tapped"), answers.batches.last())
+    }
+
+    /**
+     * An event that comes while a batch is on its way goes right after it, and its timer goes with it: the event after
+     * that waits its own time.
+     */
+    @Test
+    fun an_event_that_went_along_leaves_no_timer_behind() = runTest {
+        val answers = Answers()
+        val analytics = connector(answers.transport)
+        repeat(POLICY.batch) { analytics.track(more()) }
+        runCurrent()
+        analytics.track(pay())
+        repeat(2) { sent ->
+            answers.given[sent].complete(true)
+            runCurrent()
+        }
+        assertEquals(0, analytics.waitingEvents.value, "the event went along")
+        advanceTimeBy(POLICY.every / 2)
+        analytics.track(less())
+        advanceTimeBy(POLICY.every - 1.milliseconds)
+        runCurrent()
+        assertEquals(2, answers.batches.size, "sent at the time of the event that had gone")
+        advanceTimeBy(2.milliseconds)
+        runCurrent()
+        assertEquals(3, answers.batches.size)
+    }
+
+    /** A flush called while a batch is on its way returns when that one has got there and what waited has gone too. */
+    @Test
+    fun a_flush_waits_for_the_batch_that_is_on_its_way() = runTest {
+        val answers = Answers()
+        val analytics = connector(answers.transport)
+        repeat(POLICY.batch) { analytics.track(more()) }
+        runCurrent()
+        val flush = backgroundScope.launch { analytics.flush() }
+        runCurrent()
+        assertTrue(flush.isActive, "it returned with a batch on its way")
+        analytics.track(pay())
+        answers.given[0].complete(true)
+        runCurrent()
+        assertTrue(flush.isActive, "it returned with an event on its way")
+        answers.given[1].complete(true)
+        runCurrent()
+        assertTrue(flush.isCompleted)
+        assertEquals(0, analytics.waitingEvents.value)
+    }
+
     /** A product's call that throws has not got there: its batch waits and is tried again. */
     @Test
     fun a_send_that_throws_is_one_that_failed() = runTest {
@@ -297,3 +367,13 @@ private fun less() = PantrixUiEvent("IconButton", "click", "Checkout.IconButton_
 private val POLICY = SendPolicy(batch = 5, every = 30.seconds, capacity = 50)
 
 private val START = Instant.parse("2026-10-24T09:00:00Z")
+
+/** A product that answers when the test says: the events of each batch by name, and what each of them waits for. */
+private class Answers {
+    val batches = mutableListOf<List<String>>()
+    val given = mutableListOf<CompletableDeferred<Boolean>>()
+    val transport = Transport { batch ->
+        batches += batch.map { it.name }
+        CompletableDeferred<Boolean>().also { given += it }.await()
+    }
+}

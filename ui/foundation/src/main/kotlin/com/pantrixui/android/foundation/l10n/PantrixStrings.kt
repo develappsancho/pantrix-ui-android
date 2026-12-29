@@ -191,7 +191,7 @@ import kotlin.reflect.KProperty
  * @property twelveHourTemplate A time by a clock of twelve hours, with `{time}` where the hour and the minute go and
  *   `{period}` where the half of the day does: `{time} {period}`, `2:05 PM`. [time] fills it in.
  * @property timeWords The phrases that count time, a function for each: "Last 15 minutes", "~ 2 hours ago".
- *   [PantrixTimeWords.English], `.Turkish` and `.Arabic` come with the packs.
+ *   [PantrixTimeWords.English], `.Turkish` and `.Arabic` come with the packs, and count in [digits].
  * @property quickSelect What an elastic date picker's choice of a range by an amount and a unit is called, over it.
  * @property dateQuickSelect What the button that opens an elastic date picker's quick menu is called, to a screen
  *   reader.
@@ -463,7 +463,7 @@ public class PantrixStrings private constructor(private val words: Words) {
     public val am: String get() = words.am
     public val pm: String get() = words.pm
     public val twelveHourTemplate: String get() = words.twelveHourTemplate
-    public val timeWords: PantrixTimeWords get() = words.timeWords
+    public val timeWords: PantrixTimeWords get() = words.timeWords.writtenIn(digits)
     public val quickSelect: String get() = words.quickSelect
     public val dateQuickSelect: String get() = words.dateQuickSelect
     public val commonlyUsed: String get() = words.commonlyUsed

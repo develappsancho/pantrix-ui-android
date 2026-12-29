@@ -107,6 +107,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
 import com.pantrixui.android.foundation.token.iconsize.toDp
 import com.pantrixui.android.foundation.token.typography.ProvidePantrixTextStyle
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
@@ -768,7 +770,8 @@ private fun MarkSlidesToTheSelection(
  *
  * A tab brought only just into view sits at the row's edge with the next one hidden, and nothing says there is a next
  * one. In the middle it shows its neighbours on both sides. The row opens there without moving, and glides to each
- * tab selected after that: at once where the theme has no motion.
+ * tab selected after that: at once where the theme has no motion. When the row itself gets another width, as a window
+ * is resized or a device is turned or folded, the tab is put back in its middle at once.
  */
 @Composable
 private fun SelectedTabInTheMiddle(
@@ -784,15 +787,19 @@ private fun SelectedTabInTheMiddle(
     LaunchedEffect(selectedIndex, bounds, rtl, edge) {
         // Both are known once the row has been laid out. A selection outside the tabs has no place to wait for.
         val tab = snapshotFlow { bounds.getOrNull(selectedIndex) }.filterNotNull().first()
-        val viewport = snapshotFlow { scroll.viewportSize }.first { it > 0 }
-        // The row scrolls from where its lines start: its right end, in a right-to-left layout.
         val middle = edge + tab.left + tab.width / 2
-        val fromStart = if (rtl) scroll.maxValue + viewport - middle else middle
-        val target = (fromStart - viewport / 2f).roundToInt().coerceIn(0, scroll.maxValue)
         val millis = motion.duration(motion.normal)
-        val glide = opened[0] && millis > 0
-        scroll.moveTo(target, if (glide) tween(millis, easing = motion.standardEasing.curve) else null)
-        opened[0] = true
+        var selectionIsNew = opened[0]
+        snapshotFlow { scroll.viewportSize }.filter { it > 0 }.collectLatest { viewport ->
+            // The row scrolls from where its lines start: its right end, in a right-to-left layout.
+            val fromStart = if (rtl) scroll.maxValue + viewport - middle else middle
+            val target = (fromStart - viewport / 2f).roundToInt().coerceIn(0, scroll.maxValue)
+            val glide = selectionIsNew && millis > 0
+            // The width the row has now is the selection's to glide in. Every one after it is a change of the row's.
+            selectionIsNew = false
+            scroll.moveTo(target, if (glide) tween(millis, easing = motion.standardEasing.curve) else null)
+            opened[0] = true
+        }
     }
 }
 

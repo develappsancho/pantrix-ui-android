@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import com.pantrixui.android.components.chart.cartesian.PlacedWords
+import com.pantrixui.android.components.chart.common.shortenedTo
 import com.pantrixui.android.components.chart.tile.Ribbon
 import com.pantrixui.android.components.chart.tile.Tile
 import com.pantrixui.android.components.chart.tile.TileGeometry
@@ -22,9 +23,9 @@ import kotlin.math.roundToInt
  * in the order of what stands at their other ends, so that they do not cross at the node. A flow that goes past a
  * column has room of its own among the column's nodes, and goes through it level.
  *
- * A node's name is written beside it, towards the middle of the chart: after the nodes of every column but the
- * last, and before those of the last. A name that has no room between two columns, or would stand on the name over
- * it, is left out.
+ * A node's name is written beside it, with what it counts for after it where the labels say so, towards the middle of
+ * the chart: after the nodes of every column but the last, and before those of the last. Words that have no room
+ * between two columns, or would stand on the words over them, are left out.
  */
 internal fun SankeyParts.layNodes(
     size: IntSize,
@@ -54,10 +55,9 @@ internal fun SankeyParts.layNodes(
             rects[thing] = Rect(left, top.roundToInt().toFloat(), left + wide.roundToInt(), foot)
         }
     }
-    val names = if (words.names) namesBeside(columns, rects, stride - wide, room) else emptyList()
     return TileGeometry(
         tiles = columns.flatten().map { node -> Tile(node, rects.getValue(node), colorOf(node)) },
-        words = names,
+        words = wordsBeside(columns, rects, stride - wide, room),
         plated = true,
         ribbons = ribbonsBetween(rects, widths, room.rtl)
     )
@@ -77,8 +77,8 @@ private fun SankeyParts.gapIn(tall: Int): Float {
 /**
  * The bands of the flows between the nodes at [rects], as wide as [widths] says of each leg: each from the side
  * of its node that faces onwards to the side of the other that faces back, through its stops on the way, under the
- * bands that leave or reach the same node higher up. A band is in the colour of the node it leaves, and stands for its
- * flow, which the chart counts after its nodes.
+ * bands that leave or reach the same node higher up. A band is in its flow's own colour, or in that of the node it
+ * leaves, and stands for its flow, which the chart counts after its nodes.
  */
 private fun SankeyParts.ribbonsBetween(
     rects: Map<Int, Rect>,
@@ -98,7 +98,7 @@ private fun SankeyParts.ribbonsBetween(
             start = Offset(if (rtl) from.left else from.right, from.top + leaves[legs.first()]),
             end = Offset(if (rtl) to.right else to.left, to.top + comes[legs.last()]),
             width = widths[legs.first()],
-            color = colorOf(flow.from),
+            color = colorOf(flow),
             index = model.nodes.size + place,
             by = legs.drop(1).map { leg ->
                 val stop = rects.getValue(lanes.legs[leg].from)
@@ -110,13 +110,31 @@ private fun SankeyParts.ribbonsBetween(
 }
 
 /**
- * The names of the nodes of [columns], each beside its node at [rects], halfway up it: a gap after the node, and
- * for the nodes of the last column a gap before it, as lines run. A name wider than the room [between] two
- * columns leaves, less a gap at each of its ends, is cut short to it, and one that would stand on the name over it
- * is left out. The last two columns write into the same room, from its two sides: two names of theirs that stand
- * beside each other share it.
+ * The words beside [node] in a room [across] wide: its name, then what it counts for where the labels write that. Where
+ * the two have no room together the name is cut short and the value is kept whole, since the start of a number is
+ * another number; where not a letter of the name fits before the value, the name has the room alone. A value without a
+ * name is written whole or not at all. Null where nothing is written, or nothing fits.
  */
-private fun SankeyParts.namesBeside(
+private fun SankeyParts.wordsOf(
+    node: Int,
+    across: Float,
+    room: TileRoom
+): String? {
+    val name = model.nodes[node].name
+    val value = words.beside(model.totals[node])
+    if (!words.names) return value?.takeIf { room.wide(it) <= across }
+    val both = value?.let { shortenedTo(name, across) { part -> room.wide("$part $it") }?.plus(" $it") }
+    return both ?: room.shortened(name, across)
+}
+
+/**
+ * The words of the nodes of [columns], each beside its node at [rects], halfway up it: a gap after the node, and for
+ * the nodes of the last column a gap before it, as lines run. Words wider than the room [between] two columns leaves,
+ * less a gap at each of its ends, are cut short to it, as [wordsOf] has it, and those that would stand on the words
+ * over them are left out. The last two columns write into the same room, from its two sides: two nodes of theirs that
+ * stand beside each other share it.
+ */
+private fun SankeyParts.wordsBeside(
     columns: List<List<Int>>,
     rects: Map<Int, Rect>,
     between: Float,
@@ -124,39 +142,42 @@ private fun SankeyParts.namesBeside(
 ): List<PlacedWords> {
     fun topOf(node: Int): Float = rects.getValue(node).center.y - room.line / 2f
 
+    /** How wide the words of [node] would be with nothing in their way. */
+    fun wideOf(node: Int): Float = wordsOf(node, Float.POSITIVE_INFINITY, room)?.let(room::wide) ?: 0f
+
     val across = between - room.labelGap * 2f
     // In each column those that stand clear of the one over them.
-    val named = columns.map { column ->
+    val written = columns.map { column ->
         var free = Float.NEGATIVE_INFINITY
         column.filter { node ->
-            val fits = topOf(node) >= free && room.shortened(model.nodes[node].name, across) != null
+            val fits = topOf(node) >= free && wordsOf(node, across, room) != null
             if (fits) free = topOf(node) + room.line
             fits
         }
     }
-    val facing = named.getOrNull(named.lastIndex - 1).orEmpty()
+    val facing = written.getOrNull(written.lastIndex - 1).orEmpty()
 
-    /** The room the name of [node] has beside the names of [others] that stand at its height, across from it. */
+    /** The room the words of [node] have beside those of [others] that stand at their height, across from them. */
     fun roomBeside(
         node: Int,
         others: List<Int>
     ): Float {
-        val own = room.wide(model.nodes[node].name)
+        val own = wideOf(node)
         val shared = across - room.labelGap
         return others.filter { abs(topOf(it) - topOf(node)) < room.line }.minOfOrNull { other ->
-            val left = shared - room.wide(model.nodes[other].name)
+            val left = shared - wideOf(other)
             if (own <= left) across else maxOf(left, shared / 2f)
         } ?: across
     }
-    return named.flatMapIndexed { place, column ->
-        val before = place == named.lastIndex
-        val others = if (before) facing else named.last().takeIf { place == named.lastIndex - 1 }.orEmpty()
+    return written.flatMapIndexed { place, column ->
+        val before = place == written.lastIndex
+        val others = if (before) facing else written.last().takeIf { place == written.lastIndex - 1 }.orEmpty()
         column.mapNotNull { node ->
-            room.shortened(model.nodes[node].name, roomBeside(node, others))?.let { name ->
+            wordsOf(node, roomBeside(node, others), room)?.let { said ->
                 val rect = rects.getValue(node)
                 // Before a node as lines run is at its left, and laid out from the right at its right.
-                val left = rect.left - room.labelGap - room.wide(name)
-                PlacedWords(name, if (before != room.rtl) left else rect.right + room.labelGap, topOf(node))
+                val left = rect.left - room.labelGap - room.wide(said)
+                PlacedWords(said, if (before != room.rtl) left else rect.right + room.labelGap, topOf(node))
             }
         }
     }

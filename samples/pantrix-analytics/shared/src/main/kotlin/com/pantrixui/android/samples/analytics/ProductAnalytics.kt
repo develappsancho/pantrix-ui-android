@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
@@ -54,8 +55,11 @@ class ProductAnalytics(
     private val outcomes = MutableStateFlow<List<Outcome>>(emptyList())
     private val waitingCount = MutableStateFlow(0)
 
-    /** Whether a batch is on its way: one at a time, so that the events reach the product in their order. */
-    private var sending = false
+    /** Held while batches are on their way: one at a time, so that the events reach the product in their order. */
+    private val sending = Mutex()
+
+    /** How many times the consent was taken back: a batch is kept only in the consent it was collected in. */
+    private var withdrawals = 0
 
     /** How many sends in a row have failed: what the next try again waits by. */
     private var failures = 0
@@ -75,6 +79,7 @@ class ProductAnalytics(
     /** What the user said of analytics. Anything but [Consent.Granted] drops what waits, and collects nothing more. */
     var consent: Consent = Consent.Unknown
         set(value) {
+            if (field == Consent.Granted && value != Consent.Granted) withdrawals++
             field = value
             if (value != Consent.Granted && waiting.isNotEmpty()) {
                 val count = waiting.size
@@ -100,34 +105,41 @@ class ProductAnalytics(
 
     /**
      * Sends what waits now, a batch at a time, without waiting for the timer or for a try again: what an app calls when
-     * it goes into the background, where it may not get another chance.
+     * it goes into the background, where it may not get another chance. It returns once all of it has been tried, with
+     * the batch that was on its way as it was called.
      */
     suspend fun flush() {
         sendWhatWaits(now = true)
     }
 
     /**
-     * Sends batches until nothing waits or a send fails. A try again that waits is left to its time, unless [now]: a
-     * flush does not wait for it.
+     * Sends batches until nothing waits or a send fails. What is on its way takes along what waits, and a try again is
+     * left to its time; a flush, [now], waits for the first to end and not for the second.
      */
     private suspend fun sendWhatWaits(now: Boolean) {
-        if (sending || (!now && retry != null)) return
-        stopTimers()
-        sending = true
+        when {
+            now -> sending.lock()
+            retry != null || !sending.tryLock() -> return
+        }
         try {
+            stopTimers()
             while (waiting.isNotEmpty()) {
                 val batch = List(minOf(policy.batch, waiting.size)) { waiting.removeFirst() }
+                val collectedIn = withdrawals
                 changed()
                 if (sent(batch)) {
                     failures = 0
                     record(Outcome.Sent(batch))
                 } else {
-                    tryAgainLater(batch)
-                    break
+                    tryAgainLater(batch, collectedIn)
+                    return
                 }
             }
+            // What came while a batch was on its way started a timer and has gone with the next batch: the event after
+            // it waits its own time.
+            stopTimers()
         } finally {
-            sending = false
+            sending.unlock()
         }
     }
 
@@ -143,13 +155,18 @@ class ProductAnalytics(
 
     /**
      * Puts [batch] back before what waits, in its order, and tries again after the wait its failures come to. A batch
-     * the user took their consent back from while it was on its way is dropped instead.
+     * the user took their consent back from while it was on its way is dropped instead, whether they have given it
+     * again or not: it belongs to the consent that [collectedIn] withdrawals had come before.
      */
-    private fun tryAgainLater(batch: List<ProductEvent>) {
-        if (consent != Consent.Granted) {
+    private fun tryAgainLater(
+        batch: List<ProductEvent>,
+        collectedIn: Int
+    ) {
+        if (withdrawals != collectedIn) {
             record(Outcome.Withdrawn(batch.size))
             return
         }
+        stopTimers()
         batch.asReversed().forEach { waiting.addFirst(it) }
         while (waiting.size > policy.capacity) record(Outcome.Overflowed(waiting.removeFirst()))
         changed()

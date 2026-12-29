@@ -39,8 +39,8 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.typography.TypeRole
 
 /**
- * Bir verinin üstündeki kısa bir etiket: bir durum, bir kategori, bir sürüm. Etiket okunur, basılmaz: basılan,
- * kaldırılan ya da seçilen şey bir chip'tir, başka bir öğenin üstündeki sayı ya da nokta bir rozettir.
+ * Bir verinin üstündeki kısa bir etiket: bir durum, bir kategori, bir sürüm. Etiket okunur; kaldırılan ya da seçilen
+ * şey bir chip'tir, başka bir öğenin üstündeki sayı ya da nokta bir rozettir.
  *
  * - **Altı ton.** `tone` etiketi temanın bir rolüyle çizer: `Primary`, `Info`, `Success`, `Warning`, `Danger` ve
  *   varsayılan `Neutral`. Marka rengi değişince bütün etiketler onunla değişir.
@@ -51,8 +51,8 @@ import com.pantrixui.android.foundation.token.typography.TypeRole
  *   bir daire koyar: bir satırın içinde bulunduğu durum. İkon verildiyse nokta çizilmez.
  * - **Sözler, renk değil.** Anlamı yazı taşır: kırmızı bir "Gecikmiş", kırmızıyı göremeyen birine de aynı şeyi söyler.
  *   Ekran okuyucu etiketi tek bir şey olarak, sözleriyle duyar; `contentDescription` onların yerine geçer.
- * - **Basılmaz.** Etiket odak almaz, dokunma hedefi yoktur ve bir chip'ten alçaktır: bir satırın içinde satırı ele
- *   geçirmeden durur.
+ * - **Kendiliğinden basılmaz.** Etiket odak almaz, dokunma hedefi yoktur ve bir chip'ten alçaktır: bir satırın içinde
+ *   satırı ele geçirmeden durur. `onClick` verilen etiket bir düğmedir: menüsünü açan bir durum gibi.
  * - **Dört boyut.** `size` etiketin yüksekliğini, iç boşluğunu, ikonunu, noktasını ve yazısını seçer: `Medium` bir
  *   satırın ya da hücrenin etiketidir ve varsayılandır; `ExtraSmall` ve `Small` bir adın, sayının ya da rolün yanında,
  *   `Large` bir panelin üstünde tek başına durur. Her boyutun ölçüleri ve yazısı `TagStyle`'dadır.

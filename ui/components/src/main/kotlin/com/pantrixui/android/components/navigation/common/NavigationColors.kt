@@ -97,6 +97,7 @@ internal data class DestinationPaint(
  *   it: the theme's disabled pair, whatever the caller's colours are.
  * @property ring The focus ring around a destination's icon: the theme's on the theme's grounds, and on a fill what
  *   is written there.
+ * @property holdsLabel Whether the pill goes round the label too, which is then written in the colour of the icon.
  */
 @Immutable
 internal data class NavigationPaint(
@@ -110,7 +111,8 @@ internal data class NavigationPaint(
     val slots: Color,
     val disabledPill: Color,
     val disabledOnPill: Color,
-    val ring: Color
+    val ring: Color,
+    val holdsLabel: Boolean = false
 ) {
     /**
      * A destination's colours. [current] is where the app is, and [enabled] whether the destination can be pressed:
@@ -122,19 +124,27 @@ internal data class NavigationPaint(
         enabled: Boolean
     ): DestinationPaint = when {
         current && enabled -> DestinationPaint(pill, selectedIcon, selectedLabel)
-        current && pill != Color.Transparent -> DestinationPaint(disabledPill, disabledOnPill, disabled)
+
+        current && pill != Color.Transparent ->
+            DestinationPaint(disabledPill, disabledOnPill, if (holdsLabel) disabledOnPill else disabled)
+
         enabled -> DestinationPaint(Color.Transparent, quiet, quiet)
+
         else -> DestinationPaint(Color.Transparent, disabled, disabled)
     }
 }
 
 /**
  * These colours with the theme's where one is not set: what a bar or a rail is drawn in. [pill] says whether the
- * style marks the current destination with a pill, or by colour alone.
+ * style marks the current destination with a pill, or by colour alone, and [holdsLabel] whether that pill has the
+ * label in it as well as the icon.
  */
 @Composable
 @ReadOnlyComposable
-internal fun NavigationColors?.orTheme(pill: Boolean): NavigationPaint {
+internal fun NavigationColors?.orTheme(
+    pill: Boolean,
+    holdsLabel: Boolean = false
+): NavigationPaint {
     val theme = PantrixTheme.colors
     val primary = theme.primary
     val own = this ?: NavigationColors()
@@ -158,7 +168,7 @@ internal fun NavigationColors?.orTheme(pill: Boolean): NavigationPaint {
         quiet = if (themes) theme.textSecondary else content.asTheOthers(pill),
         pill = if (pill) own.selectedContainer.takeOrElse { primary.container } else Color.Transparent,
         selectedIcon = if (pill) onPill else tint,
-        selectedLabel = if (pill) content else tint,
+        selectedLabel = if (pill) labelWithAPill(holdsLabel, onPill, content) else tint,
         disabled = if (onAGround) theme.textDisabled else content.disabledOnAFill(),
         divider = own.divider.takeOrElse { if (onAGround) theme.divider else content.asLineOnAFill() },
         slots = if (themes) Color.Unspecified else content,
@@ -166,9 +176,17 @@ internal fun NavigationColors?.orTheme(pill: Boolean): NavigationPaint {
         disabledOnPill = theme.disabledContent,
         // The ring goes around the pill's room, on the bar's own fill: the theme's on the theme's grounds, and on a
         // fill what is written there.
-        ring = if (onAGround) theme.focusRing else content
+        ring = if (onAGround) theme.focusRing else content,
+        holdsLabel = holdsLabel
     )
 }
+
+/** What the current destination's label is written in where there is a pill: [onPill] in it, and [content] under it. */
+private fun labelWithAPill(
+    holdsLabel: Boolean,
+    onPill: Color,
+    content: Color
+): Color = if (holdsLabel) onPill else content
 
 /**
  * What the destinations the app is not at are drawn in, where this is what is written on the fill and the theme

@@ -97,8 +97,9 @@ import kotlinx.coroutines.launch
 internal object DiffViewDemo
 
 /**
- * Bir ayar dosyasının iki sürümü, adlarıyla. `age` satırı başka yazılmış, `city` çıkmış, `team` eklenmiş; geri kalanı
- * aynı. Değişmeyen satırlar demo'nun JSON boyayıcısıyla renklenir. Görünüm genişse yan yana, darsa tek sütundur.
+ * Bir ayar dosyasının iki sürümü, adlarıyla. `age` satırı başka yazılmış, `city` çıkmış, `team` eklenmiş; artık son
+ * satır olmayan `active` bir virgül almış. Geri kalanı aynı. Değişmeyen satırlar demo'nun JSON boyayıcısıyla renklenir.
+ * Görünüm genişse yan yana, darsa tek sütundur.
  */
 @DemoExample(DemoComponent.DiffView, "Bir dosyanın iki sürümü")
 @Composable

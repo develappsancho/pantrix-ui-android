@@ -147,8 +147,8 @@ bütün alanın modifier'ı.
 > given, the keyboard's action key submits the form through the button registered with it.
 verilirse klavyenin eylem tuşu formu ona kayıtlı düğme üzerinden gönderir.
 
-> whether the field can be used.
-alanın kullanılıp kullanılamayacağı.
+> whether the field can be used. One that cannot leaves what is typed in it out of the form's check: the field's own rules alone hold the form then.
+alanın kullanılıp kullanılamadığı. Kullanılamayan bir alan, içine yazılanı formun denetimine katmaz: formu o zaman yalnızca alanın kendi kuralları tutar.
 
 > whether the time can only be chosen from the picker.
 saatin yalnız seçiciden seçilip seçilemeyeceği.

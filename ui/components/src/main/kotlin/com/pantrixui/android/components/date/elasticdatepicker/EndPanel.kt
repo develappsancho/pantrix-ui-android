@@ -345,7 +345,7 @@ private fun RelativeTab(
             enabled = model.options.enabled,
             showCharacterCount = false,
             keyboardOptions = remember { numberKeyboardOptions(ImeAction.Done) },
-            contentDescription = "$name, ${strings.timeValue}",
+            contentDescription = name + strings.listSeparator + strings.timeValue,
             tagKey = model.derived("${part.key}_amount")
         )
         PantrixSelect(
@@ -359,7 +359,7 @@ private fun RelativeTab(
             onSelect = { (unit, before) -> edit(amount ?: abs(relative.amount), unit, before, rounded) },
             modifier = Modifier.weight(UNIT_WEIGHT),
             enabled = model.options.enabled,
-            contentDescription = "$name, ${strings.timeUnit}",
+            contentDescription = name + strings.listSeparator + strings.timeUnit,
             tagKey = model.derived("${part.key}_unit")
         )
     }

@@ -1,5 +1,8 @@
 # samples/JsonViewSamples.kt
 
+> // Yalnızca aramanın açtıkları: basılan satır kümeye girer, bunlar girmez.
+// What the search alone opened: a row that is pressed goes into the set, and these do not.
+
 > Bir yanıt
 A response
 

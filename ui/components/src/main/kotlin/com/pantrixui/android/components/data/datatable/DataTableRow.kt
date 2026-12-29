@@ -100,6 +100,9 @@ internal class TableLook(
     /** The least height of a row: the style's, and the touch target where a row holds a box. */
     val rowMinHeight: Dp = if (selects != null || opens) max(style.rowMinHeight, target) else style.rowMinHeight
 
+    /** The least height of a group's heading: the style's, or a row's by the style where it gives none. */
+    val groupMinHeight: Dp = style.groupMinHeight.takeOrElse { style.rowMinHeight }
+
     /** The same of the header, which holds a box where many rows can be chosen. */
     val headerMinHeight: Dp = if (selects == DataTableSelection.Multiple) {
         max(style.headerMinHeight, target)

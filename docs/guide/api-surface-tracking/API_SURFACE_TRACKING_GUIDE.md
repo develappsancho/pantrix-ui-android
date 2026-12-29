@@ -29,7 +29,7 @@ Kotlin'in kendi ABI doğrulaması (`kotlin { abiValidation() }`) bir modülün s
 ## 4. Parametrelerin Sırası
 
 *   Kütüphanenin kuralı: yeni bir genel parametre `tagKey`'in hemen önüne gider; anahtar almayanda sona. Böylece argümanlarını sırayla veren bir çağrı çalışmaya devam eder.
-*   `checkParameterOrder`, eski dökümün her fonksiyonu için yeni dökümde onun parametreleriyle başlayan ya da onları anahtarının hemen önünde fazlasıyla alan bir fonksiyon arar. Dökümde parametre adı olmadığından, bir fonksiyonun anahtarını nerede aldığı modülün kaynaklarından okunur.
+*   `checkParameterOrder`, eski dökümün her fonksiyonu için yeni dökümde onun parametreleriyle başlayan ya da onları anahtarının hemen önünde fazlasıyla alan bir fonksiyon arar. Dökümde parametre adı olmadığından, bir fonksiyonun anahtarını nerede aldığı modülün kaynaklarından okunur. `Color` ya da `Dp` gibi bir değer sınıfı alan bir kurucuyu derleyici `synthetic` yapar ve sonuna bir işaret ekler; denetim onu işareti olmadan, öteki kurucular gibi okur.
 *   İstenen bir kırılma, kalkan bir parametre ya da fonksiyon gibi, `-Ppantrix.abi.acceptBreakingSignatures=true` ile kabul edilir; o zaman yalnızca listelenir.
 *   **Denetimin göremediği:** dökümler ad yazmadığı için aynı tipte iki parametrenin yer değiştirmesi (`title: String, message: String` ile `message: String, title: String`) ve bir parametrenin yalnızca adının değişmesi görünmez. İkisi de kaynağı kırar: ilki sırayla, ikincisi adıyla veren çağrıyı. Bir genel fonksiyonun parametrelerini değiştiren kişi bunlara kendisi bakar.
 

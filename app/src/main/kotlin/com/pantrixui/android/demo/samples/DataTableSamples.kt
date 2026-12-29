@@ -29,6 +29,7 @@ import com.pantrixui.android.components.data.datatable.DataTableChevron
 import com.pantrixui.android.components.data.datatable.DataTableColors
 import com.pantrixui.android.components.data.datatable.DataTableColumn
 import com.pantrixui.android.components.data.datatable.DataTableExpander
+import com.pantrixui.android.components.data.datatable.DataTableGroup
 import com.pantrixui.android.components.data.datatable.DataTableLayout
 import com.pantrixui.android.components.data.datatable.DataTablePin
 import com.pantrixui.android.components.data.datatable.DataTableSelection
@@ -83,8 +84,8 @@ import kotlin.time.Duration.Companion.milliseconds
  * - **Yana kaydırma.** Kolonlar en dar hâlleriyle de tabloya sığmıyorsa tablo yana kayar: parmakla sürükleyerek,
  *   bir fareyle satırların altındaki çubukla ve klavyeyle: odağı alan hücre görünür yere getirilir.
  * - **Sabit kolonlar.** `pin = DataTablePin.Start` kolonu tablonun başında, `DataTablePin.End` sonunda tutar: ötekiler
- *   onların altından kayar. Kayan bir tablonun yarısından çoğu yerinde duracaksa sabit kolonlar da ötekilerle kayar,
- *   yalnızca kutular yerinde kalır.
+ *   onların altından kayar. Kayan bir tablonun genişliğinin beşte üçünden çoğu yerinde duracaksa sabit kolonlar da
+ *   ötekilerle kayar, yalnızca kutular yerinde kalır.
  * - **Sıralama.** `sortable = true` olan ya da bir `comparator` verilen kolonun başlığı bir düğmedir. İlk basış
  *   küçükten büyüğe, ikincisi büyükten küçüğe sıralar, üçüncüsü sırayı kaldırır. Ok yukarıyı gösteriyorsa küçük olan
  *   öndedir. `multiSort = true` basılan kolonu sıraya ekler: satırlar ilk kolona göre dizilir, onun eşit saydıklarını
@@ -141,6 +142,10 @@ import kotlin.time.Duration.Companion.milliseconds
  * - **Satırın başındaki işaret.** `rowAccent` satırın başına, seçim kutusundan önce, tonun rolünün renginde ince bir
  *   çizgi koyar: bütün satırı boyamadan bir durumu işaretler. Genişliği, satırın üstünden ve altından uzaklığı ve
  *   köşeleri stilin `accentWidth`, `accentInset` ve `accentCorner`'ıdır.
+ * - **Satır grupları.** `rowGroup` bir satırın hangi grupta olduğunu bir `DataTableGroup` ile söyler: anahtarı, adı ve
+ *   istenirse sayısı. Art arda gelen satırların üstünde grubun başlığı durur, tabloyu boydan boya geçer. Başlık bir
+ *   satır değildir: seçilmez, sıralanmaz, sayılmaz; TalkBack onu başlık olarak okur. `groupHeader` başlığın içini
+ *   uygulamaya çizdirir.
  * - **İçeriği kadar kolonlar.** `fitsContent = true` olan kolon başlığı, okunun yeriyle, ve en geniş hücresi kadar
  *   geniştir; kalanı paylaşan kolonlara kalır. Tablo bunun için her satırın hücresini bir kez daha, görünmeden ölçer:
  *   bir sayfa satır içindir, binlercesi için değil.
@@ -154,8 +159,9 @@ import kotlin.time.Duration.Companion.milliseconds
  *   bir satırın kutusu satırın adıyla okunur: "Ada Lovelace satırını seç". Bir hücre kaçıncı satırda ve kolonda
  *   olduğunu söyler.
  * - **Otomasyon.** `tagKey` verilen tablo `DataTable_<tagKey>` olur ve parçaları onun içinde adlandırılır:
- *   `Header_<kolon>`, `Row_<satır>`, `Cell_<satır>/<kolon>`, `Select_<satır>`, `Toggle_<satır>`, `Detail_<satır>`.
- *   Basışlar `DataTable` olayı olarak bildirilir: `sort`, `select`, `selectAll`, `expand`, `collapse`, `open`.
+ *   `Header_<kolon>`, `Row_<satır>`, `Cell_<satır>/<kolon>`, `Select_<satır>`, `Toggle_<satır>`, `Detail_<satır>`,
+ *   `Group_<grup>`. Basışlar `DataTable` olayı olarak bildirilir: `sort`, `select`, `selectAll`, `expand`,
+ *   `collapse`, `open`.
  */
 @DemoPage(
     DemoComponent.DataTable,
@@ -172,6 +178,7 @@ import kotlin.time.Duration.Companion.milliseconds
         "DataTableSortMark",
         "DataTableSortArrowPlace",
         "DataTableChevron",
+        "DataTableGroup",
         "DataTableState",
         "rememberDataTableState",
         "DataTableStyle",
@@ -369,7 +376,7 @@ internal fun DataTableSelected() {
 }
 
 /**
- * `rowDetail` ve `onExpandedChange` verilen tablonun her satırının başında bir ok vardır. Oka bas: satırın altında,
+ * `rowDetail` ve `onExpandedChange` verilen tablonun her satırının sonunda bir ok vardır. Oka bas: satırın altında,
  * tablonun genişliğinde ayrıntısı açılır ve ok döner; yeniden basınca kapanır. Açık satırların anahtarları ekranın
  * durumudur (`expanded`): ekran bir satırı kendisi de açabilir.
  *
@@ -407,8 +414,8 @@ internal fun DataTableExpandable() {
  * bir fare bağlıyken, satırların altındaki çubuğu sürükle.
  *
  * Müşteri kolonu başa, düğmenin kolonu sona sabitlendi (`pin`): ötekiler onların altından kayar ve bir şey altlarına
- * girdiğinde kenarlarında birer çizgi belirir. Dik tutulan bir telefonda sabit kolonlar tablonun yarısından çoğunu
- * tutardı: orada onlar da ötekilerle kayar.
+ * girdiğinde kenarlarında birer çizgi belirir. Dik tutulan bir telefonda sabit kolonlar tablonun beşte üçünden
+ * çoğunu tutardı: orada onlar da ötekilerle kayar.
  *
  * Şehir ve Durum kolonlarının başlıklarının sonu fareyle sürüklenir (`resizable`): kolon genişler ya da daralır ve
  * tablo o genişliği tutar. Klavyeyle: Tab ile başlığın sonuna gel, sağ ve sol ok tuşlarıyla genişlet ya da daralt.
@@ -882,6 +889,73 @@ internal fun DataTableAccents() {
     )
 }
 
+/**
+ * Siparişler iki gruba ayrılır: açık olanlar ve sonuçlananlar. `rowGroup` her satırın grubunu bir `DataTableGroup` ile
+ * söyler: anahtarı (`key`), adı (`header`) ve sayısı (`count`). Tablo, art arda gelen satırların üstüne grubun
+ * başlığını kendisi yazar. Sayıyı uygulama verir: gösterilen satırlar bir sayfa olabilir.
+ *
+ * Satırları gruplarına göre dizmek uygulamanın işidir. Burada önce açık olanlar gelir (`compareBy`), grubun içini
+ * basılan başlık dizer (`then`): Tutar'a bas, iki grup da kendi içinde sıralanır. Başlıktaki kutu satırları seçer,
+ * grupların başlıklarını değil. Dar bir ekranda, kayıtların listesinde de aynı başlıklar durur.
+ */
+@DemoExample(DemoComponent.DataTable, "Satır grupları")
+@Composable
+internal fun DataTableGroups() {
+    var sort by remember { mutableStateOf(emptyList<DataTableSort>()) }
+    var chosen by remember { mutableStateOf(emptySet<String>()) }
+    val columns = remember { orderColumns() }
+    val orders = TABLE_ORDERS.take(7)
+    val open = orders.count { it.isOpen }
+    PantrixDataTable(
+        rows = remember(sort) {
+            orders.sortedWith(compareBy<TableOrder> { !it.isOpen }.then(sort.comparator(columns)))
+        },
+        columns = columns,
+        rowKey = { it.id },
+        rowLabel = { it.customer },
+        sort = sort,
+        onSortChange = { sort = it },
+        selected = chosen,
+        onSelectionChange = { chosen = it },
+        rowGroup = {
+            if (it.isOpen) {
+                DataTableGroup(key = "open", header = "Açık siparişler", count = open)
+            } else {
+                DataTableGroup(key = "closed", header = "Sonuçlananlar", count = orders.size - open)
+            }
+        },
+        tagKey = "groups"
+    )
+}
+
+/**
+ * Başlığın içini uygulama çizer (`groupHeader`): güne göre ayrılmış siparişlerin üstünde günün adı ve o günün toplamı
+ * durur. Slot grubu ve başlığın altındaki satırları alır; ne çizerse çizsin TalkBack onu başlık olarak okur.
+ *
+ * Başlık en az bir satır kadar yüksektir; burada stilin `groupMinHeight`'ı onu alçaltır, satırlar yerinde kalır.
+ * Tablonun yüksekliği söylendiği için satırlar tablonun içinde kayar ve grupların başlıkları onlarla birlikte gider.
+ */
+@DemoExample(DemoComponent.DataTable, "Kendi grup başlığı")
+@Composable
+internal fun DataTableOwnGroupHeader() {
+    PantrixDataTable(
+        rows = TABLE_ORDERS,
+        columns = remember { orderColumns(sortable = false) },
+        modifier = Modifier.height(320.dp),
+        rowKey = { it.id },
+        variant = DataTableVariant.Bordered,
+        style = DataTableStyle(groupMinHeight = 32.dp),
+        rowGroup = { DataTableGroup(key = it.date, header = it.date) },
+        groupHeader = { day, orders ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                PantrixText(text = day.header, style = PantrixTheme.typography.label)
+                PantrixText(text = "${orders.sumOf { it.total }} ₺", style = PantrixTheme.typography.code)
+            }
+        },
+        tagKey = "days"
+    )
+}
+
 /** Bir sipariş: tablonun bir satırı. */
 private data class TableOrder(
     val id: String,
@@ -891,7 +965,10 @@ private data class TableOrder(
     val date: String,
     val items: Int,
     val total: Int
-)
+) {
+    /** Siparişin henüz sonuçlanmadığı: ne teslim edildiği ne iptal edildiği. */
+    val isOpen: Boolean get() = status == "Hazırlanıyor" || status == "Yolda"
+}
 
 /** Örneklerin siparişleri. */
 private val TABLE_ORDERS = listOf(

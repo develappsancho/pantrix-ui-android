@@ -122,3 +122,9 @@ Akışlarının kesişmesini olabildiğince önleyen sıra.
 
 > The order the nodes are given in.
 Düğümlerin verildiği sıra.
+
+> what each node counts for, written after its name, as `format` says or short in the theme's language where it says nothing: a `format` that divides by the whole writes each node's share of it. Where the two have no room together the name is cut short and the value kept; without `names` the value stands alone. `null` writes no value beside the nodes, and the tooltip and a screen reader have it either way.
+her düğümün saydığı miktar, adından sonra yazılır: `format`'ın dediği gibi, o bir şey demiyorsa temanın dilinde kısa. Bütüne bölen bir `format` her düğümün payını yazar. İkisine birden yer yoksa ad kısalır, değer durur; `names` olmadan değer tek başına yazılır. `null` düğümlerin yanına değer yazmaz; değer her durumda tooltip'te ve ekran okuyucudadır.
+
+> The colour the flow is drawn in, fainter than a node is, and its row in a tooltip has: what sets a flow apart from the others of its node, as those who left from those who went on. Left out, it is the colour of the node the flow leaves. Of several links between the same two nodes, which are one flow, the first that has a colour gives it.
+Akışın bir düğümden soluk çizildiği ve tooltip'teki satırının taşıdığı renk: bir akışı düğümünün ötekilerinden ayırır, ayrılanları devam edenlerden ayırdığı gibi. Verilmezse akış, çıktığı düğümün rengindedir. Aynı iki düğüm arasındaki birkaç bağlantı tek bir akıştır ve rengini, rengi olanların ilki verir.

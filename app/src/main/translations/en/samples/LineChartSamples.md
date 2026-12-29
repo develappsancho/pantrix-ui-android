@@ -99,8 +99,8 @@ Three series take the theme's first three chart colours. Press a name in the leg
 > Sayı ekseni
 Numeric axis
 
-> Bir yürüyüş yolunun yüksekliği, yol üzerinde düzensiz aralıklarla ölçülmüş: yerler kilometre olarak birer sayı. `xAxis = ChartAxis(numeric = true)` ile noktalar sayıları kadar aralıklı durur: 0,8 km ile 1,2 km birbirine yakın, 7,5 km ile 11 km uzak; eksen yuvarlak kilometrelere işaretlenir ve yazımını `format` verir. Zirvenin çizgisi bir ölçümün yerinde değil, 9,6 km'de duruyor.
-The height of a hiking trail, measured at uneven points along the way: the places are numbers, in kilometres. With `xAxis = ChartAxis(numeric = true)` the points stand as far apart as their numbers: 0.8 km and 1.2 km close together, 7.5 km and 11 km far apart; the axis is marked at round kilometres, written as `format` says. The summit's line does not stand at a measurement but at 9.6 km.
+> Bir yürüyüş yolunun yüksekliği, yol üzerinde düzensiz aralıklarla ölçülmüş: yerler kilometre olarak birer sayı. `xAxis = ChartAxis(numeric = true)` ile noktalar sayıları kadar aralıklı durur: 0,8 km ile 1,2 km birbirine yakın, 7,5 km ile 11 km uzak; eksen yuvarlak kilometrelere işaretlenir ve yazımını `format` verir. Zirvenin çizgisi 9,6 km'de, yuvarlak kilometrelerin arasında duruyor.
+The height of a hiking trail, measured at uneven points along the way: the places are numbers, in kilometres. With `xAxis = ChartAxis(numeric = true)` the points stand as far apart as their numbers: 0.8 km and 1.2 km close together, 7.5 km and 11 km far apart; the axis is marked at round kilometres, written as `format` says. The summit's line stands at 9.6 km, between the round kilometres.
 
 > Anahtarı kapat: sayılar birer ad olur ve eşit aralıklarla dizilir; yolun dikliği yanlış okunur.
 Turn the switch off: the numbers become names, set out at even steps, and the trail's steepness reads wrong.

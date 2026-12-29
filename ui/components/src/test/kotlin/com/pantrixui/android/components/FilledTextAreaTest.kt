@@ -379,6 +379,34 @@ class FilledTextAreaTest {
         assertEquals(1, saved)
     }
 
+    /**
+     * An area that is not enabled holds no form: nobody can shorten its text. One that is read only does, and one that
+     * is enabled again.
+     */
+    @Test
+    fun an_area_that_is_not_enabled_keeps_its_limit_from_the_form() = runComposeUiTest {
+        var enabled by mutableStateOf(true)
+        var readOnly by mutableStateOf(false)
+        lateinit var bio: FormField<String>
+        setContent {
+            TestTheme {
+                bio = rememberFormState().field("bio", initial = "Ada Lovelace")
+                PantrixFilledTextArea(field = bio, enabled = enabled, readOnly = readOnly, maxLength = 5)
+            }
+        }
+
+        fun passes(): Boolean = bio.also { waitForIdle() }.isValid()
+        assertEquals(false, passes(), "past its limit")
+        assertEquals("Too long", bio.also { it.validate() }.error)
+        enabled = false
+        assertEquals(true, passes(), "not enabled")
+        assertEquals(null, bio.error, "its error goes with its rule")
+        enabled = true
+        readOnly = true
+        assertEquals(false, passes(), "read only")
+        assertEquals(null, bio.error, "no error before the next check")
+    }
+
     /** Ctrl and Enter submit the form the field is bound to, with the last letter typed. */
     @Test
     fun ctrl_and_enter_submit_the_bound_form() = runComposeUiTest {

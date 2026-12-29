@@ -54,8 +54,8 @@ At its plainest: beside a number, the run of that number over the last twelve we
 > "$name, işlemci kullanımı"
 "$name, processor use"
 
-> "Son on iki günün ziyareti"
-"Visits of the last twelve days"
+> "Son on iki haftanın ziyareti"
+"Visits of the last twelve weeks"
 
 > "ziyaret"
 "visits"
@@ -87,8 +87,8 @@ Curve, last value and target
 > Ortak ölçek ve kendi stili
 A shared scale and your own style
 
-> `min` ve `max` yüksekliğin uçlarını verir: iki sunucunun işlemci kullanımı aynı ölçekte, sıfırdan yüze. Biri az çalışıyor, öteki dolu; uçlar verilmeseydi ikisi de kendi en az ve en çok değeri arasında, aynı yükseklikte görünürdü. Kesikli çizgi ikisinde de yüzde seksendeki uyarı eşiği (`reference`). `style` çizgiyi kalınlaştırır, son değerin noktasını büyütür.
-`min` and `max` give the ends of the height: two servers' processor use on one scale, from nought to a hundred. One is barely working, the other is full; with no ends given each would stand between its own least and most value, and both would look as high. The dashed line in both is the warning threshold at eighty percent (`reference`). `style` makes the line thicker and the last value's dot larger.
+> `min` ve `max` yüksekliğin uçlarını verir: iki sunucunun işlemci kullanımı aynı ölçekte, sıfırdan yüze. Biri az çalışıyor, öteki dolu; uçlar verilmeseydi her çizgi kendi değerleriyle eşiğin arasına yayılır, ikisi yan yana karşılaştırılamazdı. Kesikli çizgi ikisinde de yüzde seksendeki uyarı eşiği (`reference`). `style` çizgiyi kalınlaştırır, son değerin noktasını büyütür.
+`min` and `max` give the ends of the height: two servers' processor use on one scale, from nought to a hundred. One is barely working, the other is full; with no ends given each line would spread between its own values and the threshold, and the two could not be compared side by side. The dashed line in both is the warning threshold at eighty percent (`reference`). `style` makes the line thicker and the last value's dot larger.
 
 > Dışa aktarma
 Export

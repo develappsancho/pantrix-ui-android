@@ -106,22 +106,26 @@ internal fun Modifier.submitsOnShortcut(submit: (() -> Unit)?): Modifier = if (s
 /**
  * Gives a form's field the rule of a text area's limit while the text area is on the screen: the text may pass the
  * limit as it is typed, and the field is then in error with [message], so the form is not submitted. Only a limit that
- * [TextLimit.Allow]s an edit past it brings a rule: one that blocks it keeps the text within the limit itself.
+ * [TextLimit.Allow]s an edit past it brings a rule: one that blocks it keeps the text within the limit itself. A text
+ * area that is not [enabled] brings none either: nobody can shorten its text. A field already in error is checked again
+ * as its rule changes, so that the error of a rule that has gone does not stay.
  */
 @Composable
 internal fun BindsTheLimit(
     field: FormField<String>,
     maxLength: Int?,
     overLimit: TextLimit,
-    message: String
+    message: String,
+    enabled: Boolean
 ) {
-    DisposableEffect(field, maxLength, overLimit, message) {
-        val rule = if (maxLength != null && overLimit == TextLimit.Allow) {
+    DisposableEffect(field, maxLength, overLimit, message, enabled) {
+        val rule = if (enabled && maxLength != null && overLimit == TextLimit.Allow) {
             ComponentRule<String> { value, _ -> message.takeIf { value.length > maxLength } }
         } else {
             null
         }
         field.componentRule = rule
+        if (field.error != null) field.validate()
         onDispose { if (field.componentRule === rule) field.componentRule = null }
     }
 }

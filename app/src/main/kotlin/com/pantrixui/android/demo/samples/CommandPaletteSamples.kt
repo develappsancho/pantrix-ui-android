@@ -279,6 +279,13 @@ internal fun CommandPaletteOwnStyle() {
 internal fun CommandPaletteConsole() {
     var open by rememberSaveable { mutableStateOf(false) }
     val query = rememberTextFieldState()
+    // Çökmeler sunucuda aranır: yazmayı bırakınca bir an sürer ve biter.
+    var searching by remember { mutableStateOf(false) }
+    LaunchedEffect(query.text.toString()) {
+        searching = query.text.isNotEmpty()
+        delay(SEARCH_MILLIS)
+        searching = false
+    }
     PantrixButton(text = "Konsolda ara", onClick = { open = true }, tagKey = "open_console")
     PantrixCommandPalette(
         visible = open,
@@ -287,7 +294,7 @@ internal fun CommandPaletteConsole() {
         onRun = { open = false },
         query = query,
         groups = listOf(
-            CommandGroup(name = "Çökmeler", loading = query.text.isNotEmpty(), count = "aranıyor"),
+            CommandGroup(name = "Çökmeler", loading = searching, count = "aranıyor"),
             CommandGroup(name = "Huniler", count = "1 eşleşme"),
             CommandGroup(
                 name = "Eylemler",
@@ -310,6 +317,9 @@ internal fun CommandPaletteConsole() {
         tagKey = "console"
     )
 }
+
+/** Çökmelerin aranması kadar. */
+private const val SEARCH_MILLIS = 600L
 
 private val CONSOLE_COMMANDS = listOf(
     PantrixCommand(

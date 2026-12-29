@@ -19,6 +19,7 @@ import com.pantrixui.android.components.data.listitem.ListItemSizeStyle
 import com.pantrixui.android.components.data.listitem.ListItemStyle
 import com.pantrixui.android.components.data.listitem.PantrixListItem
 import com.pantrixui.android.components.data.tag.PantrixTag
+import com.pantrixui.android.components.data.tag.TagSize
 import com.pantrixui.android.components.data.tag.TagTone
 import com.pantrixui.android.components.elements.avatar.PantrixAvatar
 import com.pantrixui.android.components.elements.icon.PantrixIcon
@@ -37,6 +38,8 @@ import com.pantrixui.android.foundation.token.typography.TypeRole
  * - **Satırlar.** `headline` satırın adıdır; `supportingText` altında daha küçük ve sessiz bir iki satır,
  *   `overline` üstünde kısa bir satır, `trailingText` başlığın satırının sonunda, onun taban çizgisinde kısa bir
  *   yazıdır: bir saat, bir sayı, bir ayarın değeri. Açıklama `supportingMaxLines` satırda kesilir, varsayılanı iki.
+ * - **Açıklamanın başı.** `supportingLeading` açıklamanın satırını başlatır: bir etiket, küçük bir ikon, bir nokta.
+ *   Açıklamanın ilk satırıyla ortalanır; ikisine yer yetmeyince açıklama kesilir, işaret bütün kalır.
  * - **Başı ve sonu.** `leading` satırı başlatır (ikon, avatar, resim), `trailing` bitirir (rozet, etiket, anahtar).
  *   İkisi de satırın sessiz rengini alır. `chevron` satırın sonuna başka bir ekrana götürdüğünü söyleyen bir ok başı
  *   koyar; sağdan sola düzende döner ve okunmaz.
@@ -178,6 +181,41 @@ internal fun ListItemFound() {
                 tagKey = "found_$index"
             )
         }
+    }
+}
+
+/**
+ * Açıklamanın başında kendi işareti (`supportingLeading`): paylaşılan bir dosyanın durumu bir etiketle, favori
+ * olduğu küçük bir ikonla, dosyayı kimin değiştirdiğinden önce. İşaret açıklamanın satırıyla ortalanır; dar bir
+ * ekranda önce açıklama kesilir. İkon yalnızca bir resimdir, dediğini açıklama sözle de yazar.
+ */
+@DemoExample(DemoComponent.ListItem, "Açıklamanın başındaki işaret")
+@Composable
+internal fun ListItemSupportingMark() {
+    Column {
+        PantrixListItem(
+            headline = "Bütçe 2027",
+            supportingText = "Elif Şahin bugün 12:40'ta değiştirdi",
+            supportingLeading = { PantrixTag(text = "Taslak", tone = TagTone.Warning, size = TagSize.Small) },
+            leading = { PantrixIcon(PantrixIcons.File, contentDescription = null) },
+            supportingMaxLines = 1,
+            chevron = true,
+            onClick = {},
+            divider = ListItemDivider.Inset,
+            tagKey = "file_budget"
+        )
+        PantrixListItem(
+            headline = "Sözleşme",
+            supportingText = "Favori · Mert Kaya dün değiştirdi",
+            supportingLeading = {
+                PantrixIcon(PantrixIcons.Star, contentDescription = null, size = PantrixTheme.iconSizes.xs)
+            },
+            leading = { PantrixIcon(PantrixIcons.File, contentDescription = null) },
+            supportingMaxLines = 1,
+            chevron = true,
+            onClick = {},
+            tagKey = "file_contract"
+        )
     }
 }
 

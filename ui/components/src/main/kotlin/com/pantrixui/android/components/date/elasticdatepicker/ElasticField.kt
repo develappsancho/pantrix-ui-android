@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.common.Said
 import com.pantrixui.android.components.common.underAPointer
@@ -55,10 +57,11 @@ import com.pantrixui.android.foundation.token.style.toShape
 /**
  * The picker as it stands in a screen: the field, the button beside it and the time window buttons where it has them,
  * as wide as it is given up to the style's `maxWidth`, or as wide as it needs where the style says it does not fill
- * its width. Where that is narrower than [NARROW], a button in words is its icon alone. A field of the quick menu's
- * button alone, or of the refresh by itself alone, is as wide as it needs. A
- * screen reader is told politely when an edit begins to wait. A press on any of it while a panel is open does what it
- * presses, and the panel closes after it ([FieldPresses]).
+ * its width. Where that is narrower than [NARROW], a button in words is its icon alone. Where the time window buttons
+ * would leave the field and the button beside it less than [LEAST], they go under them. A field of the quick menu's
+ * button alone, or of the refresh by itself alone, is as wide as it needs. A screen reader is told politely when an
+ * edit begins to wait. A press on any of it while a panel is open does what it presses, and the panel closes after it
+ * ([FieldPresses]).
  */
 @Composable
 internal fun ElasticField(
@@ -101,10 +104,29 @@ internal fun ElasticField(
             }
             .tellingPresses(acts.presses)
     ) {
-        val narrow = maxWidth < NARROW
+        FieldAndButtons(model, acts, room = maxWidth)
+        if (model.waits) Said(PantrixTheme.strings.needsUpdating)
+    }
+}
+
+/**
+ * The field and the buttons beside it, in a [room] this wide: the time window buttons go under them where it is too
+ * narrow for all.
+ */
+@Composable
+private fun FieldAndButtons(
+    model: ElasticModel,
+    acts: ElasticActs,
+    room: Dp
+) {
+    val layout = model.options.layout
+    val gap = model.style.gap
+    val window = model.timeWindowWidth
+    val under = layout == ElasticDatePickerLayout.Full && window > 0.dp && room - gap - window < LEAST
+    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(model.style.gap)
+            horizontalArrangement = Arrangement.spacedBy(gap)
         ) {
             when (layout) {
                 ElasticDatePickerLayout.Full -> FieldBox(model, acts, Modifier.thenIf(model.fills) { weight(1f) })
@@ -112,11 +134,11 @@ internal fun ElasticField(
                 ElasticDatePickerLayout.AutoRefreshOnly -> AutoRefreshField(model, acts)
             }
             if (layout != ElasticDatePickerLayout.AutoRefreshOnly) {
-                UpdateButton(model, acts, iconOnly = narrow)
-                TimeWindowButtons(model, acts)
+                UpdateButton(model, acts, iconOnly = room < NARROW)
+                if (!under) TimeWindowButtons(model, acts)
             }
         }
-        if (model.waits) Said(PantrixTheme.strings.needsUpdating)
+        if (under) TimeWindowButtons(model, acts)
     }
 }
 
@@ -222,7 +244,7 @@ private fun AutoRefreshField(
                     role = Role.Button,
                     onClick = { acts.open(ElasticOpen.QuickMenu) }
                 )
-                .clearAndSetSemantics { contentDescription = "${strings.autoRefresh}, $how" },
+                .clearAndSetSemantics { contentDescription = strings.autoRefresh + strings.listSeparator + how },
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
@@ -437,7 +459,7 @@ private fun EndButton(
             )
             // The words stand for what is in the button: its text is not read after them.
             .clearAndSetSemantics {
-                contentDescription = "$name, $words"
+                contentDescription = name + strings.listSeparator + words
                 when {
                     !model.valid -> stateDescription = strings.invalidDate
                     edited -> stateDescription = strings.needsUpdating
@@ -530,6 +552,9 @@ internal fun ElasticModel.derived(part: String): String? = tagKey?.let { derived
 
 /** Narrower than this, the field's words and a button in words do not both fit: the button is its icon alone. */
 private val NARROW = 400.dp
+
+/** Left less than this beside the time window buttons, the field and its button have the row alone. */
+private val LEAST = 320.dp
 private val BORDER = 1.dp
 private val ICON = 20.dp
 private val CHEVRON = 16.dp

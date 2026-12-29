@@ -42,7 +42,7 @@ internal object AreaChartDemo
 
 /**
  * Tek bir miktar, aylar boyunca: çizgi yumuşak geçiyor ve altı, rengi sıfıra doğru solarak doluyor. Değer ekseni
- * kendiliğinden sıfırdan başlar; değerleri kısa yazılıyor (`format`).
+ * kendiliğinden sıfırdan başlar; değerlerinin ardına birimleri yazılıyor (`format`).
  *
  * Tek serili grafiğin lejantı yoktur: çizginin ne olduğu grafiğin çevresindeki yazıya aittir.
  */

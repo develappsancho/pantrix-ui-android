@@ -109,16 +109,12 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.typography.TypeRole
 
 /**
- * A carousel seven ways: four slides, the second on screen, with a dot for each and no buttons, as a swipe turns them;
+ * A carousel five ways: four slides, the second on screen, with a dot for each and no buttons, as a swipe turns them;
  * cards whose neighbours show at the sides, counted, with the buttons and the first of them at rest on the first
  * slide; twelve slides, more than a row of dots tells, counted without buttons;
- * one on the brand's colour, its dots and buttons written in what the theme pairs with it; one in colours of its
- * own on its last slide; a gallery that goes round by itself, its buttons at the slides' sides and its dots at
- * their foot, on the carousel's own fill, with the button that stops it; and one that turns by itself with that
- * button under the slides, beside the dots.
- *
- * The last two are drawn where the theme moves, which a scene's theme does not: a carousel does not turn by itself
- * where motion is reduced, and has no button to stop it. They stay a minute on a slide, and are not caught turning.
+ * one on the brand's colour, its dots and buttons written in what the theme pairs with it; and one in colours of its
+ * own on its last slide. Those that turn by themselves have a scene of their own, [CarouselTurningScene]: a picture is
+ * as tall as its window, and all seven do not fit in one.
  */
 @Composable
 internal fun CarouselScene() {
@@ -161,6 +157,20 @@ internal fun CarouselScene() {
                 control = colors.danger.color
             )
         ) { index -> Slide(index) }
+    }
+}
+
+/**
+ * A carousel that turns by itself, two ways: a gallery that goes round, its buttons at the slides' sides and its dots
+ * at their foot, on the carousel's own fill, with the button that stops it; and one with that button under the slides,
+ * beside the dots.
+ *
+ * They are drawn where the theme moves, which a scene's theme does not: a carousel does not turn by itself where
+ * motion is reduced, and has no button to stop it. They stay a minute on a slide, and are not caught turning.
+ */
+@Composable
+internal fun CarouselTurningScene() {
+    PageFrame {
         CompositionLocalProvider(LocalPantrixMotion provides PantrixMotion(reduceMotion = false)) {
             PantrixCarousel(
                 pageCount = 4,

@@ -1,10 +1,14 @@
 package com.pantrixui.android.components.container.twopane
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -17,12 +21,16 @@ import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.takeOrElse
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.container.common.FirstPane
@@ -30,6 +38,7 @@ import com.pantrixui.android.components.container.common.HANDLE_LAYER
 import com.pantrixui.android.components.container.common.HandleLook
 import com.pantrixui.android.components.container.common.PaneHandle
 import com.pantrixui.android.components.container.common.PaneHandleColors
+import com.pantrixui.android.components.container.common.PaneSpans
 import com.pantrixui.android.components.container.common.Span
 import com.pantrixui.android.components.container.common.clearStrip
 import com.pantrixui.android.components.container.common.orTheme
@@ -38,7 +47,13 @@ import com.pantrixui.android.components.container.common.twoPaneSpans
 import com.pantrixui.android.components.container.listdetail.ListDetailScaffoldStyle
 import com.pantrixui.android.foundation.adaptive.FoldOrientation
 import com.pantrixui.android.foundation.adaptive.FoldsInNode
+import com.pantrixui.android.foundation.adaptive.LocalPantrixWindow
+import com.pantrixui.android.foundation.adaptive.PantrixBreakpoints
+import com.pantrixui.android.foundation.adaptive.PantrixWindow
 import com.pantrixui.android.foundation.adaptive.WindowFold
+import com.pantrixui.android.foundation.adaptive.WindowHeightClass
+import com.pantrixui.android.foundation.adaptive.WindowPosture
+import com.pantrixui.android.foundation.adaptive.WindowWidthClass
 import com.pantrixui.android.foundation.adaptive.rememberFoldsInNode
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
@@ -96,6 +111,11 @@ public sealed interface PaneSize {
  *   from right to left. A fold stays where it is on the screen, and the first pane is on its start side.
  * - **Room.** The panes take the whole room across: beside each other, as tall as the room, or as tall as the taller
  *   of them where the room's height is not bounded. Along the split the room is to be bounded.
+ * - **Each pane a window.** What a pane holds is told the pane as its window: `PantrixTheme.window`, its classes and
+ *   `PantrixTheme.layout` answer for the pane's room, so that a list in a narrow pane lays itself out as on a phone.
+ *   The posture stays the window's, and a fold is found where it crosses a pane. A pair that fills the window tells
+ *   its panes their rooms at once; in one that takes a part of it, a pane is told its room a frame after it is laid
+ *   out.
  * - **Both, always.** The two panes are always shown. A layout that shows one where there is no room for two asks the
  *   window first: `PantrixTheme.window.paneCount()`.
  * - **A handle.** Given [onFirstSizeChange], a handle stands in the gap, by which a finger, a mouse and a keyboard
@@ -188,9 +208,9 @@ public fun PantrixTwoPane(
     val room = remember { RoomAlong() }
     val density = LocalDensity.current
     val sideBySide = orientation == TwoPaneOrientation.SideBySide
-    val policy = remember(folds, orientation, firstSize, gap) {
-        TwoPaneMeasurePolicy(folds, orientation, firstSize, gap)
-    }
+    val split = remember(folds, orientation, firstSize, gap) { PaneSplit(folds, orientation, firstSize, gap) }
+    val windows = rememberPaneWindows(split)
+    val policy = remember(split, windows) { TwoPaneMeasurePolicy(split, windows) }
     val handle: @Composable () -> Unit = {
         TwoPaneHandle(
             orientation = orientation,
@@ -202,8 +222,11 @@ public fun PantrixTwoPane(
             colors = handleColors
         )
     }
+    val panes = listOf(first, second).zip(windows) { pane, window ->
+        @Composable { CompositionLocalProvider(LocalPantrixWindow provides window, content = pane) }
+    }
     Layout(
-        contents = if (resizable) listOf(first, second, handle) else listOf(first, second),
+        contents = if (resizable) panes + handle else panes,
         modifier = modifier
             .then(folds.modifier)
             .onSizeChanged { size ->
@@ -251,6 +274,55 @@ private fun TwoPaneHandle(
         colors = colors.orTheme(),
         stacked = orientation == TwoPaneOrientation.Stacked
     )
+}
+
+/**
+ * The windows the two panes are told, each its pane's room. The panes are composed with the pair, and not while they
+ * are measured as in a box that tells its room: such a box cannot answer how tall it would be, which a pair is asked
+ * where `Modifier.height(IntrinsicSize.Min)` stands around it. So the rooms are first those of a pair that fills the
+ * window, by the same [split] the panes are measured by, and where the panes are laid out in others, those.
+ */
+@Composable
+private fun rememberPaneWindows(split: PaneSplit): List<PaneWindow> {
+    val window = rememberUpdatedState(LocalPantrixWindow.current)
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    val rooms by rememberUpdatedState { split.roomsIn(window.value.size, density, direction) }
+    return remember { List(PANES) { index -> PaneWindow(window) { rooms()[index] } } }
+}
+
+/**
+ * A pane's room told as a window, with the posture of the [window] the pair is in. A width or a height of the pane that
+ * is as [expected] in a pair that fills the window follows the window, and is right in the frame the window changes in;
+ * one that is not is what it was when the pane was last laid out. All of it is derived: a room that changes within a
+ * class tells the readers of the class nothing.
+ */
+@Stable
+private class PaneWindow(
+    window: State<PantrixWindow>,
+    private val expected: () -> DpSize
+) : PantrixWindow {
+    private val window: PantrixWindow by window
+    private var ownWidth: Dp? by mutableStateOf(null)
+    private var ownHeight: Dp? by mutableStateOf(null)
+
+    /** Tells the pane the [room] it is laid out in. */
+    fun laidOut(room: DpSize) {
+        val foreseen = expected()
+        ownWidth = room.width.takeIf { it != foreseen.width }
+        ownHeight = room.height.takeIf { it != foreseen.height }
+    }
+
+    override val size: DpSize by derivedStateOf {
+        DpSize(width = ownWidth ?: expected().width, height = ownHeight ?: expected().height)
+    }
+    override val widthClass: WindowWidthClass by derivedStateOf { breakpoints.widthClassOf(size.width) }
+    override val heightClass: WindowHeightClass by derivedStateOf { breakpoints.heightClassOf(size.height) }
+    override val posture: WindowPosture get() = window.posture
+    override val breakpoints: PantrixBreakpoints get() = window.breakpoints
+
+    override fun toString(): String =
+        "PantrixWindow(size=$size, widthClass=$widthClass, heightClass=$heightClass, posture=$posture)"
 }
 
 /** How long the room of a pair of panes is along the split, in dp, as it was last laid out. */
@@ -312,27 +384,23 @@ private fun PaneSize.like(
     is PaneSize.Fixed -> PaneSize.Fixed(width.dp)
 }
 
-/**
- * Measures two panes to their spans along the split and to all the room across it, and places each where its span is
- * on the screen: the reading direction is already in the spans.
- */
-private class TwoPaneMeasurePolicy(
+/** How a pair of panes shares a room: at the fold that divides it, or else by the first pane's size and the gap. */
+private class PaneSplit(
     private val folds: FoldsInNode,
     private val orientation: TwoPaneOrientation,
     private val firstSize: PaneSize,
     private val gap: Dp
-) : MultiContentMeasurePolicy {
-    override fun MeasureScope.measure(
-        measurables: List<List<Measurable>>,
-        constraints: Constraints
-    ): MeasureResult {
-        val axis = SplitAxis(sideBySide = orientation == TwoPaneOrientation.SideBySide)
-        val length = axis.along(constraints)
-        check(length != Constraints.Infinity) {
-            "PantrixTwoPane splits a room bounded along the split: give it a ${axis.lengthName}"
-        }
+) {
+    val axis = SplitAxis(sideBySide = orientation == TwoPaneOrientation.SideBySide)
+
+    /** Where the panes are along a room [length] pixels long. */
+    fun spans(
+        length: Int,
+        density: Density,
+        direction: LayoutDirection
+    ): PaneSpans = with(density) {
         val fold = folds.folds.firstOrNull { it.isSeparating && it.orientation == orientation.foldOrientation }
-        val spans = twoPaneSpans(
+        twoPaneSpans(
             length = length,
             firstSize = when (firstSize) {
                 is PaneSize.Fraction -> FirstPane.Share(firstSize.fraction)
@@ -340,8 +408,56 @@ private class TwoPaneMeasurePolicy(
             },
             gap = gap.roundToPx(),
             fold = fold?.let { axis.stripOf(it) },
-            reversed = axis.sideBySide && layoutDirection == LayoutDirection.Rtl
+            reversed = axis.sideBySide && direction == LayoutDirection.Rtl
         )
+    }
+
+    /** The rooms of panes that are at [spans], in a room [across] pixels long across the split. */
+    fun rooms(
+        spans: PaneSpans,
+        across: Int,
+        density: Density
+    ): List<DpSize> = listOf(spans.first, spans.second).map { span ->
+        val room = axis.size(along = span.length, across = across)
+        DpSize(width = density.lengthOf(room.width), height = density.lengthOf(room.height))
+    }
+
+    /** The panes' rooms in a pair that fills a window of this [size]; none where the size is not known. */
+    fun roomsIn(
+        size: DpSize,
+        density: Density,
+        direction: LayoutDirection
+    ): List<DpSize> {
+        val window = size.takeOrElse { DpSize.Zero }
+        val width = with(density) { window.width.roundToPx() }
+        val height = with(density) { window.height.roundToPx() }
+        val (along, across) = if (axis.sideBySide) width to height else height to width
+        return rooms(spans(along, density, direction), across, density)
+    }
+
+    /** This many [pixels] in dp, without an end where the room has none, as in a page that scrolls. */
+    private fun Density.lengthOf(pixels: Int): Dp =
+        if (pixels == Constraints.Infinity) Dp.Infinity else pixels.toDp()
+}
+
+/**
+ * Measures two panes to their spans along the split and to all the room across it, and places each where its span is
+ * on the screen: the reading direction is already in the spans. As it is placed, a pane's window is told its room.
+ */
+private class TwoPaneMeasurePolicy(
+    private val split: PaneSplit,
+    private val windows: List<PaneWindow>
+) : MultiContentMeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<List<Measurable>>,
+        constraints: Constraints
+    ): MeasureResult {
+        val axis = split.axis
+        val length = axis.along(constraints)
+        check(length != Constraints.Infinity) {
+            "PantrixTwoPane splits a room bounded along the split: give it a ${axis.lengthName}"
+        }
+        val spans = split.spans(length, density = this, direction = layoutDirection)
         val across = axis.across(constraints)
         val (firstPane, secondPane) = measurables
         val firstPlaced = firstPane.map { it.measure(axis.constraints(spans.first.length, across)) }
@@ -357,7 +473,10 @@ private class TwoPaneMeasurePolicy(
             it.measure(axis.constraints(0, acrossSize, loose = true))
         }
         val middle = (minOf(spans.first.end, spans.second.end) + maxOf(spans.first.start, spans.second.start)) / 2
+        val rooms = split.rooms(spans, across, density = this)
         return layout(size.width, size.height) {
+            // Not while measuring: a pair that is asked how tall it would be is measured too, in a room it is not in.
+            windows.zip(rooms) { window, room -> window.laidOut(room) }
             firstPlaced.forEach { it.place(axis.offset(spans.first.start)) }
             secondPlaced.forEach { it.place(axis.offset(spans.second.start)) }
             handle.forEach { it.place(axis.offset(middle - axis.alongOf(it) / 2), zIndex = HANDLE_LAYER) }
@@ -426,6 +545,9 @@ private class SplitAxis(val sideBySide: Boolean) {
 
 /** Half the room for each pane. */
 private const val HALF = 0.5f
+
+/** How many panes a pair has. */
+private const val PANES = 2
 
 /** Where the handle is among the pair's contents, after the two panes. */
 private const val HANDLE = 2

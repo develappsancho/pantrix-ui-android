@@ -243,7 +243,7 @@ The clear button stands before `trailingIcon` and is no stop for Tab: a stop aft
 > Önek ve sonek
 Prefix and suffix
 
-> `prefix` metnin önünde, `suffix` arkasında kutunun içinde duran sözlerdir: ilk alanda bir adresin baştaki parçası, ikincisinde bir sayının birimi. Yer tutucunun yazısında ve renginde çizilirler ve metnin parçası değildirler: kullanıcı onları yazmaz, silemez de; alanın metni yalnızca yazılandır, alttaki satır onu adresin önüne koyar. TalkBack sözleri metinle birlikte okur. Birkaç satırlık bir alan onları göstermez.
+> `prefix` metnin önünde, `suffix` arkasında kutunun içinde duran sözlerdir: ilk alanda bir adresin baştaki parçası, ikincisinde bir sayının birimi. Yer tutucunun yazısında ve renginde çizilirler ve metnin parçası değildirler: kullanıcı onları yazmaz, silemez de; alanın metni yalnızca yazılandır, alttaki satır onu adresin ardına koyar. TalkBack sözleri metinle birlikte okur. Birkaç satırlık bir alan onları göstermez.
 `prefix` and `suffix` are words that stand in the box before the text and after it: in the first field the start of an address, in the second a number's unit. They are drawn in the placeholder's type and colour and are not part of the text: the user neither types them nor deletes them; the field's text is only what was typed, and the line below puts it after the address. TalkBack reads the words with the text. A field of several lines does not show them.
 
 > Yardım metni ve hata

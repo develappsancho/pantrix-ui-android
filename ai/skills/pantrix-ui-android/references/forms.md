@@ -89,6 +89,9 @@ private val EMAIL = Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")
   second press.
 - **Enter.** In a text field given the `form`, the keyboard's action key submits it, with the work of the button given
   the `form`.
+- **A field that has left the screen** is still checked, with the value it had, until `reset()`: a step of a form that
+  went before counts. A submit cannot move the focus to it, so take the field out of the form with its question, or keep
+  the question's rule to when it is asked (`satisfies`).
 - **By hand.** `validateAll()`, `focusFirstError()`, `isValid`, `reset()`, and `field.reset(value)` for a value that
   comes from a server.
 - **A component of its own.** One that is not bound shows `field.value`, calls `field.onValueChange(…)` and
@@ -168,7 +171,8 @@ held to it by a form's rule. A radio button's help in a colour of its own is its
   button that sends as well. Bound to a field with the `form`, Ctrl and Enter submit the form.
 - **A soft limit.** `maxLength` may be passed (`overLimit = TextLimit.Allow`, the default): the count says how far
   past, in words, the field is drawn in error, and a form is not submitted with it (the field's error is
-  `PantrixStrings.tooLong`). `TextLimit.Block` turns an edit past the limit down, as a text field's limit does.
+  `PantrixStrings.tooLong`). An area that is not `enabled` holds no form. `TextLimit.Block` turns an edit past the
+  limit down, as a text field's limit does.
 - **Putting the keyboard away.** Back closes the keyboard; a tap beside the field does not by itself. Put
   `Modifier.clearFocusOnTap()` (`com.pantrixui.android.foundation.keyboard`) on the screen's root, and a tap outside
   the field takes the focus from it and closes the keyboard.

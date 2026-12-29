@@ -949,6 +949,60 @@ class TabsTest {
         assertEquals(listOf("a"), closed)
     }
 
+    /**
+     * A row that gets narrower, or wider again, has its selected tab back in its middle at once, with nothing gliding,
+     * and the last tab at its end: from whichever side the row is read.
+     */
+    @Test
+    fun a_row_that_changes_its_width_keeps_the_selected_tab_in_sight() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        var room by mutableStateOf(WIDE_ROOM)
+        var selected by mutableIntStateOf(MIDDLE_TAB)
+        var direction by mutableStateOf(LayoutDirection.Ltr)
+        setContent {
+            TestTheme(motion = PantrixMotion()) {
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    Box(Modifier.width(room)) { ManyTabs(selected) }
+                }
+            }
+        }
+        for (way in LayoutDirection.entries) {
+            direction = way
+            selected = MIDDLE_TAB
+            room = WIDE_ROOM
+            advanceTimeBy(SLIDE_MILLIS * 2)
+            for (width in listOf(NARROW_ROOM, WIDE_ROOM, NARROW_ROOM)) {
+                room = width
+                settle()
+                assertEquals(0f, fromTheMiddle(MIDDLE_TAB, width), ONE_PIXEL, "$way, $width wide")
+            }
+            selected = MANY.lastIndex
+            advanceTimeBy(SLIDE_MILLIS * 2)
+            room = NARROW_ROOM - 40.dp
+            settle()
+            val (left, right) = placeOf(MANY.lastIndex)
+            val past = if (way == LayoutDirection.Ltr) room - right else left
+            assertEquals(ANDROID_EDGE_PADDING.value, past.value, ONE_PIXEL, "$way, the last tab at the row's end")
+        }
+    }
+
+    /** Where the width changes while the row glides to another tab, the glide ends at that tab, in the row as it is. */
+    @Test
+    fun a_width_that_changes_on_the_way_ends_the_glide_at_the_tab() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        var room by mutableStateOf(WIDE_ROOM)
+        var selected by mutableIntStateOf(0)
+        setContent { TestTheme(motion = PantrixMotion()) { Box(Modifier.width(room)) { ManyTabs(selected) } } }
+        settle()
+        selected = MIDDLE_TAB
+        advanceTimeBy(SLIDE_MILLIS / 2)
+        room = NARROW_ROOM
+        settle()
+        assertEquals(0f, fromTheMiddle(MIDDLE_TAB, NARROW_ROOM), ONE_PIXEL)
+        advanceTimeBy(SLIDE_MILLIS * 2)
+        assertEquals(0f, fromTheMiddle(MIDDLE_TAB, NARROW_ROOM), ONE_PIXEL, "and it stays there")
+    }
+
     /** Lets what was just set take place: a few frames, which is far less than any slide lasts. */
     private fun ComposeUiTest.settle() = repeat(SETTLE_FRAMES) { advanceTimeByFrame() }
 
@@ -995,10 +1049,13 @@ class TabsTest {
         return tab.left - row.left to tab.right - row.left
     }
 
-    /** How far the middle of the tab at [index] of the many is from the middle of its row, in dp. */
-    private fun ComposeUiTest.fromTheMiddle(index: Int): Float {
+    /** How far the middle of the tab at [index] of the many is from the middle of its row, [row] wide, in dp. */
+    private fun ComposeUiTest.fromTheMiddle(
+        index: Int,
+        row: Dp = ROW_WIDTH
+    ): Float {
         val (left, right) = placeOf(index)
-        return abs(((left + right) / 2 - ROW_WIDTH / 2).value)
+        return abs(((left + right) / 2 - row / 2).value)
     }
 
     /** Text needs 4.5 to 1 against what it is on (WCAG 1.4.3). */
@@ -1069,6 +1126,10 @@ private val ROW_WIDTH = 360.dp
 private val TAB_WIDTH = 90.dp
 private val NARROW_ROW = 320.dp
 private val SHORT_TAB = 32.dp
+
+/** The rooms the row of the many tabs goes between: an opened foldable's and a phone's. */
+private val WIDE_ROOM = 700.dp
+private val NARROW_ROOM = 300.dp
 private val EMPTY_MARGIN = 8.dp
 
 /** The Android preset: Material 3's primary tabs. */

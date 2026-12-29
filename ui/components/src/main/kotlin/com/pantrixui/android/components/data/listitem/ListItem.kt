@@ -21,6 +21,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -31,7 +36,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.offset
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.common.underAPointer
@@ -104,6 +112,9 @@ public enum class ListItemDivider {
  *   of two or three lines is the step's own taller one.
  * @param headlineMaxLines how many lines the title runs to before it is cut with an ellipsis: as many as it needs
  *   unless told, and one for a row that stands as tall as the rows beside it whatever its title.
+ * @param supportingLeading what stands before [supportingText] on its line: a tag, a small icon, a dot. It is given
+ *   the row's quiet colour and stands in the middle of the text's first line, and where the two have no room it is the
+ *   text that is cut.
  * @param tagKey the row's automation key: the row is `ListItem_<tagKey>`.
  */
 @PantrixComponent(
@@ -179,6 +190,7 @@ public fun PantrixListItem(
     trailingTextStyle: TextStyle? = null,
     size: ListItemSize = ListItemSize.Medium,
     headlineMaxLines: Int = Int.MAX_VALUE,
+    supportingLeading: (@Composable () -> Unit)? = null,
     tagKey: String? = null
 ) {
     PantrixListItem(
@@ -202,7 +214,8 @@ public fun PantrixListItem(
         supportingTextStyle = supportingTextStyle,
         trailingTextStyle = trailingTextStyle,
         size = size,
-        headlineMaxLines = headlineMaxLines
+        headlineMaxLines = headlineMaxLines,
+        supportingLeading = supportingLeading
     )
 }
 
@@ -210,15 +223,16 @@ public fun PantrixListItem(
  * A row of a list whose title has more in it than words: a word marked where a search found it, a part in bold.
  *
  * The row writes its title over a line or two: an [overline] over it, a [supportingText] under it, a [trailingText]
- * at the end of its line. What [leading] and [trailing] hold stands beside them, in the middle of a row of one or two
+ * at the end of its line. A mark of the supporting text's own, a state beside a place, stands before it on its line in
+ * [supportingLeading]. What [leading] and [trailing] hold stands beside them, in the middle of a row of one or two
  * lines and at the top of a row of three. A [chevron] says the row leads on.
  *
  * A row with [onClick] is pressed as one target, at least as tall as Android's touch target: it shows the press,
  * a fill under a pointer and a focus ring inside its edges, and reports a press as a `ListItem` event, `click`,
  * never with its words. A [selected] row is filled in the primary role's container and written in what is paired
  * with it, and says so to a screen reader. A screen reader hears the row as one node: the overline, the title, the
- * trailing text and the supporting text, in that order. A control in [trailing], a switch or a button, stays a node
- * of its own.
+ * trailing text, the words in [supportingLeading] and the supporting text, in that order. What is one thing to hear by
+ * itself stays a node of its own, after the row: a tag, and a control in [trailing], a switch or a button.
  *
  * ```
  * PantrixListItem(
@@ -261,6 +275,9 @@ public fun PantrixListItem(
  *   of two or three lines is the step's own taller one.
  * @param headlineMaxLines how many lines the title runs to before it is cut with an ellipsis: as many as it needs
  *   unless told, and one for a row that stands as tall as the rows beside it whatever its title.
+ * @param supportingLeading what stands before [supportingText] on its line: a tag, a small icon, a dot. It is given
+ *   the row's quiet colour and stands in the middle of the text's first line, and where the two have no room it is the
+ *   text that is cut.
  * @param tagKey the row's automation key: the row is `ListItem_<tagKey>`.
  */
 @Composable
@@ -285,6 +302,7 @@ public fun PantrixListItem(
     trailingTextStyle: TextStyle? = null,
     size: ListItemSize = ListItemSize.Medium,
     headlineMaxLines: Int = Int.MAX_VALUE,
+    supportingLeading: (@Composable () -> Unit)? = null,
     tagKey: String? = null
 ) {
     val resolved = PantrixTheme.style(ListItemStyle, style)
@@ -292,7 +310,7 @@ public fun PantrixListItem(
     val tag = rememberPantrixTestTag(COMPONENT, tagKey = tagKey)
     val press = onClick?.let { rememberPress(it, tag) }
     val look = paint.lookOf(selected, enabled)
-    val lines = 1 + listOfNotNull(overline, supportingText).size
+    val lines = 1 + listOfNotNull(overline, supportingText ?: supportingLeading).size
     val type = resolved.typeOf(headlineStyle, supportingTextStyle, trailingTextStyle)
     // Where the text is across the row, read only while the line under it is drawn.
     var textSpan by remember { mutableStateOf(0f to 0f) }
@@ -318,8 +336,10 @@ public fun PantrixListItem(
                     textSpan = bounds.left to bounds.right
                 }
         ) {
-            val cuts = Lines(headlineMaxLines, supportingMaxLines)
-            ListItemText(headline, overline, trailingText, supportingText, cuts, type, look)
+            TitleLines(headline, overline, trailingText, headlineMaxLines, type, look)
+            SupportingLine(supportingLeading, look.quiet) {
+                supportingText?.let { SupportingText(it, supportingMaxLines, type.supporting, look.quiet) }
+            }
         }
         trailing?.let { ProvidePantrixContentColor(look.quiet) { it() } }
         if (chevron) {
@@ -372,20 +392,13 @@ private class ListItemType(
     val overline: TextStyle
 )
 
-/** How many lines the title and the supporting text each run to before they are cut. */
-private class Lines(
-    val headline: Int,
-    val supporting: Int
-)
-
-/** The overline, the title with its trailing text on its line, and the supporting text, one under another. */
+/** The overline, and under it the title, cut after [maxLines] lines, with the trailing text on its line. */
 @Composable
-private fun ListItemText(
+private fun TitleLines(
     headline: AnnotatedString,
     overline: String?,
     trailingText: String?,
-    supportingText: String?,
-    lines: Lines,
+    maxLines: Int,
     type: ListItemType,
     look: ListItemLook
 ) {
@@ -393,7 +406,7 @@ private fun ListItemText(
     val quiet = look.quiet
     overline?.let { PantrixText(it, style = type.overline, color = quiet, maxLines = 1) }
     if (trailingText == null) {
-        PantrixText(headline, style = type.title, color = ink, maxLines = lines.headline)
+        PantrixText(headline, style = type.title, color = ink, maxLines = maxLines)
     } else {
         Row(horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)) {
             PantrixText(
@@ -401,20 +414,70 @@ private fun ListItemText(
                 Modifier.weight(1f).alignByBaseline(),
                 style = type.title,
                 color = ink,
-                maxLines = lines.headline
+                maxLines = maxLines
             )
             PantrixText(trailingText, Modifier.alignByBaseline(), style = type.trailing, color = quiet, maxLines = 1)
         }
     }
-    supportingText?.let { text ->
-        PantrixText(
-            text,
-            style = type.supporting,
-            color = quiet,
-            maxLines = lines.supporting,
-            overflow = TextOverflow.Ellipsis
-        )
+}
+
+/**
+ * The line under the title: the [text], and before it what [leading] holds, a small step of the theme's away. What
+ * leads has the room it needs, and the words have what it leaves: where the two have too little it is the words that
+ * are cut. The taller of the two, the mark or the text's first line, has the other in its middle, and the text's
+ * further lines run on under its first.
+ */
+@Composable
+private fun SupportingLine(
+    leading: (@Composable () -> Unit)?,
+    quiet: Color,
+    text: @Composable () -> Unit
+) {
+    if (leading == null) {
+        text()
+        return
     }
+    val gap = PantrixTheme.spacing.sm
+    val lead: @Composable () -> Unit = {
+        Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+            ProvidePantrixContentColor(quiet) { leading() }
+        }
+    }
+    Layout(contents = listOf(lead, text)) { (leads, texts), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val mark = leads.single().measure(loose)
+        // A mark that shows nothing for now takes no gap: the words then start where the title does.
+        val start = if (mark.width == 0) 0 else mark.width + gap.roundToPx()
+        val words = texts.firstOrNull()?.measure(loose.offset(horizontal = -start))
+        val line = words?.firstLineHeight() ?: 0
+        val markTop = ((line - mark.height) / 2).coerceAtLeast(0)
+        val wordsTop = ((mark.height - line) / 2).coerceAtLeast(0)
+        val width = words?.let { start + it.width } ?: mark.width
+        val height = maxOf(markTop + mark.height, wordsTop + (words?.height ?: 0))
+        layout(constraints.constrainWidth(width), constraints.constrainHeight(height)) {
+            mark.placeRelative(x = 0, y = markTop)
+            words?.placeRelative(x = start, y = wordsTop)
+        }
+    }
+}
+
+/** How tall the first line of this text is: all of it but the way from its first baseline to its last. */
+private fun Placeable.firstLineHeight(): Int {
+    val first = this[FirstBaseline]
+    val last = this[LastBaseline]
+    val written = first != AlignmentLine.Unspecified && last != AlignmentLine.Unspecified
+    return if (written) height - (last - first) else height
+}
+
+/** What the row says more, cut with an ellipsis after [maxLines] lines. */
+@Composable
+private fun SupportingText(
+    text: String,
+    maxLines: Int,
+    style: TextStyle,
+    color: Color
+) {
+    PantrixText(text, style = style, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
 
 /** The least height of a row of [lines] lines, and never under Android's touch target where it is [pressed]. */

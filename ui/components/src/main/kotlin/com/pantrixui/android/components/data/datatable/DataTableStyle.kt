@@ -189,6 +189,9 @@ internal fun DataTableTone.of(theme: PantrixColors): PantrixColor = when (this) 
  * @property accentInset How far that mark stands from the row's top and from its foot: nought runs it the row's
  *   whole height.
  * @property accentCorner How round the mark's two corners away from the edge are: nought keeps them square.
+ * @property groupMinHeight The least height of a group's heading, where the table's `rowGroup` gives its rows one: the
+ *   [rowMinHeight] unless given. A table whose rows are tall gives a lower one, so that the heading does not weigh as
+ *   much as a row. The [cellVerticalPadding] stands over and under what it holds, as in a cell.
  */
 @Immutable
 public class DataTableStyle(
@@ -209,7 +212,8 @@ public class DataTableStyle(
     public val expanderChevron: DataTableChevron? = null,
     public val accentWidth: Dp = Dp.Unspecified,
     public val accentInset: Dp = Dp.Unspecified,
-    public val accentCorner: Dp = Dp.Unspecified
+    public val accentCorner: Dp = Dp.Unspecified,
+    public val groupMinHeight: Dp = Dp.Unspecified
 ) : PantrixStyle<DataTableStyle> {
     override fun merge(other: DataTableStyle?): DataTableStyle = if (other == null) {
         this
@@ -232,7 +236,8 @@ public class DataTableStyle(
             expanderChevron = other.expanderChevron ?: expanderChevron,
             accentWidth = other.accentWidth.takeOrElse { accentWidth },
             accentInset = other.accentInset.takeOrElse { accentInset },
-            accentCorner = other.accentCorner.takeOrElse { accentCorner }
+            accentCorner = other.accentCorner.takeOrElse { accentCorner },
+            groupMinHeight = other.groupMinHeight.takeOrElse { groupMinHeight }
         )
     }
 
@@ -257,7 +262,8 @@ public class DataTableStyle(
             expanderChevron = expanderChevron,
             accentWidth = accentWidth,
             accentInset = accentInset,
-            accentCorner = accentCorner
+            accentCorner = accentCorner,
+            groupMinHeight = groupMinHeight.scaledForDensity(scale)
         )
     }
 
@@ -286,7 +292,8 @@ public class DataTableStyle(
         expanderChevron,
         accentWidth,
         accentInset,
-        accentCorner
+        accentCorner,
+        groupMinHeight
     )
 
     override fun toString(): String = "DataTableStyle(shape=$shape, headerMinHeight=$headerMinHeight, " +
@@ -294,7 +301,8 @@ public class DataTableStyle(
         "columnMinWidth=$columnMinWidth, sortIconSize=$sortIconSize, borderWidth=$borderWidth, " +
         "compactWidth=$compactWidth, expander=$expander, edgePadding=$edgePadding, rowDash=$rowDash, " +
         "sortMark=$sortMark, sortArrowPlace=$sortArrowPlace, expanderChevron=$expanderChevron, " +
-        "accentWidth=$accentWidth, accentInset=$accentInset, accentCorner=$accentCorner)"
+        "accentWidth=$accentWidth, accentInset=$accentInset, accentCorner=$accentCorner, " +
+        "groupMinHeight=$groupMinHeight)"
 
     /** The data table's style key: `PantrixTheme.style(DataTableStyle)`. */
     public companion object : PantrixStyleKey<DataTableStyle>("dataTable") {
@@ -329,7 +337,8 @@ public class DataTableStyle(
                     edgePadding = overrides.dimension("dataTable.edgePadding"),
                     accentWidth = overrides.dimension("dataTable.accentWidth"),
                     accentInset = overrides.dimension("dataTable.accentInset"),
-                    accentCorner = overrides.dimension("dataTable.accentCorner")
+                    accentCorner = overrides.dimension("dataTable.accentCorner"),
+                    groupMinHeight = overrides.dimension("dataTable.groupMinHeight")
                 )
             } else {
                 null

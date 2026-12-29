@@ -142,5 +142,5 @@ private fun OwnRow() {
 private val DENSITIES = listOf(
     SegmentOption(PantrixDensity.Compact, "Sıkı", tagKey = "compact"),
     SegmentOption(PantrixDensity.Comfortable, "Rahat", tagKey = "comfortable"),
-    SegmentOption(PantrixDensity.Spacious, "Geniş", tagKey = "spacious")
+    SegmentOption(PantrixDensity.Spacious, "Ferah", tagKey = "spacious")
 )

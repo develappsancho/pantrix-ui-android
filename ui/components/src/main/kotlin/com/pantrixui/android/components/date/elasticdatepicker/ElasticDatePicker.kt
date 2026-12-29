@@ -106,8 +106,8 @@ import kotlin.time.Instant
  *   part of its own; null for no such part.
  * @param minAutoRefresh the shortest refresh by itself the reader can set: a shorter one draws its amount as wrong.
  * @param layout what the field shows: the range, the quick menu's button alone, or the refresh by itself alone.
- * @param timeWindowButtons Elastic UI's buttons beside the field that move the range by its length and zoom it, or
- *   null for none.
+ * @param timeWindowButtons Elastic UI's buttons that move the range by its length and zoom it, beside the field or
+ *   under a narrow one, or null for none.
  * @param customQuickPanels panels of the caller's own in the quick menu, after the ranges used lately.
  * @param quickMenu the quick menu's parts in an order of the caller's own, some left out or panels of its own put in
  *   among them; null for Elastic UI's order.
@@ -119,7 +119,8 @@ import kotlin.time.Instant
  * @param tagKey the picker's automation key: it is `ElasticDatePicker_<tagKey>`, its parts `.Button_quick_menu`,
  *   `.Button_name`, `.Button_start`, `.Button_end`, `.Button_auto_refresh`, the time window buttons
  *   `.Button_window_previous`, `.Button_window_zoom_in`, `.Button_window_zoom_out` and `.Button_window_next`, and the
- *   button beside the field `Button_<tagKey>_update`.
+ *   button beside the field `Button_<tagKey>_update`, or `IconButton_<tagKey>_update` where the picker is narrower
+ *   than 400dp and the button is its icon alone.
  * @throws IllegalArgumentException where [firstDayOfWeek] is not a day of the week.
  */
 @PantrixComponent(

@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -56,17 +58,19 @@ fun SampleScreen(
     modifier: Modifier = Modifier
 ) {
     val spacing = PantrixTheme.spacing
+    val promoCode = rememberTextFieldState()
+    val order = remember(promoCode) { Order(promoCode) }
     if (PantrixTheme.window.widthClass == WindowWidthClass.Compact) {
         Column(
             modifier = modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(spacing.xl)
         ) {
-            Checkout()
+            Checkout(order)
             WhatTheProductHears(analytics, online, onOnlineChange, payloads)
         }
     } else {
         Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(spacing.xl)) {
-            Checkout(Modifier.weight(1f).verticalScroll(rememberScrollState()))
+            Checkout(order, Modifier.weight(1f).verticalScroll(rememberScrollState()))
             WhatTheProductHears(
                 analytics,
                 online,
@@ -78,14 +82,24 @@ fun SampleScreen(
     }
 }
 
+/**
+ * What is ordered: how many, how it is shipped and the promo code. It is held above the checkout, which stands in one
+ * place in a narrow window and in another in a wide one: a device that is unfolded keeps the order.
+ */
+@Stable
+private class Order(val promoCode: TextFieldState) {
+    var quantity by mutableIntStateOf(1)
+    var shipping by mutableStateOf(STANDARD)
+    val total: Int get() = quantity * PRICE + if (shipping == EXPRESS) EXPRESS_PRICE else 0
+}
+
 /** A checkout of one product: how many, how it is shipped, a promo code and the pay button. */
 @Composable
-private fun Checkout(modifier: Modifier = Modifier) {
+private fun Checkout(
+    order: Order,
+    modifier: Modifier = Modifier
+) {
     val spacing = PantrixTheme.spacing
-    var quantity by remember { mutableIntStateOf(1) }
-    var shipping by remember { mutableStateOf(STANDARD) }
-    val promoCode = rememberTextFieldState()
-    val total = quantity * PRICE + if (shipping == EXPRESS) EXPRESS_PRICE else 0
     TestScope(CHECKOUT) {
         Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
             PantrixText(text = "Checkout", style = PantrixTheme.typography.headline, role = TextRole.Heading(level = 1))
@@ -102,32 +116,37 @@ private fun Checkout(modifier: Modifier = Modifier) {
                     PantrixIconButton(
                         imageVector = PantrixIcons.Minus,
                         contentDescription = "One fewer",
-                        onClick = { quantity-- },
-                        enabled = quantity > 1,
+                        onClick = { order.quantity-- },
+                        enabled = order.quantity > 1,
                         tagKey = "less"
                     )
-                    PantrixText(text = "$quantity", modifier = Modifier.padding(horizontal = spacing.sm))
+                    PantrixText(text = "${order.quantity}", modifier = Modifier.padding(horizontal = spacing.sm))
                     PantrixIconButton(
                         imageVector = PantrixIcons.Plus,
                         contentDescription = "One more",
-                        onClick = { quantity++ },
+                        onClick = { order.quantity++ },
                         tagKey = "more"
                     )
                 }
             }
             PantrixSegmentButton(
                 options = SHIPPING,
-                selected = shipping,
-                onSelect = { shipping = it },
+                selected = order.shipping,
+                onSelect = { order.shipping = it },
                 tagKey = "shipping"
             )
             PantrixTextField(
-                state = promoCode,
+                state = order.promoCode,
                 label = "Promo code",
                 modifier = Modifier.fillMaxWidth(),
                 tagKey = "promo"
             )
-            PantrixButton(text = "Pay €$total", onClick = {}, modifier = Modifier.fillMaxWidth(), tagKey = "pay")
+            PantrixButton(
+                text = "Pay €${order.total}",
+                onClick = {},
+                modifier = Modifier.fillMaxWidth(),
+                tagKey = "pay"
+            )
         }
     }
 }

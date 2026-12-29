@@ -131,7 +131,7 @@ internal class TimeKind(
 
     override fun pattern(strings: PantrixStrings): String = "${strings.hourLetters}:${strings.minuteLetters}"
 
-    override fun partsSaid(strings: PantrixStrings): String = "${strings.hour}, ${strings.minute}"
+    override fun partsSaid(strings: PantrixStrings): String = strings.hour + strings.listSeparator + strings.minute
 
     override fun buttonName(strings: PantrixStrings): String = strings.chooseTime
 

@@ -1,5 +1,8 @@
 # samples/SheetSamples.kt
 
+> "Yandan aç…"
+"Open at the side…"
+
 > Sıralama
 Sorting
 
@@ -366,14 +369,14 @@ Its own colours
 > `colors` ile verilen renkler değişir, verilmeyen temanın kalır: burada zemin, başlık ve tutamak uygulamanın kendi morunda, scrim temanın.
 The colours given with `colors` change, and the ones left out stay the theme's: here the fill, the title and the handle are in the app's own purple, and the scrim is the theme's.
 
-> Bu mor temanın hiçbir rolünde yok; bu yüzden üstünde okunan rengi de çağıran verir: başlığınki `colors` ile, içerikteki yazınınki kendi `color`'ı ile. Zemin temanın bir rol rengi olsaydı başlık, tutamak ve kapatma ikonu o rolle eşlenen rengi kendiliğinden alırdı.
-No role of the theme has this purple, so the colour that reads on it is the caller's to give too: the title's through `colors`, and that of the text in the content through its own `color`. Had the fill been one of the theme's role colours, the title, the handle and the close icon would have taken the colour paired with that role by themselves.
+> Bu mor temanın hiçbir rolünde yok; bu yüzden üstünde okunan rengi de çağıran verir: başlığınki `colors` ile. İçerikteki yazı kendi rengi verilmedikçe başlığınkini alır. Zemin temanın bir rol rengi olsaydı başlık, tutamak ve kapatma ikonu o rolle eşlenen rengi kendiliğinden alırdı.
+No role of the theme has this purple, so the colour that reads on it is the caller's to give too: the title's through `colors`. The text in the content takes the title's, unless it is given a colour of its own. Had the fill been one of the theme's role colours, the title, the handle and the close icon would have taken the colour paired with that role by themselves.
 
 > Kendi stili
 Its own style
 
-> `style` yalnızca bu çağrının geometrisini değiştirir: uygulamaya bakan köşeler temanın en küçük yuvarlaklığında (`ShapeRole.ExtraSmall`), sheet en fazla 420dp genişliğinde, tutamak 56dp'ye 6dp. Pencere 420dp'den genişse sheet alt kenarın ortasında durur. Verilmeyen alanlar temanın stilinden gelir.
-`style` changes the geometry of this call alone: the corners that face the app have the theme's smallest rounding (`ShapeRole.ExtraSmall`), the sheet is 420dp wide at most, and the handle is 56dp by 6dp. In a window wider than 420dp the sheet stays in the middle of the bottom edge. The fields that are not set come from the theme's style.
+> `style` yalnızca bu çağrının geometrisini değiştirir: uygulamaya bakan köşeler temanın en küçük yuvarlaklığında (`ShapeRole.ExtraSmall`), sheet en fazla 420dp genişliğinde, tutamak 56dp'ye 6dp. Pencere 420dp'den genişse sheet alt kenarın ortasında durur. Verilmeyen alanlar temanın stilinden gelir. İkinci düğme bir yan sheet açar: çarpısı orta köşeli, çerçeveli bir düğmenin içindedir (`closeButtonShape`), dolgusu `SheetColors(closeContainer = …)` ile verildi; başlık ve düğme kenarlardan 20dp içeridedir (`horizontalPadding`).
+`style` changes the geometry of this call alone: the corners that face the app have the theme's smallest rounding (`ShapeRole.ExtraSmall`), the sheet is 420dp wide at most, and the handle is 56dp by 6dp. In a window wider than 420dp the sheet stays in the middle of the bottom edge. The fields that are not set come from the theme's style. The second button opens a side sheet: its cross stands in an outlined button with middle corners (`closeButtonShape`), whose fill was given with `SheetColors(closeContainer = …)`; the title and the button are 20dp in from the sides (`horizontalPadding`).
 
 > Başka temadaki bir bölümde
 In a part in another theme

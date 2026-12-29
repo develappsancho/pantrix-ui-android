@@ -22,3 +22,4 @@ com/pantrixui/android/components/navigation/navigationbar/NavigationBarKt :: pub
 com/pantrixui/android/components/navigation/navigationbar/NavigationBarStyle :: public synthetic fun <init> (* # A bar's style has no uprightIndicatorWidth: a bar stands upright only in iOS's vertical bar
 com/pantrixui/android/components/navigation/navigationbar/NavigationBarStyle :: public final fun getUprightIndicatorWidth-* # A bar's style has no uprightIndicatorWidth: a bar stands upright only in iOS's vertical bar
 com/pantrixui/android/components/container/scaffold/ScaffoldNavigationPlacement :: public static final field VerticalBar * # A scaffold's navigation stands in no vertical bar: that is iOS's, on a fold's cover
+com/pantrixui/android/components/container/topbar/TopBarKt :: public static final fun getLocalPantrixBarUpright * # A bar's buttons are handed to no column at the screen's side: that is iOS's vertical bar

@@ -162,14 +162,20 @@ internal fun ClipboardPaste() {
 
 /**
  * Yazılamayan bir pano: içteki bölüm `LocalClipboardTraits`'e `ClipboardTraits(writable = false)` verdi, bir testin
- * panosu olmayan bir cihazı göstermesi gibi. Kod bloğunun kopyalama düğmesine bas: blok kopyalayamadığını söyler, bir
- * başarı göstermez.
+ * panosu olmayan bir cihazı göstermesi gibi. Kod bloğunun kopyalama düğmesine bas: düğme bir başarı göstermez, blok
+ * kopyalayamadığını `onCopy(false)` ile söyler ve örnek onu kartın "Son olay" satırına yazar.
  */
 @DemoExample(DemoComponent.Clipboard, "Yazılamayan bir pano")
 @Composable
 internal fun ClipboardNotWritable() {
+    val report = LocalExampleEvents.current
     CompositionLocalProvider(LocalClipboardTraits provides ClipboardTraits(writable = false)) {
-        PantrixCodeBlock(code = "./gradlew :app:installDebug", language = "Shell", tagKey = "no_board")
+        PantrixCodeBlock(
+            code = "./gradlew :app:installDebug",
+            language = "Shell",
+            onCopy = { copied -> report(if (copied) "Kopyalandı" else "Kopyalanamadı") },
+            tagKey = "no_board"
+        )
     }
 }
 

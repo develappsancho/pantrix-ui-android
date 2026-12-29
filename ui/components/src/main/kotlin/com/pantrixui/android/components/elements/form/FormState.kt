@@ -60,6 +60,9 @@ public class FormState internal constructor() {
      *
      * Touching on submit is what makes "press submit on an empty form" show all the errors at
      * once rather than one per attempt.
+     *
+     * A field that has left the screen is validated too, with the value it had, until [reset] forgets it: the fields of
+     * a step that went before count. One that is in error there cannot take the focus.
      */
     public fun validateAll(): Boolean {
         var allValid = true

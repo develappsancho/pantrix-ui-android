@@ -4,11 +4,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.icon.PantrixIcon
@@ -18,6 +24,7 @@ import com.pantrixui.android.components.navigation.common.NavigationItem
 import com.pantrixui.android.components.navigation.navigationrail.NavigationRailStyle
 import com.pantrixui.android.components.navigation.navigationrail.PantrixNavigationRail
 import com.pantrixui.android.foundation.icons.PantrixIcons
+import com.pantrixui.android.foundation.token.shape.ShapeRole
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -89,6 +96,42 @@ class NavigationRailColorsTest {
         assertFalse(rail.shows(OWN.divider), "a line where the style draws none")
         assertFalse(rail.shows(OWN.selectedContainer), "a pill where the style draws none")
         assertEquals(OWN.selectedTint, inkOf("Starred"), "the current destination, marked by its colour alone")
+    }
+
+    /**
+     * A pill that holds the label goes round the icon and the label in the shape the style gives it, and both are
+     * written in what reads on it. It is as large as the style says, and larger where the two need more.
+     */
+    @Test
+    fun a_pill_that_holds_the_label_goes_round_the_two() = runComposeUiTest {
+        var width by mutableStateOf(64.dp)
+        setContent {
+            val style = NavigationRailStyle(
+                indicatorWidth = width,
+                indicatorHeight = 52.dp,
+                indicatorShape = ShapeRole.Medium,
+                indicatorHoldsLabel = true
+            )
+            ColorPage(colors = TOLD_APART) { Rail(colors = null, style = style) }
+        }
+        val theme = TOLD_APART
+
+        fun pill(): IntRect {
+            waitForIdle()
+            return assertNotNull(drawnAs(CURRENT).boundsOf(theme.primary.container), "no pill behind the destination")
+        }
+        val large = pill()
+        assertTrue(large.width in 64 * PX - 2..64 * PX && large.height in 52 * PX - 2..52 * PX, "as given: $large")
+        assertEquals(theme.primary.onContainer, inkOf("Starred"), "the label, on the pill")
+        assertEquals(theme.textSecondary, inkOf("Inbox"), "a destination the app is not at")
+        val corner = drawnAs(CURRENT)[large.left + 2 * PX, large.top + 3 * PX]
+        assertEquals(theme.primary.container, corner, "a corner of the middle radius, and not a round end")
+        width = 10.dp
+        val around = pill()
+        val area = onNodeWithTag(CURRENT).fetchSemanticsNode().boundsInRoot.topLeft
+        val label = onNodeWithText("Starred", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.translate(-area)
+        assertTrue(around.left <= label.left + 1 && around.right >= label.right - 1, "$around round $label")
+        assertTrue(around.top < label.top && around.bottom >= label.bottom - 1, "$around round $label")
     }
 
     /** Where lines are written from the right the rail's end is its left edge, and the line is there. */
@@ -169,3 +212,6 @@ private const val PILL_WIDTH_PX = 224
 private const val PILL_HEIGHT_PX = 112
 private const val ICON_PX = 80
 private const val HAIRLINE_PX = 4
+
+/** The colour page's pixels to a dp. */
+private const val PX = 4

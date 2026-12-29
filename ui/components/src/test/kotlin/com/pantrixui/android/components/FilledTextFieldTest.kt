@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -257,6 +258,60 @@ class FilledTextFieldTest {
         waitForIdle()
         pixelsOf("name").assertEdge(colors.primary.color, colors.surface, "the field once the modal has gone")
         assertEquals(FOOTNOTE_SIZE, sizeOf("Name"))
+    }
+
+    /**
+     * A style that keeps the label raised has it on its own line over an empty field too, in the footnote's size, with
+     * the placeholder in the text's place under it. The focus moves neither.
+     */
+    @Test
+    fun a_label_that_is_kept_raised_stands_over_an_empty_field() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                PantrixFilledTextField(
+                    state = rememberTextFieldState(),
+                    label = "Name",
+                    placeholder = "As on your card",
+                    style = FilledTextFieldStyle(keepsLabelRaised = true),
+                    tagKey = "name"
+                )
+            }
+        }
+
+        fun places() = boundsOf("Name") to boundsOf("As on your card")
+        assertEquals(FOOTNOTE_SIZE, sizeOf("Name"))
+        val (label, text) = places()
+        assertNear(ANDROID.verticalPadding + LABEL_LINE / 2, label.middle, "the middle of the label")
+        assertNear(ANDROID.verticalPadding + LABEL_LINE + TEXT_LINE / 2, text.middle, "the middle of the text's line")
+        field("name").assert(hasText("Name")).assert(hasText("As on your card"))
+        field("name").performClick()
+        assertEquals(label to text, places())
+    }
+
+    /** The typed text and the placeholder are each in the weight the style gives them, and the label in neither. */
+    @Test
+    fun the_text_and_the_placeholder_take_the_weights_of_the_style() = runComposeUiTest {
+        val state = TextFieldState("Ada Lovelace")
+        setContent {
+            TestTheme {
+                PantrixFilledTextField(
+                    state = state,
+                    label = "Name",
+                    placeholder = "As on your card",
+                    style = FilledTextFieldStyle(
+                        textWeight = FontWeight.Bold,
+                        placeholderWeight = FontWeight.Light,
+                        keepsLabelRaised = true
+                    ),
+                    tagKey = "name"
+                )
+            }
+        }
+        assertEquals(FontWeight.Bold, field("name").textLayout().layoutInput.style.fontWeight)
+        assertTrue(weightOf("Name") !in listOf(FontWeight.Bold, FontWeight.Light), "the label's is its role's")
+        state.clearText()
+        waitForIdle()
+        assertEquals(FontWeight.Light, weightOf("As on your card"))
     }
 
     /**
@@ -821,6 +876,10 @@ class FilledTextFieldTest {
         val whole = layout.multiParagraph.maxIntrinsicWidth
         assertTrue(layout.size.width >= whole - 1f, "$what is ${layout.size.width} wide, and its letters $whole")
     }
+
+    /** The weight the text [text] is drawn in. */
+    private fun ComposeUiTest.weightOf(text: String): FontWeight? =
+        onNodeWithText(text, useUnmergedTree = true).textLayout().layoutInput.style.fontWeight
 
     /** The size the text [text] is drawn in. */
     private fun ComposeUiTest.sizeOf(text: String): TextUnit =

@@ -464,13 +464,16 @@ private class CalendarMeasure(
 
     /**
      * The height of a calendar [width] wide: the title, the gap, the days of the week and six weeks. A row is a day's
-     * room tall, and shorter only where the calendar is narrower than seven of them.
+     * room tall, and shorter only where the calendar is narrower than seven of them; the title's never is.
      */
     private fun IntrinsicMeasureScope.heightFor(width: Int): Int {
         val padding = style.padding.roundToPx()
         val inside = (width.coerceAtMost(naturalWidth()) - padding * 2).coerceAtLeast(0)
-        val cell = inside.toFloat() / DAYS_IN_A_WEEK
-        return padding * 2 + style.gap.roundToPx() + (cell * (1 + WEEKDAYS_SHARE + WEEKS)).roundToInt()
+        val weekdays = (inside * WEEKDAYS_SHARE / DAYS_IN_A_WEEK).roundToInt()
+        // Seven columns share out the width, and where it does not divide by seven some are a pixel wider: a week is as
+        // tall as those.
+        val week = (inside + DAYS_IN_A_WEEK - 1) / DAYS_IN_A_WEEK
+        return padding * 2 + style.cellSize.roundToPx() + style.gap.roundToPx() + weekdays + week * WEEKS
     }
 }
 

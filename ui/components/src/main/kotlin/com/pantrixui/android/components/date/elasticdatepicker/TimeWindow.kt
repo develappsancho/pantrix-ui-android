@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.common.underAPointer
 import com.pantrixui.android.components.elements.focus.focusRingWhereItStands
@@ -37,9 +38,9 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Elastic UI's time window buttons, beside a picker's field and its button: ‹ and › move the range back and on by its
- * own length, zoom out widens it by [zoomFactor] of its length and zoom in narrows it by as much, half of it at each
- * end. The range they hand over is of moments, as the quick menu's ‹ and › hand over.
+ * Elastic UI's time window buttons, beside a picker's field and its button or under a narrow field: ‹ and › move the
+ * range back and on by its own length, zoom out widens it by [zoomFactor] of its length and zoom in narrows it by as
+ * much, half of it at each end. The range they hand over is of moments, as the quick menu's ‹ and › hand over.
  *
  * ‹, › and zoom in take nothing while the range has no length, and none of them while its ends are out of order. A
  * range of no length is widened by half a second at each end.
@@ -87,6 +88,14 @@ internal fun ElasticModel.zoomed(
 /** How long the range on show is, and null where its ends are out of order. */
 internal val ElasticModel.length: Duration?
     get() = drafted.resolve(now, firstDayOfWeek, offsetAt)?.let { it.endInclusive - it.start }
+
+/** How wide the box of the time window buttons is: each of them as wide as the field is tall. Nought where none is. */
+internal val ElasticModel.timeWindowWidth: Dp
+    get() {
+        val asked = options.timeWindowButtons ?: return 0.dp
+        val count = listOf(asked.shift, asked.shift, asked.zoomIn, asked.zoomOut).count { it }
+        return style.height * count + EDGE * (count - 1).coerceAtLeast(0)
+    }
 
 /**
  * The time window buttons the picker was given, in Elastic UI's order, in a box of the field's height and edge with a

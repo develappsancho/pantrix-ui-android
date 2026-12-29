@@ -201,8 +201,8 @@ Pick "Book" in the card's window selector: the fold is in the middle and the pan
 > // Kat yeri var: yarısı kat yerinin önünde ona dayalı, yarısı arkasında. Kat yeri ekranda olduğu yerde
 // A fold: half of them before the fold, against it, half after it. The fold stays where it is on the screen,
 
-> // durduğu için düğmeler ekrandaki yerlerine konur.
-// so the buttons are put where they are on the screen.
+> // durduğu için düğmeler ekrandaki yerlerine, soldan sağa konur; sırayı yazı yönü verir.
+// so the buttons are put where they go on the screen, from left to right; the reading direction gives the order.
 
 > Bir panel ya da iki: paneCount
 One pane or two: paneCount
@@ -297,8 +297,11 @@ What stands side by side in a wide window is most often two things: a list and w
 > **Okuma yönü.** Sağdan sola okunan bir dilde yan yana iki panelin birincisi sağdadır. Kat yeri ekranda olduğu yerde kalır; birinci panel onun baş tarafındadır.
 **Reading direction.** In a language read from right to left, the first of two panes side by side is on the right. The fold stays where it is on the screen; the first pane is on its start side.
 
-> **Kaç panel.** `PantrixTheme.window.paneCount()` pencerenin kaç panele yer verdiğini söyler: `Compact` ve `Medium` bir, `Expanded` iki, `Large`'dan itibaren üç; kitap gibi tutulan bir katlanabilirde her genişlikte en az iki. `PantrixTwoPane` hep ikisini çizer; birini ne zaman göstereceğine düzen karar verir.
-**How many panes.** `PantrixTheme.window.paneCount()` says how many panes the window has room for: one in `Compact` and `Medium`, two in `Expanded`, three from `Large` on; on a foldable held like a book, at least two at any width. `PantrixTwoPane` always draws both; when to show one is the layout's decision.
+> **Kaç panel.** `PantrixTheme.window.paneCount()` pencerenin kaç panele yer verdiğini söyler: `Compact` ve `Medium` bir, `Expanded`'dan itibaren iki, `paneCount(maxPanes = 3)` ile sorulursa `Large`'dan itibaren üç; kitap gibi tutulan bir katlanabilirde her genişlikte en az iki. `PantrixTwoPane` hep ikisini çizer; birini ne zaman göstereceğine düzen karar verir.
+**How many panes.** `PantrixTheme.window.paneCount()` says how many panes the window has room for: one in `Compact` and `Medium`, two from `Expanded` on, and three from `Large` on where it is asked as `paneCount(maxPanes = 3)`; on a foldable held like a book, at least two at any width. `PantrixTwoPane` always draws both; when to show one is the layout's decision.
+
+> **Panelin penceresi.** Bir panelin içindekiler paneli kendi penceresi sayar: `PantrixTheme.window` orada panelin genişliğini ve sınıfını verir. Dar bir paneldeki liste bir telefondaymış gibi dizilir.
+**A pane's window.** What a pane holds takes the pane for its window: `PantrixTheme.window` gives the pane's width and class there. A list in a narrow pane lays itself out as on a phone.
 
 > **Kendi düzenin.** `rememberFoldsInNode()` kat yerlerini bir düğümün kendi koordinatlarında verir: kat yerine göre dizilen kendi düzenini yazan, onun `modifier`'ını düğüme koyar ve ölçerken `folds`'u okur.
 **Your own layout.** `rememberFoldsInNode()` gives the folds in a node's own coordinates: whoever writes a layout of their own laid out by the fold puts its `modifier` on the node and reads `folds` as they measure.

@@ -28,6 +28,7 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.TextStyle
@@ -670,8 +671,9 @@ private fun FilledBox(
  * The label and the text, between the box's paddings and as tall as the box.
  *
  * The label's line is above the text's. While the field is empty and without the focus the label rests in the text's
- * place instead, in the text's size, and it moves between the two at the theme's fast duration. A field with no label
- * has nothing to move: its text is where it always is.
+ * place instead, in the text's size, and it moves between the two at the theme's fast duration. A style that keeps the
+ * label raised has it on its line all the while. A field with no label has nothing to move: its text is where it always
+ * is.
  *
  * In a box of one line the two lines stand in the box's middle. In a box of several they start at its top, and the
  * label rests where it would in a box of one line: a box taller than its text is read from its first line.
@@ -698,7 +700,7 @@ private fun FilledBody(
     val motion = PantrixTheme.motion
     val focused = frame.interactionSource.showsFocus()
     val label = parts.label
-    val floated = label == null || focused || frame.length > 0
+    val floated = label == null || focused || frame.length > 0 || style.keepsLabelRaised == true
     val raised by animateFloatAsState(
         targetValue = if (floated) 1f else 0f,
         animationSpec = tween(motion.duration(motion.fast), easing = motion.standardEasing.curve),
@@ -816,7 +818,7 @@ private fun FilledInput(
                     .alpha(raised)
                     .placeholderSemantics(named, parts.placeholderSaid)
                     .inThePlaceOf(look.fit),
-                style = look.fit?.placeholderStyle ?: look.style.typed(),
+                style = look.style.placeholderIn(look.fit?.placeholderStyle ?: look.style.typed()),
                 color = if (look.enabled) look.colors.placeholder else theme.textDisabled,
                 maxLines = if (look.singleLine) 1 else Int.MAX_VALUE,
                 onTextLayout = look.fit?.onPlaceholderLayout
@@ -856,8 +858,8 @@ private fun filledContainer(
 
 /**
  * The box's outline in the state the field is in: the error's colour in error, the focus's with the focus, the
- * hover's under a pointer, and none at rest or where the field is disabled. It is always as thick, and fades in and
- * out at the theme's fast duration.
+ * hover's under a pointer, at rest the one the colours give or none, and none where the field is disabled. It is always
+ * as thick, and fades in and out at the theme's fast duration.
  */
 @Composable
 private fun filledOutline(
@@ -875,7 +877,7 @@ private fun filledOutline(
         look.error -> colors.error
         focused -> colors.focusedOutline
         hovered -> colors.hoveredOutline
-        else -> none
+        else -> colors.outline.takeOrElse { none }
     }
     val spec = tween<Color>(motion.duration(motion.fast), easing = motion.standardEasing.curve)
     val color by animateColorAsState(target, spec, label = "FilledTextFieldOutline")
@@ -895,12 +897,12 @@ internal fun filledTextStyle(
 ): TextStyle = fieldTextStyle(enabled, color, base, disabled = PantrixTheme.colors.textDisabled)
 
 /**
- * The style a field of [style] types in: the role it names, in the medium weight whatever a typography of an app's own
- * gives that role, so that the text stands out from its label.
+ * The style a field of [style] types in: the role it names, in the weight it names or the medium one, whatever a
+ * typography of an app's own gives that role, so that the text stands out from its label.
  */
 @Composable
 internal fun filledBodyStyle(style: FilledTextFieldStyle): TextStyle =
-    style.typed().copy(fontWeight = FontWeight.Medium)
+    style.typed().copy(fontWeight = style.textWeight ?: FontWeight.Medium)
 
 /**
  * How tall a line of [style] is, in pixels: its line height in sp, or the share of its size that a line height in em

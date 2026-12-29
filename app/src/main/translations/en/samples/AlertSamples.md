@@ -61,7 +61,7 @@ The least it takes is `message` alone: the tone is then `Info` and the variant `
 "Added to your favourites"
 
 > "Toplantı yarın 10.00'da"
-"The meeting is at 10.00 tomorrow"
+"The meeting is at 10:00 tomorrow"
 
 > "Yeni fotoğraflar yedeklenemeyebilir"
 "New photos may not be backed up"

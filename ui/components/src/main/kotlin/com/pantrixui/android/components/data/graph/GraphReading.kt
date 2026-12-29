@@ -87,7 +87,7 @@ private fun PantrixStrings.cardWords(
 ): String = listOf(
     itemPosition(shape.position[at] + 1, shape.siblings[at]),
     level(shape.layer[at] + 1)
-).joinToString()
+).joinToString(listSeparator)
 
 /**
  * The graph to a screen reader: one thing to walk through, in the order a reader goes through it; the cards past

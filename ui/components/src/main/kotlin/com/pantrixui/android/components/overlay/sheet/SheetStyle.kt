@@ -55,10 +55,10 @@ public enum class SheetEdge {
 /**
  * [PantrixSheet]'s geometry.
  *
- * The space between the handle, the title and the content comes from the theme's spacing, so it follows density, and
- * so does the room around the handle. The margin, which is a target for a tap, the widths, the corners, the shadow and
- * the handle itself do not.
- * A sheet's colours are not part of its style: they are the theme's, and [SheetColors] where a call has its own.
+ * The space between the handle, the title and the content comes from the theme's spacing, so it follows density, and so
+ * do the room around the handle and the one at the title's sides. The margin, which is a target for a tap, the widths,
+ * the corners, the shadow and the handle itself do not. A sheet's colours are not part of its style: they are the
+ * theme's, and [SheetColors] where a call has its own.
  */
 @Immutable
 public class SheetStyle(
@@ -86,7 +86,17 @@ public class SheetStyle(
     /** Above and below the handle. */
     public val handlePadding: Dp = Dp.Unspecified,
     /** The sheet's shadow, drawn as a page draws one, in place of [elevation]. Unspecified keeps the elevation. */
-    public val shadow: ShadowSpec = ShadowSpec.Unspecified
+    public val shadow: ShadowSpec = ShadowSpec.Unspecified,
+    /**
+     * How far the title and the close button stand from the sheet's sides: the theme's `lg` spacing unless given. What
+     * the sheet holds has its own.
+     */
+    public val horizontalPadding: Dp = Dp.Unspecified,
+    /**
+     * The shape of the button the cross of a sheet along a side edge stands in, drawn as an outlined
+     * `PantrixIconButton` and as large as the theme's. Unspecified draws the cross alone.
+     */
+    public val closeButtonShape: ShapeSpec = ShapeSpec.Unspecified
 ) : PantrixStyle<SheetStyle> {
     override fun merge(other: SheetStyle?): SheetStyle = if (other == null) {
         this
@@ -100,7 +110,9 @@ public class SheetStyle(
             handleWidth = other.handleWidth.takeOrElse { handleWidth },
             handleHeight = other.handleHeight.takeOrElse { handleHeight },
             handlePadding = other.handlePadding.takeOrElse { handlePadding },
-            shadow = other.shadow.takeOrElse { shadow }
+            shadow = other.shadow.takeOrElse { shadow },
+            horizontalPadding = other.horizontalPadding.takeOrElse { horizontalPadding },
+            closeButtonShape = other.closeButtonShape.takeOrElse { closeButtonShape }
         )
     }
 
@@ -116,7 +128,9 @@ public class SheetStyle(
             handleWidth = handleWidth,
             handleHeight = handleHeight,
             handlePadding = handlePadding.scaledForDensity(scale),
-            shadow = shadow
+            shadow = shadow,
+            horizontalPadding = horizontalPadding.scaledForDensity(scale),
+            closeButtonShape = closeButtonShape
         )
     }
 
@@ -126,7 +140,8 @@ public class SheetStyle(
             shape == other.shape && maxWidth == other.maxWidth && sideWidth == other.sideWidth &&
             margin == other.margin && elevation == other.elevation && handleWidth == other.handleWidth &&
             handleHeight == other.handleHeight && handlePadding == other.handlePadding &&
-            shadow == other.shadow
+            shadow == other.shadow && horizontalPadding == other.horizontalPadding &&
+            closeButtonShape == other.closeButtonShape
     }
 
     override fun hashCode(): Int = arrayOf(
@@ -138,12 +153,15 @@ public class SheetStyle(
         handleWidth,
         handleHeight,
         handlePadding,
-        shadow
+        shadow,
+        horizontalPadding,
+        closeButtonShape
     ).contentHashCode()
 
     override fun toString(): String = "SheetStyle(shape=$shape, maxWidth=$maxWidth, sideWidth=$sideWidth, " +
         "margin=$margin, elevation=$elevation, handleWidth=$handleWidth, handleHeight=$handleHeight, " +
-        "handlePadding=$handlePadding, shadow=$shadow)"
+        "handlePadding=$handlePadding, shadow=$shadow, horizontalPadding=$horizontalPadding, " +
+        "closeButtonShape=$closeButtonShape)"
 
     /** The sheet's style key: `PantrixTheme.style(SheetStyle)`. */
     public companion object : PantrixStyleKey<SheetStyle>("sheet") {
@@ -172,7 +190,9 @@ public class SheetStyle(
                 elevation = overrides.dimension("sheet.elevation"),
                 handleWidth = overrides.dimension("sheet.handleWidth"),
                 handleHeight = overrides.dimension("sheet.handleHeight"),
-                handlePadding = overrides.dimension("sheet.handlePadding")
+                handlePadding = overrides.dimension("sheet.handlePadding"),
+                horizontalPadding = overrides.dimension("sheet.horizontalPadding"),
+                closeButtonShape = overrides.shape("sheet.closeButtonShape")
             )
         } else {
             null
@@ -201,6 +221,10 @@ public class SheetStyle(
  * @property content What the sheet holds is written in, where it gives no colour of its own. On the theme's own grounds
  *   each thing in it keeps the theme's default; on a fill, the colour the theme pairs with it, and the [title]'s where
  *   no role has that fill.
+ * @property closeContainer The fill of the button the cross stands in, where the style has a `closeButtonShape`: none
+ *   unless given.
+ * @property closeBorder The edge of that button. The theme's `border`, or the colour the theme pairs with a [container]
+ *   that is one of its role colours.
  */
 @Immutable
 public data class SheetColors(
@@ -209,7 +233,9 @@ public data class SheetColors(
     public val handle: Color = Color.Unspecified,
     public val closeIcon: Color = Color.Unspecified,
     public val scrim: Color = Color.Unspecified,
-    public val content: Color = Color.Unspecified
+    public val content: Color = Color.Unspecified,
+    public val closeContainer: Color = Color.Unspecified,
+    public val closeBorder: Color = Color.Unspecified
 )
 
 /** These colours with the theme's where one is not set: what a sheet is drawn in. */
@@ -228,7 +254,9 @@ internal fun SheetColors?.orTheme(): SheetColors {
         handle = own.handle.takeOrElse { onGiven.takeOrElse { theme.textSecondary }.copy(alpha = SHEET_HANDLE_ALPHA) },
         closeIcon = own.closeIcon.takeOrElse { onGiven.takeOrElse { theme.onSurface } },
         scrim = own.scrim.takeOrElse { theme.scrim },
-        content = own.content.takeOrElse { theme.writtenIn(own.container, title) }
+        content = own.content.takeOrElse { theme.writtenIn(own.container, title) },
+        closeContainer = own.closeContainer.takeOrElse { Color.Transparent },
+        closeBorder = own.closeBorder.takeOrElse { onGiven.takeOrElse { theme.border } }
     )
 }
 

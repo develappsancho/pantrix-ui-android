@@ -5,6 +5,7 @@ import com.pantrixui.android.components.container.card.CardStyle
 import com.pantrixui.android.components.date.elasticdatepicker.ElasticDatePickerStyle
 import com.pantrixui.android.components.elements.chip.ChipStyle
 import com.pantrixui.android.components.elements.switchbutton.SwitchStyle
+import com.pantrixui.android.components.inputs.filledtextfield.FilledTextFieldStyle
 import com.pantrixui.android.components.navigation.navigationbar.NavigationBarStyle
 import com.pantrixui.android.components.navigation.navigationrail.NavigationRailStyle
 import com.pantrixui.android.components.navigation.sidebar.SidebarStyle
@@ -69,6 +70,7 @@ class BrandedFlagsTest {
             ChartStyle,
             ChipStyle,
             ElasticDatePickerStyle,
+            FilledTextFieldStyle,
             MenuStyle,
             NavigationBarStyle,
             NavigationRailStyle,

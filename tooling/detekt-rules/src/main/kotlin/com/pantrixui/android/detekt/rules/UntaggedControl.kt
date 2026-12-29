@@ -9,10 +9,10 @@ import org.jetbrains.kotlin.psi.KtCallExpression
  * Reports a Pantrix control that is given no `tagKey`. Without one, its automation tag is made from the place it is
  * called from, which changes when the code around it moves, and a test bound to it breaks for no change of its own.
  *
- * A control bound to a form field takes the field's id instead, and one whose `modifier` sets its tag itself with
- * `Modifier.testTag` keeps that tag. One given `onClick = null`, such as a chip that only shows a word, is not a control
- * and is left alone, and neither is a list's row given no `onClick` at all, which is read and not pressed, or a chart
- * given no `onSelect`.
+ * A control bound to a form field takes the field's id instead, and one whose `modifier` sets its tag itself, with
+ * `Modifier.pantrixTestTag` or Compose's `Modifier.testTag`, keeps that tag. One given `onClick = null`, such as a chip
+ * that only shows a word, is not a control and is left alone, and neither is a list's row, a card or a tag given no
+ * `onClick` at all, which is read and not pressed, or a chart given no `onSelect`.
  *
  * @param config the rule's configuration. Its `components` names the controls it looks at.
  */
@@ -48,7 +48,8 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
         expression.valueArguments.any { argument ->
             val parameter = argument.getArgumentName()?.asName?.asString()
             val text = argument.getArgumentExpression()?.text.orEmpty()
-            (parameter == MODIFIER || (parameter == null && text.startsWith(MODIFIER_TYPE))) && TEST_TAG in text
+            val isModifier = parameter == MODIFIER || (parameter == null && text.startsWith(MODIFIER_TYPE))
+            isModifier && TAG_SETTERS.any { it in text }
         }
 
     private companion object {
@@ -57,9 +58,11 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
         const val ON_CLICK = "onClick"
         const val ON_SELECT = "onSelect"
         const val NULL = "null"
-        const val TEST_TAG = "testTag("
         const val MODIFIER = "modifier"
         const val MODIFIER_TYPE = "Modifier"
+
+        /** The modifiers that set a tag: Compose's, and the library's own, which keeps to the theme's tag policy. */
+        val TAG_SETTERS = listOf("testTag(", "pantrixTestTag(")
 
         /** The charts whose places can be chosen: controls where an `onSelect` is given, and pictures without. */
         val CHARTS = listOf(
@@ -130,6 +133,8 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
             "PantrixDataTable",
             "PantrixCarousel",
             "PantrixListItem",
+            "PantrixCard",
+            "PantrixTag",
             "PantrixCodeEditor",
             "PantrixGraph",
             "PantrixToolbar",
@@ -137,6 +142,7 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
         ) + CHARTS
 
         /** The controls that are pressed only where the argument named here is given: without it they are only read. */
-        val PRESSED_ONLY_BY = mapOf("PantrixListItem" to ON_CLICK) + CHARTS.associateWith { ON_SELECT }
+        val PRESSED_ONLY_BY = listOf("PantrixListItem", "PantrixCard", "PantrixTag").associateWith { ON_CLICK } +
+            CHARTS.associateWith { ON_SELECT }
     }
 }

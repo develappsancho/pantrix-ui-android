@@ -99,8 +99,8 @@ Pasting from the clipboard. The button reads the text on the clipboard (`readTex
 > Yazılamayan bir pano
 A clipboard that cannot be written
 
-> Yazılamayan bir pano: içteki bölüm `LocalClipboardTraits`'e `ClipboardTraits(writable = false)` verdi, bir testin panosu olmayan bir cihazı göstermesi gibi. Kod bloğunun kopyalama düğmesine bas: blok kopyalayamadığını söyler, bir başarı göstermez.
-A clipboard that cannot be written: the inner section gave `LocalClipboardTraits` a `ClipboardTraits(writable = false)`, as a test shows a device with no clipboard. Press the code block's copy button: the block says it could not copy, and shows no success.
+> Yazılamayan bir pano: içteki bölüm `LocalClipboardTraits`'e `ClipboardTraits(writable = false)` verdi, bir testin panosu olmayan bir cihazı göstermesi gibi. Kod bloğunun kopyalama düğmesine bas: düğme bir başarı göstermez, blok kopyalayamadığını `onCopy(false)` ile söyler ve örnek onu kartın "Son olay" satırına yazar.
+A clipboard that cannot be written: the inner section gave `LocalClipboardTraits` a `ClipboardTraits(writable = false)`, as a test shows a device with no clipboard. Press the code block's copy button: the button shows no success, the block says it could not copy with `onCopy(false)`, and the example writes that on the card's "Last event" line.
 
 > Başka bir uygulamaya göndermek
 Sending to another app

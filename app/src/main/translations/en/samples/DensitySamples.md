@@ -30,7 +30,7 @@ The same form at three densities. Choose a density: the inner theme gives it to 
 > "Rahat"
 "Comfortable"
 
-> "Geniş"
+> "Ferah"
 "Spacious"
 
 > Kendi ölçün de

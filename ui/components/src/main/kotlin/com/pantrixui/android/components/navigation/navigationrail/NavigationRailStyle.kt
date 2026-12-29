@@ -8,6 +8,9 @@ import com.pantrixui.android.components.navigation.common.NavigationIndicator
 import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
 import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.android.foundation.token.iconsize.takeOrElse
+import com.pantrixui.android.foundation.token.shape.ShapeRole
+import com.pantrixui.android.foundation.token.shape.ShapeSpec
+import com.pantrixui.android.foundation.token.shape.takeOrElse
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
@@ -20,8 +23,9 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  * behind the current destination's icon, an icon of the icon size scale's `lg` and 4dp over the label. The destinations
  * stand one under another from the top, 56dp tall each and 4dp apart, under a header 8dp over them.
  *
- * The pill's room takes the press and the focus ring, where a pill is drawn and where none is. The width, the
- * heights and the gaps follow the density; the pill and the icon do not.
+ * The pill's room takes the press and the focus ring, where a pill is drawn and where none is. With
+ * [indicatorHoldsLabel] it is the room of the icon and the label together. The width, the heights and the gaps follow
+ * the density; the pill and the icon do not.
  *
  * @property width How wide the rail is, beside the insets it keeps clear.
  * @property indicatorWidth How wide the pill behind the current destination's icon is, and the room a press is
@@ -36,6 +40,11 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  * @property verticalPadding Over the header, or the first destination, and under the last.
  * @property indicator What marks the current destination.
  * @property divider Whether a hairline runs along the rail's end edge, inside its width.
+ * @property indicatorShape The pill's shape, and that of the press and the focus ring drawn in its room: fully round
+ *   unless given.
+ * @property indicatorHoldsLabel Whether the pill goes round the icon and the label under it, and not behind the icon
+ *   alone. It is then [indicatorWidth] and [indicatorHeight] large at the least, and the label is written in the
+ *   icon's colour, the one that reads on the pill.
  */
 @Immutable
 public class NavigationRailStyle(
@@ -49,7 +58,9 @@ public class NavigationRailStyle(
     public val headerGap: Dp = Dp.Unspecified,
     public val verticalPadding: Dp = Dp.Unspecified,
     public val indicator: NavigationIndicator? = null,
-    public val divider: Boolean? = null
+    public val divider: Boolean? = null,
+    public val indicatorShape: ShapeSpec = ShapeSpec.Unspecified,
+    public val indicatorHoldsLabel: Boolean? = null
 ) : PantrixStyle<NavigationRailStyle> {
     override fun merge(other: NavigationRailStyle?): NavigationRailStyle = if (other == null) {
         this
@@ -65,7 +76,9 @@ public class NavigationRailStyle(
             headerGap = other.headerGap.takeOrElse { headerGap },
             verticalPadding = other.verticalPadding.takeOrElse { verticalPadding },
             indicator = other.indicator ?: indicator,
-            divider = other.divider ?: divider
+            divider = other.divider ?: divider,
+            indicatorShape = other.indicatorShape.takeOrElse { indicatorShape },
+            indicatorHoldsLabel = other.indicatorHoldsLabel ?: indicatorHoldsLabel
         )
     }
 
@@ -83,21 +96,20 @@ public class NavigationRailStyle(
             headerGap = headerGap.scaledForDensity(scale),
             verticalPadding = verticalPadding.scaledForDensity(scale),
             indicator = indicator,
-            divider = divider
+            divider = divider,
+            indicatorShape = indicatorShape,
+            indicatorHoldsLabel = indicatorHoldsLabel
         )
     }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        return other is NavigationRailStyle &&
-            width == other.width && indicatorWidth == other.indicatorWidth &&
-            indicatorHeight == other.indicatorHeight && iconSize == other.iconSize && labelGap == other.labelGap &&
-            itemMinHeight == other.itemMinHeight && itemSpacing == other.itemSpacing &&
-            headerGap == other.headerGap && verticalPadding == other.verticalPadding &&
-            indicator == other.indicator && divider == other.divider
+        return other is NavigationRailStyle && fields().contentEquals(other.fields())
     }
 
-    override fun hashCode(): Int = arrayOf(
+    override fun hashCode(): Int = fields().contentHashCode()
+
+    private fun fields(): Array<Any?> = arrayOf(
         width,
         indicatorWidth,
         indicatorHeight,
@@ -108,13 +120,16 @@ public class NavigationRailStyle(
         headerGap,
         verticalPadding,
         indicator,
-        divider
-    ).contentHashCode()
+        divider,
+        indicatorShape,
+        indicatorHoldsLabel
+    )
 
     override fun toString(): String = "NavigationRailStyle(width=$width, indicatorWidth=$indicatorWidth, " +
         "indicatorHeight=$indicatorHeight, iconSize=$iconSize, labelGap=$labelGap, itemMinHeight=$itemMinHeight, " +
         "itemSpacing=$itemSpacing, headerGap=$headerGap, verticalPadding=$verticalPadding, " +
-        "indicator=$indicator, divider=$divider)"
+        "indicator=$indicator, divider=$divider, indicatorShape=$indicatorShape, " +
+        "indicatorHoldsLabel=$indicatorHoldsLabel)"
 
     /** The navigation rail's style key: `PantrixTheme.style(NavigationRailStyle)`. */
     public companion object : PantrixStyleKey<NavigationRailStyle>("navigationRail") {
@@ -129,7 +144,9 @@ public class NavigationRailStyle(
             headerGap = 8.dp,
             verticalPadding = 8.dp,
             indicator = NavigationIndicator.Pill,
-            divider = true
+            divider = true,
+            indicatorShape = ShapeRole.Full,
+            indicatorHoldsLabel = false
         )
 
         override fun brandOverride(overrides: ComponentTokenOverrides): NavigationRailStyle? {
@@ -144,7 +161,9 @@ public class NavigationRailStyle(
                     itemSpacing = overrides.dimension("navigationRail.itemSpacing"),
                     headerGap = overrides.dimension("navigationRail.headerGap"),
                     verticalPadding = overrides.dimension("navigationRail.verticalPadding"),
-                    divider = overrides.flag("navigationRail.divider")
+                    divider = overrides.flag("navigationRail.divider"),
+                    indicatorShape = overrides.shape("navigationRail.indicatorShape"),
+                    indicatorHoldsLabel = overrides.flag("navigationRail.indicatorHoldsLabel")
                 )
             } else {
                 null

@@ -38,6 +38,7 @@ import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.theme.ownColors
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import com.pantrixui.android.foundation.token.shape.ShapeRole
 
 /**
  * Uygulamanın üst düzey hedefleri, geniş bir pencerenin başlangıç kenarında, alt alta: navigation bar'ın tablette, açık
@@ -272,7 +273,9 @@ internal fun NavigationRailTint() {
  * hazır hâlidir: 80dp genişliğinde, hedefleri 56dp ve 4dp arayla. İkincisi 96dp genişliğinde, hedefleri 64dp ve 12dp
  * arayla, üstten ve alttan 16dp içeride; etiketleri `caption` ile yazılı.
  *
- * İkinci rayın bitiş kenarında çizgi de yok: `divider = false`.
+ * İkinci rayın bitiş kenarında çizgi de yok: `divider = false`. Üçüncüsünde hap ikonu ve etiketi birlikte sarar
+ * (`indicatorHoldsLabel = true`), köşeleri de temanın orta yuvarlağıdır (`indicatorShape`): etiket hapın üstünde okunan
+ * renge döner.
  */
 @DemoExample(DemoComponent.NavigationRail, "Stil: genişlik, aralıklar ve etiket yazısı")
 @Composable
@@ -300,6 +303,19 @@ internal fun NavigationRailStyles() {
                     divider = false
                 ),
                 tagKey = "wide"
+            )
+            PantrixNavigationRail(
+                items = destinations,
+                selected = where,
+                onSelect = { where = it },
+                style = NavigationRailStyle(
+                    width = 88.dp,
+                    indicatorWidth = 72.dp,
+                    indicatorHeight = 52.dp,
+                    indicatorShape = ShapeRole.Medium,
+                    indicatorHoldsLabel = true
+                ),
+                tagKey = "held"
             )
         }
     }

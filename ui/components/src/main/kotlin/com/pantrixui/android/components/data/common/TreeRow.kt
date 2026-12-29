@@ -368,7 +368,7 @@ private fun Modifier.said(
     // Over the act's own: of two states on one node the outer is said, and the words here say all of it. One
     // thing to a screen reader with what is written in it, a row that is not pressed too; its action is one of its own.
     return semantics(mergeDescendants = true) {
-        stateDescription = words.joinToString()
+        stateDescription = words.joinToString(strings.listSeparator)
         if (action != null) {
             customActions = listOf(
                 CustomAccessibilityAction(action.label) {

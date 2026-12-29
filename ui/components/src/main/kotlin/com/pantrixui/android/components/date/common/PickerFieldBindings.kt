@@ -175,8 +175,9 @@ private fun <T : Any> KeepsTheFormToWhatIsTyped(
         field.componentRule = rule
         onDispose { if (field.componentRule === rule) field.componentRule = null }
     }
-    // A message that is shown is written again where the language or what the field takes has changed.
-    LaunchedEffect(field, strings, kind) { if (field.error != null) field.validate() }
+    // A message that is shown is written again where the language or what the field takes has changed, and it goes with
+    // the rule of a field that is not enabled any more.
+    LaunchedEffect(field, strings, kind, enabled) { if (field.error != null) field.validate() }
     LaunchedEffect(field, kind.digits) {
         // Digits can come and go with the value null all the while, which the field's value does not tell.
         launch { snapshotFlow { currentKind.typed }.drop(1).collect { field.checkAsTyped() } }

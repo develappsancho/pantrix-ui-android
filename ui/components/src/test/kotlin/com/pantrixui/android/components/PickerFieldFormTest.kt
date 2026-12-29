@@ -146,9 +146,11 @@ class PickerFieldFormTest {
             PantrixDateTextField(field = end, enabled = enabled, maxDate = PantrixDate(2026, 12, 31))
         }
         assertEquals(false, form.isValid)
+        submit()
+        assertEquals(OUTSIDE, end.error)
         enabled = false
         waitForIdle()
-        assertEquals(true, form.isValid)
+        assertEquals(true to null, form.isValid to end.error, "its error goes with its rule")
         submit()
         assertEquals(1, sent)
     }

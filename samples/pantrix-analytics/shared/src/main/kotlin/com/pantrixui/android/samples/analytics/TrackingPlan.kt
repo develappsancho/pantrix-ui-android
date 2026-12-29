@@ -112,6 +112,7 @@ val PANTRIX_VALUES: Set<String> = setOf(
     "format",
     "index",
     "level",
+    "lines",
     "part",
     "rejected",
     "reselected",

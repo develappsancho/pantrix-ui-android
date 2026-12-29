@@ -275,7 +275,8 @@ public fun PantrixTimeFilledTextField(
  * @param field the form's field the time field shows and changes.
  * @param modifier the modifier of the whole field.
  * @param form given, the keyboard's action key submits the form through the button registered with it.
- * @param enabled whether the field can be used.
+ * @param enabled whether the field can be used. One that cannot leaves what is typed in it out of the form's check:
+ *   the field's own rules alone hold the form then.
  * @param readOnly whether the time can only be chosen from the picker.
  * @param label what the field is for, inside the box.
  * @param placeholder shown in the box while it is empty, in the place of the pattern.

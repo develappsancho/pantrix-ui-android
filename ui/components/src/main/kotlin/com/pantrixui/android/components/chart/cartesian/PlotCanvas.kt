@@ -36,8 +36,10 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -330,12 +332,17 @@ private suspend fun PointerInputScope.followTwoFingers(hand: PlotHand) {
  * place and the values the series have there. They are drawn as nothing and take no press of a pointer, which goes
  * through them to the plot.
  *
+ * A strip is pressed for the first of the series that have a value there. A finger presses the others by being nearest
+ * to them; here each is an action of the strip, called by its series' name. The press points at the place, and at the
+ * one series there where the tooltip tells the series apart: where it is not [shared].
+ *
  * A chart of more places than [MOST_STRIPS] has none: that many stops are no way to read a chart.
  */
 @Composable
 internal fun PlotStrips(
     chart: ChartParts,
     state: ChartState,
+    shared: Boolean,
     onSelect: ((ChartPoint) -> Unit)?,
     report: ChartReport
 ) {
@@ -354,13 +361,18 @@ internal fun PlotStrips(
                     .pantrixTestTag(tag?.let { "$it.Point_${index + 1}" })
                     .semantics {
                         contentDescription = said
-                        val first = points.firstOrNull()
-                        if (onSelect != null && first != null) {
-                            onClick {
-                                state.selection = ChartSelection(place)
-                                onSelect(first)
-                                report.selected(first.series)
-                                true
+                        if (onSelect != null && points.isNotEmpty()) {
+                            fun pressed(point: ChartPoint): Boolean {
+                                state.selection = ChartSelection(place, series = point.series.takeUnless { shared })
+                                onSelect(point)
+                                report.selected(point.series)
+                                return true
+                            }
+                            onClick { pressed(points.first()) }
+                            if (points.size > 1) {
+                                customActions = points.drop(1).map { point ->
+                                    CustomAccessibilityAction(point.name) { pressed(point) }
+                                }
                             }
                         }
                     }

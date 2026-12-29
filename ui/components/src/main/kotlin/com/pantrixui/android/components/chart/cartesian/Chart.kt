@@ -374,7 +374,7 @@ private fun ChartBox(
                 empty = empty,
                 modifier = Modifier.layoutId(ChartSlot.Plot)
             )
-            PlotStrips(chart, state, onSelect, report)
+            PlotStrips(chart, state, pointing.shared, onSelect, report)
             if (zoom?.navigator == true) PlotNavigator(chart, holder, pointing, Modifier.layoutId(ChartSlot.Navigator))
             if (!legendFirst) legendEntries()
             if (tooltip != null) PlotTooltip(chart, state, tooltip, holder)

@@ -88,7 +88,9 @@ public interface ListDetailScope {
  *
  * - **How many panes.** The scaffold counts its own room, not the window's: one pane in a Compact or Medium room, two
  *   from Expanded on, three from Large on where an [extra] pane is given. A fold that divides the room upright, a
- *   foldable held like a book, makes two panes at any width, and the list and the detail meet at the fold.
+ *   foldable held like a book, makes two panes at any width, and the list and the detail meet at the fold. One that
+ *   lies flat, a foldable opened all the way, makes two where each has its least width, the style's `minListWidth` and
+ *   `minDetailWidth`: beside a rail such a screen leaves the scaffold less than an Expanded room.
  * - **One pane.** No item open shows the list; [ListDetailState.select] opens the detail in its place, sliding in from
  *   the end. The back button, the back gesture and Escape call [ListDetailState.back]: the detail slides away,
  *   following the back gesture's progress as the finger moves, and the list comes back. Of several scaffolds on one
@@ -208,12 +210,15 @@ public fun PantrixListDetailScaffold(
     val tag = rememberPantrixTestTag("ListDetailScaffold", tagKey)
     val folds = rememberFoldsInNode()
     BoxWithPantrixWindow(modifier = modifier.then(folds.modifier).pantrixTestTag(tag)) { box ->
-        val most = if (extra != null) THREE_PANES else 2
         val upright = folds.separatingFold?.orientation == FoldOrientation.Vertical
-        val byWidth = box.paneCount(most)
+        val gap = resolved.gap.takeOrElse { PantrixTheme.layout.gutter }
+        val both = resolved.minListWidth + gap + resolved.minDetailWidth
+        // A fold that lies flat divides nothing: the two stand on its sides only where both have room to.
+        val flat = folds.folds.any { it.orientation == FoldOrientation.Vertical } && box.size.width >= both
+        val byWidth = box.paneCount(if (extra != null) THREE_PANES else 2)
         ScaffoldPanes(
             state = state,
-            panes = if (upright) maxOf(byWidth, 2) else byWidth,
+            panes = if (upright || flat) maxOf(byWidth, 2) else byWidth,
             box = box,
             folds = folds,
             style = resolved,

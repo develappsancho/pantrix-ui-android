@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.chart.common.ChartColors
+import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLook
 import com.pantrixui.android.components.chart.common.ChartPattern
 import com.pantrixui.android.components.chart.common.ChartPoint
@@ -69,15 +70,20 @@ public class SankeyNode(
  * @property from The key of the node it leaves.
  * @property to The key of the node it reaches: another node than the one it leaves.
  * @property value How much flows. One that is no number, has no end or is not over nought is no flow.
+ * @property color The colour the flow is drawn in, fainter than a node is, and its row in a tooltip has: what sets a
+ *   flow apart from the others of its node, as those who left from those who went on. Left out, it is the colour of the
+ *   node the flow leaves. Of several links between the same two nodes, which are one flow, the first that has a colour
+ *   gives it.
  */
 @Immutable
 public class SankeyLink(
     public val from: String,
     public val to: String,
-    public val value: Number
+    public val value: Number,
+    public val color: Color = Color.Unspecified
 ) {
     /** Everything a link is: two that agree in all of it are one link. */
-    private val all: List<Any?> get() = listOf(from, to, value.toDouble())
+    private val all: List<Any?> get() = listOf(from, to, value.toDouble(), color)
 
     override fun equals(other: Any?): Boolean = this === other || (other is SankeyLink && all == other.all)
 
@@ -185,6 +191,10 @@ public enum class SankeyOrder {
  *   `nodeWidth` wide, two nodes of a column are a `nodeGap` apart, and a node's corners are as round as `barRadius`
  *   says.
  * @param colors this chart's own colours, where they are not the theme's.
+ * @param labels what each node counts for, written after its name, as `format` says or short in the theme's language
+ *   where it says nothing: a `format` that divides by the whole writes each node's share of it. Where the two have no
+ *   room together the name is cut short and the value kept; without [names] the value stands alone. `null` writes no
+ *   value beside the nodes, and the tooltip and a screen reader have it either way.
  * @param tagKey the chart's automation key: the chart is `Sankey_<tagKey>`, its nodes and flows together
  *   `Sankey_<tagKey>.Plot`, a node `Sankey_<tagKey>.Node_<number>`, counted from one, column by column and in each
  *   from the top down, and the tooltip `Sankey_<tagKey>.Tooltip`. A press on a node is reported as a `Sankey`
@@ -231,6 +241,21 @@ PantrixSankeyChart(
 )
 """
 )
+@PantrixExample(
+    title = "Each node with its share of the whole, and those who left in a colour of their own",
+    code = """
+val strings = PantrixTheme.strings
+PantrixSankeyChart(
+    nodes = steps.map { SankeyNode(it.id, it.name) },
+    links = moves.map { move ->
+        val color = if (move.left) PantrixTheme.colors.danger.color else Color.Unspecified
+        SankeyLink(from = move.source, to = move.target, value = move.visitors, color = color)
+    },
+    labels = ChartDataLabels(format = { strings.percent(it / visitors) }),
+    tagKey = "journeys"
+)
+"""
+)
 @Composable
 public fun PantrixSankeyChart(
     nodes: List<SankeyNode>,
@@ -247,6 +272,7 @@ public fun PantrixSankeyChart(
     onSelect: ((ChartPoint) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
+    labels: ChartDataLabels? = null,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("Sankey", tagKey = tagKey)
@@ -257,7 +283,9 @@ public fun PantrixSankeyChart(
     val strings = PantrixTheme.strings
     val model = remember(nodes, links, align, order) { SankeyModel(nodes, links, align, order) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val words = remember(strings, tooltip?.format, names, rtl) { SankeyWords(strings, tooltip?.format, names, rtl) }
+    val words = remember(strings, tooltip?.format, names, rtl, labels) {
+        SankeyWords(strings, tooltip?.format, names, rtl, labels)
+    }
     val density = LocalDensity.current
     val drawn = remember(resolved, density) {
         with(density) { SankeyNodes(resolved.nodeWidth.toPx(), resolved.nodeGap.toPx()) }

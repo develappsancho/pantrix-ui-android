@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
@@ -33,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import com.pantrixui.android.components.common.underAPointer
@@ -65,6 +68,9 @@ import kotlin.math.roundToInt
  * @property minHeight The least the destination is tall, where Android's touch target is not taller still.
  * @property underline The line under the current destination's label, its width and its thickness, or null for none.
  *   Every destination keeps its room, so that the labels stand in one line.
+ * @property indicatorShape The pill's shape, or null for a fully round one.
+ * @property indicatorHoldsLabel Whether the pill goes round the icon and the label under it, and not behind the icon
+ *   alone. It is then as large as they need, and no smaller than its width and its height here.
  */
 @Immutable
 internal data class DestinationGeometry(
@@ -73,7 +79,9 @@ internal data class DestinationGeometry(
     val iconSize: Dp,
     val labelGap: Dp,
     val minHeight: Dp,
-    val underline: DpSize? = null
+    val underline: DpSize? = null,
+    val indicatorShape: Shape? = null,
+    val indicatorHoldsLabel: Boolean = false
 )
 
 /** What a destination is drawn with: its sizes, the colours of what it stands in and the type of its label. */
@@ -89,7 +97,7 @@ internal data class DestinationLook(
  * the icon over the label in its middle. How wide it is, is the [modifier]'s to say: a share of a bar, all of a rail.
  *
  * The press and the focus ring are drawn on the pill's room and not across the destination: where a pill marks the
- * current destination, and where none does.
+ * current destination, and where none does. The room is the icon's, or the icon's and the label's together.
  *
  * Where [labels] leave its label out the destination is its icon alone: TalkBack says the label as its name, and a
  * tooltip shows it while a mouse rests on the icon, while the keyboard's focus is on it and after a long press. The
@@ -144,7 +152,8 @@ private fun DestinationArea(
     // A badge that says something is on the icon, over the label, and TalkBack goes by where things are: left to
     // itself it would say the badge before the name. The destination says the two itself, the name first. With no
     // label drawn, or one that comes and goes, the label is its name.
-    val said = item.badge?.contentDescription?.let { badge -> "${item.label}, $badge" }
+    val between = PantrixTheme.strings.listSeparator
+    val said = item.badge?.contentDescription?.let { badge -> item.label + between + badge }
         ?: item.label.takeUnless { labels == NavigationLabels.Always }
     val writes = labels.writes(current)
     val motion = PantrixTheme.motion
@@ -160,14 +169,7 @@ private fun DestinationArea(
             .pantrixTestTag(tag)
             .checkName("NavigationItem", item.label)
             .checkContrast("NavigationItem") {
-                if (!item.enabled) return@checkContrast emptyList()
-                // The icon is on the pill where there is one, and the label is on the bar or the rail.
-                val ground = look.paint.container
-                val behindIcon = if (paint.pill.alpha > 0f) paint.pill.compositeOver(ground) else ground
-                listOfNotNull(
-                    ContrastPair("icon on its fill", paint.icon, behindIcon, ContrastNeed.Mark),
-                    ContrastPair("label on container", paint.label, ground, ContrastNeed.Text).takeIf { writes }
-                )
+                if (item.enabled) paint.readablePairs(look, writes) else emptyList()
             }
             .heightIn(min = maxOf(geometry.minHeight, PantrixTheme.platform.minTouchTarget))
             .selectable(
@@ -184,7 +186,34 @@ private fun DestinationArea(
         } else {
             { DestinationLabel(item.label, current, look, paint.label, shown = { shown }) }
         },
-        icon = { DestinationIcon(item, current, geometry, paint, look.paint.ring, source) }
+        icon = {
+            Box(contentAlignment = Alignment.Center) {
+                if (!geometry.indicatorHoldsLabel) DestinationPill(geometry, paint, look.paint.ring, source)
+                DestinationIcon(item, current, geometry, paint)
+            }
+        },
+        pill = if (geometry.indicatorHoldsLabel) {
+            { DestinationPill(geometry, paint, look.paint.ring, source) }
+        } else {
+            null
+        }
+    )
+}
+
+/**
+ * What a destination in these colours is read by: its icon, on the pill where there is one, and its label where it
+ * [writes] one, on the pill as well where that goes round it, and else on the bar or the rail.
+ */
+private fun DestinationPaint.readablePairs(
+    look: DestinationLook,
+    writes: Boolean
+): List<ContrastPair> {
+    val ground = look.paint.container
+    val behindIcon = if (pill.alpha > 0f) pill.compositeOver(ground) else ground
+    val behindLabel = if (look.geometry.indicatorHoldsLabel) behindIcon else ground
+    return listOfNotNull(
+        ContrastPair("icon on its fill", icon, behindIcon, ContrastNeed.Mark),
+        ContrastPair("label on container", label, behindLabel, ContrastNeed.Text).takeIf { writes }
     )
 }
 
@@ -217,61 +246,71 @@ private fun DestinationLabel(
 }
 
 /**
- * A destination's icon in the pill's room, with its badge on it. The pill is clipped to its shape and the icon is
- * not: a badge that reaches past the pill's end is whole.
+ * The pill, with the press and the focus ring drawn in it: as large as its style says, or as what it goes round where
+ * that is larger. It has no colour of its own where it marks nothing.
+ */
+@Composable
+private fun DestinationPill(
+    geometry: DestinationGeometry,
+    paint: DestinationPaint,
+    ring: Color,
+    source: MutableInteractionSource
+) {
+    val shape = geometry.indicatorShape ?: PantrixTheme.shapes.full
+    Box(
+        modifier = Modifier
+            .sizeIn(minWidth = geometry.indicatorWidth, minHeight = geometry.indicatorHeight)
+            // Before the clip, which would cut off the ring drawn around the pill.
+            .focusRing(source, shape, ring, PantrixTheme.platform.focusRingWidth)
+            .clip(shape)
+            // A clip in a shape makes a node of the box, which holds nothing to read.
+            .semantics { hideFromAccessibility() }
+            .background(paint.pill)
+            .underAPointer(source, paint.icon)
+            .indication(source, pantrixPressIndicationWithColor(paint.icon))
+    )
+}
+
+/**
+ * A destination's icon with its badge on it. It lies over the pill, which is clipped to its shape, and is not clipped
+ * itself: a badge that reaches past the pill's end is whole.
  */
 @Composable
 private fun DestinationIcon(
     item: NavigationItem,
     current: Boolean,
     geometry: DestinationGeometry,
-    paint: DestinationPaint,
-    ring: Color,
-    source: MutableInteractionSource
+    paint: DestinationPaint
 ) {
-    val shape = PantrixTheme.shapes.full
-    Box(contentAlignment = Alignment.Center) {
-        Box(
-            modifier = Modifier
-                .size(width = geometry.indicatorWidth, height = geometry.indicatorHeight)
-                // Before the clip, which would cut off the ring drawn around the pill.
-                .focusRing(source, shape, ring, PantrixTheme.platform.focusRingWidth)
-                .clip(shape)
-                // A clip in a shape makes a node of the box, which holds nothing to read.
-                .semantics { hideFromAccessibility() }
-                .background(paint.pill)
-                .underAPointer(source, paint.icon)
-                .indication(source, pantrixPressIndicationWithColor(paint.icon))
-        )
-        PantrixBadgedBox(
-            badge = {
-                item.badge?.let { badge ->
-                    PantrixBadge(
-                        modifier = Modifier.levelWithTheTop(),
-                        count = badge.count,
-                        maxCount = badge.maxCount,
-                        tone = badge.tone,
-                        colors = badge.colors,
-                        contentDescription = badge.contentDescription,
-                        compact = badge.compact
-                    )
-                }
+    PantrixBadgedBox(
+        badge = {
+            item.badge?.let { badge ->
+                PantrixBadge(
+                    modifier = Modifier.levelWithTheTop(),
+                    count = badge.count,
+                    maxCount = badge.maxCount,
+                    tone = badge.tone,
+                    colors = badge.colors,
+                    contentDescription = badge.contentDescription,
+                    compact = badge.compact
+                )
             }
-        ) {
-            PantrixIcon(
-                imageVector = if (current) item.selectedIcon ?: item.icon else item.icon,
-                contentDescription = null,
-                size = geometry.iconSize,
-                tint = paint.icon
-            )
         }
+    ) {
+        PantrixIcon(
+            imageVector = if (current) item.selectedIcon ?: item.icon else item.icon,
+            contentDescription = null,
+            size = geometry.iconSize,
+            tint = paint.icon
+        )
     }
 }
 
 /**
  * The [icon] over the [label], [gap] apart, both in the middle of the room they are given; the icon alone where there
  * is no label. As much of the label as is [shown], from none to all of it, moves the icon up from the middle; the room
- * is the whole label's all the while.
+ * is the whole label's all the while. The [pill] that goes round the two, where one does, lies under them and is at
+ * least as large as their room.
  */
 @Composable
 private fun IconOverLabel(
@@ -279,17 +318,21 @@ private fun IconOverLabel(
     shown: () -> Float,
     modifier: Modifier,
     label: (@Composable () -> Unit)?,
-    icon: @Composable () -> Unit
+    icon: @Composable () -> Unit,
+    pill: (@Composable () -> Unit)?
 ) {
-    Layout(contents = listOfNotNull(icon, label), modifier = modifier) { parts, constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val mark = parts.first().first().measure(loose)
-        val text = parts.getOrNull(1)?.firstOrNull()?.measure(loose)
+    Layout(contents = listOf(icon, label ?: {}, pill ?: {}), modifier = modifier) { (icons, labels, pills), limits ->
+        val loose = limits.copy(minWidth = 0, minHeight = 0)
+        val mark = icons.first().measure(loose)
+        val text = labels.firstOrNull()?.measure(loose)
         val between = if (text == null) 0 else gap.roundToPx()
         val under = between + (text?.height ?: 0)
-        val width = constraints.constrainWidth(maxOf(mark.width, text?.width ?: 0))
-        val height = constraints.constrainHeight(mark.height + under)
+        val held = IntSize(maxOf(mark.width, text?.width ?: 0), mark.height + under)
+        val around = pills.firstOrNull()?.measure(loose.copy(minWidth = held.width, minHeight = held.height))
+        val width = limits.constrainWidth(maxOf(held.width, around?.width ?: 0))
+        val height = limits.constrainHeight(maxOf(held.height, around?.height ?: 0))
         layout(width, height) {
+            around?.placeRelative(x = (width - around.width) / 2, y = (height - around.height) / 2)
             val top = (height - mark.height - (under * shown()).roundToInt()) / 2
             mark.placeRelative(x = (width - mark.width) / 2, y = top)
             text?.placeRelative(x = (width - text.width) / 2, y = top + mark.height + between)

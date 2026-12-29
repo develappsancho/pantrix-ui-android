@@ -177,8 +177,8 @@ A mark of its own and a live dot
 > Etiketin kendi işareti (`leading`): bir çalışma alanının baş harfleri küçük bir karonun üstünde. Canlı bir durumun noktası atar (`pulse`): noktadan büyüyüp solan bir halka. Sistem daha az hareket isterse nokta durur.
 The tag's own mark (`leading`): a workspace's initials on a small tile. The dot of a live state pulses (`pulse`): a ring that grows out of the dot and fades. Where the system asks for less motion the dot stands still.
 
-> Bir verinin üstündeki kısa bir etiket: bir durum, bir kategori, bir sürüm. Etiket okunur, basılmaz: basılan, kaldırılan ya da seçilen şey bir chip'tir, başka bir öğenin üstündeki sayı ya da nokta bir rozettir.
-A short label on a piece of data: a status, a category, a version. A tag is read, not pressed: something that is pressed, removed or chosen is a chip, and a count or a dot on another element is a badge.
+> Bir verinin üstündeki kısa bir etiket: bir durum, bir kategori, bir sürüm. Etiket okunur; kaldırılan ya da seçilen şey bir chip'tir, başka bir öğenin üstündeki sayı ya da nokta bir rozettir.
+A short label on a piece of data: a status, a category, a version. A tag is read; something that is removed or chosen is a chip, and a count or a dot on another element is a badge.
 
 > **Altı ton.** `tone` etiketi temanın bir rolüyle çizer: `Primary`, `Info`, `Success`, `Warning`, `Danger` ve varsayılan `Neutral`. Marka rengi değişince bütün etiketler onunla değişir.
 **Six tones.** `tone` draws the tag in one of the theme's roles: `Primary`, `Info`, `Success`, `Warning`, `Danger` and the default `Neutral`. When the brand's colour changes, every tag changes with it.
@@ -192,8 +192,8 @@ A short label on a piece of data: a status, a category, a version. A tag is read
 > **Sözler, renk değil.** Anlamı yazı taşır: kırmızı bir "Gecikmiş", kırmızıyı göremeyen birine de aynı şeyi söyler. Ekran okuyucu etiketi tek bir şey olarak, sözleriyle duyar; `contentDescription` onların yerine geçer.
 **Words, not colour.** The words carry the meaning: a red "Overdue" says the same to someone who cannot see red. A screen reader hears the tag as one thing, its words; `contentDescription` takes their place.
 
-> **Basılmaz.** Etiket odak almaz, dokunma hedefi yoktur ve bir chip'ten alçaktır: bir satırın içinde satırı ele geçirmeden durur.
-**Not pressed.** A tag takes no focus, has no touch target and is lower than a chip: it stands inside a row without taking it over.
+> **Kendiliğinden basılmaz.** Etiket odak almaz, dokunma hedefi yoktur ve bir chip'ten alçaktır: bir satırın içinde satırı ele geçirmeden durur. `onClick` verilen etiket bir düğmedir: menüsünü açan bir durum gibi.
+**Not pressed by itself.** A tag takes no focus, has no touch target and is lower than a chip: it stands inside a row without taking it over. Given an `onClick` it is a button: a status that opens its menu.
 
 > **Dört boyut.** `size` etiketin yüksekliğini, iç boşluğunu, ikonunu, noktasını ve yazısını seçer: `Medium` bir satırın ya da hücrenin etiketidir ve varsayılandır; `ExtraSmall` ve `Small` bir adın, sayının ya da rolün yanında, `Large` bir panelin üstünde tek başına durur. Her boyutun ölçüleri ve yazısı `TagStyle`'dadır.
 **Four sizes.** `size` picks the tag's height, padding, icon, dot and type: `Medium` is a row's or a cell's tag and the default; `ExtraSmall` and `Small` stand beside a name, a count or a role, and `Large` stands alone over a pane. Each size's measures and type are in `TagStyle`.

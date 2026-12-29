@@ -90,8 +90,11 @@ import kotlin.math.roundToInt
  * - **Okuma yönü.** Sağdan sola okunan bir dilde yan yana iki panelin birincisi sağdadır. Kat yeri ekranda olduğu
  *   yerde kalır; birinci panel onun baş tarafındadır.
  * - **Kaç panel.** `PantrixTheme.window.paneCount()` pencerenin kaç panele yer verdiğini söyler: `Compact` ve `Medium`
- *   bir, `Expanded` iki, `Large`'dan itibaren üç; kitap gibi tutulan bir katlanabilirde her genişlikte en az iki.
- *   `PantrixTwoPane` hep ikisini çizer; birini ne zaman göstereceğine düzen karar verir.
+ *   bir, `Expanded`'dan itibaren iki, `paneCount(maxPanes = 3)` ile sorulursa `Large`'dan itibaren üç; kitap gibi
+ *   tutulan bir katlanabilirde her genişlikte en az iki. `PantrixTwoPane` hep ikisini çizer; birini ne zaman
+ *   göstereceğine düzen karar verir.
+ * - **Panelin penceresi.** Bir panelin içindekiler paneli kendi penceresi sayar: `PantrixTheme.window` orada panelin
+ *   genişliğini ve sınıfını verir. Dar bir paneldeki liste bir telefondaymış gibi dizilir.
  * - **Kendi düzenin.** `rememberFoldsInNode()` kat yerlerini bir düğümün kendi koordinatlarında verir: kat yerine göre
  *   dizilen kendi düzenini yazan, onun `modifier`'ını düğüme koyar ve ölçerken `folds`'u okur.
  * - **Önizleme ve test.** `PantrixWindowFrame` bir kutuyu kendi başına bir pencere yapar: içindekilere verilen
@@ -583,10 +586,11 @@ private fun FoldAwareToolbar(
                 }
             } else {
                 // Kat yeri var: yarısı kat yerinin önünde ona dayalı, yarısı arkasında. Kat yeri ekranda olduğu yerde
-                // durduğu için düğmeler ekrandaki yerlerine konur.
-                val before = buttons.take(buttons.size / 2)
+                // durduğu için düğmeler ekrandaki yerlerine, soldan sağa konur; sırayı yazı yönü verir.
+                val fromLeft = if (layoutDirection == LayoutDirection.Rtl) buttons.asReversed() else buttons
+                val before = fromLeft.take(fromLeft.size / 2)
                 var x = fold.bounds.left.roundToInt() - before.sumOf { it.width + space }
-                (before + buttons.drop(before.size)).forEachIndexed { index, button ->
+                fromLeft.forEachIndexed { index, button ->
                     if (index == before.size) x = fold.bounds.right.roundToInt() + space
                     button.place(x, (height - button.height) / 2)
                     x += button.width + space

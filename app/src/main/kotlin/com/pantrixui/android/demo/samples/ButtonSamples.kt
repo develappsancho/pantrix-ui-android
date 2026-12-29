@@ -173,9 +173,11 @@ internal fun ButtonIcons() {
 @Composable
 internal fun ButtonLoadingAndDisabled() {
     val snackbars = LocalPantrixSnackbars.current
+    val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf(false) }
-    LaunchedEffect(saving) {
-        if (saving) {
+    val save: () -> Unit = {
+        scope.launch {
+            saving = true
             delay(SAVE_MILLIS)
             saving = false
             snackbars?.show(message = "Kaydedildi")
@@ -185,7 +187,7 @@ internal fun ButtonLoadingAndDisabled() {
         horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)
     ) {
-        PantrixButton(text = "Kaydet", onClick = { saving = true }, loading = saving, tagKey = "save")
+        PantrixButton(text = "Kaydet", onClick = save, loading = saving, tagKey = "save")
         PantrixButton(text = "Yükleniyor", onClick = {}, variant = ButtonVariant.Outline, loading = true, tagKey = "loading_outline")
         PantrixButton(text = "Devre dışı", onClick = {}, enabled = false, tagKey = "disabled")
         PantrixButton(text = "Devre dışı", onClick = {}, variant = ButtonVariant.Outline, enabled = false, tagKey = "disabled_outline")
@@ -379,10 +381,13 @@ internal fun ButtonSubmitsAForm() {
             text = "Davet et",
             onClick = {
                 scope.launch {
+                    var sent = false
                     form.submit {
                         delay(SAVE_MILLIS)
-                        snackbars?.show(message = "Davet gönderildi")
+                        sent = true
                     }
+                    // `show` snackbar kapanınca döner: `submit`'in içinde beklenirse düğme o ana kadar yüklenir.
+                    if (sent) snackbars?.show(message = "Davet gönderildi")
                 }
             },
             form = form,

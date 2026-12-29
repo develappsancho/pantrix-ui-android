@@ -194,6 +194,7 @@ internal fun RadialBox(
         }
     }
     val whole = modifier.pantrixTestTag(look.tag).checkChartContrast(look.paint).semantics { isTraversalGroup = true }
+    val pointing = Pointing(state, frame.tooltip, onSelect, report)
     ChartWithTools(tools, look.style.labelGap, whole) { laid ->
         Layout(
             content = {
@@ -201,12 +202,12 @@ internal fun RadialBox(
                 RadialCanvas(
                     chart = chart,
                     scene = RadialScene(holder, frame.lines, writing, moving),
-                    pointing = Pointing(state, frame.tooltip, onSelect, report),
+                    pointing = pointing,
                     description = description,
                     empty = frame.empty,
                     series = series
                 )
-                PlotStrips(chart, state, onSelect, report)
+                PlotStrips(chart, state, pointing.shared, onSelect, report)
                 if (!legendFirst) legendEntries()
                 frame.tooltip?.let { PlotTooltip(chart, state, it) }
             },

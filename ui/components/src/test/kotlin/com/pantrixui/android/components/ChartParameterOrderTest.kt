@@ -42,7 +42,8 @@ import kotlin.test.Test
  * funnel's shape), its axes, its labels and its legend, and then what all of them have, the tooltip, the export, what
  * an empty chart shows, the state, the description, `onSelect`, the style and the colours. The arguments here are given
  * by position up to the key, which a call names, and are of types that tell their places apart, so that a parameter put
- * in among them, or out of that order, stops this file from compiling; each chart is then drawn once.
+ * in among them, or out of that order, stops this file from compiling; each chart is then drawn once. What a chart is
+ * given after 1.0.0 comes last, right before its key, whatever it is: a sankey's labels.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -109,6 +110,7 @@ class ChartParameterOrderTest {
                         { _ -> },
                         ChartStyle(),
                         null,
+                        ChartDataLabels(),
                         tagKey = "order"
                     )
                     PantrixTreemap(

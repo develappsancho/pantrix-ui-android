@@ -4,23 +4,34 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.overlay.sheet.PantrixSheet
 import com.pantrixui.android.components.overlay.sheet.SheetColors
 import com.pantrixui.android.components.overlay.sheet.SheetEdge
+import com.pantrixui.android.components.overlay.sheet.SheetStyle
 import com.pantrixui.android.components.overlay.sheet.orTheme
+import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.testing.untilShown
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -49,7 +60,9 @@ class SheetColorsTest {
             title = TOLD_APART.textPrimary,
             handle = TOLD_APART.textSecondary.copy(alpha = HANDLE_ALPHA),
             closeIcon = TOLD_APART.onSurface,
-            scrim = TOLD_APART.scrim
+            scrim = TOLD_APART.scrim,
+            closeContainer = Color.Transparent,
+            closeBorder = TOLD_APART.border
         )
         assertEquals(theme, none)
         assertEquals(CHANGES.map { change -> change(theme) }, changed)
@@ -125,6 +138,33 @@ class SheetColorsTest {
         assertTrue(!drawn.shows(OWN_TEAL), "a handle on a side sheet")
     }
 
+    /**
+     * With a shape for its button the cross of a side sheet stands in an outlined button, in the sheet's own colours.
+     * The button ends as far from the sheet's side as the title starts from the other.
+     */
+    @Test
+    fun the_cross_of_a_side_sheet_stands_in_a_button_of_its_own_colours() = runComposeUiTest {
+        val style = SheetStyle(horizontalPadding = 20.dp, closeButtonShape = ShapeRole.Medium, sideWidth = 240.dp)
+        var colors by mutableStateOf(OWN.copy(closeContainer = OWN_PINK, closeBorder = OWN_TEAL))
+        setContent { ColorPage(colors = TOLD_APART) { ColouredSheet(colors, SheetEdge.End, style) } }
+        untilShown()
+        val drawn = drawnAs(SHEET)
+        val edge = assertNotNull(drawn.boundsOf(OWN_TEAL), "the button's edge")
+        assertNotNull(drawn.boundsOf(OWN_PINK, within = edge), "the button's fill")
+        assertNotNull(drawn.boundsOf(OWN_ORANGE, within = edge), "the cross in it")
+        val sheet = onNodeWithTag(SHEET).fetchSemanticsNode()
+        val title = onNodeWithText(TITLE, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val sides = with(sheet.layoutInfo.density) { 20.dp.roundToPx() }
+        assertEquals(sides, (title.left - sheet.boundsInRoot.left).roundToInt(), "the title from the sheet's start")
+        assertTrue(abs(sheet.size.width - edge.right - sides) <= 1, "the button from its end: $edge, ${sheet.size}")
+        // Left out, the button has no fill, and its edge is the theme's.
+        colors = OWN
+        waitForIdle()
+        val plain = drawnAs(SHEET)
+        assertTrue(plain.shows(TOLD_APART.border) && plain.shows(OWN_ORANGE), "the theme's edge round the cross")
+        assertTrue(!plain.shows(OWN_PINK), "a fill nobody gave")
+    }
+
     /** What a caller puts in the sheet takes the colour that reads on a role's fill, as it does on a surface. */
     @Test
     fun the_content_of_a_sheet_filled_with_a_role_s_colour_reads_on_it() = runComposeUiTest {
@@ -159,6 +199,7 @@ class SheetColorsTest {
 private fun ColouredSheet(
     colors: SheetColors?,
     edge: SheetEdge,
+    style: SheetStyle? = null,
     content: @Composable () -> Unit = {}
 ) {
     PantrixSheet(
@@ -166,6 +207,7 @@ private fun ColouredSheet(
         onDismissRequest = {},
         title = TITLE,
         edge = edge,
+        style = style,
         colors = colors,
         tagKey = "sort"
     ) {
@@ -193,6 +235,8 @@ private val CHANGES: List<(SheetColors) -> SheetColors> = listOf(
     { it.copy(handle = OWN_TEAL) },
     { it.copy(closeIcon = OWN_ORANGE) },
     { it.copy(scrim = OWN_BROWN) },
+    { it.copy(closeContainer = OWN_PINK) },
+    { it.copy(closeBorder = OWN_TEAL) },
     { it.copy(content = OWN_AMBER) }
 )
 

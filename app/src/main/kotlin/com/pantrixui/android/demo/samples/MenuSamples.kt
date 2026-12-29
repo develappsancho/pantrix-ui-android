@@ -81,8 +81,8 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
  *   satırın sonuna başlığın yazısında ve renginde bir parça koyar: bir sayı.
  * - **Dar pencerede sheet.** `presentation` varsayılanı `OverlayPresentation.Adaptive`: dar (`Compact`) bir pencerede
  *   menü alttan bir sheet'tir, daha geniş pencerede çapanın yanında bir panel. Sheet'te satırlar sheet kadar geniş ve
- *   dokunma hedefi kadar yüksektir, başlık yoktur, aşağı sürüklemek kapatır; kısayollar yazılmaz. `Popover` ve `Sheet`
- *   her pencerede birini seçer. Menü açılırken seçilir, kapanana kadar değişmez.
+ *   dokunma hedefi kadar yüksektir, `title` sheet'in başlığıdır, aşağı sürüklemek kapatır; kısayollar yazılmaz.
+ *   `Popover` ve `Sheet` her pencerede birini seçer. Menü açılırken seçilir, kapanana kadar değişmez.
  */
 @DemoPage(
     DemoComponent.Menu,

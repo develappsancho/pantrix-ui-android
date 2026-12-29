@@ -1,5 +1,14 @@
 # samples/FilledTextFieldSamples.kt
 
+> "Şirket"
+"Company"
+
+> "Faturada yazacak ad"
+"The name on the invoice"
+
+> // `show` snackbar kapanınca döner: `submit` onu beklemez, düğme de o ana kadar yüklenmez.
+// `show` returns once the snackbar has closed: `submit` does not wait for it, nor does the button load until then.
+
 > En yalın hâli
 At its plainest
 
@@ -237,8 +246,8 @@ Its own style
 > `style` bu çağrının kendi stilidir: yalnızca verdiği alanlar değişir, gerisi temanın stilinden gelir.
 `style` is this call's own style: only the fields it sets change, and the rest comes from the theme's style.
 
-> İlk alanın kutusu tam yuvarlaktır: `FilledTextFieldStyle(shape = ShapeRole.Full)`. İkincinin köşeleri küçüktür ve `borderWidth = 2.dp` ile çerçevesi kalındır. Çerçeve odakta, hatada ve fare üstündeyken görünür; dinlenirken kutunun çerçevesi yoktur.
-The first field's box is fully round: `FilledTextFieldStyle(shape = ShapeRole.Full)`. The second has small corners and, with `borderWidth = 2.dp`, a thick outline. The outline shows with the focus, in error and under a pointer; at rest the box has none.
+> İlk alanın kutusu tam yuvarlaktır: `FilledTextFieldStyle(shape = ShapeRole.Full)`. İkincinin köşeleri küçüktür ve `borderWidth = 2.dp` ile çerçevesi kalındır. Çerçeve odakta, hatada ve fare üstündeyken görünür; dinlenirken kutunun çerçevesi yoktur. Üçüncüde vardır: `FilledTextFieldColors(outline = …)`. Onun etiketi alan boşken de yukarıda, küçük durur (`keepsLabelRaised = true`), yer tutucu altındadır; yazılan yarı kalın, yer tutucu incedir (`textWeight`, `placeholderWeight`).
+The first field's box is fully round: `FilledTextFieldStyle(shape = ShapeRole.Full)`. The second has small corners and, with `borderWidth = 2.dp`, a thick outline. The outline shows with the focus, in error and under a pointer; at rest the box has none. The third has one: `FilledTextFieldColors(outline = …)`. Its label stays small at the top while the field is empty too (`keepsLabelRaised = true`), with the placeholder under it; what is typed is semi-bold and the placeholder light (`textWeight`, `placeholderWeight`).
 
 > Etiketi kutusunun içinde duran metin alanı. Etiket, alan boşken ve odakta değilken yazının yerinde durur; alana odaklanılınca ya da bir şey yazılınca yazının üstündeki kendi satırına çıkar. Kutu dinlenirken dolguludur ve çerçevesi yoktur; odakta `primary`, hatada `danger` rengiyle çerçevelenir.
 A text field whose label is inside its box. The label rests in the text's place while the field is empty and without the focus; it moves up to its own line above the text when the field takes the focus or something is typed. The box is filled and has no outline at rest; it is outlined in the `primary` colour with the focus, and in the `danger` colour in error.

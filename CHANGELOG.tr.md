@@ -16,7 +16,49 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 
 ## [Yayınlanmamış]
 
+### Eklenenler
+
+#### Bileşenler
+
+`com.pantrixui.android:components`
+
+- `PantrixSankeyChart` `labels` alıyor: her düğümün saydığı miktar, adından sonra, `ChartDataLabels`'ının `format`'ının
+  yazdığı gibi, örneğin bütünün bir payı olarak. İkisine birden yer yoksa ad kısalıyor, değer duruyor.
+- `SankeyLink.color`: bir akışın, bandında ve tooltip'teki satırında, çıktığı düğümünki yerine kendi rengi.
+- `PantrixDataTable` `rowGroup` alıyor, bir satırın içinde olduğu `DataTableGroup`: art arda gelen satırlarının üstünde,
+  kolonları boydan boya geçen, grubun adını ve sayısını yazan bir başlık duruyor; tabloda da, dar bir tablonun dönüştüğü
+  listede de. `groupHeader` ikisinin yerine başlığın içini çiziyor, `DataTableStyle.groupMinHeight` onu bir satırdan
+  alçak ya da yüksek yapıyor.
+- `PantrixListItem` `supportingLeading` alıyor: açıklamasından önce, onun ilk satırının ortasında bir etiket, küçük bir
+  ikon ya da bir nokta. İkisine yer yoksa açıklama kesiliyor.
+- `NavigationRailStyle.indicatorHoldsLabel` ile bir `PantrixNavigationRail`'in hapı bulunulan hedefin ikonunu ve
+  etiketini birlikte sarıyor; `indicatorShape` hapın şekli.
+- `FilledTextFieldStyle`'da yazılanın ve yer tutucunun kalınlığı için `textWeight` ve `placeholderWeight`, etiketin boş
+  bir alanın üstünde de küçük durduğu ve yer tutucunun altında kaldığı `keepsLabelRaised` var.
+  `FilledTextFieldColors.outline` dinlenirken çizilen çerçeve.
+- `SheetStyle`'da başlığın ve çarpının sheet'in kenarlarından uzaklığı olan `horizontalPadding`, bir yan sheet'in
+  çarpısını çerçeveli bir düğmenin içine alan `closeButtonShape` var. `SheetColors`'ın `closeContainer`'ı ve
+  `closeBorder`'ı o düğmenin.
+
 ### Değişenler
+
+#### Bileşenler
+
+`com.pantrixui.android:components`
+
+- `PantrixElasticDatePicker`'ın `timeWindowButtons`'ı, alanın yanında durunca aralığın sözlerine yer kalmıyorsa,
+  telefonda olduğu gibi, alanın altına iniyor.
+- `PantrixTwoPane` her panelin içeriğine panelin yerini pencere olarak söylüyor: `PantrixTheme.window` ve
+  `PantrixTheme.layout` dar bir panelde de bütün pencereyi söylüyordu, panel iskeletlerinde ise hiç öyle değildi.
+- Kat yeri yerinin içinden dik geçen, düz açılmış bir katlanabilirde `PantrixListDetailScaffold` listeyi ve ayrıntıyı en
+  az genişliklerinden, `minListWidth` ve `minDetailWidth`'ten başlayarak yan yana gösteriyor: yanında bir ray duran
+  böyle bir ekran ona tek panel bırakıyordu.
+
+#### Araçlar
+
+`com.pantrixui.android:detekt-rules`
+
+- `UntaggedControl`, `onClick` verilip `tagKey` verilmeyen `PantrixCard` ve `PantrixTag`'i de bildiriyor.
 
 #### Kodlama asistanları
 
@@ -27,6 +69,13 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 
 ### Düzeltilenler
 
+#### Foundation
+
+`com.pantrixui.android:foundation`
+
+- `PantrixStrings.timeWords`'ün sözleri paketlerinin `digits`'iyle sayıyor: 0–9 rakamları verilen bir Arapça paket "15
+  gün önce"yi Arapçanın kendi rakamlarıyla yazıyordu.
+
 #### Bileşenler
 
 `com.pantrixui.android:components`
@@ -35,6 +84,31 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
   `PantrixTimeFilledTextField`, yazılan kabul ettikleri bir gün ya da saat etmediği sürece formu tutuyor: zorunlu
   olmayan bir tarih yarım yazıldığında ya da alanın sınırlarının dışında kaldığında form tarihsiz gönderiliyordu.
   `FormState.reset` böyle rakamları da siliyor.
+- `enabled` olmayan bir `PantrixTextArea` ve `PantrixFilledTextArea`, `maxLength`'ini aşan metniyle formu tutmuyor: onu
+  kimse kısaltamazdı. Hatası da, bir tarih ya da saat alanınınki gibi, alan kapanınca gidiyor.
+- Bir cihaz katlanınca ya da döndürülünce daralan `scrollable` bir `PantrixTabs` satırı seçili sekmesini görünürde
+  tutuyor: sekme satırın kenarının dışında kalıyordu.
+- `PantrixDataTable`'ın `fitsContent` olan bir kolonunda, satırlar onun sırasında olsun olmasın başlığına ve birkaç
+  kolonlu bir sıradaki yerine yer var: `sortedHeaderTextStyle`'ı daha dar olan bir başlık kesiliyordu.
+- Yedi günden dar bir takvim, yerleştirilmeden önce sorulduğunda, `Modifier.height(IntrinsicSize.Min)`'in sorduğu gibi,
+  ne kadar yüksek olduğunu doğru söylüyor: kapladığından azını söylüyor ve altındakinin üstüne taşıyordu.
+- TalkBack bir `PantrixChart`'ta ve yuvarlak grafiklerde bir yerin her serisine basabiliyor, ötekilere o yerin adlarıyla
+  anılan eylemleri olarak; `ChartTooltip(shared = false)` iken gösterdiği yer de o serinin: yalnız ilk seriye
+  basılabiliyordu.
+- Liste olarak gösterilen bir `PantrixDataTable`'ın `selectedCell`'inin çerçevesi bir kaydın iki satırının arasından
+  fazla taşmıyor: üstündeki sözlerden geçiyordu.
+- `PantrixMeterGroup`'un açıklaması çubuk boyunca `ChartLegendAlignment`'ının dediği yerde, söylenmedikçe ortada
+  duruyor: hep başta duruyordu.
+- Bir bileşenin TalkBack'e birkaç parçada söyledikleri dilinin kendi işaretiyle, `listSeparator`'la ayrılıyor: saat
+  alanlarında, `PantrixElasticDatePicker`'da, rozetli bir gezinme hedefinde, `PantrixDataTable`'da,
+  `PantrixDiffView`'da, ağaçlarda, `PantrixJsonView`'da ve `PantrixGraph`'ta. Arapçaya Latin virgülü veriliyordu.
+
+#### Araçlar
+
+`com.pantrixui.android:detekt-rules`
+
+- `UntaggedControl`, `modifier`'ı etiketini `Modifier.pantrixTestTag` ile koyan bir kontrolü de, Compose'un
+  `testTag`'iyle etiketlenen gibi kabul ediyor: kütüphanenin kendi modifier'ını bildiriyordu.
 
 ## [1.0.0] - 2026-12-24
 
