@@ -16,6 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -100,6 +101,25 @@ class TestDoublesTest {
         sheet.share("Another", null) { answers += it }
         assertEquals(listOf(SharedText("A link", "Orders"), SharedText("Another")), sheet.shared)
         assertEquals(listOf(ShareResult.Shared, ShareResult.Cancelled), answers)
+    }
+
+    /** A share sheet keeps the files of each share with their text and title, and one that takes none says so. */
+    @Test
+    fun a_share_sheet_keeps_the_files_it_is_given_or_takes_none() {
+        val card = PantrixFile("card.png", byteArrayOf(1, 2, 3))
+        val sheet = TestShareSheet(ShareResult.Cancelled)
+        val answers = mutableListOf<ShareResult>()
+        sheet.share(listOf(card), text = "I solved it", title = "Today") { answers += it }
+        sheet.share(listOf(card)) { answers += it }
+        assertEquals(listOf("I solved it" to "Today", null to null), sheet.sharedFiles.map { it.text to it.title })
+        assertEquals(listOf(listOf(card), listOf(card)), sheet.sharedFiles.map { it.files })
+        assertEquals("SharedFiles(files=[$card], text=I solved it, title=Today)", "${sheet.sharedFiles.first()}")
+        assertEquals(emptyList(), sheet.shared, "files are kept apart from texts")
+        val none = TestShareSheet(takesFiles = false)
+        none.share(listOf(card)) { answers += it }
+        assertEquals(emptyList(), none.sharedFiles)
+        assertEquals(listOf(ShareResult.Cancelled, ShareResult.Cancelled, ShareResult.Failed), answers)
+        assertFailsWith<IllegalArgumentException> { sheet.share(emptyList()) {} }
     }
 
     /** A clock shows what it is set to, moves only when it is moved, and keeps its offset. */

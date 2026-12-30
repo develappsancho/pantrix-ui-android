@@ -146,7 +146,7 @@ setContent {
 | `TestFilePicker(files)` | Answers every pick with `files`: only with the types the picker shows, and with the first if a single file was asked for; if none fits, it does not answer, like a user who closes the picker. `requests` keeps what each pick asked for |
 | `TestClock(now, utcOffset)` | Shows the moment the test set up; it moves only when the test moves it (`advanceBy`, `now = …`). If `utcOffset` is not given, it is UTC's time |
 | `TestFileSaver(result)` | Keeps the files the screen saved, in order (`files`), and answers every save with `result`: saved, if it is not given. The theme always gives its own, and no window for saving opens; a test that reads what was saved gives its own inside the theme, through `LocalFileSaver` |
-| `TestShareSheet(result)` | Keeps the texts the screen sent to another app (`shared`, as `SharedText`). The theme always gives its own; a test gives its own through `LocalShareSheet`, or `null` for a screen shown as if it had no sheet |
+| `TestShareSheet(result)` | Keeps the texts the screen sent to another app (`shared`, as `SharedText`), and the files (`sharedFiles`, as `SharedFiles`). The theme always gives its own; a test gives its own through `LocalShareSheet`, or `null` for a screen shown as if it had no sheet |
 
 The doubles listed, but `TestFileSaver` and `TestShareSheet`, are `PantrixTestTheme`'s parameters. They can be given without the theme too, from foundation's own places:
 

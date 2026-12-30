@@ -18,6 +18,20 @@ What changed in Pantrix UI Android, for someone who uses the library.
 
 ### Added
 
+#### Foundation
+
+`com.pantrixui.android:foundation`
+
+- `ShareSheet.share` sends files, a picture among them, with a text beside them, and `ShareSheet.takesFiles` says
+  whether the sheet does: Android's chooser does. The library's own provider lends them to the app that is chosen: the
+  manifest of `foundation` adds it to the app, as `<the app's id>.com.pantrixui.android.shared`.
+- `PantrixShortcut('?')` is a shortcut by the character that is typed, whichever key has it: `PantrixKeycaps` draws it
+  on a cap, and `Modifier.onShortcut` runs it where no field types it.
+- `HapticType.KeyPress`, for a key of a keyboard the app draws: Android's keyboard tap. An app's own `when` over
+  `HapticType` with no `else` has to name it.
+- `PantrixStrings.spaceKey`, what the space bar is called on a keycap, and the `strings` of `PantrixShortcut.keys` and
+  `written` for it: a Turkish page says "Boşluk".
+
 #### Components
 
 `com.pantrixui.android:components`
@@ -41,6 +55,23 @@ What changed in Pantrix UI Android, for someone who uses the library.
 - `SheetStyle` has `horizontalPadding`, how far the title and the cross stand from a sheet's sides, and
   `closeButtonShape`, with which a side sheet's cross stands in an outlined button. `SheetColors` has `closeContainer`
   and `closeBorder` for that button.
+- `PantrixListItem` takes `checked` and `onCheckedChange`: a row that is a switch or a checkbox as a whole
+  (`ListItemControl`), turned by a press anywhere on it, one control to TalkBack and in line with the rows that lead on.
+  `controlPosition` puts the control at the row's end or its start.
+- `StatusBlock.fraction` fills a block of a `PantrixStatusTracker` in part, and `highlighted` draws a line under a range
+  of its blocks.
+- `ChartStyle.stackGap` parts the parts of a stack of bars.
+- `ListDetailScaffoldStyle.besideFrom` is the width class the list and the detail stand side by side from, as
+  `SupportingPaneScaffoldStyle` has it: `Medium` for a tablet held upright.
+- `SidebarStyle.headerDivider` leaves out the line under a `PantrixSidebar`'s header.
+
+#### Testing
+
+`com.pantrixui.android:testing`
+
+- `TestShareSheet` keeps the files a screen sent, each share with its text and title, in `sharedFiles` (`SharedFiles`),
+  and `TestShareSheet(takesFiles = false)` is a sheet that takes none. `performShortcut` types a shortcut that is a
+  character with the keys Android's own keyboard has it on.
 
 ### Changed
 
@@ -55,12 +86,16 @@ What changed in Pantrix UI Android, for someone who uses the library.
 - A `PantrixListDetailScaffold` on a foldable that lies flat, with its fold upright in the room, shows the list and the
   detail side by side from their least widths on, `minListWidth` and `minDetailWidth`: beside a rail such a screen left
   it one pane.
+- A `PantrixCheckbox`, a `PantrixRadioButton` and a `PantrixSwitchButton` that are only read, with no `onClick` or
+  `onCheckedChange`, reserve no touch target: one in a card that is pressed itself stands where the card puts it. One
+  that is disabled keeps its target.
 
 #### Tools
 
 `com.pantrixui.android:detekt-rules`
 
 - `UntaggedControl` reports a `PantrixCard` and a `PantrixTag` that are given an `onClick` and no `tagKey`.
+- `UntaggedControl` reports a `PantrixListItem` that is given an `onCheckedChange` and no `tagKey`.
 
 #### Coding assistants
 
@@ -104,6 +139,11 @@ What changed in Pantrix UI Android, for someone who uses the library.
 - What a component tells TalkBack in several parts is parted by its language's own mark, `listSeparator`, in the time
   fields, `PantrixElasticDatePicker`, a navigation destination with a badge, `PantrixDataTable`, `PantrixDiffView`, the
   trees, `PantrixJsonView` and `PantrixGraph`: Arabic was given a Latin comma.
+- The body of a `PantrixDialog`, a `PantrixSheet` and a `PantrixPopover` shows the whole focus ring of its first control
+  and its last: the scroll cut the side of the ring at its edge.
+- What a `PantrixDialog`, a `PantrixSheet` or another modal holds is drawn by the `LocalDensity` it was opened in: a
+  font scale of the app's own was forgotten there.
+- The search field's example in `PantrixTextField`'s KDoc compiles.
 
 #### Tools
 

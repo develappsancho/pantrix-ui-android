@@ -59,6 +59,15 @@ class TagRulesTest {
     }
 
     @Test
+    fun `a list row that is a switch as a whole is a control, and one that only shows its state is none`() {
+        val rule = UntaggedControl()
+        val row = "PantrixListItem(headline = name, checked = dark"
+        assertEquals(1, rule.lint("fun f() { $row, onCheckedChange = { dark = it }) }").size)
+        assertEquals(0, rule.lint("fun f() { $row, onCheckedChange = { dark = it }, tagKey = \"dark\") }").size)
+        assertEquals(0, rule.lint("fun f() { $row, onCheckedChange = null) }").size)
+    }
+
+    @Test
     fun `a tag set with Pantrix's own modifier is a tag, on the control and not in what it holds`() {
         val rule = UntaggedControl()
         val own = "PantrixCard(modifier = Modifier.pantrixTestTag(tag), onClick = { open(id) }) { Order(id) }"

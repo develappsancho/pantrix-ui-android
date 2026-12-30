@@ -50,6 +50,7 @@ import com.pantrixui.android.foundation.adaptive.BoxWithPantrixWindow
 import com.pantrixui.android.foundation.adaptive.FoldOrientation
 import com.pantrixui.android.foundation.adaptive.FoldsInNode
 import com.pantrixui.android.foundation.adaptive.PantrixWindow
+import com.pantrixui.android.foundation.adaptive.WindowWidthClass
 import com.pantrixui.android.foundation.adaptive.paneCount
 import com.pantrixui.android.foundation.adaptive.rememberFoldsInNode
 import com.pantrixui.android.foundation.testing.pantrixTestTag
@@ -87,10 +88,11 @@ public interface ListDetailScope {
  * list's place where it has not, and an extra pane beside the detail, or over it in a side sheet of the scaffold's.
  *
  * - **How many panes.** The scaffold counts its own room, not the window's: one pane in a Compact or Medium room, two
- *   from Expanded on, three from Large on where an [extra] pane is given. A fold that divides the room upright, a
- *   foldable held like a book, makes two panes at any width, and the list and the detail meet at the fold. One that
- *   lies flat, a foldable opened all the way, makes two where each has its least width, the style's `minListWidth` and
- *   `minDetailWidth`: beside a rail such a screen leaves the scaffold less than an Expanded room.
+ *   from Expanded on, three from Large on where an [extra] pane is given. The style's `besideFrom` starts the two from
+ *   a narrower class, where each has its least width. A fold that divides the room upright, a foldable held like a
+ *   book, makes two panes at any width, and the list and the detail meet at the fold. One that lies flat, a foldable
+ *   opened all the way, makes two where each has its least width, the style's `minListWidth` and `minDetailWidth`:
+ *   beside a rail such a screen leaves the scaffold less than an Expanded room.
  * - **One pane.** No item open shows the list; [ListDetailState.select] opens the detail in its place, sliding in from
  *   the end. The back button, the back gesture and Escape call [ListDetailState.back]: the detail slides away,
  *   following the back gesture's progress as the finger moves, and the list comes back. Of several scaffolds on one
@@ -212,13 +214,12 @@ public fun PantrixListDetailScaffold(
     BoxWithPantrixWindow(modifier = modifier.then(folds.modifier).pantrixTestTag(tag)) { box ->
         val upright = folds.separatingFold?.orientation == FoldOrientation.Vertical
         val gap = resolved.gap.takeOrElse { PantrixTheme.layout.gutter }
-        val both = resolved.minListWidth + gap + resolved.minDetailWidth
-        // A fold that lies flat divides nothing: the two stand on its sides only where both have room to.
-        val flat = folds.folds.any { it.orientation == FoldOrientation.Vertical } && box.size.width >= both
         val byWidth = box.paneCount(if (extra != null) THREE_PANES else 2)
+        val beside = box.size.width >= resolved.minListWidth + gap + resolved.minDetailWidth &&
+            standBesideIn(box, folds, resolved)
         ScaffoldPanes(
             state = state,
-            panes = if (upright || flat) maxOf(byWidth, 2) else byWidth,
+            panes = if (upright || beside) maxOf(byWidth, 2) else byWidth,
             box = box,
             folds = folds,
             style = resolved,
@@ -232,6 +233,19 @@ public fun PantrixListDetailScaffold(
             handleColors = handleColors.orTheme()
         )
     }
+}
+
+/**
+ * Whether the list and the detail stand side by side in [box] where both have their least widths: from the style's
+ * `besideFrom` on, or on an upright fold that lies flat in it. Such a fold divides nothing, and asks for no more.
+ */
+private fun standBesideIn(
+    box: PantrixWindow,
+    folds: FoldsInNode,
+    style: ListDetailScaffoldStyle
+): Boolean {
+    val from = style.besideFrom ?: WindowWidthClass.Expanded
+    return box.widthClass.ordinal >= from.ordinal || folds.folds.any { it.orientation == FoldOrientation.Vertical }
 }
 
 /**

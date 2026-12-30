@@ -39,6 +39,9 @@ Biten bir sürükleme ya da bir yerine oturma için genel bir vuruş.
 > A press that has been held long enough to mean something of its own: a tooltip that comes up under the finger, a menu a held press opens. It tells the finger that its lifting will not be a tap.
 Kendi başına bir anlam taşıyacak kadar uzun tutulmuş bir basış: parmağın altında çıkan bir tooltip, tutulan bir basışın açtığı bir menü. Parmağa, kalkışının bir dokunuş olmayacağını söyler.
 
+> A key of a keyboard the app draws itself, going down under the finger: a game's letters, a pin's digits.
+Uygulamanın kendi çizdiği bir klavyenin, parmağın altında inen bir tuşu: bir oyunun harfleri, bir pin'in rakamları.
+
 > The device's haptics: the view's own haptic feedback, which follows the system's haptics setting.
 Cihazın dokunsalı: view'un kendi dokunsal geri bildirimi; sistemin dokunsal ayarına uyar.
 

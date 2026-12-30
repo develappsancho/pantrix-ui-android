@@ -25,6 +25,7 @@ import com.pantrixui.android.components.elements.keycaps.KeycapsSize
 import com.pantrixui.android.components.elements.keycaps.PantrixKeycaps
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.keyboard.PantrixShortcut
+import com.pantrixui.android.foundation.l10n.PantrixLocale
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs
@@ -46,6 +47,32 @@ class KeycapsTest {
         setContent { TestTheme { PantrixKeycaps(shortcut = SHORTCUT, tagKey = KEY) } }
         onNodeWithTag(TAG).assertContentDescriptionEquals("Ctrl+Alt+Shift+F")
         assertEquals(0, onAllNodesWithText("Ctrl").fetchSemanticsNodes().size, "a cap read on its own")
+    }
+
+    /** A shortcut that is a character is one cap with it, and is heard as it. */
+    @Test
+    fun a_character_is_a_cap_of_its_own() = runComposeUiTest {
+        setContent { TestTheme { PantrixKeycaps(shortcut = PantrixShortcut('?'), tagKey = KEY) } }
+        onNodeWithTag(TAG).assertContentDescriptionEquals("?")
+        val cap = onNodeWithTag(TAG).getUnclippedBoundsInRoot()
+        assertTrue(cap.right - cap.left in 22.dp..30.dp, "one cap of one character: $cap")
+    }
+
+    /** The space bar's cap is written, and heard, in the theme's language. */
+    @Test
+    fun the_space_bar_s_cap_is_in_the_theme_s_language() = runComposeUiTest {
+        var locale by mutableStateOf(PantrixLocale.Turkish)
+        setContent {
+            TestTheme(locale = locale) { PantrixKeycaps(shortcut = PantrixShortcut(Key.Spacebar), tagKey = KEY) }
+        }
+
+        fun width() = onNodeWithTag(TAG).getUnclippedBoundsInRoot().let { it.right - it.left }
+        onNodeWithTag(TAG).assertContentDescriptionEquals("Boşluk")
+        val turkish = width()
+        locale = PantrixLocale.English
+        waitForIdle()
+        onNodeWithTag(TAG).assertContentDescriptionEquals("Space")
+        assertTrue(turkish != width(), "the cap is drawn with another word")
     }
 
     /** The caps are not pressed and are no stop of Tab: the keys run the shortcut, not a press on its caps. */

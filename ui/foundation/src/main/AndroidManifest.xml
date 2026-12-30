@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The provider a share sheet lends an app's files through (ShareSheet.share). It is not exported: another app reads a
+  file it was sent by the address the chooser's intent gives it, and nothing else here. Its class is the library's own,
+  so that an app may declare a FileProvider of its own beside it.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider
+            android:name="com.pantrixui.android.foundation.platform.SharedFilesProvider"
+            android:authorities="${applicationId}.com.pantrixui.android.shared"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/pantrix_shared_files" />
+        </provider>
+    </application>
+</manifest>

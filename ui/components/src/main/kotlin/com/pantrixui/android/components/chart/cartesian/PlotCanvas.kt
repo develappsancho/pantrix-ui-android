@@ -124,7 +124,8 @@ internal fun Density.plotMetrics(style: ChartStyle): PlotMetrics = PlotMetrics(
     barGap = style.barGap.toPx(),
     barMaxWidth = style.barMaxWidth.toPx(),
     barRadius = style.barRadius.toPx(),
-    barBandShare = style.barBandShare
+    barBandShare = style.barBandShare,
+    stackGap = style.stackGap.toPx()
 )
 
 /**

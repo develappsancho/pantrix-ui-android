@@ -291,7 +291,7 @@ PantrixTextField(
         PantrixIcon(
             imageVector = PantrixIcons.Search,
             contentDescription = null,
-            size = PantrixTheme.style(TextFieldStyle).iconSize
+            size = PantrixTheme.style(TextFieldStyle).iconSize.toDp()
         )
     },
     showClearButton = true,

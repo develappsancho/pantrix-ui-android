@@ -463,6 +463,37 @@ class SidebarTest {
         onNodeWithTag(item("overview")).assertIsNotDisplayed()
     }
 
+    /** A style that says so leaves the line under the header out, on the column and on the rail, and no other line. */
+    @Test
+    fun a_style_leaves_out_the_line_under_the_header() = runComposeUiTest {
+        var collapsed by mutableStateOf(false)
+        var divider by mutableStateOf<Boolean?>(null)
+        setContent {
+            TestTheme {
+                Console(
+                    collapsed = collapsed,
+                    header = { Box(Modifier.fillMaxWidth().height(SLOT).testTag("header")) },
+                    footer = { Box(Modifier.fillMaxWidth().height(SLOT).testTag("footer")) },
+                    footerItems = listOf(SETTINGS),
+                    style = SidebarStyle(headerDivider = divider)
+                )
+            }
+        }
+
+        fun rooms(): Pair<Float, Float> {
+            waitForIdle()
+            val under = bounds(item("overview")).top - unmergedBounds("header").bottom
+            return under to unmergedBounds("footer").top - bounds(item("settings")).bottom
+        }
+        listOf(false, true).forEach { rail ->
+            collapsed = rail
+            divider = null
+            val (under, over) = rooms()
+            divider = false
+            assertEquals(under - dp(HAIRLINE) to over, rooms(), "the header's line alone, on the rail: $rail")
+        }
+    }
+
     /**
      * Pinned destinations are under the rows and over the footer, a line over them, and stay there as the rows
      * scroll. They are destinations as the others are.
@@ -963,6 +994,7 @@ private fun Console(
     insets: PaddingValues = PaddingValues(),
     height: Dp = HEIGHT,
     key: String? = "main",
+    collapsed: Boolean = false,
     onSelect: (String) -> Unit = {},
     onExpandedChange: (Set<String>) -> Unit = {}
 ) {
@@ -981,6 +1013,7 @@ private fun Console(
                 expanded = it
                 onExpandedChange(it)
             },
+            collapsed = collapsed,
             adaptive = false,
             singleExpanded = singleExpanded,
             style = style,

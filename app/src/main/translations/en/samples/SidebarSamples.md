@@ -36,6 +36,9 @@ At its plainest: the rows in groups (`groups`), the key of the current destinati
 > "Seçili hedefin anahtarı: $where"
 "Key of the selected destination: $where"
 
+> "Pantrix"
+"Pantrix"
+
 > "Açık sayfa: ${NAMES.getValue(where)}"
 "Open page: ${NAMES.getValue(where)}"
 
@@ -230,6 +233,9 @@ Style: width, rows and corners
 
 > Hazır stilde sütun 248dp, satırlar 44dp, bölümün içindekiler 40dp'dir. Bir satır hiçbir zaman 48dp'lik dokunma hedefinden alçak olmaz. Renkler stilin parçası değildir: onları tema ve `SidebarColors` verir.
 In the preset style the column is 248dp, the rows 44dp, and those inside a section 40dp. A row is never lower than the 48dp touch target. The colours are not part of the style: the theme and `SidebarColors` give them.
+
+> Başlığın altındaki çizgi de stilindir: `headerDivider = false` onu kaldırır, sabitlenen satırların ve alttaki alanın çizgileri kalır.
+The line under the header is the style's too: `headerDivider = false` takes it away, and the lines of the pinned rows and of the footer stay.
 
 > Kendi yazısıyla
 In a type of its own

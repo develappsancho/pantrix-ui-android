@@ -133,6 +133,31 @@ class PantrixAssertionsTest {
         assertEquals(listOf("search", "shifted", "refresh"), pressed)
     }
 
+    /** A shortcut that is a character is typed by the keys Android's keyboard has it on, Shift among them. */
+    @Test
+    fun a_shortcut_that_is_a_character_is_typed() = runComposeUiTest {
+        val pressed = mutableListOf<Char>()
+        val focus = FocusRequester()
+        setContent {
+            PantrixTestTheme {
+                Box(
+                    Modifier
+                        .size(20.dp)
+                        .tagged("Screen", "orders")
+                        .onShortcut(PantrixShortcut('?')) { pressed += '?' }
+                        .onShortcut(PantrixShortcut('/')) { pressed += '/' }
+                        .focusRequester(focus)
+                        .focusable()
+                )
+            }
+        }
+        runOnIdle { focus.requestFocus() }
+        val screen = onPantrixNode("Screen", "orders")
+        screen.performShortcut(PantrixShortcut('?'))
+        screen.performShortcut(PantrixShortcut('/'))
+        assertEquals(listOf('?', '/'), pressed)
+    }
+
     /** A paste by the key brings its text to what hears it, and the text goes on the clipboard. */
     @Test
     fun a_paste_brings_its_text_to_what_hears_it() = runComposeUiTest {

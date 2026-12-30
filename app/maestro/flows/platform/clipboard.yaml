@@ -59,3 +59,16 @@ tags:
     id: "Button_copy_link"
 - assertVisible:
     text: ".*(Copied|Kopyalandı).*"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_clipboardsharefile"
+      CODE: "CodeBlock_copy_clipboardsharefile"
+# The file's button is there; the system's chooser itself is not opened here.
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "Button_send_file"
+- assertVisible:
+    id: "Button_send_file"
+    enabled: true

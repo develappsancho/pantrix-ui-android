@@ -56,8 +56,8 @@ import com.pantrixui.android.components.elements.form.FormField
 import com.pantrixui.android.components.elements.form.boundTo
 import com.pantrixui.android.components.elements.selection.ControlPosition
 import com.pantrixui.android.components.elements.selection.SelectionRow
+import com.pantrixui.android.components.elements.selection.touchTargetOf
 import com.pantrixui.android.foundation.a11y.focusRing
-import com.pantrixui.android.foundation.a11y.minTouchTarget
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.diagnostics.ContrastNeed
 import com.pantrixui.android.foundation.diagnostics.ContrastPair
@@ -88,9 +88,9 @@ import com.pantrixui.android.foundation.token.color.PantrixColors
  * The thumb slides, and the track turns to the primary role's colour with it, wherever the thumb is: under a finger
  * that drags it too. Both happen at once under reduced motion.
  *
- * Without [onCheckedChange] the switch is read-only: it takes no press, no drag and no focus, and still says its name
- * and its state. [error] turns the supporting text to the danger role and is announced. The switch itself keeps its
- * colours: a switch is a setting, and an answer that can be wrong belongs to a checkbox.
+ * Without [onCheckedChange] the switch is read-only: it takes no press, no drag, no focus and no touch target, and
+ * still says its name and its state. [error] turns the supporting text to the danger role and is announced. The switch
+ * itself keeps its colours: a switch is a setting, and an answer that can be wrong belongs to a checkbox.
  *
  * @param checked whether the switch is on.
  * @param onCheckedChange called with the value the user asks for, the opposite of [checked]. The switch changes
@@ -205,8 +205,7 @@ public fun PantrixSwitchButton(
         modifier = modifier
             .pantrixTestTag(tag)
             .checkName("SwitchButton", contentDescription ?: label.orEmpty())
-            // The room a finger needs, around a track smaller than it. A press beside the row still reaches it.
-            .minTouchTarget(PantrixTheme.platform.minTouchTarget)
+            .touchTargetOf(change)
             .then(toggled)
             .switchSemantics(checked, PantrixTheme.strings, enabled, error, contentDescription)
             // Room for the focus ring, which is drawn outside the track, and the room a checkbox has around its box.
@@ -358,6 +357,26 @@ private fun SwitchTrack(
 }
 
 /**
+ * A switch's track by itself, in the theme's colours, for a row that is the switch: a setting in a list. It takes no
+ * press, no drag, no focus and no room of a finger's, and tells a screen reader nothing: the row does all five.
+ */
+@Composable
+internal fun SwitchMark(
+    checked: Boolean,
+    enabled: Boolean
+) {
+    SwitchTrack(
+        checked = checked,
+        onChange = null,
+        enabled = enabled,
+        style = PantrixTheme.style(SwitchStyle),
+        colors = null,
+        // A source of its own, which nothing writes to: the track draws no focus ring, the row has the row's.
+        interactionSource = remember { MutableInteractionSource() }
+    )
+}
+
+/**
  * Lets the thumb be dragged along the track, and asks for the side it is let go on.
  *
  * The drag takes the thumb over from where its slide has got to, and hands it back where the finger left it, so
@@ -451,7 +470,7 @@ private class ThumbPlace(checked: Boolean) {
  * state in the theme's language. It is set here and not left to the press, so that a switch that cannot be turned
  * says as much as one that can.
  */
-private fun Modifier.switchSemantics(
+internal fun Modifier.switchSemantics(
     checked: Boolean,
     strings: PantrixStrings,
     enabled: Boolean,

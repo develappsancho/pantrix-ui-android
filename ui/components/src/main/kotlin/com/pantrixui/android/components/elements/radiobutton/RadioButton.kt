@@ -59,11 +59,11 @@ import com.pantrixui.android.components.elements.selection.SelectionRow
 import com.pantrixui.android.components.elements.selection.arrowTarget
 import com.pantrixui.android.components.elements.selection.rememberPartTestTag
 import com.pantrixui.android.components.elements.selection.stopFor
+import com.pantrixui.android.components.elements.selection.touchTargetOf
 import com.pantrixui.android.components.elements.selection.walkingShowsTheFocus
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.foundation.a11y.focusRing
-import com.pantrixui.android.foundation.a11y.minTouchTarget
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.diagnostics.ContrastNeed
 import com.pantrixui.android.foundation.diagnostics.ContrastPair
@@ -91,8 +91,8 @@ import com.pantrixui.android.foundation.token.color.PantrixColors
  * that says whether it is selected. The ring stands on the label's first line, however many lines the label and the
  * supporting text run to. The row takes the theme's touch target, small as the ring is.
  *
- * Without [onClick] the radio button is read-only: it takes no press and no focus, and still says its name and
- * whether it is selected. [error] turns the ring and the supporting text to the danger role and is announced.
+ * Without [onClick] the radio button is read-only: it takes no press, no focus and no touch target, and still says its
+ * name and whether it is selected. [error] turns the ring and the supporting text to the danger role and is announced.
  * Selecting grows the dot and turns the ring to the primary role's colour together, and unselecting takes both back:
  * at once under reduced motion.
  *
@@ -619,8 +619,7 @@ private fun Radio(
                     ContrastPair("selected on its ground", ringColors.selected, Color.Transparent, ContrastNeed.Mark)
                 )
             }
-            // The room a finger needs, around a ring far smaller than it. A press beside the row still reaches it.
-            .minTouchTarget(PantrixTheme.platform.minTouchTarget)
+            .touchTargetOf(onClick)
             .then(selectable)
             .radioSemantics(selected, PantrixTheme.strings, enabled, messageError, contentDescription)
             .padding(PantrixTheme.spacing.xs),

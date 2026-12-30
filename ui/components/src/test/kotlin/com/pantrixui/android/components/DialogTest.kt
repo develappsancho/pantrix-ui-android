@@ -11,6 +11,7 @@ import androidx.activity.ComponentDialog
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsPropertiesAndroid
@@ -47,6 +49,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntRect
@@ -652,6 +655,30 @@ class DialogTest {
         assertTrue(window.height >= SCREEN.height, "the window is ${window.height} high")
         // A phone 400dp wide is narrower than the widest dialog: a long message's card takes what the margins leave.
         assertEquals(SCREEN.width - PHONE_MARGIN * 2, onNodeWithTag(DIALOG).getUnclippedBoundsInRoot().width)
+    }
+
+    /**
+     * The window has the system's density and font scale of its own. What it holds is drawn by the caller's all the
+     * same: an app that writes its text larger than the system does writes it so in its dialogs too.
+     */
+    @Test
+    fun the_window_keeps_the_density_the_dialog_was_opened_in() = runComposeUiTest {
+        var page: Density? = null
+        var held: Density? = null
+        setContent {
+            TestTheme {
+                val system = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(system.density * 1.25f, fontScale = 1.5f)) {
+                    page = LocalDensity.current
+                    PantrixDialog(visible = true, onDismissRequest = {}, actions = {}, title = "Text size") {
+                        held = LocalDensity.current
+                    }
+                }
+            }
+        }
+        untilShown()
+        assertEquals(1.5f, held?.fontScale)
+        assertEquals(page?.density, held?.density)
     }
 
     @Test

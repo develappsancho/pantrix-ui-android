@@ -72,6 +72,7 @@ import com.pantrixui.android.foundation.adaptive.PantrixWindow
 import com.pantrixui.android.foundation.adaptive.PantrixWindowFrame
 import com.pantrixui.android.foundation.adaptive.WindowFold
 import com.pantrixui.android.foundation.adaptive.WindowPosture
+import com.pantrixui.android.foundation.adaptive.WindowWidthClass
 import com.pantrixui.android.foundation.platform.PantrixPointerIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.testing.leaveTouchModeAsAKeyDoes
@@ -244,6 +245,37 @@ class ListDetailScaffoldTest {
         assertBounds(detailOf("a"), left = 376.dp, width = 524.dp)
         assertFalse(exists(EMPTY))
         assertEquals("2 false true", onNodeWithTag(SCOPE).fetchText())
+    }
+
+    /**
+     * A style that stands the detail beside the list from Medium on has the two there in a Medium room that leaves each
+     * its least width, and one pane in a room that does not. The extra pane is still in the sheet there.
+     */
+    @Test
+    fun a_style_stands_the_detail_beside_the_list_from_a_narrower_class() = runComposeUiTest {
+        val state = ListDetailState(initialSelectedKey = "a")
+        var width by mutableStateOf(828.dp)
+        var from by mutableStateOf<WindowWidthClass?>(WindowWidthClass.Medium)
+        setContent { TestTheme { Scaffold(state, DpSize(width, 600.dp), besideFrom = from) } }
+        assertBounds(LIST, left = 0.dp, width = 360.dp)
+        assertBounds(detailOf("a"), left = 376.dp, width = 452.dp)
+        assertEquals("2 false true", onNodeWithTag(SCOPE).fetchText())
+
+        fun beside(
+            room: Dp,
+            least: WindowWidthClass?
+        ): Boolean {
+            width = room
+            from = least
+            waitForIdle()
+            return isPlaced(LIST) && isPlaced(detailOf("a"))
+        }
+        // The two least widths and the gap are 576dp: 240, 320 and 16. A Medium room starts at 600dp.
+        assertTrue(beside(600.dp, WindowWidthClass.Medium), "the narrowest Medium room holds both")
+        assertFalse(beside(599.dp, WindowWidthClass.Medium), "a Compact room is one pane")
+        assertTrue(beside(599.dp, WindowWidthClass.Compact), "unless the style says so")
+        assertFalse(beside(575.dp, WindowWidthClass.Compact), "never where one would be narrower than its least")
+        assertFalse(beside(828.dp, null), "two from Expanded on where the style says nothing")
     }
 
     /** Read from the right, the list is at the right and the detail at its left. */
@@ -607,7 +639,8 @@ class ListDetailScaffoldTest {
         state: ListDetailState,
         size: DpSize,
         resizable: Boolean = false,
-        withExtra: Boolean = false
+        withExtra: Boolean = false,
+        besideFrom: WindowWidthClass? = null
     ) {
         PantrixListDetailScaffold(
             state = state,
@@ -643,7 +676,7 @@ class ListDetailScaffoldTest {
             detailTitle = { "Subject $it" },
             extraTitle = "Extra",
             resizable = resizable,
-            style = ListDetailScaffoldStyle(gap = 16.dp),
+            style = ListDetailScaffoldStyle(gap = 16.dp, besideFrom = besideFrom),
             tagKey = KEY
         )
     }

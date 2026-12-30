@@ -2,7 +2,7 @@
 
 English: [SHARING_GUIDE.en.md](./SHARING_GUIDE.en.md)
 
-Bu belge, Jetpack Compose'la yazılmış bir Android uygulamasında bir metni ya da bir bağlantıyı başka bir uygulamaya, bir mesaja, bir e-postaya, bir nota göndermenin neden bileşimden çıkıp sistemin seçicisine geçmek olduğunu, bunun için kütüphanenin ne verdiğini ve nasıl sınandığını anlatır. Sorun Pantrix'e özgü değildir: "Başka bir uygulamayla gönder" diyen **her** Jetpack Compose uygulamasında aynı biçimde görülür. 3. bölüm çözümü Pantrix'in API'siyle, 4. bölüm kütüphanesiz verir.
+Bu belge, Jetpack Compose'la yazılmış bir Android uygulamasında bir metni, bir bağlantıyı, bir resmi ya da bir dosyayı başka bir uygulamaya, bir mesaja, bir e-postaya, bir nota göndermenin neden bileşimden çıkıp sistemin seçicisine geçmek olduğunu, bunun için kütüphanenin ne verdiğini ve nasıl sınandığını anlatır. Sorun Pantrix'e özgü değildir: "Başka bir uygulamayla gönder" diyen **her** Jetpack Compose uygulamasında aynı biçimde görülür. 3. bölüm çözümü Pantrix'in API'siyle, 4. bölüm kütüphanesiz verir.
 
 Android hakkında söylenenler `Intent.createChooser`'ın ve `Intent.ACTION_SEND`'in belgelerine dayanır ya da bu depoda koşan bir testte görüldü; neyin nerede görüldüğü 6. bölümde yazılıdır.
 
@@ -13,6 +13,7 @@ Android hakkında söylenenler `Intent.createChooser`'ın ve `Intent.ACTION_SEND
 *   Bir "Gönder" düğmesinin seçiciyi başlatacağı bir `Context`'e ihtiyacı vardır, bir composable ona ancak `LocalContext` ile ulaşır.
 *   Seçici okurun neyi seçtiğini uygulamaya söylemez: "Gönderildi" diyen bir ekran bilmediğini söyler.
 *   Bir etkinliğin olmayan bir bağlamdan başlatılan seçici `FLAG_ACTIVITY_NEW_TASK` ister, yoksa Android onu reddeder.
+*   Bir dosya bir `content://` adresiyle verilir: uygulama manifestinde bir `FileProvider` ve bir yol dosyası tanımlamadan onu kimseye okutamaz.
 *   Bir test düğmeye bastığında ya sistemin seçicisi açılır ya da hiçbir şey sınanamaz.
 
 ### Neden
@@ -28,6 +29,7 @@ Android hakkında söylenenler `Intent.createChooser`'ın ve `Intent.ACTION_SEND
 | 2 | **Bir testin ya da önizlemenin vermediği yerde hiç** | Ekran gönderme yerine kopyalamayı önerir |
 | 3 | **Tek bir sonuç türü** | Gösterildi, kapatıldı, gönderildi ya da gösterilemedi: ekran bilinebileni okur |
 | 4 | **Testin kendi sayfası** | Sistemin seçicisi açılmaz, gönderilen okunur |
+| 5 | **Kütüphanenin kendi sağlayıcısı** | Bir dosya, uygulama manifestine hiçbir şey yazmadan ödünç verilir |
 
 ## 3. Pantrix ile
 
@@ -60,7 +62,41 @@ if (sheet != null) {
 *   **Bağlantı metni olarak gönderilir.** Seçicinin listelediği her uygulama onu böyle alır.
 *   **Sonuç `Started`'dır.** "Gönderildi" denmez: okur seçiciyi kapatmış olabilir. `Shared` ve `Cancelled`, uygulamanın kendi sayfasının diyebileceğidir.
 
-### 3.2. Test
+### 3.2. Bir Resim ya da Dosya
+
+`share`'in dosya alan biçimi `PantrixFile`'lar alır, yanlarında bir metin ve bir başlıkla: uygulamanın bellekte yaptığı bir resim, bir grafiğin dışa aktardığı dosya, kullanıcının seçtiği bir dosya.
+
+```kotlin
+val sheet = rememberShareSheet()
+val saver = rememberFileSaver()
+val card = PantrixFile(name = "result.png", bytes = png)
+if (sheet != null && sheet.takesFiles) {
+    PantrixButton(
+        text = appWords.share,
+        onClick = { sheet.share(files = listOf(card), text = "$words $link") { result -> onShared(result) } },
+        tagKey = "share"
+    )
+} else {
+    // Dosya almayan bir sayfada: resmi kaydetmek.
+    PantrixButton(text = appWords.save, onClick = { saver.save(card) { result -> onSaved(result) } }, tagKey = "save")
+}
+```
+
+*   **Bildirilecek bir şey yoktur.** `foundation`'ın manifesti uygulamaya bir sağlayıcı ekler: `<uygulamanın kimliği>.com.pantrixui.android.shared`. Dışarıya kapalıdır (`exported="false"`), önbellekte yalnızca kendi klasörünü açar ve bir dosyayı yalnızca okurun seçtiği uygulama, yalnızca ona verilen adresle okur. Sınıfı kütüphanenindir: uygulamanın kendi `FileProvider`'ıyla çakışmaz. Hiç dosya paylaşmayan bir uygulama onu manifestinde çıkarabilir:
+
+    ```xml
+    <provider
+        android:name="com.pantrixui.android.foundation.platform.SharedFilesProvider"
+        android:authorities="${applicationId}.com.pantrixui.android.shared"
+        tools:node="remove" />
+    ```
+
+*   **Dosyalar kopyalanır.** Her biri önbelleğe, kendi adıyla ve kendi klasörüne kopyalanır; kullanıcının seçtiği bir dosya da, belleğe bütün alınmadan. Bir dosya `ACTION_SEND` ile, birkaçı `ACTION_SEND_MULTIPLE` ile gider.
+*   **Kopyalar bir gün kalır.** Dosyayı alan uygulama onu seçici kapandıktan çok sonra okuyabilir, bir e-posta taslağı gibi. Her paylaşım bir günden eski kopyaları siler.
+*   **Metin ve dosya birlikte bir ricadır.** İkisini birden alan uygulama da vardır, yalnız birini alan da: önemli olan bağlantı resmin üstünde de durabilir.
+*   **Okunamayan bir dosya.** Silinmiş ya da izni kalkmış bir dosya seçiciyi açmaz: sonuç `Failed` olur.
+
+### 3.3. Test
 
 `PantrixTestTheme` ekrana kendi `TestShareSheet`'ini verir: sistemin seçicisi açılmaz. Gönderileni okuyan bir test kendisininkini temanın içinde verir, sayfası olmayan bir ekranın testi hiç vermez:
 
@@ -77,7 +113,7 @@ setContent { PantrixTestTheme { CompositionLocalProvider(LocalShareSheet provide
 onPantrixNode("Button", "copy").assertExists()
 ```
 
-`TestShareSheet(result = ShareResult.Cancelled)` sayfayı kapatan bir okur gibi yanıtlar.
+`TestShareSheet(result = ShareResult.Cancelled)` sayfayı kapatan bir okur gibi yanıtlar. Gönderilen dosyalar `sheet.sharedFiles`'tadır, her paylaşımın dosyaları metni ve başlığıyla birlikte; `TestShareSheet(takesFiles = false)` dosya almayan bir sayfadır.
 
 ## 4. Pantrix'siz
 
@@ -89,11 +125,13 @@ Kütüphanesiz bir projede seçiciyi ekran kendisi başlatır:
 | Seçici | `context.startActivity(Intent.createChooser(intent, title))` | Bir etkinliğin dışında `FLAG_ACTIVITY_NEW_TASK` ister |
 | Başarısızlık | `ActivityNotFoundException` | Cihazdaki hiçbir uygulama metni almaz |
 
+Bir dosya için sağlayıcıyı uygulama kendisi bildirir; parçaları [grafik dışa aktarma rehberinin](../chart-export/CHART_EXPORT_GUIDE.md) 3. bölümündedir.
+
 ## 5. Tuzaklar
 
 *   **"Gönderildi" denmez.** Seçici okurun seçimini söylemez; bir ekran `Started`'ı başarı diye göstermez.
 *   **Etkinliğin olmayan bir bağlam.** Uygulamanın bağlamından başlatılan seçici `FLAG_ACTIVITY_NEW_TASK` ister; Pantrix onu bileşimin kendi bağlamından, etkinlikten başlatır.
-*   **Dosya başka bir iştir.** Bir dosyayı paylaşmak manifestte bir `FileProvider` ve okuma izniyle bir `content://` adresi ister; parçaları [grafik dışa aktarma rehberinin](../chart-export/CHART_EXPORT_GUIDE.md) 3. bölümündedir.
+*   **Bir fonksiyondan yapılan sayfa dosya almaz.** `ShareSheet { text, title, onResult -> … }` yalnızca metin gönderir: `takesFiles`'ı `false`'tur ve ona verilen bir dosya `Failed` yanıtını alır. Dosya da alacak bir sayfa arayüzü bir sınıfta uygular.
 
 ## 6. Doğrulama
 
@@ -102,6 +140,7 @@ Kütüphanesiz bir projede seçiciyi ekran kendisi başlatır:
 | Ne | Nerede |
 | :--- | :--- |
 | Verilen sayfanın ekranınki olması, verilmeyen yerde hiç; seçicinin `ACTION_SEND` niyeti, `text/plain`, metin, konu ve seçicinin başlığı; başlıksız bir metinde konunun olmaması; `Started` | `ui/foundation/src/test/.../platform/ShareSheetTest.kt` (Robolectric) |
+| Ödünç verilen dosyanın adresi, adı, boyu, baytları ve yalnızca okuma izni; aynı adlı iki dosya; adında klasör yazan bir dosya; seçilen bir dosyanın kopyası; okunamayan bir dosya; türlerin ortağı; bir günlük kopyaların silinmesi | Aynı dosya |
 | `TestShareSheet` ve test temasının kendi sayfası | `ui/testing/src/test/.../TestDoublesTest.kt`, `PantrixTestThemeTest.kt` |
 
 ### Elle Bakılanlar
@@ -110,10 +149,12 @@ Kütüphanesiz bir projede seçiciyi ekran kendisi başlatır:
 
 ### Doğrulanmayanlar
 
-*   Demo'dan elle açılan seçici, ve başlığı Android 14 ve sonrasında.
+*   Demo'dan elle açılan seçici, metinle de dosyayla da, ve başlığı Android 14 ve sonrasında.
+*   Dosyayı alan uygulamanın onu açması: baytların, adın ve boyun okunması testte sınandı.
 
 ## 7. Bu Depoda Nerede
 
 *   `ui/foundation/src/main/kotlin/com/pantrixui/android/foundation/platform/ShareSheet.kt`.
+*   Sağlayıcı: `ui/foundation/src/main/AndroidManifest.xml`, `SharedFiles.kt`, `res/xml/pantrix_shared_files.xml`.
 *   `ui/testing/src/main/kotlin/com/pantrixui/android/testing/TestShareSheet.kt`.
-*   Demo: `app/src/main/kotlin/com/pantrixui/android/demo/samples/ClipboardSamples.kt` ("Başka bir uygulamaya göndermek").
+*   Demo: `app/src/main/kotlin/com/pantrixui/android/demo/samples/ClipboardSamples.kt` ("Başka bir uygulamaya göndermek", "Bir dosya göndermek").

@@ -9,6 +9,9 @@ Bir tuş yalnızca odaktaki kontrole ve çevresindeki düğümlere verilir. Büt
 > Of two shortcuts one key presses, the outer one runs. The key going up after a shortcut ran is kept from the focused control too, so that a button pressed by Enter does not take it for a press of its own. While the theme's diagnostics are on, a shortcut that a node around this one hears as well is reported as `PantrixCheck.ShadowedShortcut`: it never runs here.
 Bir tuşun bastığı iki kısayoldan dıştaki çalışır. Bir kısayol çalıştıktan sonra tuşun kalkışı da odaktaki kontrolden saklanır; öyle ki Enter ile basılan bir düğme onu kendi basışı sanmaz. Temanın tanılaması açıkken, bunun çevresindeki bir düğümün de duyduğu bir kısayol `PantrixCheck.ShadowedShortcut` olarak bildirilir: burada hiç çalışmaz.
 
+> A shortcut that is a character, `PantrixShortcut('?')`, is heard last and not first: the control that has the focus is given the key before it, so that a field types the character and the shortcut runs where nothing types. Of two that one character presses, the inner one runs.
+Bir karakter olan kısayol, `PantrixShortcut('?')`, önce değil en son duyulur: tuş ondan önce odaktaki denetime verilir, böylece bir alan karakteri yazar ve kısayol kimsenin yazmadığı yerde çalışır. Bir karakterin bastığı iki kısayoldan içteki çalışır.
+
 > the key and the modifiers that run it.
 onu çalıştıran tuş ve değiştiriciler.
 

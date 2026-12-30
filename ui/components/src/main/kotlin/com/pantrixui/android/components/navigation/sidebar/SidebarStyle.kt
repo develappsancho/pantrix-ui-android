@@ -50,6 +50,9 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  * @property markerSize How thick the bar on the rail's edge is, beside the row the app is at: 4dp.
  * @property columnMarker Whether the column marks the row the app is at with that bar on its edge too, besides the
  *   row's fill, as a design that draws the bar at both widths does: unspecified in the preset, which is no.
+ * @property headerDivider Whether a line parts the header from the rows under it, on the column and on the rail:
+ *   unspecified in the preset, which is yes. A design whose header stands over the rows with nothing between them says
+ *   no; the lines over the pinned destinations and the footer are not told by it.
  */
 @Immutable
 public class SidebarStyle(
@@ -65,7 +68,8 @@ public class SidebarStyle(
     public val childIndent: Dp = Dp.Unspecified,
     public val guideWidth: Dp = Dp.Unspecified,
     public val markerSize: Dp = Dp.Unspecified,
-    public val columnMarker: Boolean? = null
+    public val columnMarker: Boolean? = null,
+    public val headerDivider: Boolean? = null
 ) : PantrixStyle<SidebarStyle> {
     override fun merge(other: SidebarStyle?): SidebarStyle {
         return if (other == null) {
@@ -84,7 +88,8 @@ public class SidebarStyle(
                 childIndent = other.childIndent.takeOrElse { childIndent },
                 guideWidth = other.guideWidth.takeOrElse { guideWidth },
                 markerSize = other.markerSize.takeOrElse { markerSize },
-                columnMarker = other.columnMarker ?: columnMarker
+                columnMarker = other.columnMarker ?: columnMarker,
+                headerDivider = other.headerDivider ?: headerDivider
             )
         }
     }
@@ -106,7 +111,8 @@ public class SidebarStyle(
             childIndent = childIndent,
             guideWidth = guideWidth,
             markerSize = markerSize,
-            columnMarker = columnMarker
+            columnMarker = columnMarker,
+            headerDivider = headerDivider
         )
     }
 
@@ -131,14 +137,15 @@ public class SidebarStyle(
         childIndent,
         guideWidth,
         markerSize,
-        columnMarker
+        columnMarker,
+        headerDivider
     )
 
     override fun toString(): String = "SidebarStyle(width=$width, collapsedWidth=$collapsedWidth, " +
         "rowHeight=$rowHeight, childRowHeight=$childRowHeight, shape=$shape, " +
         "horizontalPadding=$horizontalPadding, iconSize=$iconSize, collapsedIconSize=$collapsedIconSize, " +
         "iconGap=$iconGap, childIndent=$childIndent, guideWidth=$guideWidth, markerSize=$markerSize, " +
-        "columnMarker=$columnMarker)"
+        "columnMarker=$columnMarker, headerDivider=$headerDivider)"
 
     /** The sidebar's style key: `PantrixTheme.style(SidebarStyle)`. */
     public companion object : PantrixStyleKey<SidebarStyle>("sidebar") {
@@ -172,7 +179,8 @@ public class SidebarStyle(
                     childIndent = overrides.dimension("sidebar.childIndent"),
                     guideWidth = overrides.dimension("sidebar.guideWidth"),
                     markerSize = overrides.dimension("sidebar.markerSize"),
-                    columnMarker = overrides.flag("sidebar.columnMarker")
+                    columnMarker = overrides.flag("sidebar.columnMarker"),
+                    headerDivider = overrides.flag("sidebar.headerDivider")
                 )
             } else {
                 null

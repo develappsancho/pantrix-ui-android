@@ -89,6 +89,9 @@ import com.pantrixui.android.foundation.token.style.scaledForDensity
  *   grid is a dotted guide behind the data gives one.
  * @property areaAlpha How much of a series' colour a gradient fill has at its line, from nought to one, where it is
  *   strongest: Pantrix's own share unless given.
+ * @property stackGap Between two parts of a stack of bars, which lets the ground part two fills for a reader who cannot
+ *   tell their colours apart: nought in the preset, where the parts touch. It is taken from the part further from
+ *   nought, a thin one gives less of itself, and the stack ends where it would.
  */
 @Immutable
 public class ChartStyle(
@@ -126,7 +129,8 @@ public class ChartStyle(
     public val nodeWidth: Dp = Dp.Unspecified,
     public val nodeGap: Dp = Dp.Unspecified,
     public val gridDash: DividerDash? = null,
-    public val areaAlpha: Float = Float.NaN
+    public val areaAlpha: Float = Float.NaN,
+    public val stackGap: Dp = Dp.Unspecified
 ) : PantrixStyle<ChartStyle> {
     init {
         require(barBandShare.isNaN() || (barBandShare > 0f && barBandShare <= 1f)) {
@@ -178,7 +182,8 @@ public class ChartStyle(
             nodeWidth = other.nodeWidth.takeOrElse { nodeWidth },
             nodeGap = other.nodeGap.takeOrElse { nodeGap },
             gridDash = other.gridDash ?: gridDash,
-            areaAlpha = if (other.areaAlpha.isNaN()) areaAlpha else other.areaAlpha
+            areaAlpha = if (other.areaAlpha.isNaN()) areaAlpha else other.areaAlpha,
+            stackGap = other.stackGap.takeOrElse { stackGap }
         )
     }
 
@@ -220,7 +225,8 @@ public class ChartStyle(
             nodeWidth = nodeWidth,
             nodeGap = nodeGap.scaledForDensity(scale),
             gridDash = gridDash,
-            areaAlpha = areaAlpha
+            areaAlpha = areaAlpha,
+            stackGap = stackGap.scaledForDensity(scale)
         )
     }
 
@@ -260,7 +266,8 @@ public class ChartStyle(
         nodeWidth,
         nodeGap,
         gridDash,
-        areaAlpha
+        areaAlpha,
+        stackGap
     )
 
     override fun equals(other: Any?): Boolean = this === other || (other is ChartStyle && all == other.all)
@@ -277,7 +284,7 @@ public class ChartStyle(
         "meterHeight=$meterHeight, trackerHeight=$trackerHeight, bubbleMinSize=$bubbleMinSize, " +
         "bubbleMaxSize=$bubbleMaxSize, navigatorHeight=$navigatorHeight, barBandShare=$barBandShare, " +
         "markLineWidth=$markLineWidth, markBandAlpha=$markBandAlpha, patterns=$patterns, nodeWidth=$nodeWidth, " +
-        "nodeGap=$nodeGap, gridDash=$gridDash, areaAlpha=$areaAlpha)"
+        "nodeGap=$nodeGap, gridDash=$gridDash, areaAlpha=$areaAlpha, stackGap=$stackGap)"
 
     /** The chart's style key: `PantrixTheme.style(ChartStyle)`. */
     public companion object : PantrixStyleKey<ChartStyle>("chart") {
@@ -314,7 +321,8 @@ public class ChartStyle(
             markLineWidth = 1.dp,
             markBandAlpha = MARK_BAND_ALPHA,
             nodeWidth = 12.dp,
-            nodeGap = 8.dp
+            nodeGap = 8.dp,
+            stackGap = 0.dp
         )
 
         override fun brandOverride(overrides: ComponentTokenOverrides): ChartStyle? {
@@ -350,6 +358,7 @@ public class ChartStyle(
                     markLineWidth = overrides.dimension("chart.markLineWidth"),
                     nodeWidth = overrides.dimension("chart.nodeWidth"),
                     nodeGap = overrides.dimension("chart.nodeGap"),
+                    stackGap = overrides.dimension("chart.stackGap"),
                     patterns = overrides.flag("chart.patterns")
                 )
             } else {

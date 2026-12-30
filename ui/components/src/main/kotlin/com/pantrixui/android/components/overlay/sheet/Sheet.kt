@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -57,6 +56,7 @@ import com.pantrixui.android.components.elements.iconbutton.forSize
 import com.pantrixui.android.components.elements.iconbutton.laidOutAsItsIcon
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
+import com.pantrixui.android.components.overlay.common.bodyScroll
 import com.pantrixui.android.components.overlay.common.keptWhileOpen
 import com.pantrixui.android.components.overlay.common.lastWhileOpen
 import com.pantrixui.android.components.overlay.modal.LocalModalReach
@@ -707,7 +707,10 @@ private fun ColumnScope.SheetBody(
             .fillMaxWidth()
             .weight(1f, fill = fill)
             .padding(top = spacing.sm)
-            .thenIf(condition = scroll) { verticalScroll(rememberScrollState()).padding(bottom = spacing.lg) }
+            .thenIf(condition = scroll) {
+                // Under what it holds there is room already.
+                bodyScroll(rememberScrollState(), atFoot = false).padding(bottom = spacing.lg)
+            }
     ) {
         WrittenOn(colors.container, colors.content) { content() }
     }

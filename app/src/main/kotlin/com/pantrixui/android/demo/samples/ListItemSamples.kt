@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -13,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.data.listitem.ListItemColors
+import com.pantrixui.android.components.data.listitem.ListItemControl
 import com.pantrixui.android.components.data.listitem.ListItemDivider
 import com.pantrixui.android.components.data.listitem.ListItemSize
 import com.pantrixui.android.components.data.listitem.ListItemSizeStyle
@@ -23,6 +25,7 @@ import com.pantrixui.android.components.data.tag.TagSize
 import com.pantrixui.android.components.data.tag.TagTone
 import com.pantrixui.android.components.elements.avatar.PantrixAvatar
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.selection.ControlPosition
 import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
 import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage
@@ -48,6 +51,9 @@ import com.pantrixui.android.foundation.token.typography.TypeRole
  *   rolün container rengiyle doldurur ve TalkBack'e seçili olduğunu söyler.
  * - **Tek düğüm.** TalkBack satırı bir bütün olarak duyar: üst satır, başlık, sondaki yazı, açıklama. Sondaki bir
  *   anahtar ya da düğme kendi düğümü olarak kalır.
+ * - **Satırın kendisi denetim.** `checked` ve `onCheckedChange` verilen satır bütünüyle bir anahtardır, `control =
+ *   ListItemControl.Checkbox` ile bir onay kutusu: neresine basılsa çevrilir, TalkBack'e tek bir denetimdir ve
+ *   ötekilerle aynı hizada durur. `controlPosition` denetimi sona ya da başa koyar.
  * - **Çizgi.** `divider` satırın altına çizgi çizer: `Full` boydan boya, `Inset` yazının başladığı yerden, baştaki
  *   sütunu bölmeden.
  * - **Ölçüler.** Satırlar Material 3'ünkilerdir: bir, iki ve üç satırlık satır 56, 72 ve 88dp, yanlarda 16dp. Başlık
@@ -59,7 +65,15 @@ import com.pantrixui.android.foundation.token.typography.TypeRole
  */
 @DemoPage(
     DemoComponent.ListItem,
-    api = ["PantrixListItem", "ListItemDivider", "ListItemSize", "ListItemStyle", "ListItemSizeStyle", "ListItemColors"]
+    api = [
+        "PantrixListItem",
+        "ListItemControl",
+        "ListItemDivider",
+        "ListItemSize",
+        "ListItemStyle",
+        "ListItemSizeStyle",
+        "ListItemColors"
+    ]
 )
 internal object ListItemDemo
 
@@ -216,6 +230,46 @@ internal fun ListItemSupportingMark() {
             onClick = {},
             tagKey = "file_contract"
         )
+    }
+}
+
+/**
+ * Satırın kendisi bir denetim: ilk ikisi birer anahtar, altındakiler birer onay kutusu, kutuları başta
+ * (`controlPosition`). Satırın neresine basarsan bas çevrilir; yazılar, başka bir ekrana götüren üstteki satırınkiyle
+ * aynı yerden başlar. Kendi başına basılan bir anahtar için `trailing` kullanılır.
+ */
+@DemoExample(DemoComponent.ListItem, "Satırın kendisi anahtar")
+@Composable
+internal fun ListItemControls() {
+    var dark by remember { mutableStateOf(true) }
+    var saver by remember { mutableStateOf(false) }
+    val chosen = remember { mutableStateListOf("Fatura") }
+    Column {
+        PantrixListItem(headline = "Dil", trailingText = "Türkçe", chevron = true, onClick = {}, tagKey = "language")
+        PantrixListItem(
+            headline = "Koyu tema",
+            checked = dark,
+            onCheckedChange = { dark = it },
+            supportingText = "Akşamları gözü yormaz",
+            tagKey = "dark_theme"
+        )
+        PantrixListItem(
+            headline = "Veri tasarrufu",
+            checked = saver,
+            onCheckedChange = { saver = it },
+            divider = ListItemDivider.Full,
+            tagKey = "data_saver"
+        )
+        listOf("Fatura", "Sözleşme").forEachIndexed { index, file ->
+            PantrixListItem(
+                headline = file,
+                checked = file in chosen,
+                onCheckedChange = { if (it) chosen += file else chosen -= file },
+                control = ListItemControl.Checkbox,
+                controlPosition = ControlPosition.Start,
+                tagKey = "choose_$index"
+            )
+        }
     }
 }
 

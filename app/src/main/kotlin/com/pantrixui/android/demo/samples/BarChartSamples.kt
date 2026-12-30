@@ -41,7 +41,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *
  * - **Yan yana ya da yığılı.** Bir yerin çubukları yan yana durur; `stacking` ile üst üste biner, `values`'ın
  *   sırasıyla. Yan yana, her yerde karşılaştırılan birkaç değere uyar; yığılı, bir bütünün parçalarına: bütün de
- *   okunur. Yığının tooltip'i değerlerin ardından toplamı yazar.
+ *   okunur. Yığının tooltip'i değerlerin ardından toplamı yazar. `ChartStyle.stackGap` parçaların arasına boşluk
+ *   koyar: renkleri ayırt edemeyen bir göz de onları ayırır.
  * - **Paylar.** `stacking = ChartStacking.Percent` her yığını yüzde yüz sayar: bütün değil, parçaların payı
  *   okunur. Eksen yüzde yazar, tooltip her değerin yanına payını ekler, etiket payı yazar.
  * - **Sıfır.** Çubuk grafiğinin değer ekseni sıfırdan başlar: bir çubuğun boyu miktar olarak okunur. Sıfırın
@@ -96,7 +97,8 @@ internal fun BarChartPlain() {
 
 /**
  * Üç satış kanalı, her ay yan yana: her ayda hangisinin önde olduğu okunur. Anahtarı çevir: çubuklar üst üste biner
- * (`stacking`) ve her ayın toplamı da okunur; kanalların payı renklerden görülür.
+ * (`stacking`) ve her ayın toplamı da okunur; kanalların payı renklerden görülür. Parçaların arasında 2dp boşluk var
+ * (`ChartStyle.stackGap`): verilmezse birbirine değerler.
  *
  * Lejanttaki bir ada bas: kanal çıkar, kalan çubuklar genişler ya da yığın alçalır.
  */
@@ -119,6 +121,7 @@ internal fun BarChartStacked() {
             ChartValue("partners", "Bayiler") { it.partners }
         ),
         stacking = if (stacked) ChartStacking.Normal else null,
+        style = ChartStyle(stackGap = 2.dp),
         description = "Aylara göre üç kanalın satışı",
         tagKey = "stacked"
     )

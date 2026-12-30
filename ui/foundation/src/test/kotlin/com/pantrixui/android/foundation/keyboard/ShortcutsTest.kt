@@ -1,9 +1,12 @@
 package com.pantrixui.android.foundation.keyboard
 
+import android.view.KeyCharacterMap
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +16,7 @@ import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusState
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
@@ -22,19 +26,24 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.KeyInjectionScope
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.foundation.l10n.PantrixStrings
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -94,6 +103,88 @@ class ShortcutsTest {
         )
         names.forEach { (key, written) -> assertEquals(written, PantrixShortcut(key).written(), "$key") }
         assertEquals("#${Key.CapsLock.keyCode}", PantrixShortcut(Key.CapsLock).written())
+    }
+
+    /** The space bar is called what the reader's language calls it, and every other key what is written on it. */
+    @Test
+    fun the_space_bar_is_written_in_the_reader_s_language() {
+        val space = PantrixShortcut(Key.Spacebar, ctrl = true)
+        assertEquals(listOf("Ctrl", "Boşluk"), space.keys(PantrixStrings.Turkish))
+        assertEquals("Ctrl+Boşluk", space.written(PantrixStrings.Turkish))
+        assertEquals("Shift+Enter", PantrixShortcut(Key.Enter, shift = true).written(PantrixStrings.Turkish))
+    }
+
+    /** A shortcut that is a character is written as the character, and is no shortcut of a key. */
+    @Test
+    fun a_character_is_a_shortcut_by_itself() {
+        val help = PantrixShortcut('?')
+        assertEquals('?', help.character)
+        assertEquals(listOf("?"), help.keys())
+        assertEquals("?", help.written(PantrixStrings.Turkish))
+        assertEquals("PantrixShortcut(character=?)", help.toString())
+        assertEquals(help, PantrixShortcut('?'))
+        assertEquals(help.hashCode(), PantrixShortcut('?').hashCode())
+        listOf(PantrixShortcut('/'), PantrixShortcut(Key.Slash), PantrixShortcut(Key.Unknown)).forEach { other ->
+            assertNotEquals(help, other)
+        }
+        assertNull(PantrixShortcut(Key.Slash).character)
+        val unwritten = mapOf(' ' to "\\u0020", '\n' to "\\u000a", '\u001B' to "\\u001b", '\uD83D' to "\\ud83d")
+        unwritten.forEach { (character, number) ->
+            val refused = assertFailsWith<IllegalArgumentException> { PantrixShortcut(character) }
+            assertTrue(refused.message.orEmpty().endsWith(number), "${refused.message}")
+        }
+    }
+
+    /**
+     * A character runs its shortcut where nothing types it, by the keys Android's keyboard has it on, Shift among them.
+     * Another character does not, nor a key that types nothing, nor the character's own keys with Ctrl or Meta held.
+     */
+    @Test
+    fun a_character_runs_its_shortcut_when_it_is_typed() = runComposeUiTest {
+        var runs = 0
+        setContent {
+            Box(Modifier.testTag(FIELD).size(10.dp).onShortcut(PantrixShortcut('?')) { runs++ }.focusable())
+        }
+        onNodeWithTag(FIELD).requestFocus().performTyping('?')
+        assertEquals(1, runs)
+        onNodeWithTag(FIELD).performTyping('/')
+        assertEquals(1, runs, "another character of the same key")
+        onNodeWithTag(FIELD).performKeyInput {
+            listOf(Key.DirectionLeft, Key.PageUp, Key.Escape, Key.Enter, Key.ShiftLeft).forEach { pressKey(it) }
+            listOf(Key.CtrlLeft, Key.MetaLeft).forEach { held ->
+                withKeyDown(held) { withKeyDown(Key.ShiftLeft) { pressKey(Key.Slash) } }
+            }
+        }
+        assertEquals(1, runs, "keys that type nothing, and other shortcuts")
+        onNodeWithTag(FIELD).performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Slash) } }
+        assertEquals(2, runs, "by its keys")
+    }
+
+    /**
+     * What has the focus is given a character first, unlike a key: a text field types it and the shortcut around it
+     * does not run. Of two shortcuts the inner one runs, and the outer one shadows nothing.
+     */
+    @Test
+    fun a_field_types_a_character_and_the_shortcut_around_it_does_not_run() = runComposeUiTest {
+        val ran = mutableListOf<String>()
+        val text = TextFieldState()
+        var inner by mutableStateOf(false)
+        setContent {
+            Box(Modifier.onShortcut(PantrixShortcut('?')) { ran += "outer" }) {
+                Column(Modifier.onShortcut(PantrixShortcut('?'), enabled = inner) { ran += "inner" }) {
+                    BasicTextField(text, Modifier.testTag("typed"))
+                    Box(Modifier.testTag(FIELD).size(10.dp).focusable())
+                }
+            }
+        }
+        onNodeWithTag("typed").requestFocus().performTyping('?')
+        assertEquals("?" to emptyList<String>(), text.text.toString() to ran, "the field typed it")
+        onNodeWithTag(FIELD).requestFocus().performTyping('?')
+        assertEquals(listOf("outer"), ran)
+        inner = true
+        waitForIdle()
+        onNodeWithTag(FIELD).performTyping('?')
+        assertEquals(listOf("outer", "inner"), ran, "the inner one hears it first")
     }
 
     @Test
@@ -333,6 +424,12 @@ class ShortcutsTest {
             Box(Modifier.testTag(LAST).size(10.dp).focusable())
         }
     }
+}
+
+/** Types [character] with the keys Android's own keyboard has it on. */
+private fun SemanticsNodeInteraction.performTyping(character: Char) {
+    val keyboard = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD)
+    checkNotNull(keyboard.getEvents(charArrayOf(character))).forEach { performKeyPress(KeyEvent(it)) }
 }
 
 private val SEARCH = PantrixShortcut(Key.K, ctrl = true)

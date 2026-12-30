@@ -344,6 +344,7 @@ import kotlin.reflect.KProperty
  *   `200 – 300`. A chart's band and a task's start and end are written so. [valueRange] fills it in.
  * @property sentenceSeparator What stands between two things a screen reader is told one after the other, each a
  *   sentence of its own: the full stop and its space.
+ * @property spaceKey What the space bar is called on a keycap: it is the one key a keyboard writes no name on.
  */
 @Immutable
 @Suppress("TooManyFunctions") // One function for each sentence a value is written into, and the sentences are many.
@@ -575,6 +576,7 @@ public class PantrixStrings private constructor(private val words: Words) {
     public val namedTemplate: String get() = words.namedTemplate
     public val valueRangeTemplate: String get() = words.valueRangeTemplate
     public val sentenceSeparator: String get() = words.sentenceSeparator
+    public val spaceKey: String get() = words.spaceKey
 
     init {
         require(digits.length == DIGITS) { "Numbers are written with ten digits, nought to nine: \"$digits\"" }
@@ -1510,6 +1512,7 @@ public class PantrixStrings private constructor(private val words: Words) {
         public var namedTemplate: String by word("{label}: {value}")
         public var valueRangeTemplate: String by word("{first} \u2013 {last}")
         public var sentenceSeparator: String by word(". ")
+        public var spaceKey: String by word("Space")
 
         /** These words as a pack holds them: none of them can be set any more. */
         internal fun seal(): Words = apply { sealed = true }
@@ -1795,6 +1798,7 @@ public class PantrixStrings private constructor(private val words: Words) {
             namedTemplate = "{label}: {value}"
             valueRangeTemplate = "{first} \u2013 {last}"
             sentenceSeparator = ". "
+            spaceKey = "مسافة"
         }
 
         /** Pantrix's words in Turkish. */
@@ -2034,6 +2038,7 @@ public class PantrixStrings private constructor(private val words: Words) {
             namedTemplate = "{label}: {value}"
             valueRangeTemplate = "{first} \u2013 {last}"
             sentenceSeparator = ". "
+            spaceKey = "Boşluk"
         }
     }
 }

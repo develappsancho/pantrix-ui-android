@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What SharedFilesProvider may lend: the copies a share sheet makes in the app's cache, and nothing else. -->
+<paths>
+    <cache-path
+        name="shared"
+        path="com.pantrixui.android.shared/" />
+</paths>

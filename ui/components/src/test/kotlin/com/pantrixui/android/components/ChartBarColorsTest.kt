@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -198,6 +199,54 @@ class ChartBarColorsTest {
         val apart = plot()
         val beside = assertNotNull(apart.boundsOf(second, within = band(1, of = 2)))
         assertTrue(abs(beside.bottom - band(1, of = 2).bottom) <= 1, "side by side each stands on nought: $beside")
+    }
+
+    /**
+     * A gap the style gives lets the ground part the parts of a stack: it is taken from the part that stands on
+     * another, over nought and under it, so that the stack ends where it would, and a part too thin for it gives up a
+     * quarter of itself at the most. A bar by itself gives up nothing.
+     */
+    @Test
+    fun a_stack_s_parts_stand_apart_by_the_style_s_gap() = runComposeUiTest {
+        var gap by mutableStateOf<Dp?>(null)
+        var stack by mutableStateOf<String?>("s")
+        setContent {
+            ColorPage(colors = TOLD_APART) {
+                Bars(
+                    listOf(
+                        bars("a", listOf(100, -100, 100, 0), stack = stack),
+                        bars("b", listOf(200, -200, 4, 100), stack = stack)
+                    ),
+                    yAxis = ChartAxis(min = -400.0, max = 400.0),
+                    style = gap?.let { ChartStyle(stackGap = it) }
+                )
+            }
+        }
+
+        fun parts(): List<Pair<IntRect?, IntRect?>> = plot().let { drawn ->
+            (1..4).map { drawn.boundsOf(first, within = band(it)) to drawn.boundsOf(second, within = band(it)) }
+        }
+        val touching = parts()
+        val (over, under) = touching.map { (a, b) -> assertNotNull(a ?: b) to assertNotNull(b) }
+        assertTrue(abs(over.second.bottom - over.first.top) <= 1, "as it comes they touch: $over")
+        gap = 3.dp
+        waitForIdle()
+        val apart = parts()
+        assertEquals(touching.map { it.first }, apart.map { it.first }, "the part on nought is as it was")
+        val (above, below) = apart.map { (a, b) -> assertNotNull(a ?: b) to assertNotNull(b) }
+        assertEquals(3 * PIXELS, above.first.top - above.second.bottom, "over nought: $above")
+        assertEquals(over.second.top, above.second.top, "the stack ends where it did")
+        assertEquals(3 * PIXELS, below.second.top - below.first.bottom, "under nought: $below")
+        assertEquals(under.second.bottom, below.second.bottom, "and ends where it did")
+        val (whole, left) = listOf(touching, apart).map { assertNotNull(it[2].second).height }
+        assertTrue(left > 0 && left >= whole * 3 / 4, "a thin part keeps the most of itself: $left of $whole")
+        assertEquals(touching[3], apart[3], "a part that stands on nought gives up nothing")
+        stack = null
+        waitForIdle()
+        val beside = parts()
+        gap = null
+        waitForIdle()
+        assertEquals(beside, parts(), "nor do bars side by side")
     }
 
     /**

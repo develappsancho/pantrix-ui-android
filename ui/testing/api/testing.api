@@ -45,6 +45,16 @@ public final class com/pantrixui/android/testing/RecordingHaptics : com/pantrixu
 	public fun perform (Lcom/pantrixui/android/foundation/platform/HapticType;)V
 }
 
+public final class com/pantrixui/android/testing/SharedFiles {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/pantrixui/android/testing/SharedText {
 	public static final field $stable I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
@@ -112,12 +122,15 @@ public final class com/pantrixui/android/testing/TestFileSaver : com/pantrixui/a
 public final class com/pantrixui/android/testing/TestShareSheet : com/pantrixui/android/foundation/platform/ShareSheet {
 	public static final field $stable I
 	public fun <init> ()V
-	public fun <init> (Lcom/pantrixui/android/foundation/platform/ShareResult;)V
-	public synthetic fun <init> (Lcom/pantrixui/android/foundation/platform/ShareResult;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/pantrixui/android/foundation/platform/ShareResult;Z)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/platform/ShareResult;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getResult ()Lcom/pantrixui/android/foundation/platform/ShareResult;
 	public final fun getShared ()Ljava/util/List;
+	public final fun getSharedFiles ()Ljava/util/List;
+	public fun getTakesFiles ()Z
 	public final fun setResult (Lcom/pantrixui/android/foundation/platform/ShareResult;)V
 	public fun share (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public fun share (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class com/pantrixui/android/testing/WindowsKt {

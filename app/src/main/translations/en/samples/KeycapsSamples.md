@@ -24,6 +24,15 @@ A list of commands: the name on the left, the shortcut on the right on its caps.
 > "Kopyala"
 "Copy"
 
+> "Gönder"
+"Send"
+
+> "Duraklat"
+"Pause"
+
+> "Yardım"
+"Help"
+
 > Tuşların sırası ve yazılışı
 The keys' order and how they are written
 
@@ -47,6 +56,12 @@ The keys of a keyboard shortcut, each on a cap of its own: as a menu, a list of 
 
 > **Tuşların sırası.** Değiştiriciler basıldıkları sırayla, tuştan önce gelir: `Ctrl` `Alt` `Shift` `F`. Sıra ve adlar kısayolun `keys()`'indendir.
 **The keys' order.** The modifiers come before the key, in the order they are pressed: `Ctrl` `Alt` `Shift` `F`. The order and the names are the shortcut's `keys()`.
+
+> **Bir karakter.** `PantrixShortcut('?')` bir tuş değil, bir karakterdir: kapağında kendisi yazar.
+**A character.** `PantrixShortcut('?')` is not a key but a character: its cap has the character itself.
+
+> **Boşluk.** Tuşların adları her dilde üstlerinde yazandır; üstünde adı olmayan boşluk tuşu temanın dilinde yazılır: "Space", "Boşluk".
+**The space bar.** The keys' names are what is written on them, in every language; the space bar, with no name on it, is written in the theme's language: "Space", "Boşluk".
 
 > **Ekran okuyucu.** Kısayol bir kez, yazıldığı gibi okunur (`written()`): "Ctrl+K". Kapaklar basılmaz ve Tab'ın durağı değildir.
 **Screen reader.** The shortcut is read once, as it is written (`written()`): "Ctrl+K". The caps are not pressed and are no stop of Tab.

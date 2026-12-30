@@ -59,6 +59,10 @@ import kotlinx.coroutines.launch
  * diagnostics are on, a shortcut that a node around this one hears as well is reported as
  * [PantrixCheck.ShadowedShortcut]: it never runs here.
  *
+ * A shortcut that is a character, `PantrixShortcut('?')`, is heard last and not first: the control that has the focus
+ * is given the key before it, so that a field types the character and the shortcut runs where nothing types. Of two
+ * that one character presses, the inner one runs.
+ *
  * @param shortcut the key and the modifiers that run it.
  * @param enabled whether it runs: one that is not lets its key through.
  * @param onTrigger what it runs.
@@ -104,7 +108,7 @@ private data class ShortcutElement(
 }
 
 /**
- * Hears [shortcut] before the focused control does.
+ * Hears [shortcut] before the focused control does, or after it where the shortcut is a character.
  *
  * While the diagnostics where it stands are on, it suspects a [PantrixCheck.ShadowedShortcut] where a shortcut node
  * around it hears the same shortcut, and it has the ones inside it that hear its own look again when it comes, changes
@@ -182,7 +186,8 @@ private class ShortcutNode(
             window = currentValueOf(LocalDiagnosticsDesk)
         }
         var shadowed = false
-        if (diagnostics.isOn && enabled) {
+        // A character comes to the inner node first: the outer one takes it from nobody.
+        if (diagnostics.isOn && enabled && shortcut.character == null) {
             traverseAncestors(TraverseKey) { around ->
                 shadowed = (around as ShortcutNode).hears(shortcut)
                 !shadowed
@@ -223,7 +228,7 @@ private class ShortcutNode(
             ran = null
             return true
         }
-        val pressed = enabled && shortcut.isPressedBy(event)
+        val pressed = shortcut.character == null && enabled && shortcut.isPressedBy(event)
         if (pressed) {
             ran = shortcut.key
             onTrigger()
@@ -231,7 +236,12 @@ private class ShortcutNode(
         return pressed
     }
 
-    override fun onKeyEvent(event: KeyEvent): Boolean = false
+    /** A character is heard here, once the focused control and the nodes inside this one have left it. */
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        val typed = shortcut.character != null && enabled && shortcut.isPressedBy(event)
+        if (typed) onTrigger()
+        return typed
+    }
 }
 
 /** Whether a key this node is given first stops at it: it is on, heard as [heard], and not being taken away. */

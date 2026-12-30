@@ -25,6 +25,8 @@ import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage
 import com.pantrixui.android.demo.navigation.DemoComponent
 import com.pantrixui.android.demo.page.LocalExampleEvents
+import com.pantrixui.android.foundation.files.PantrixFile
+import com.pantrixui.android.foundation.files.rememberFileSaver
 import com.pantrixui.android.foundation.platform.ClipboardTraits
 import com.pantrixui.android.foundation.platform.LocalClipboardTraits
 import com.pantrixui.android.foundation.platform.LocalShareSheet
@@ -58,6 +60,9 @@ import kotlinx.coroutines.launch
  *   `ShareResult.Started` ile, açılamadığını `ShareResult.Failed` ile söyler. `LocalShareSheet` bir test ya da
  *   önizlemede başka bir sayfa, ya da hiçbirini verir; sayfa yoksa `rememberShareSheet()` `null` döner ve ekran
  *   kopyalamayı önerir.
+ * - **Bir dosya göndermek.** `share(files, text, title)` resimleri ve dosyaları (`PantrixFile`) yanlarında bir metinle
+ *   gönderir. `takesFiles` sayfanın dosya alıp almadığını söyler: Android'in seçicisi alır, bir fonksiyondan yapılan
+ *   sayfa almaz.
  */
 @DemoPage(
     DemoComponent.Clipboard,
@@ -201,6 +206,38 @@ internal fun ClipboardShare() {
     }
 }
 
+/**
+ * Bir dosyayı yanında bir metinle göndermek: uygulamanın kendi yaptığı küçük bir tablo, bir `PantrixFile` olarak.
+ * Dosyayı seçilen uygulamaya kütüphanenin kendi sağlayıcısı ödünç verir: uygulamanın manifestine bir şey yazması
+ * gerekmez. Dosya almayan bir sayfada (`takesFiles`) düğme dosyayı kaydeder (`rememberFileSaver`).
+ */
+@DemoExample(DemoComponent.Clipboard, "Bir dosya göndermek", uses = ["ORDER"])
+@Composable
+internal fun ClipboardShareFile() {
+    val report = LocalExampleEvents.current
+    val sheet = rememberShareSheet()
+    val saver = rememberFileSaver()
+    val file = remember { PantrixFile(name = "siparis-4821.csv", bytes = ORDER.encodeToByteArray()) }
+    if (sheet != null && sheet.takesFiles) {
+        PantrixButton(
+            text = "Siparişi gönder",
+            onClick = {
+                sheet.share(files = listOf(file), text = "Sipariş 4821 ekte.", title = "Sipariş 4821") { result ->
+                    report("Dosya: $result")
+                }
+            },
+            tagKey = "send_file"
+        )
+    } else {
+        PantrixButton(
+            text = "Siparişi kaydet",
+            onClick = { saver.save(file) { result -> report("Dosya: $result") } },
+            variant = ButtonVariant.Outline,
+            tagKey = "save_file"
+        )
+    }
+}
+
 /** Bağlantıyı paylaşım sayfasına veren, ya da sayfa olmayan yerde kopyalayan düğme. */
 @Composable
 private fun ShareOrCopy() {
@@ -237,6 +274,9 @@ private fun ShareOrCopy() {
 
 /** Gönderilecek bir bağlantı. */
 private const val LINK = "https://formatico.pantrixui.com/s/2f9"
+
+/** Gönderilecek bir sipariş, virgülle ayrılmış satırlar olarak. */
+private const val ORDER = "Ürün,Adet\nDefter,3\nKalem,12\n"
 
 /** Kopyalanacak bir IBAN. */
 private const val IBAN = "TR33 0006 1005 1978 6457 8413 26"

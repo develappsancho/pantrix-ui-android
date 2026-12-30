@@ -82,6 +82,7 @@ import com.pantrixui.android.components.data.jsonview.JsonViewColors
 import com.pantrixui.android.components.data.jsonview.JsonViewStyle
 import com.pantrixui.android.components.data.jsonview.PantrixJsonView
 import com.pantrixui.android.components.data.lazytreeview.PantrixLazyTreeView
+import com.pantrixui.android.components.data.listitem.ListItemControl
 import com.pantrixui.android.components.data.listitem.ListItemDivider
 import com.pantrixui.android.components.data.listitem.PantrixListItem
 import com.pantrixui.android.components.data.pagination.PaginationColors
@@ -100,6 +101,7 @@ import com.pantrixui.android.components.data.treeview.TreeSelection
 import com.pantrixui.android.components.data.treeview.TreeViewStyle
 import com.pantrixui.android.components.elements.avatar.PantrixAvatar
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.selection.ControlPosition
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
@@ -561,8 +563,9 @@ private val TREE_PERMISSIONS = listOf(
 /**
  * Rows of a list: an inbox's, each led by an avatar with the time at the end of its title's line, the second one
  * chosen, parted by lines from where their text starts; settings that lead on, led by an icon, with a value and a
- * chevron at their end and a line across; a row of three lines with a tag at its end, read and not pressed; and a
- * row that cannot be pressed.
+ * chevron at their end and a line across, and one that is a switch as a whole; a row to be chosen, a checkbox as a
+ * whole with its box at the start; a row of three lines with a tag at its end, read and not pressed; and a row that
+ * cannot be pressed.
  */
 @Composable
 internal fun ListItemScene() {
@@ -585,6 +588,22 @@ internal fun ListItemScene() {
                 leading = { PantrixIcon(PantrixIcons.Download, contentDescription = null) },
                 chevron = true,
                 onClick = {},
+                divider = ListItemDivider.Full
+            )
+            PantrixListItem(
+                headline = "Dark mode",
+                checked = true,
+                onCheckedChange = {},
+                supportingText = "Easier on the eyes at night",
+                leading = { PantrixIcon(PantrixIcons.Moon, contentDescription = null) },
+                divider = ListItemDivider.Full
+            )
+            PantrixListItem(
+                headline = "Invoice",
+                checked = true,
+                onCheckedChange = {},
+                control = ListItemControl.Checkbox,
+                controlPosition = ControlPosition.Start,
                 divider = ListItemDivider.Full
             )
             PantrixListItem(

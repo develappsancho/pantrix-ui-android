@@ -3,17 +3,26 @@
 > Bir ekranın kısayolu
 A screen's shortcut
 
-> Bir kısayol: kutu `onShortcut` ile kaydetme kısayolunu dinler ve `shortcutRoot` ile, içinde bir alan odakta değilken odağı kendisi tutar. Kutuya bir kez bas, sonra kısayola bas: sayı artar. Alana yazarken de duyulur, alandan önce. Telefona ya da tablete bir klavye takılıysa çalışır; emülatörde bilgisayarın klavyesi de olur.
-A shortcut: the box listens for the save shortcut with `onShortcut`, and with `shortcutRoot` holds the focus itself while no field in it does. Press the box once, then press the shortcut: the count goes up. It is heard while typing in the field too, before the field. It works with a keyboard plugged into the phone or the tablet; on the emulator the computer's keyboard does too.
+> İki kısayol: kutu `onShortcut` ile kaydetme kısayolunu ve yazılan "?" karakterini dinler, `shortcutRoot` ile de içinde bir alan odakta değilken odağı kendisi tutar. Bir kısayola bas: sayı artar, yardım açılır ya da kapanır. Alana yazarken kaydetme yine duyulur, alandan önce; "?" ise alana yazılır. Telefona ya da tablete bir klavye takılıysa çalışır; emülatörde bilgisayarın klavyesi de olur.
+Two shortcuts: the box listens for the save shortcut and for the character "?" with `onShortcut`, and with `shortcutRoot` holds the focus itself while no field in it does. Press a shortcut: the count goes up, the help opens or closes. While typing in the field, saving is still heard, before the field; "?" is typed there. It works with a keyboard plugged into the phone or the tablet; on the emulator the computer's keyboard does too.
 
-> "Kaydetmek için ${SAVE.written()}"
-"To save, ${SAVE.written()}"
+> "Kaydet"
+"Save"
+
+> "Yardım"
+"Help"
 
 > "Not"
 "Note"
 
 > "Kaydedildi: $saved kez"
 "Saved: $saved times"
+
+> "Yardım açık"
+"Help is open"
+
+> "Yardım kapalı"
+"Help is closed"
 
 > "Aramak için ${FIND.written()}"
 "To search, ${FIND.written()}"
@@ -44,6 +53,9 @@ Keyboard shortcuts: a key and what is held with it. They are for commands that r
 
 > **Dinlemek.** `Modifier.onShortcut(shortcut) { … }` odak o öğede ya da içindeyken kısayolu dinler, içindeki kontrolden önce: odaktaki bir alan, çalıştırdığı kısayolun harfini yazmaz.
 **Listening.** `Modifier.onShortcut(shortcut) { … }` listens for the shortcut while the focus is on the element or inside it, before the control inside: a field with the focus does not type the letter of the shortcut it ran.
+
+> **Bir karakter.** `PantrixShortcut('?')` bir tuşu değil, yazılan karakteri dinler: "?" İngilizce klavyede Shift ve /, Türkçe klavyede Shift ve *'dır. Odaktaki kontrolden sonra duyulur: bir alana yazılan "?" alanındır.
+**A character.** `PantrixShortcut('?')` listens for the character that is typed and not for a key: "?" is Shift and / on an English keyboard, and Shift and * on a Turkish one. It is heard after the focused control: a "?" typed in a field is the field's.
 
 > **Odağın kökü.** `Modifier.shortcutRoot()` içinde hiçbir şey odakta değilken odağı kendisi tutar: bir ekranın kısayolları, bir alana basılmadan da duyulur.
 **The focus's root.** `Modifier.shortcutRoot()` holds the focus itself while nothing in it does: a screen's shortcuts are heard without a field being pressed.

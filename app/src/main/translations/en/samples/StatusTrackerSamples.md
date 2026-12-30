@@ -12,6 +12,18 @@ Touch a block: the day's name is written under the row and the other days fade. 
 > "Son otuz günün durumu"
 "Status of the last thirty days"
 
+> "${day + 1}. gün: 24 yerden $places dolu"
+"Day ${day + 1}: $places of 24 places taken"
+
+> "Gelecek iki haftanın doluluğu"
+"The next two weeks' places"
+
+> "Bu hafta"
+"This week"
+
+> "Gelecek hafta"
+"Next week"
+
 > "Son iki haftanın durumu"
 "Status of the last two weeks"
 
@@ -39,6 +51,12 @@ Pressing a block
 > `onSelect`, basılan bloğun yerini verir: bir güne bas ya da klavyeyle bir güne gidip Enter'a bas, kartın altındaki satır basılanı yazar. Burada alttaki ad satırı kapalı (`caption = false`).
 `onSelect` gives the place of the block that is pressed: press a day, or go to one with the keyboard and press Enter, and the line under the card writes what was pressed. The line of the name under the row is off here (`caption = false`).
 
+> Yarısı dolu günler ve gösterilen hafta
+Days half full, and the week on show
+
+> Gelecek iki haftanın doluluğu: her blok, o gün ne kadar doluysa o kadar yeşildir (`fraction`), boş günler kılavuz renginde. Alttaki çizgi gösterilen haftadır (`highlighted`): düğmelerle haftayı değiştir, çizgi onunla gider.
+How full the next two weeks are: each block is green as far up as its day is full (`fraction`), and empty days are in the grid's colour. The line under them is the week on show (`highlighted`): change the week with the buttons, and the line goes with it.
+
 > Kendi ölçülerin
 Your own sizes
 
@@ -65,6 +83,12 @@ Each `StatusBlock` is a name and a colour. The blocks are set side by side from 
 
 > **Alttaki satır.** `caption` kapatılırsa ad yazılmaz. Satırın yeri, bir blok gösterilse de gösterilmese de tutulur: sıra yerinden oynamaz.
 **The line under the row.** With `caption` off the name is not written. The line's room is kept whether a block is pointed at or not: the row does not move.
+
+> **Yarısı dolu.** `StatusBlock`'un `fraction`'ı bloğun ne kadarının kendi renginde olduğudur, altından yukarı; kalanı kılavuz rengindedir. Ne kadar olduğunu adı da söyler: ekran okuyucu yalnızca onu duyar.
+**Half full.** `StatusBlock`'s `fraction` is how much of the block is in its own colour, from its foot up; the rest is in the grid's colour. Its name says how much too: a screen reader hears only that.
+
+> **İşaretli aralık.** `highlighted` verilen aralığın bloklarının altına bir çizgi çizer: ekranda gösterilen günler gibi. Gösterilen bloktan bağımsızdır; ekran okuyucu o blokların seçili olduğunu söyler.
+**A marked range.** `highlighted` draws a line under the blocks of the range it is given: the days on show, for one. It has nothing to do with the block that is pointed at; a screen reader says that those blocks are selected.
 
 > **Klavye.** Takılı bir klavyede sıra Tab için tek duraktır: oklar bloktan bloğa gider ve uçlarda durur, Home ve End ilk ve son bloğa gider, Escape bırakır, Enter ve boşluk gösterilen bloğa basar.
 **Keyboard.** On a keyboard plugged in the row is one stop for Tab: the arrows go from block to block and stop at the ends, Home and End go to the first and the last block, Escape lets go, Enter and Space press the block that is pointed at.

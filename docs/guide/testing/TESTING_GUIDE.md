@@ -146,7 +146,7 @@ setContent {
 | `TestFilePicker(files)` | Her seçime `files` ile cevap verir: yalnızca seçicinin gösterdiği türlerle, tek dosya istendiyse ilkiyle; hiçbiri uymazsa seçiciyi kapatan bir kullanıcı gibi cevap vermez. `requests` her seçimin ne istediğini tutar |
 | `TestClock(now, utcOffset)` | Testin kurduğu anı gösterir; yalnızca test onu ilerletince ilerler (`advanceBy`, `now = …`). `utcOffset` verilmezse UTC'nin saatidir |
 | `TestFileSaver(result)` | Ekranın kaydettiği dosyaları sırayla tutar (`files`), her kayda `result` ile cevap verir: verilmezse kaydedildi. Tema her zaman kendisininkini verir, kaydetme penceresi açılmaz; kaydedileni okuyan test kendisininkini temanın içinde `LocalFileSaver` ile verir |
-| `TestShareSheet(result)` | Ekranın başka bir uygulamaya gönderdiği metinleri tutar (`shared`, `SharedText` olarak). Tema her zaman kendisininkini verir; test kendisininkini `LocalShareSheet` ile, ya da sayfası yokmuş gibi gösterilen bir ekran için `null` verir |
+| `TestShareSheet(result)` | Ekranın başka bir uygulamaya gönderdiği metinleri (`shared`, `SharedText` olarak) ve dosyaları (`sharedFiles`, `SharedFiles` olarak) tutar. Tema her zaman kendisininkini verir; test kendisininkini `LocalShareSheet` ile, ya da sayfası yokmuş gibi gösterilen bir ekran için `null` verir |
 
 `TestFileSaver` ve `TestShareSheet` dışında sayılan eşdeğerler `PantrixTestTheme`'in parametreleridir. Temasız, temelin kendi yerlerinden de verilebilirler:
 

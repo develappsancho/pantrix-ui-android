@@ -72,6 +72,9 @@ public data class KeycapsColors(
  * The keys of a [shortcut], each on a cap of its own, as a menu, a list of shortcuts or a hint writes one: `Ctrl` `K`,
  * in the order and by the names Android writes them with a keyboard attached ([PantrixShortcut.keys]).
  *
+ * The names are those on the keys themselves, in every language; the space bar, which has none on it, is called what
+ * the theme's language calls it. A shortcut that is a character, `PantrixShortcut('?')`, is a cap with it.
+ *
  * A screen reader hears the shortcut once, as it is written ([PantrixShortcut.written]): "Ctrl+K". The caps are not
  * pressed and take no stop of Tab: what the shortcut does is the app's, and the keys run it.
  *
@@ -133,8 +136,9 @@ public fun PantrixKeycaps(
     colors: KeycapsColors? = null,
     tagKey: String? = null
 ) {
-    val keys = remember(shortcut) { shortcut.keys() }
-    val spoken = remember(shortcut) { shortcut.written() }
+    val strings = PantrixTheme.strings
+    val keys = remember(shortcut, strings) { shortcut.keys(strings) }
+    val spoken = remember(shortcut, strings) { shortcut.written(strings) }
     val paint = colors.orTheme()
     // Not tagged without a key: a shortcut's caps are seldom what a test binds to.
     val tag = if (tagKey != null) rememberPantrixTestTag(component = COMPONENT, tagKey = tagKey) else null

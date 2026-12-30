@@ -15,7 +15,7 @@ state, TalkBack's reading and its tags. Each chart has a page of its own with ev
 | The parts of a whole | `PantrixPieChart` (a ring with `hole`), `PantrixMeterGroup` on one bar, `PantrixTreemap` as tiles |
 | One reading on a scale | `PantrixGauge` |
 | A known amount of work done | `PantrixProgressCircle` |
-| A run of steps, each in a state | `PantrixStatusTracker` |
+| A run of steps, each in a state | `PantrixStatusTracker`; a step partly done is a `StatusBlock` with a `fraction`, and `highlighted` marks a range |
 | The run of a number in the room of a word | `PantrixSparkline` |
 | Points set out by two values, bubbles by a third | `PantrixScatterChart`; what the bubbles measure is `sizes = BubbleSizes(title = …)` |
 | Several measures of one thing | `PantrixRadarChart` |
@@ -58,7 +58,7 @@ fun SalesChart(sales: List<MonthSales>) {
 
 - **Series of different kinds** go in `PantrixChart`: a `LineSeries` and a `BarSeries` each take their own `data`, `x`
   and `y`. Series that name the same `stack` stand on one another; `axis = ChartYAxis.Second` draws one by a scale of
-  its own.
+  its own. `ChartStyle(stackGap = 2.dp)` parts a stack's bars.
 - **Moments.** Places that are all `kotlin.time.Instant`s are set out by time, on an axis marked at round moments,
   with no date library.
 - **A series' key** is the same in every language: its legend entry is tagged by it.

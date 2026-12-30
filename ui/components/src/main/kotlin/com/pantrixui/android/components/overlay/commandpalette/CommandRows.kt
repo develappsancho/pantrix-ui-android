@@ -292,6 +292,7 @@ private fun CommandRow(
     val command = listed.command
     val style = look.style
     val paint = look.paint
+    val strings = PantrixTheme.strings
     val ink = when {
         !command.enabled -> paint.disabled
         highlighted -> paint.highlightedContent
@@ -310,7 +311,7 @@ private fun CommandRow(
             .checkedAsACommand(command, paint.highlightedContent, paint.highlightedContainer, highlighted)
             .semantics(mergeDescendants = true) {
                 selected = highlighted
-                command.shortcut?.let { stateDescription = it.written() }
+                command.shortcut?.let { stateDescription = it.written(strings) }
             }
             .heightIn(min = max(style.itemHeight, PantrixTheme.platform.minTouchTarget))
             .background(if (highlighted) paint.highlightedContainer else Color.Transparent)
@@ -334,7 +335,7 @@ private fun CommandRow(
         // The keys on caps, told to no screen reader: the row says the shortcut as a whole.
         command.shortcut?.let { shortcut ->
             val caps = KeycapsColors(border = edge, content = quiet).orTheme()
-            KeycapRow(shortcut.keys(), KeycapsSize.Medium, style = null, paint = caps)
+            KeycapRow(shortcut.keys(strings), KeycapsSize.Medium, style = null, paint = caps)
         }
     }
 }

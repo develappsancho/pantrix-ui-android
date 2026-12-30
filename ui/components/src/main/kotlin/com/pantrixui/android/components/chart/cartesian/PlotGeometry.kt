@@ -24,6 +24,7 @@ import kotlin.math.roundToInt
  * @property barMaxWidth The widest a bar is.
  * @property barRadius How round the corners of a bar's end are.
  * @property barBandShare How much of a place's band its bars take.
+ * @property stackGap Between two parts of a stack of bars.
  */
 @Immutable
 internal data class PlotMetrics(
@@ -33,7 +34,8 @@ internal data class PlotMetrics(
     val barGap: Float = 0f,
     val barMaxWidth: Float = Float.POSITIVE_INFINITY,
     val barRadius: Float = 0f,
-    val barBandShare: Float = BAR_BAND_SHARE
+    val barBandShare: Float = BAR_BAND_SHARE,
+    val stackGap: Float = 0f
 )
 
 /**

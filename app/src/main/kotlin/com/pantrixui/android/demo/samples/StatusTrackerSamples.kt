@@ -2,6 +2,7 @@ package com.pantrixui.android.demo.samples
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -11,6 +12,8 @@ import com.pantrixui.android.components.chart.export.ChartExport
 import com.pantrixui.android.components.chart.export.ChartExportFile
 import com.pantrixui.android.components.chart.statustracker.PantrixStatusTracker
 import com.pantrixui.android.components.chart.statustracker.StatusBlock
+import com.pantrixui.android.components.elements.segmentbutton.PantrixSegmentButton
+import com.pantrixui.android.components.elements.segmentbutton.SegmentOption
 import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage
 import com.pantrixui.android.demo.navigation.DemoComponent
@@ -29,6 +32,10 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   ötekiler soluk çizilir. Gösterilen bloğa yeniden dokunmak onu bırakır.
  * - **Alttaki satır.** `caption` kapatılırsa ad yazılmaz. Satırın yeri, bir blok gösterilse de gösterilmese de
  *   tutulur: sıra yerinden oynamaz.
+ * - **Yarısı dolu.** `StatusBlock`'un `fraction`'ı bloğun ne kadarının kendi renginde olduğudur, altından yukarı;
+ *   kalanı kılavuz rengindedir. Ne kadar olduğunu adı da söyler: ekran okuyucu yalnızca onu duyar.
+ * - **İşaretli aralık.** `highlighted` verilen aralığın bloklarının altına bir çizgi çizer: ekranda gösterilen günler
+ *   gibi. Gösterilen bloktan bağımsızdır; ekran okuyucu o blokların seçili olduğunu söyler.
  * - **Klavye.** Takılı bir klavyede sıra Tab için tek duraktır: oklar bloktan bloğa gider ve uçlarda durur, Home ve End
  *   ilk ve son bloğa gider, Escape bırakır, Enter ve boşluk gösterilen bloğa basar.
  * - **Basmak.** `onSelect`, basılan bloğun sıfırdan sayılan yerini verir.
@@ -73,6 +80,32 @@ internal fun StatusTrackerPressed() {
         description = "Son otuz günün durumu",
         onSelect = { report(days[it].name) },
         tagKey = "pressed"
+    )
+}
+
+/**
+ * Gelecek iki haftanın doluluğu: her blok, o gün ne kadar doluysa o kadar yeşildir (`fraction`), boş günler kılavuz
+ * renginde. Alttaki çizgi gösterilen haftadır (`highlighted`): düğmelerle haftayı değiştir, çizgi onunla gider.
+ */
+@DemoExample(DemoComponent.StatusTracker, "Yarısı dolu günler ve gösterilen hafta")
+@Composable
+internal fun StatusTrackerPartlyFull() {
+    var week by remember { mutableIntStateOf(0) }
+    val full = PantrixTheme.colors.success.color
+    val taken = listOf(24, 24, 18, 24, 12, 6, 0, 24, 12, 12, 4, 0, 0, 0)
+    PantrixStatusTracker(
+        blocks = taken.mapIndexed { day, places ->
+            StatusBlock("${day + 1}. gün: 24 yerden $places dolu", full, fraction = places / 24f)
+        },
+        description = "Gelecek iki haftanın doluluğu",
+        highlighted = week * 7..week * 7 + 6,
+        tagKey = "partly_full"
+    )
+    PantrixSegmentButton(
+        options = listOf(SegmentOption(0, "Bu hafta"), SegmentOption(1, "Gelecek hafta")),
+        selected = week,
+        onSelect = { week = it },
+        tagKey = "week"
     )
 }
 

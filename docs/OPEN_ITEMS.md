@@ -569,6 +569,25 @@ yarım kalan ya da doğrulanamayan bir şey.
         `a_pair_asked_its_height_before_it_is_laid_out_answers` ve pencerenin söylediğine bakan altı test. Panel
         iskeletleri baştan beri olduğu gibi: içerikleri ölçülürken kurulur.
 
+*   [x] **Compose Multiplatform 1.1.0'ın etiketine eşitlemek (2026-12-30).**
+    *   Ne: `4866816d`'den sonra o kütüphaneye giren: bütünüyle bir anahtar ya da onay kutusu olan liste satırı
+        (`ListItemControl`), dosya gönderen paylaşım sayfası, bir karakterle kısayol, kısmen dolu blok ve işaretli aralık
+        (`PantrixStatusTracker`), `stackGap`, `besideFrom`, `headerDivider`, `KeyPress`, `spaceKey`; modalın açıldığı yerin
+        yoğunluğunu tutması, bir kaplamanın içindeki ilk ve son odak halkasının bütün çizilmesi, yalnızca okunan bir
+        denetimin dokunma hedefi ayırmaması ve `UntaggedControl`.
+    *   Tamamlandı (2026-12-30, sahibinin sözü: "bizim android kütüphanesine taşıyacağımız düzeltmeleri alabilirsin"):
+        sabitleme `af43e98b`'de (`v1.1.0`) ve hepsi geçti. Geçmeyen: Pantrix Symbols'ün okları; bu kütüphane o yazı tipini
+        taşımaz, okları sistemin yazı tipi çizer.
+
+*   [ ] **`besideFrom`'a `Large` ya da `ExtraLarge` vermek hiçbir şey değiştirmiyor (2026-12-30, 1.1.0'a eşitlenirken
+    görüldü).**
+    *   Nerede: `container/listdetail/ListDetailScaffold.kt`, `standBesideIn`, ve
+        `container/supportingpane/SupportingPaneScaffold.kt`, `besideIn`: ikisi de `paneCount`'un `Expanded`'dan başlayan
+        ikisini her durumda sayıyor.
+    *   Ne: KDoc "yan yana durdukları en dar genişlik sınıfı" diyor; `Large` veren bir uygulama `Expanded` bir yerde de iki
+        panel görüyor. Kod okunarak bulundu. Compose Multiplatform 1.1.0'da da aynı kod var.
+    *   Öneri: iki kütüphanede birlikte: ya sayım `besideFrom`'a uysun, ya KDoc yalnızca daraltabildiğini söylesin.
+
 *   [ ] **Yarıda kesilen bir dönüşten sonra açılan sayfa, o bir geçişte alttan gelebilir (2026-12-29).**
     *   Nerede: demo'nun `app/src/main/kotlin/com/pantrixui/android/demo/navigation/PageTransitions.kt`'si; hata
         Navigation 3'ün `NavDisplay`'inde (`navigation3-ui` 1.2.0).

@@ -19,10 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -37,8 +41,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.pantrixui.android.annotations.PantrixComponent
 import com.pantrixui.android.annotations.PantrixExample
 import com.pantrixui.android.components.chart.common.ChartColors
@@ -67,6 +73,7 @@ import com.pantrixui.android.foundation.a11y.focusRing
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
+import kotlin.math.roundToInt
 
 /**
  * One block of a [PantrixStatusTracker]: what was the case at one step of a run, as a colour and a few words.
@@ -75,7 +82,13 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * StatusBlock("12 October: operational", color = PantrixTheme.colors.success.color)
  * ```
  *
- * Two are the same block where their names and their colours are.
+ * A block that is only partly what its colour says, a day half full, is filled so far from its foot:
+ *
+ * ```
+ * StatusBlock("13 October: 12 of 24 places taken", color = PantrixTheme.colors.success.color, fraction = 0.5f)
+ * ```
+ *
+ * Two are the same block where their names, their colours and how full they are agree.
  *
  * @property name What the block stands for, in words: its step and what was the case at it. Written under the row
  *   when the block is pointed at, and said to a screen reader.
@@ -84,17 +97,29 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * @property pattern The texture the block is drawn with besides its colour. Left out, none, and where the tracker's
  *   patterns are on (`ChartStyle.patterns`), the turn of its colour among the row's colours, in the order they first
  *   come: a status is one texture, as it is one colour, and the first status none.
+ * @property fraction How much of the block is in its colour, from its foot up, from nought to one: the whole of it
+ *   unless told. The rest is in the colour of a chart's grid, as a block of which nothing is known. The [name] says the
+ *   amount in words: nothing else tells a screen reader of it.
+ * @throws IllegalArgumentException if [fraction] is less than nought or more than one.
  */
 @Immutable
 public class StatusBlock(
     public val name: String,
     public val color: Color = Color.Unspecified,
-    public val pattern: ChartPattern? = null
+    public val pattern: ChartPattern? = null,
+    public val fraction: Float = 1f
 ) {
-    override fun equals(other: Any?): Boolean = this === other ||
-        (other is StatusBlock && name == other.name && color == other.color && pattern == other.pattern)
+    init {
+        require(fraction in 0f..1f) { "A block is filled from nought to one: $fraction" }
+    }
 
-    override fun hashCode(): Int = listOf(name, color, pattern).hashCode()
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        return other is StatusBlock &&
+            name == other.name && color == other.color && pattern == other.pattern && fraction == other.fraction
+    }
+
+    override fun hashCode(): Int = listOf(name, color, pattern, fraction).hashCode()
 
     override fun toString(): String = "StatusBlock(name=$name)"
 }
@@ -113,8 +138,12 @@ public class StatusBlock(
  * and End to the first and the last, and Escape lets go. The block is told to [state], as a selection whose `x` is
  * its place counted from nought. A press, Enter or Space on it calls [onSelect].
  *
+ * **A marked range.** A line under the blocks of [highlighted] marks them as the ones that are meant, as the two weeks
+ * a page shows of the month the row stands for. It is no selection: pointing at a block leaves it where it is.
+ *
  * **To a screen reader** the row is its [description], then each block by its name, in the blocks' order. A row of more
- * than two hundred blocks is told by its description alone. What the keys go to is said as they go to it.
+ * than two hundred blocks is told by its description alone. What the keys go to is said as they go to it. A block that
+ * is highlighted is said to be selected.
  *
  * In a language read from the right the first block stands at the right, and the arrows go the way they point.
  *
@@ -138,6 +167,9 @@ public class StatusBlock(
  * @param onSelect called with the place of the block that is pressed, counted from nought.
  * @param style this tracker's own geometry: the fields set here, with the theme's for the rest.
  * @param colors this tracker's own colours, where they are not the theme's.
+ * @param highlighted the places of the blocks a line is drawn under, counted from nought, or null for none: what of
+ *   the range the row has no blocks for is left out. The line is in the first of the chart's colours
+ *   (`ChartColors.series`), and its room is kept while a range is given, so that the row does not move as it changes.
  * @param tagKey the tracker's automation key: the tracker is `StatusTracker_<tagKey>`, its row
  *   `StatusTracker_<tagKey>.Blocks`, a block `StatusTracker_<tagKey>.Block_<number>` counted from one and the line
  *   under the row `StatusTracker_<tagKey>.Caption`. A press on a block is reported as a `StatusTracker` `select`
@@ -171,6 +203,17 @@ PantrixStatusTracker(
 )
 """
 )
+@PantrixExample(
+    title = "Days that are partly full, and the week on show marked",
+    code = """
+PantrixStatusTracker(
+    blocks = days.map { StatusBlock(it.summary, PantrixTheme.colors.success.color, fraction = it.taken) },
+    highlighted = 7..13,
+    description = stringResource(R.string.places_taken),
+    tagKey = "month"
+)
+"""
+)
 @Composable
 public fun PantrixStatusTracker(
     blocks: List<StatusBlock>,
@@ -182,6 +225,7 @@ public fun PantrixStatusTracker(
     onSelect: ((Int) -> Unit)? = null,
     style: ChartStyle? = null,
     colors: ChartColors? = null,
+    highlighted: IntRange? = null,
     tagKey: String? = null
 ) {
     val tag = rememberPantrixTestTag("StatusTracker", tagKey = tagKey)
@@ -197,7 +241,7 @@ public fun PantrixStatusTracker(
     val drawn = remember { DrawnSize() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val tools = exportTools(export, look, report) { of ->
-        of.picture(drawn.size, null) { drawBlocks(blocks, null, look, rtl) }
+        of.picture(drawn.size, null) { drawTracker(blocks, highlighted, null, look, rtl) }
     }
     val whole = modifier.pantrixTestTag(tag).checkChartContrast(paint).semantics { isTraversalGroup = true }
     ChartWithTools(tools, resolved.labelGap, whole) { laid ->
@@ -207,6 +251,7 @@ public fun PantrixStatusTracker(
         ) {
             TrackerRow(
                 blocks = blocks,
+                highlighted = highlighted,
                 pointing = pointing,
                 look = look,
                 description = description ?: PantrixTheme.strings.chart,
@@ -226,6 +271,7 @@ public fun PantrixStatusTracker(
 @Composable
 private fun TrackerRow(
     blocks: List<StatusBlock>,
+    highlighted: IntRange?,
     pointing: TrackerPointing,
     look: ChartLook,
     description: String,
@@ -245,7 +291,7 @@ private fun TrackerRow(
         modifier = Modifier
             .pantrixTestTag(look.tag?.let { "$it.Blocks" })
             .fillMaxWidth()
-            .height(look.style.trackerHeight)
+            .height(look.style.trackerHeight + if (highlighted == null) 0.dp else MARK_GAP + MARK_THICKNESS)
             .onSizeChanged {
                 hand.width = it.width.toFloat()
                 drawn.size = it
@@ -260,9 +306,9 @@ private fun TrackerRow(
                 contentDescription = description
                 role = Role.Image
             }
-            .drawBehind { drawBlocks(blocks, pointed, look, rtl) }
+            .drawBehind { drawTracker(blocks, highlighted, pointed, look, rtl) }
     ) {
-        if (blocks.size <= MOST_TOLD) BlockBoxes(blocks, pointing, look.tag)
+        if (blocks.size <= MOST_TOLD) BlockBoxes(blocks, highlighted, pointing, look)
         SaidByKeys(source) { pointedBlock(hand.goneTo, blocks.size)?.let { blocks[it].name } }
     }
 }
@@ -291,18 +337,21 @@ private suspend fun PointerInputScope.followPointer(hand: TrackerHand) {
 @Composable
 private fun BlockBoxes(
     blocks: List<StatusBlock>,
+    highlighted: IntRange?,
     pointing: TrackerPointing,
-    tag: String?
+    look: ChartLook
 ) {
-    Row(Modifier.fillMaxWidth().fillMaxHeight()) {
+    // As tall as the blocks: the line of the ones that are highlighted is under them, and is nobody's.
+    Row(Modifier.fillMaxWidth().height(look.style.trackerHeight)) {
         blocks.forEachIndexed { index, block ->
             Box(
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .pantrixTestTag(tag?.let { "$it.Block_${index + 1}" })
+                    .pantrixTestTag(look.tag?.let { "$it.Block_${index + 1}" })
                     .semantics {
                         contentDescription = block.name
+                        if (highlighted != null && index in highlighted) selected = true
                         val call = pointing.onSelect
                         if (call != null) {
                             onClick {
@@ -348,9 +397,45 @@ private fun TrackerCaption(
     }
 }
 
+/** The blocks, the one that is [pointed] at in full, and the line under those of the range that is [highlighted]. */
+private fun DrawScope.drawTracker(
+    blocks: List<StatusBlock>,
+    highlighted: IntRange?,
+    pointed: Int?,
+    look: ChartLook,
+    rtl: Boolean
+) {
+    drawBlocks(blocks, pointed, look, rtl)
+    // As much of the range as the row has blocks for.
+    val marked = highlighted?.let { it.first.coerceAtLeast(0)..it.last.coerceAtMost(blocks.lastIndex) }
+    if (marked == null || marked.isEmpty()) return
+    val first = blockRect(marked.first, blocks.size, look, rtl)
+    val last = blockRect(marked.last, blocks.size, look, rtl)
+    val left = minOf(first.left, last.left)
+    val thickness = MARK_THICKNESS.toPx()
+    drawRoundRect(
+        color = look.paint.of(0, Color.Unspecified),
+        topLeft = Offset(left, first.bottom + MARK_GAP.toPx()),
+        size = Size(maxOf(first.right, last.right) - left, thickness),
+        cornerRadius = CornerRadius(thickness / 2f)
+    )
+}
+
+/** Where the block [index] of [count] stands: as tall as the style has a tracker, whatever is drawn under it. */
+private fun DrawScope.blockRect(
+    index: Int,
+    count: Int,
+    look: ChartLook,
+    rtl: Boolean
+): Rect {
+    val row = Size(size.width, look.style.trackerHeight.toPx())
+    return bandRect(index, count, row, look.style.barGap.toPx(), rtl)
+}
+
 /**
- * The blocks, each in its colour, or in the grid's where it names none, with round corners, cut with its texture.
- * With a block [pointed] at, the others are drawn faint.
+ * The blocks, each in its colour, or in the grid's where it names none, with round corners, cut with its texture. One
+ * that is not full is in its own colour as far up as it is filled, and in the grid's over that. With a block [pointed]
+ * at, the others are drawn faint.
  */
 private fun DrawScope.drawBlocks(
     blocks: List<StatusBlock>,
@@ -358,17 +443,31 @@ private fun DrawScope.drawBlocks(
     look: ChartLook,
     rtl: Boolean
 ) {
-    val gap = look.style.barGap.toPx()
     val patterns = blocks.patterns(look.patterns)
     blocks.forEachIndexed { index, block ->
-        val rect = bandRect(index, blocks.size, size, gap, rtl)
-        val color = block.color.takeOrElse { look.paint.grid }
-        val shown = if (pointed == null || pointed == index) color else color.copy(alpha = color.alpha * FAINT)
+        val rect = blockRect(index, blocks.size, look, rtl)
         val radius = CornerRadius(minOf(look.style.barRadius.toPx(), rect.width / 2f))
-        drawRoundRect(shown, rect.topLeft, rect.size, radius)
-        drawPattern(patterns[index], Path().apply { addRoundRect(RoundRect(rect, radius)) }, look.paint.ground)
+        val strength = if (pointed == null || pointed == index) 1f else FAINT
+        val filled = {
+            val color = block.color.takeOrElse { look.paint.grid }
+            drawRoundRect(color.fainter(strength), rect.topLeft, rect.size, radius)
+            drawPattern(patterns[index], Path().apply { addRoundRect(RoundRect(rect, radius)) }, look.paint.ground)
+        }
+        if (block.fraction == 1f) {
+            filled()
+        } else {
+            // The two parts meet on a pixel's edge, and neither is drawn under the other: a faint one would show it.
+            val level = (rect.bottom - rect.height * block.fraction).roundToInt().toFloat()
+            clipRect(bottom = level) {
+                drawRoundRect(look.paint.grid.fainter(strength), rect.topLeft, rect.size, radius)
+            }
+            clipRect(top = level) { filled() }
+        }
     }
 }
+
+/** This colour with [strength] of its own strength left. */
+private fun Color.fainter(strength: Float): Color = if (strength == 1f) this else copy(alpha = alpha * strength)
 
 /**
  * The textures of the blocks: each its own, and where it names none, the turn of its colour among the row's colours
@@ -381,6 +480,10 @@ internal fun List<StatusBlock>.patterns(draws: Boolean): List<ChartPattern> {
 
 /** How many blocks are told one by one at the most: a screen reader is not given a thousand stops. */
 private const val MOST_TOLD = 200
+
+/** How far under the blocks the line of those that are highlighted runs, and how thick it is. */
+private val MARK_GAP = 3.dp
+private val MARK_THICKNESS = 2.dp
 
 /** How much of its colour a block is drawn in while another is pointed at. */
 private const val FAINT = 0.45f

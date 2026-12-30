@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -24,6 +23,7 @@ import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
 import com.pantrixui.android.components.overlay.anchored.PantrixAnchoredOverlay
 import com.pantrixui.android.components.overlay.common.OverlayPresentation
+import com.pantrixui.android.components.overlay.common.bodyScroll
 import com.pantrixui.android.components.overlay.common.shownAs
 import com.pantrixui.android.components.overlay.sheet.PantrixSheet
 import com.pantrixui.android.components.overlay.sheet.SheetColors
@@ -297,7 +297,7 @@ internal fun PopoverSurface(
                 )
             }
             // What is left under the title is all the room this column is given, so it scrolls in it.
-            WrittenOn(colors.container, colors.content) { PopoverContent(Modifier.verticalScroll(scroll), content) }
+            WrittenOn(colors.container, colors.content) { PopoverContent(Modifier.bodyScroll(scroll), content) }
         }
     }
 }

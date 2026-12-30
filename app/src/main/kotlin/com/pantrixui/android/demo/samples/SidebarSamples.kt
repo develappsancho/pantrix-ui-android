@@ -460,6 +460,9 @@ internal fun SidebarOwnColors() {
  *
  * Hazır stilde sütun 248dp, satırlar 44dp, bölümün içindekiler 40dp'dir. Bir satır hiçbir zaman 48dp'lik dokunma
  * hedefinden alçak olmaz. Renkler stilin parçası değildir: onları tema ve `SidebarColors` verir.
+ *
+ * Başlığın altındaki çizgi de stilindir: `headerDivider = false` onu kaldırır, sabitlenen satırların ve alttaki alanın
+ * çizgileri kalır.
  */
 @DemoExample(DemoComponent.Sidebar, "Stil: genişlik, satırlar ve köşeler")
 @Composable
@@ -474,7 +477,20 @@ internal fun SidebarStyles() {
             expanded = open.toSet(),
             onExpandedChange = { open = it.toList() },
             adaptive = false,
-            style = SidebarStyle(width = 216.dp, rowHeight = 52.dp, childRowHeight = 48.dp, shape = ShapeRole.Full),
+            style = SidebarStyle(
+                width = 216.dp,
+                rowHeight = 52.dp,
+                childRowHeight = 48.dp,
+                shape = ShapeRole.Full,
+                headerDivider = false
+            ),
+            header = {
+                PantrixText(
+                    text = "Pantrix",
+                    modifier = Modifier.padding(PantrixTheme.spacing.lg),
+                    style = PantrixTheme.typography.title
+                )
+            },
             tagKey = "styled"
         )
         OpenPage(where)

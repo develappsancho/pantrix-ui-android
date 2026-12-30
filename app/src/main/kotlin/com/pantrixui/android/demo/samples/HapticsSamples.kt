@@ -27,7 +27,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * anahtar, bir başarı, bir hata. Android o anlamın kendi desenini çalar.
  *
  * - **Anlamlar.** `HapticType` söylenenin adıdır: `Selection`, `ToggleOn`, `ToggleOff`, `Success`, `Warning`, `Error`,
- *   `Impact`, `LongPress`.
+ *   `Impact`, `LongPress`, `KeyPress`: sonuncusu uygulamanın kendi çizdiği bir klavyenin tuşudur.
  * - **Cihazın desenleri.** `rememberPlatformHaptics()` cihazın kendi titreşimidir: her anlam Android'in kendi
  *   desenini çalar. Bir test ya da önizleme hiçbir şey çalmayanı alır (`PantrixHaptics.NoOp`).
  * - **Temanın.** `PantrixTheme(haptics = …)` bileşenlerin dokunsallarını başka bir yere verir: bir ayardan kapatmak ya

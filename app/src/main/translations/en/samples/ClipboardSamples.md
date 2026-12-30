@@ -54,6 +54,21 @@ Copying a text. The button puts the IBAN on the clipboard and writes the outcome
 > "Paylaşım sayfası olmasaydı"
 "Were there no share sheet"
 
+> "siparis-4821.csv"
+"order-4821.csv"
+
+> "Siparişi gönder"
+"Send the order"
+
+> "Sipariş 4821 ekte."
+"Order 4821 is attached."
+
+> "Dosya: $result"
+"File: $result"
+
+> "Siparişi kaydet"
+"Save the order"
+
 > "Başka bir uygulamayla gönder"
 "Send with another app"
 
@@ -84,6 +99,9 @@ Copying a text. The button puts the IBAN on the clipboard and writes the outcome
 > "https://formatico.pantrixui.com/s/2f9"
 "https://formatico.pantrixui.com/s/2f9"
 
+> "Ürün,Adet\nDefter,3\nKalem,12\n"
+"Item,Count\nNotebook,3\nPencil,12\n"
+
 > "TR33 0006 1005 1978 6457 8413 26"
 "TR33 0006 1005 1978 6457 8413 26"
 
@@ -108,6 +126,12 @@ Sending to another app
 > Başka bir uygulamaya göndermek: düğme bağlantıyı Android'in paylaşım seçicisine verir, sonucu kartın "Son olay" satırına yazar. Seçici ne seçildiğini söylemez: "açıldı" der, "gönderildi" demez. Anahtarı aç: içteki bölüm `LocalShareSheet`'e hiçbirini vermez, ve düğme bağlantıyı kopyalar.
 Sending to another app: the button hands the link to Android's share chooser, and writes what came of it on the card's "Last event" line. The chooser does not say what was chosen: it says "opened", never "sent". Turn the switch on: the section inside gives `LocalShareSheet` none, and the button copies the link.
 
+> Bir dosya göndermek
+Sending a file
+
+> Bir dosyayı yanında bir metinle göndermek: uygulamanın kendi yaptığı küçük bir tablo, bir `PantrixFile` olarak. Dosyayı seçilen uygulamaya kütüphanenin kendi sağlayıcısı ödünç verir: uygulamanın manifestine bir şey yazması gerekmez. Dosya almayan bir sayfada (`takesFiles`) düğme dosyayı kaydeder (`rememberFileSaver`).
+Sending a file with a text beside it: a small table the app made itself, as a `PantrixFile`. The library's own provider lends the file to the app that is chosen: the app has nothing to write in its manifest. Where the sheet takes no files (`takesFiles`) the button saves the file (`rememberFileSaver`).
+
 > Pano, düz metin için. Compose'un panosu bir `ClipEntry` alır ve verir; `PantrixClipboard` bir metni tek bir çağrıyla koyar, oraya varıp varmadığını söyler ve panodaki metni okur.
 The clipboard, for plain text. Compose's clipboard takes and gives a `ClipEntry`; `PantrixClipboard` puts a text there with one call, says whether it got there, and reads the text on the clipboard.
 
@@ -128,3 +152,6 @@ The clipboard, for plain text. Compose's clipboard takes and gives a `ClipEntry`
 
 > **Başka bir uygulamaya göndermek.** `rememberShareSheet()` Android'in paylaşım seçicisini verir (`Intent.ACTION_SEND`). Seçici okuyucunun neyi seçtiğini uygulamaya söylemez: `share(text, title)` açıldığını `ShareResult.Started` ile, açılamadığını `ShareResult.Failed` ile söyler. `LocalShareSheet` bir test ya da önizlemede başka bir sayfa, ya da hiçbirini verir; sayfa yoksa `rememberShareSheet()` `null` döner ve ekran kopyalamayı önerir.
 **Sending to another app.** `rememberShareSheet()` gives Android's share chooser (`Intent.ACTION_SEND`). The chooser does not tell the app what the reader chose: `share(text, title)` says that it opened with `ShareResult.Started`, and that it could not open with `ShareResult.Failed`. `LocalShareSheet` gives a test or a preview another sheet, or none; where there is no sheet `rememberShareSheet()` gives `null`, and the screen offers to copy instead.
+
+> **Bir dosya göndermek.** `share(files, text, title)` resimleri ve dosyaları (`PantrixFile`) yanlarında bir metinle gönderir. `takesFiles` sayfanın dosya alıp almadığını söyler: Android'in seçicisi alır, bir fonksiyondan yapılan sayfa almaz.
+**Sending a file.** `share(files, text, title)` sends pictures and files (`PantrixFile`) with a text beside them. `takesFiles` says whether the sheet takes files: Android's chooser does, and a sheet made of a function does not.

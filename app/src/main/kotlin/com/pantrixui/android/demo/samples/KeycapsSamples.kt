@@ -34,6 +34,9 @@ import com.pantrixui.android.foundation.token.style.toShape
  *
  * - **Tuşların sırası.** Değiştiriciler basıldıkları sırayla, tuştan önce gelir: `Ctrl` `Alt` `Shift` `F`. Sıra ve
  *   adlar kısayolun `keys()`'indendir.
+ * - **Bir karakter.** `PantrixShortcut('?')` bir tuş değil, bir karakterdir: kapağında kendisi yazar.
+ * - **Boşluk.** Tuşların adları her dilde üstlerinde yazandır; üstünde adı olmayan boşluk tuşu temanın dilinde yazılır:
+ *   "Space", "Boşluk".
  * - **Ekran okuyucu.** Kısayol bir kez, yazıldığı gibi okunur (`written()`): "Ctrl+K". Kapaklar basılmaz ve Tab'ın
  *   durağı değildir.
  * - **İki boyut.** `KeycapsSize.Medium` bir satırın sonu için (footnote), `KeycapsSize.Small` bir alanın ya da bir
@@ -144,7 +147,10 @@ private val COMMANDS = listOf(
     Command("palette", "Palet", PantrixShortcut(Key.K, ctrl = true)),
     Command("save", "Kaydet", PantrixShortcut(Key.S, ctrl = true)),
     Command("copy", "Kopyala", PantrixShortcut(Key.C, ctrl = true, shift = true)),
-    Command("format", "Biçimlendir", PantrixShortcut(Key.F, ctrl = true, shift = true, alt = true))
+    Command("format", "Biçimlendir", PantrixShortcut(Key.F, ctrl = true, shift = true, alt = true)),
+    Command("send", "Gönder", PantrixShortcut(Key.Enter, ctrl = true)),
+    Command("pause", "Duraklat", PantrixShortcut(Key.Spacebar)),
+    Command("help", "Yardım", PantrixShortcut('?'))
 )
 
 /** Ctrl'ün, Alt'ın, Shift'in ve F'nin kısayolu: değiştiricileri kısayolun sırasından başka bir sırayla yazılmış. */
