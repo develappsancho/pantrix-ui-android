@@ -1,6 +1,8 @@
 package com.pantrixui.android.testing
 
+import android.view.KeyCharacterMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeysDown
 import androidx.compose.ui.unit.dp
@@ -70,9 +73,19 @@ public fun SemanticsNodeInteraction.assertTouchTargetOf(
 /**
  * Presses [shortcut] on the node as a keyboard plugged into the device does: its modifiers held, Ctrl first, and its
  * key pressed. The node takes the keys where it has the focus or holds what has it.
+ *
+ * A shortcut that is a character, `PantrixShortcut('?')`, is typed as Android's own keyboard types it, whatever keys it
+ * takes there. A character that keyboard has no key for, as a letter with a mark of its own, cannot be typed.
+ *
+ * @throws IllegalArgumentException where Android's keyboard has no key for the shortcut's character.
  */
-public fun SemanticsNodeInteraction.performShortcut(shortcut: PantrixShortcut): SemanticsNodeInteraction =
-    performKeyInput {
+public fun SemanticsNodeInteraction.performShortcut(shortcut: PantrixShortcut): SemanticsNodeInteraction {
+    val character = shortcut.character
+    if (character != null) {
+        keysTyping(character).forEach { performKeyPress(it) }
+        return this
+    }
+    return performKeyInput {
         val held = listOfNotNull(
             Key.CtrlLeft.takeIf { shortcut.ctrl },
             Key.ShiftLeft.takeIf { shortcut.shift },
@@ -80,6 +93,14 @@ public fun SemanticsNodeInteraction.performShortcut(shortcut: PantrixShortcut): 
         )
         withKeysDown(held) { pressKey(shortcut.key) }
     }
+}
+
+/** What Android's own keyboard sends as it types [character]: its key, and those held with it, going down and up. */
+private fun keysTyping(character: Char): List<KeyEvent> {
+    val keyboard = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD)
+    val events = requireNotNull(keyboard.getEvents(charArrayOf(character))) { "No key types '$character' on Android" }
+    return events.map(::KeyEvent)
+}
 
 /**
  * Pastes [text] on the node as a reader does, by the paste key: [text] goes on [clipboard] first, as another app's

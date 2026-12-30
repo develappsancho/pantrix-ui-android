@@ -501,7 +501,117 @@ yarım kalan ya da doğrulanamayan bir şey.
         tooltip).
     *   Ne: öteki 101 akış 1.0.0'a eşitlemeden sonra geçti; bunlar sahibinin kararıyla atlandı. Sayfaları Robolectric'te
         iki dilde sınanıyor.
-    *   Öneri: 1.0.1'den ya da 1.1.0'dan önce, bilgisayar boşken bütün takımı bir kez koşturmak.
+    *   Öneri: 1.1.0'dan önce, bilgisayar boşken bütün takımı bir kez koşturmak.
+    *   1.1.0'da (2026-12-30): sahibinin kararıyla yine atlandı ("bu adımı atlayalım"). 1.1.0'ın hiçbir değişikliği bir
+        cihazda ya da emülatörde koşmadı; değişen üç akış da (`data/list-item`, `charts/status-tracker`,
+        `platform/clipboard`) yeni hâliyle denenmedi.
+
+*   [x] **1.0.0'ın iOS kütüphanesi yazılırken bulunan hataları burada da var; 1.1.0'da Compose Multiplatform 1.1.0'a
+    eşitlenerek düzelecek (2026-12-29).**
+    *   Nerede: listenin tamamı `pantrix-ui-ios`'un `docs/PANTRIX_FINDINGS.md`'sinde, 22 açık madde. Burada kod okunarak
+        doğrulananlar aşağıda; takvimin boyundan başkası çalıştırılarak denenmedi.
+    *   Tarih ve saat alanları (`elements/form/FormField.kt`, `componentRule`): yarım yazılmış ya da aralığın dışındaki,
+        zorunlu olmayan bir tarih hatasını gösteriyor ama formu geçiyor; form tarihsiz gönderiliyor. En önemlisi bu.
+        **Beklenmeden düzeltildi (2026-12-29):** alan, yazılanı `componentRule` ile forma söylüyor
+        (`PickerFieldBindings.kt`, `KeepsTheFormToWhatIsTyped`; `PickerFieldFormTest`). Öteki kütüphane sıfırlamayı ve
+        `enabled = false`'u aynı biçimde düzeltti (onun oturumunun bildirdiği, 2026-12-29); eşitlemede karşılaştırılır.
+    *   `date/datepicker/DatePicker.kt`, `heightFor`: takvim, yerleştirilmeden önce sorulan boyunu
+        (`height(IntrinsicSize…)`) başlık satırını bir günün boyunda sayarak söylüyor; başlık 1.0.0'dan beri hücrenin
+        boyunda. Dar bir takvim söylediğinden uzun çıkıyor ve altındakinin üstüne taşıyor: ölçülen, 300 dp'de 10 dp,
+        260 dp'de 16 dp; 400 dp'de fark yok. Öteki kütüphanenin 1.1.0'ında boy şöyle: iç boşluk, `cellSize`, ara,
+        haftanın günleri ve genişliğin yedide birinin altı katı, yukarı yuvarlanmış.
+    *   `chart/cartesian/PlotCanvas.kt`, `PlotStrips`: `ChartTooltip(shared = false)` iken ekran okuyucu yalnız ilk
+        seriye basabiliyor.
+    *   `container/listdetail/ListDetailScaffold.kt`: düz açılmış bir katlanan telefonda, ray yer alınca iki panel
+        gelmiyor.
+    *   `container/twopane/TwoPane.kt`: paneller kendi yerlerini pencere olarak vermiyor (`PaneRoom`).
+    *   `data/datatable/DataTableList.kt`, `RecordLine`: seçili hücrenin çerçevesi üstteki satırın yazısına biniyor.
+    *   Arapçada saat alanının, Elastic seçicinin kutularının ve yenilemesinin, rozetli bir gezinme hedefinin adı
+        `strings.listSeparator` yerine Latin virgülüyle birleşiyor.
+    *   `UntaggedControl` basılan `PantrixCard`'ı ve `PantrixTag`'i saymıyor; Elastic seçicinin dar yerdeki
+        `IconButton_<tagKey>_update` etiketi KDoc'ta yok; demo'nun `ButtonLoadingAndDisabled`'ında "Kaydedildi" haberi
+        görünmeden silinebiliyor; rayın, dolgulu alanın ve sheet'in on stil ve renk alanı yok.
+    *   Bakılmayanlar: analitik örneğinin dört eksiği, ölçüm çubuğunun açıklamasının hizası, Navigation 3'ün yarıda
+        kesilen dönüşü, demo'nun metinlerinin çoğu.
+    *   Karar (sahibi, 2026-12-29): Compose Multiplatform 1.1.0 çıkınca sabitleme ona ilerletilir ve hepsi tek seferde
+        Android 1.1.0'da yayımlanır: yeni stil ve renk alanları bir ara sürüm ister. O eşitlemede
+        `known-image-differences.txt`'in `PantrixDatePicker*.png` satırı da kalkar: o kütüphane takvimin başlık satırını
+        aynı sürümde düzeltiyor.
+    *   Tamamlandı (2026-12-29, sahibinin kararı: "android eşitlemesine başlayabilirsin"): sabitleme Compose
+        Multiplatform'un 1.1.0'dan önceki son commit'ine, `4866816d`'ye ilerletildi ve yukarıdakilerin hepsi geçti: her
+        serinin basılması, `PantrixTwoPane`'in panellerinin penceresi, düz duran kat yeri, seçili hücrenin çerçevesi,
+        dilin kendi ayracı, `UntaggedControl`, on stil ve renk alanı, `heightFor`, ölçüm çubuğunun açıklaması, analitik
+        örneğinin dört eksiği ve demo'nun metinleri. 1.1.0 yayımlanınca sabitleme onun etiketine ilerletilir ve arada
+        değişen olursa o da geçer. Navigation 3'ün dönüşü aşağıda, kendi maddesinde.
+
+*   [x] **Etkin olmayan bir metin alanı, sınırını aşan metniyle formu tutuyor (2026-12-29).**
+    *   Nerede: `inputs/common/TextAreaSupport.kt`, `BindsTheLimit`; `PantrixTextArea` ve `PantrixFilledTextArea`,
+        `overLimit = TextLimit.Allow` (varsayılan) iken.
+    *   Ne: `enabled = false` iken de sınırın kuralı forma veriliyor: kullanıcı düzeltemeyeceği bir metin yüzünden formu
+        gönderemiyor. Denendi: `maxLength = 3`, etkin olmayan alan, uzun metin; form geçerli değil. 1.0.0'da da böyleydi.
+        Tarih ve saat alanları artık etkin değilken kural vermiyor, ikisi ayrı davranıyor.
+    *   Öneri: etkin olmayan alan kural vermesin. Üç kütüphanede birlikte değişir, sahibinin kararı; Compose
+        Multiplatform'un `docs/OPEN_ITEMS.md`'sinde de açık.
+    *   Tamamlandı (2026-12-29, sahibinin kararı: "evet 1.1.0 a girsin"): `BindsTheLimit` alanın `enabled`'ını alıyor ve
+        etkin olmayan alan kural vermiyor; salt okunur alan veriyor. `TextAreaTest` ve `FilledTextAreaTest`,
+        `an_area_that_is_not_enabled_keeps_its_limit_from_the_form`. Compose Multiplatform'un oturumuna yazıldı.
+
+*   [x] **`PantrixTwoPane`, boyu yerleştirilmeden önce sorulan bir yerde artık çöküyor (2026-12-29, 1.1.0'a eşitlenirken
+    bulundu).**
+    *   Nerede: `container/twopane/TwoPane.kt`; panellere kendi yerlerini söyleyen `PaneRoom`
+        (`container/common/ScaffoldPane.kt`), içeriği ölçülürken kurar (`BoxWithConstraints`).
+    *   Ne: `Modifier.height(IntrinsicSize.Min)` içindeki yan yana bir çift 1.0.0'da çalışıyordu; şimdi
+        "Asking for intrinsic measurements of SubcomposeLayout layouts is not supported" ile düşüyor. Geçici bir testle
+        görüldü. Compose Multiplatform'un `4866816d`'sinde de aynı kod var. Panel iskeletleri baştan beri böyle.
+    *   Öneri: sahibinin kararı. Böyle bırakılırsa KDoc, rehber ve değişiklik günlüğü söylüyor (yazıldı). Bırakılmazsa
+        panelin penceresi ölçülmeden, son bilinen genişlikten verilir: çökmez, ama genişlik değiştiğinde panel yeni
+        sınıfını bir kare geç öğrenir. İki kütüphanede birlikte.
+    *   Tamamlandı (2026-12-29, sahibinin kararı: "onaylıyorum düzelt"): panellerin içeriği çiftle birlikte kuruluyor,
+        `PaneRoom`'da değil. Panelin penceresi (`TwoPane.kt`, `PaneWindow`) yerini önce pencereyi dolduran bir çiftinki
+        olarak hesaplıyor, başkaysa yerleştirildiği yerden okuyor. `TwoPaneTest`:
+        `a_pair_asked_its_height_before_it_is_laid_out_answers` ve pencerenin söylediğine bakan altı test. Panel
+        iskeletleri baştan beri olduğu gibi: içerikleri ölçülürken kurulur.
+
+*   [x] **Compose Multiplatform 1.1.0'ın etiketine eşitlemek (2026-12-30).**
+    *   Ne: `4866816d`'den sonra o kütüphaneye giren: bütünüyle bir anahtar ya da onay kutusu olan liste satırı
+        (`ListItemControl`), dosya gönderen paylaşım sayfası, bir karakterle kısayol, kısmen dolu blok ve işaretli aralık
+        (`PantrixStatusTracker`), `stackGap`, `besideFrom`, `headerDivider`, `KeyPress`, `spaceKey`; modalın açıldığı yerin
+        yoğunluğunu tutması, bir kaplamanın içindeki ilk ve son odak halkasının bütün çizilmesi, yalnızca okunan bir
+        denetimin dokunma hedefi ayırmaması ve `UntaggedControl`.
+    *   Tamamlandı (2026-12-30, sahibinin sözü: "bizim android kütüphanesine taşıyacağımız düzeltmeleri alabilirsin"):
+        sabitleme `af43e98b`'de (`v1.1.0`) ve hepsi geçti. Geçmeyen: Pantrix Symbols'ün okları; bu kütüphane o yazı tipini
+        taşımaz, okları sistemin yazı tipi çizer.
+
+*   [x] **Türkçe bir temada "fi"nin i'si noktasını kaybediyor (2026-12-30, Compose Multiplatform'un oturumu buldu).**
+    *   Nerede: `foundation/theme/PantrixTheme.kt`; yazı tipi, `res/font/plus_jakarta_sans.ttf`, `f` ile `i`'yi noktasız
+        tek bir harfle çiziyor.
+    *   Ne: yazı tipi Türkçe bir metinde noktayı koruyor, ama Android ona temanın değil cihazın dilini söylüyor:
+        İngilizce bir cihazda Türkçe bir tema "grafik"i "grafık" diye yazıyordu. 1.0.0'da da böyleydi; bir testle
+        görüldü.
+    *   Tamamlandı (2026-12-30, sahibinin sözü: "Android 1.1.0'da mı düzelsin"): dilinde noktasız ı olan bir temanın
+        yazısı harfleri ayrı istiyor (`LettersApart.kt`, `LettersApartTest`). Compose Multiplatform'da 1.2.0'da
+        (`334e06c4`), aynı yolla.
+
+*   [x] **`besideFrom`'a `Large` ya da `ExtraLarge` vermek hiçbir şey değiştirmiyor (2026-12-30, 1.1.0'a eşitlenirken
+    görüldü).**
+    *   Nerede: `container/listdetail/ListDetailScaffold.kt`, `standBesideIn`, ve
+        `container/supportingpane/SupportingPaneScaffold.kt`, `besideIn`: ikisi de `paneCount`'un `Expanded`'dan başlayan
+        ikisini her durumda sayıyor.
+    *   Ne: KDoc "yan yana durdukları en dar genişlik sınıfı" diyor; `Large` veren bir uygulama `Expanded` bir yerde de iki
+        panel görüyor. Kod okunarak bulundu. Compose Multiplatform 1.1.0'da da aynı kod var.
+    *   Öneri: iki kütüphanede birlikte: ya sayım `besideFrom`'a uysun, ya KDoc yalnızca daraltabildiğini söylesin.
+    *   Tamamlandı (2026-12-30, sahibinin kararı, Compose Multiplatform'un oturumunda: "Düzelt"): iki iskele de adı
+        verilen sınıfa kadar tek panelde kalıyor; bir kat yeri yine iki panel yapıyor. `ListDetailScaffoldTest`,
+        `a_style_keeps_one_pane_up_to_a_wider_class`, ve `SupportingPaneScaffoldTest`,
+        `a_style_keeps_the_pane_over_the_main_content_up_to_a_wider_class`. Compose Multiplatform'da 1.2.0'da.
+
+*   [ ] **Yarıda kesilen bir dönüşten sonra açılan sayfa, o bir geçişte alttan gelebilir (2026-12-29).**
+    *   Nerede: demo'nun `app/src/main/kotlin/com/pantrixui/android/demo/navigation/PageTransitions.kt`'si; hata
+        Navigation 3'ün `NavDisplay`'inde (`navigation3-ui` 1.2.0).
+    *   Ne: bir sayfa daha gelirken parmakla geri dönülüp kapatılır, ardından bir sayfa açılırsa yeni sayfa altta
+        kalanın altından gelir; sonraki geçiş doğrudur. Compose Multiplatform oturumu kendi demosunda geçici bir testle
+        gördü. Burada denenmedi: Android'in geçişi sayfayı kaydırmaz, soldurur, görünürse bir an görünür.
+    *   Öneri: düzeltmesi Navigation 3'tedir ve dışarıdan verilemez; sürümü her yükseltildiğinde yeniden bakmak.
 
 ## 6. Notlar
 

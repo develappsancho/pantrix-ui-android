@@ -71,3 +71,6 @@ Son kaydolan kazanır. "Kaydet" ile "Kaydet ve yenisini ekle"nin birlikte durdu�
 
 > what Enter in a field of the form does: the form's primary action.
 formun bir alanında Enter'ın yaptığı: formun birincil eylemi.
+
+> A field that has left the screen is validated too, with the value it had, until `reset` forgets it: the fields of a step that went before count. One that is in error there cannot take the focus.
+Ekrandan kalkan bir alan da, son değeriyle, `reset` onu unutana kadar denetlenir: önceki bir adımın alanları sayılır. Orada hatalı olan bir alan odağı alamaz.

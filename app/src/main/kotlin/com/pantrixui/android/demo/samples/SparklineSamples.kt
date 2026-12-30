@@ -181,9 +181,9 @@ internal fun SparklineCurveAndTarget() {
 
 /**
  * `min` ve `max` yüksekliğin uçlarını verir: iki sunucunun işlemci kullanımı aynı ölçekte, sıfırdan yüze. Biri az
- * çalışıyor, öteki dolu; uçlar verilmeseydi ikisi de kendi en az ve en çok değeri arasında, aynı yükseklikte
- * görünürdü. Kesikli çizgi ikisinde de yüzde seksendeki uyarı eşiği (`reference`). `style` çizgiyi kalınlaştırır, son
- * değerin noktasını büyütür.
+ * çalışıyor, öteki dolu; uçlar verilmeseydi her çizgi kendi değerleriyle eşiğin arasına yayılır, ikisi yan yana
+ * karşılaştırılamazdı. Kesikli çizgi ikisinde de yüzde seksendeki uyarı eşiği (`reference`). `style` çizgiyi
+ * kalınlaştırır, son değerin noktasını büyütür.
  */
 @DemoExample(DemoComponent.Sparkline, "Ortak ölçek ve kendi stili", uses = ["SPARK_QUIET", "SPARK_BUSY"])
 @Composable
@@ -227,7 +227,7 @@ internal fun SparklineExported() {
     var file by remember { mutableStateOf<ChartExportFile?>(null) }
     PantrixSparkline(
         values = SPARK_VISITS,
-        contentDescription = "Son on iki günün ziyareti",
+        contentDescription = "Son on iki haftanın ziyareti",
         export = ChartExport(fileName = "ziyaret") { file = it },
         tagKey = "exported"
     )

@@ -317,6 +317,11 @@ class DataTableColorsTest {
         val record = drawnAs(row("grace"))
         val line = assertNotNull(record.boundsOf(primary), "the frame of the record's line")
         assertTrue(line.height < record.height / 2, "the line alone, and not the record: $line in ${record.height}")
+        // The frame has the room between two lines, and does not reach the words of the line over it.
+        val top = onNodeWithTag(row("grace")).fetchSemanticsNode().boundsInRoot.top
+        val over = onNodeWithTag("$TABLE.Cell_grace/name", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val end = over.bottom - top
+        assertTrue(line.top >= end - 1, "under the line over it: $line, which ends at $end")
     }
 
     /** Every other row of a striped table lies on a faint share of its text, and a chosen row on the theme's tint. */

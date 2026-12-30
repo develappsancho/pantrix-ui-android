@@ -75,8 +75,8 @@ A skeleton resembles the content it stands in for: a circle of the same size in 
 > Yüklenirken dairenin açıklaması yoktur; "Yükleniyor"u yanındaki satırlar bir kez söyler. Satırların etiketi (`tagKey`) bir testin beklediğidir: `SkeletonText_profile` gidince içerik gelmiştir.
 While it loads, the circle has no description; the lines beside it say "Loading" once. The lines' tag (`tagKey`) is what a test waits on: once `SkeletonText_profile` is gone, the content has arrived.
 
-> Henüz gelmemiş içeriğin yerini tutan soluk bir blok: yüklenen bir paragrafın satırları, bir avatarın dairesi, bir resmin dikdörtgeni. Gelecek içeriğin şeklini ve yerini önceden gösterir; üstünden geçen açık bir bant, bir şeyin yüklendiğini söyler.
-A pale block that stands in for content that has not arrived yet: the lines of a paragraph that is loading, an avatar's circle, an image's rectangle. It shows the shape and the place of the content to come ahead of time; a light band moving across it says something is loading.
+> Henüz gelmemiş içeriğin yerini tutan soluk bir blok: yüklenen bir paragrafın satırları, bir avatarın dairesi, bir resmin dikdörtgeni. Gelecek içeriğin şeklini ve yerini önceden gösterir; üstünden geçen bir bant, bir şeyin yüklendiğini söyler.
+A pale block that stands in for content that has not arrived yet: the lines of a paragraph that is loading, an avatar's circle, an image's rectangle. It shows the shape and the place of the content to come ahead of time; a band moving across it says something is loading.
 
 > İki bileşendir: `PantrixSkeleton` tek bir blok, `PantrixSkeletonText` bir paragrafın satırları. Bir kartın tamamının yer tutucusu ayrı bir bileşendir: `PantrixCardSkeleton`.
 It is two components: `PantrixSkeleton` is a single block, `PantrixSkeletonText` the lines of a paragraph. The placeholder for a whole card is a component of its own: `PantrixCardSkeleton`.
@@ -90,8 +90,8 @@ It is two components: `PantrixSkeleton` is a single block, `PantrixSkeletonText`
 > **Satırlar.** `PantrixSkeletonText` `lines` kadar satır çizer. Son satır ötekilerden kısadır: blok bir paragraf gibi okunur. `lineHeight` satırların yüksekliğidir.
 **Lines.** `PantrixSkeletonText` draws as many lines as `lines` says. The last line is shorter than the others: the block reads as a paragraph. `lineHeight` is the height of the lines.
 
-> **Bant.** Bloğun üstünden daha açık bir bant geçer, bir uçtan ötekine gidip gelir. Android animasyonları kaldırdığında bant durur ve blok yalnızca kendi rengindedir.
-**Band.** A lighter band moves across the block, from one end to the other and back. When Android has removed animations the band keeps still, and the block is in its own colour alone.
+> **Bant.** Bloğun üstünden başka tonda bir bant geçer, bir uçtan ötekine gidip gelir: açık temada bloktan açık, koyu temada ondan koyu. Android animasyonları kaldırdığında bant durur ve blok yalnızca kendi rengindedir.
+**Band.** A band of another shade moves across the block, from one end to the other and back: lighter than the block in the light theme, darker in the dark one. When Android has removed animations the band keeps still, and the block is in its own colour alone.
 
 > **Renkler.** `SkeletonColors` iki renktir: bloğun kendi rengi (`base`) ve üstünden geçen bant (`highlight`). Verilmeyen renk temanın rolünde kalır: `disabledContent` ve `divider`.
 **Colours.** `SkeletonColors` is two colours: the block's own (`base`) and the band that moves across it (`highlight`). A colour that is left out stays the theme's role: `disabledContent` and `divider`.

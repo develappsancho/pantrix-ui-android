@@ -153,8 +153,8 @@ Touch a month or move the pointer over it: its band is shaded and the tooltip wr
 > Yan yana ya da yığılı
 Side by side or stacked
 
-> Üç satış kanalı, her ay yan yana: her ayda hangisinin önde olduğu okunur. Anahtarı çevir: çubuklar üst üste biner (`stacking`) ve her ayın toplamı da okunur; kanalların payı renklerden görülür.
-Three sales channels, side by side each month: which of them leads in each month is read. Turn the switch: the bars go on one another (`stacking`) and each month's total is read too; the channels' shares are seen from the colours.
+> Üç satış kanalı, her ay yan yana: her ayda hangisinin önde olduğu okunur. Anahtarı çevir: çubuklar üst üste biner (`stacking`) ve her ayın toplamı da okunur; kanalların payı renklerden görülür. Parçaların arasında 2dp boşluk var (`ChartStyle.stackGap`): verilmezse birbirine değerler.
+Three sales channels, side by side each month: which of them leads in each month is read. Turn the switch: the bars go on one another (`stacking`) and each month's total is read too; the channels' shares are seen from the colours. There are 2dp between the parts (`ChartStyle.stackGap`): not given, they touch.
 
 > Lejanttaki bir ada bas: kanal çıkar, kalan çubuklar genişler ya da yığın alçalır.
 Press a name in the legend: the channel goes, and the bars that stay widen or the stack gets shorter.
@@ -180,7 +180,7 @@ Thirty days. Each day's band is narrow and the bars are thin to match; the days'
 > Uzun adlar
 Long names
 
-> Uzun adlı yerler: bir mağazanın en çok satan sekiz ürünü. Adlar yan yana sığmayınca, eğik yazıldıklarında daha çoğu sığıyorsa sekizde bir tur eğik yazılır ve ucları yerlerinin altında durur; eğik de sığmayan olursa yine her ikinci, her üçüncü yazılır. İlk ve son ad hep yazılır. Çok uzun bir ad, grafiğin yüksekliğinin üçte birinden aşağı inmeyecek kadar, kutunun kenarına gelen ad da kutuda kalacak kadar kısaltılır. Kısa adlar düz kalır.
+> Uzun adlı yerler: bir mağazanın en çok satan sekiz ürünü. Adlar yan yana sığmayınca, eğik yazıldıklarında daha çoğu sığıyorsa sekizde bir tur eğik yazılır ve uçları yerlerinin altında durur; eğik de sığmayan olursa yine her ikinci, her üçüncü yazılır. İlk ve son ad hep yazılır. Çok uzun bir ad, grafiğin yüksekliğinin üçte birinden aşağı inmeyecek kadar, kutunun kenarına gelen ad da kutuda kalacak kadar kısaltılır. Kısa adlar düz kalır.
 Places with long names: a shop's eight best-selling products. Where the names do not fit side by side, and more of them fit turned, they are written turned an eighth, each ending under its place; where they do not fit turned either, every second or third is written, as before. The first and the last name are always written. A very long name is cut short so that it reaches no further down than a third of the chart's height, and a name at the box's edge so that it stays inside. Short names stay flat.
 
 > Yatay çubuklar
@@ -243,8 +243,8 @@ A bar chart of rows that are given once: at each place the rows name, a bar for 
 > Serilerinin hepsi çubuk olan ve hepsi aynı satırlardan okunan bir `PantrixChart`'ın kısa yazılışıdır. Eksenler, lejant, tooltip, durum, klavye ve ekran okuyucu "Chart" sayfasında anlatıldığı gibidir.
 It is the short way of writing a `PantrixChart` whose series are all bars and all read from the same rows. The axes, the legend, the tooltip, the state, the keyboard and the screen reader are as told on the "Chart" page.
 
-> **Yan yana ya da yığılı.** Bir yerin çubukları yan yana durur; `stacking` ile üst üste biner, `values`'ın sırasıyla. Yan yana, her yerde karşılaştırılan birkaç değere uyar; yığılı, bir bütünün parçalarına: bütün de okunur. Yığının tooltip'i değerlerin ardından toplamı yazar.
-**Side by side or stacked.** The bars of a place stand side by side; with a `stacking` they stand on one another, in the order of `values`. Side by side suits a few values compared at each place; stacked, the parts of a whole: the whole is read as well. A stack's tooltip writes the total after the values.
+> **Yan yana ya da yığılı.** Bir yerin çubukları yan yana durur; `stacking` ile üst üste biner, `values`'ın sırasıyla. Yan yana, her yerde karşılaştırılan birkaç değere uyar; yığılı, bir bütünün parçalarına: bütün de okunur. Yığının tooltip'i değerlerin ardından toplamı yazar. `ChartStyle.stackGap` parçaların arasına boşluk koyar: renkleri ayırt edemeyen bir göz de onları ayırır.
+**Side by side or stacked.** The bars of a place stand side by side; with a `stacking` they stand on one another, in the order of `values`. Side by side suits a few values compared at each place; stacked, the parts of a whole: the whole is read as well. A stack's tooltip writes the total after the values. `ChartStyle.stackGap` puts a gap between the parts: an eye that does not tell the colours apart parts them too.
 
 > **Paylar.** `stacking = ChartStacking.Percent` her yığını yüzde yüz sayar: bütün değil, parçaların payı okunur. Eksen yüzde yazar, tooltip her değerin yanına payını ekler, etiket payı yazar.
 **Shares.** `stacking = ChartStacking.Percent` counts every stack as a hundred percent: the parts' shares read, not the whole. The axis writes percentages, the tooltip adds each value's share beside it, and a label writes the share.

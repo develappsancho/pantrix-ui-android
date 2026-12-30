@@ -90,8 +90,8 @@ internal fun LineChartPlain() {
 /**
  * Bir yürüyüş yolunun yüksekliği, yol üzerinde düzensiz aralıklarla ölçülmüş: yerler kilometre olarak birer sayı.
  * `xAxis = ChartAxis(numeric = true)` ile noktalar sayıları kadar aralıklı durur: 0,8 km ile 1,2 km birbirine yakın,
- * 7,5 km ile 11 km uzak; eksen yuvarlak kilometrelere işaretlenir ve yazımını `format` verir. Zirvenin çizgisi bir
- * ölçümün yerinde değil, 9,6 km'de duruyor.
+ * 7,5 km ile 11 km uzak; eksen yuvarlak kilometrelere işaretlenir ve yazımını `format` verir. Zirvenin çizgisi 9,6
+ * km'de, yuvarlak kilometrelerin arasında duruyor.
  *
  * Anahtarı kapat: sayılar birer ad olur ve eşit aralıklarla dizilir; yolun dikliği yanlış okunur.
  */

@@ -292,9 +292,9 @@ fun Inbox(mails: List<Mail>) {
 }
 ```
 
-- **List and detail.** One pane in a `Compact` or `Medium` room, two from `Expanded` on, three from `Large` on where
-  an `extra` pane is given. In one pane, the back button, the system's back gesture and Escape call `back()`; in
-  two, back is the app's.
+- **List and detail.** One pane in a `Compact` or `Medium` room, two from `Expanded` on, or from the class
+  `ListDetailScaffoldStyle(besideFrom = …)` names, three from `Large` on where an `extra` pane is given. In one pane,
+  the back button, the system's back gesture and Escape call `back()`; in two, back is the app's.
 - **Supporting pane.** Beside the main content from `Expanded` on, at its end; in a narrower room `show()` opens it in
   a sheet, or in the main content's place with `SupportingPanePresentation.Pane`. A list the main content shows, as a
   chat's conversations, stands at the start beside it from `Medium` on with

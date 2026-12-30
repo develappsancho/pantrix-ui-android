@@ -566,7 +566,7 @@ internal fun ShownChange(
 ) {
     val shown = state.shownChange?.takeIf { it in 0 until count } ?: return
     val strings = PantrixTheme.strings
-    val said = "${strings.diffChange}, ${strings.itemPosition(shown + 1, count)}"
+    val said = strings.diffChange + strings.listSeparator + strings.itemPosition(shown + 1, count)
     Box(
         Modifier.size(0.dp).semantics {
             liveRegion = LiveRegionMode.Polite

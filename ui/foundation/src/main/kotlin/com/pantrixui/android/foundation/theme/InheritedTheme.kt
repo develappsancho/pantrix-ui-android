@@ -19,22 +19,28 @@ import com.pantrixui.android.foundation.token.color.LocalPantrixColors
 import com.pantrixui.android.foundation.token.color.PantrixColors
 import com.pantrixui.android.foundation.token.color.rememberPantrixColors
 import com.pantrixui.android.foundation.token.spacing.PantrixSpacing
+import com.pantrixui.android.foundation.token.typography.LocalPantrixTypography
+import com.pantrixui.android.foundation.token.typography.PantrixTypography
 
 /**
  * What a theme was given that its content cannot read back from it: the three values it scales by its density before
- * it hands them on, its spacing, its layout measures and its conventions, and the preset its look is built on.
+ * it hands them on, its spacing, its layout measures and its conventions, the type scale it writes in its language, and
+ * the preset its look is built on.
  *
  * A theme inside another takes from the one around it whatever it is not given itself, so that
  * `PantrixTheme(darkTheme = true) { … }` around a dark part of a light screen changes the colours and nothing else:
  * the conventions the app told its theme, the language and the place its events are reported to stay the app's. Most
  * of a theme's values are handed on as they were given, and the theme inside reads them where they are. The three
  * are handed on scaled, and a theme that took them so would scale them a second time: it takes them from here, as
- * they were given, and scales them by its own density. And the colours say nothing of the set they are one half of:
- * the preset is what a dark part of a brand's light theme asks for the brand's dark colours.
+ * they were given, and scales them by its own density. So it is with the type, which an English part of a Turkish page
+ * writes in its own language. And the colours say nothing of the set they are one half of: the preset is what a dark
+ * part of a brand's light theme asks for the brand's dark colours.
  *
  * @property spacing The spacing the theme was given, before its density.
  * @property layouts The layout measures the theme was given, before its density.
  * @property platform The conventions the theme was given, before its density.
+ * @property typography The type scale the theme was given, before its language.
+ * @property writtenTypography The type scale the theme hands on: [typography] in its language.
  * @property preset The preset the look in effect is built on, and null where it is built on none: a theme's own, or
  * the one of the theme around it where it names none.
  */
@@ -43,6 +49,8 @@ internal class ThemeAsGiven(
     val spacing: PantrixSpacing,
     val layouts: PantrixLayouts,
     val platform: PantrixPlatform,
+    val typography: PantrixTypography,
+    val writtenTypography: PantrixTypography,
     val preset: DesignPreset?
 )
 
@@ -81,6 +89,18 @@ internal inline fun <T> asGivenOr(
 ): T {
     val around = LocalPantrixThemeAsGiven.current
     return if (around != null) given(around) else otherwise()
+}
+
+/**
+ * The type scale the theme around this call was given, before that theme wrote it in its language: the theme inside
+ * writes it in its own. Where something between the two provides another scale it is that one, and where no theme is
+ * around the call, what the braces give.
+ */
+@Composable
+internal inline fun inheritedTypographyOr(otherwise: @Composable () -> PantrixTypography): PantrixTypography {
+    val around = LocalPantrixThemeAsGiven.current ?: return otherwise()
+    val inEffect = LocalPantrixTypography.current
+    return if (inEffect == around.writtenTypography) around.typography else inEffect
 }
 
 /**

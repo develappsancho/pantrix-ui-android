@@ -201,8 +201,8 @@ One choice
 > Bir sıradan birini seçtiren çipler: bir listenin durum süzgeci ya da bir sayfanın gün aralığı gibi. Seçilen dolgulu ve kenarlı çizilir, onay işareti taşımaz: birden çok onay işareti birden çok seçim varmış gibi söylerdi. Ekran okuyucu her birini bir radyo düğmesi olarak duyar; sıra `Modifier.selectableGroup()` ile tek bir grup olur. Seçili çipe yeniden basmak bir şey değiştirmez.
 Chips that choose one of a row: a list's status filter, or a page's range of days. The chosen one is drawn filled and outlined, with no tick: several ticks would say that several are chosen. A screen reader hears each as a radio button; `Modifier.selectableGroup()` makes the row one group. Pressing the chosen chip again changes nothing.
 
-> Çipler etiketin önüne kendi renginde bir nokta (`leading`), ardına kaç tane olduklarını (`trailing`) yazar. Altındaki satır hangisinin seçili olduğunu söyler.
-The chips write a dot of their own colour before the label (`leading`) and how many there are after it (`trailing`). The line under them says which one is chosen.
+> Her biri etiketin önüne kendi renginde bir nokta (`leading`), ardına kaç tane olduklarını (`trailing`) yazar. Altlarındaki satır hangisinin seçili olduğunu söyler.
+Each writes a dot of its own colour before the label (`leading`) and how many there are after it (`trailing`). The line under them says which one is chosen.
 
 > Çıkarılabilen çipler: alıcılar
 Removable chips: recipients

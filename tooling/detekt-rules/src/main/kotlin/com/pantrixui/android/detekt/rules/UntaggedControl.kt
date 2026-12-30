@@ -9,10 +9,11 @@ import org.jetbrains.kotlin.psi.KtCallExpression
  * Reports a Pantrix control that is given no `tagKey`. Without one, its automation tag is made from the place it is
  * called from, which changes when the code around it moves, and a test bound to it breaks for no change of its own.
  *
- * A control bound to a form field takes the field's id instead, and one whose `modifier` sets its tag itself with
- * `Modifier.testTag` keeps that tag. One given `onClick = null`, such as a chip that only shows a word, is not a control
- * and is left alone, and neither is a list's row given no `onClick` at all, which is read and not pressed, or a chart
- * given no `onSelect`.
+ * A control bound to a form field takes the field's id instead, and one whose `modifier` sets its tag itself, with
+ * `Modifier.pantrixTestTag` or Compose's `Modifier.testTag`, keeps that tag. One given `onClick = null`, such as a chip
+ * that only shows a word, is not a control and is left alone, and neither is a list's row, a card or a tag given no
+ * `onClick` at all, which is read and not pressed, or a chart given no `onSelect`. A list's row that is a switch or a
+ * checkbox as a whole is a control by its `onCheckedChange`.
  *
  * @param config the rule's configuration. Its `components` names the controls it looks at.
  */
@@ -29,8 +30,8 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
         val name = expression.calleeName?.takeIf { it in components } ?: return
         if (expression.argumentNamed(TAG_KEY) != null || expression.argumentNamed(FIELD) != null) return
         if (expression.given(ON_CLICK) == NULL) return
-        // What presses it by an argument that is not given, or is given as null, presses nothing.
-        if (PRESSED_ONLY_BY[name]?.let { (expression.given(it) ?: NULL) == NULL } == true) return
+        // What is pressed by an argument that is not given, or is given as null, is not pressed.
+        if (PRESSED_ONLY_BY[name]?.all { (expression.given(it) ?: NULL) == NULL } == true) return
         if (modifierSetsItsTag(expression)) return
         report(
             expression,
@@ -48,18 +49,22 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
         expression.valueArguments.any { argument ->
             val parameter = argument.getArgumentName()?.asName?.asString()
             val text = argument.getArgumentExpression()?.text.orEmpty()
-            (parameter == MODIFIER || (parameter == null && text.startsWith(MODIFIER_TYPE))) && TEST_TAG in text
+            val isModifier = parameter == MODIFIER || (parameter == null && text.startsWith(MODIFIER_TYPE))
+            isModifier && TAG_SETTERS.any { it in text }
         }
 
     private companion object {
         const val TAG_KEY = "tagKey"
         const val FIELD = "field"
         const val ON_CLICK = "onClick"
+        const val ON_CHECKED_CHANGE = "onCheckedChange"
         const val ON_SELECT = "onSelect"
         const val NULL = "null"
-        const val TEST_TAG = "testTag("
         const val MODIFIER = "modifier"
         const val MODIFIER_TYPE = "Modifier"
+
+        /** The modifiers that set a tag: Compose's, and the library's own, which keeps to the theme's tag policy. */
+        val TAG_SETTERS = listOf("testTag(", "pantrixTestTag(")
 
         /** The charts whose places can be chosen: controls where an `onSelect` is given, and pictures without. */
         val CHARTS = listOf(
@@ -130,13 +135,19 @@ class UntaggedControl(config: Config = Config.empty) : PantrixRule(
             "PantrixDataTable",
             "PantrixCarousel",
             "PantrixListItem",
+            "PantrixCard",
+            "PantrixTag",
             "PantrixCodeEditor",
             "PantrixGraph",
             "PantrixToolbar",
             "PantrixStatusBar"
         ) + CHARTS
 
-        /** The controls that are pressed only where the argument named here is given: without it they are only read. */
-        val PRESSED_ONLY_BY = mapOf("PantrixListItem" to ON_CLICK) + CHARTS.associateWith { ON_SELECT }
+        /** The controls that are pressed only where one of the arguments named here is given, and are read without. */
+        val PRESSED_ONLY_BY = CHARTS.associateWith { listOf(ON_SELECT) } + mapOf(
+            "PantrixListItem" to listOf(ON_CLICK, ON_CHECKED_CHANGE),
+            "PantrixCard" to listOf(ON_CLICK),
+            "PantrixTag" to listOf(ON_CLICK)
+        )
     }
 }

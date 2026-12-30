@@ -159,7 +159,7 @@ internal fun AnalyticsConnectorConsent() {
 }
 
 /**
- * Ağı kapat ve düğmeye birkaç kez bas: üç olayda bir gönderim denenir, başaramaz ve bir, iki, dört saniye sonra
+ * Ağ kapalı başlar. Düğmeye birkaç kez bas: üç olayda bir gönderim denenir, başaramaz ve bir, iki, dört saniye sonra
  * yeniden denenir. Kuyruk altı olay tutar, dolunca en eskisi atılır. Ağı aç: bekleyenler bir sonraki denemede,
  * oldukları sırayla gider.
  */

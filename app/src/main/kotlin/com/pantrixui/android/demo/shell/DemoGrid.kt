@@ -36,22 +36,39 @@ internal fun <T> DemoGrid(
 ) {
     val gap = PantrixTheme.spacing.md
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val columns = ((maxWidth + gap) / (minCell + gap)).toInt().coerceIn(1, maxColumns)
+        val columns = demoGridColumns(maxWidth, gap, minCell, maxColumns)
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            items.chunked(columns).forEach { row ->
-                Row(
-                    modifier = Modifier.height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(gap)
-                ) {
-                    row.forEach { item ->
-                        Box(modifier = Modifier.weight(1f).fillMaxHeight(), propagateMinConstraints = true) {
-                            cell(item, Modifier.fillMaxHeight())
-                        }
-                    }
-                    repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
-                }
+            items.chunked(columns).forEach { row -> DemoGridRow(items = row, columns = columns, cell = cell) }
+        }
+    }
+}
+
+/** [width] genişliğinde, kartları arasında [gap] olan bir ızgaraya kaç sütun sığdığı. */
+internal fun demoGridColumns(
+    width: Dp,
+    gap: Dp,
+    minCell: Dp = MIN_CELL,
+    maxColumns: Int = MAX_COLUMNS
+): Int = ((width + gap) / (minCell + gap)).toInt().coerceIn(1, maxColumns)
+
+/** Izgaranın bir satırı. Tembel bir liste ızgarayı böyle, satır satır kurar. */
+@Composable
+internal fun <T> DemoGridRow(
+    items: List<T>,
+    columns: Int,
+    modifier: Modifier = Modifier,
+    cell: @Composable (item: T, modifier: Modifier) -> Unit
+) {
+    Row(
+        modifier = modifier.height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.md)
+    ) {
+        items.forEach { item ->
+            Box(modifier = Modifier.weight(1f).fillMaxHeight(), propagateMinConstraints = true) {
+                cell(item, Modifier.fillMaxHeight())
             }
         }
+        repeat(columns - items.size) { Spacer(modifier = Modifier.weight(1f)) }
     }
 }
 

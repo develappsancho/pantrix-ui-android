@@ -3,8 +3,8 @@
 > Bir dosyanın iki sürümü
 Two versions of a file
 
-> Bir ayar dosyasının iki sürümü, adlarıyla. `age` satırı başka yazılmış, `city` çıkmış, `team` eklenmiş; geri kalanı aynı. Değişmeyen satırlar demo'nun JSON boyayıcısıyla renklenir. Görünüm genişse yan yana, darsa tek sütundur.
-Two versions of a settings file, with their names. The `age` line is written otherwise, `city` is taken out and `team` put in; the rest is the same. The unchanged lines are coloured by the demo's JSON highlighter. A wide view sets them side by side, a narrow one in one column.
+> Bir ayar dosyasının iki sürümü, adlarıyla. `age` satırı başka yazılmış, `city` çıkmış, `team` eklenmiş; artık son satır olmayan `active` bir virgül almış. Geri kalanı aynı. Değişmeyen satırlar demo'nun JSON boyayıcısıyla renklenir. Görünüm genişse yan yana, darsa tek sütundur.
+Two versions of a settings file, with their names. The `age` line is written otherwise, `city` is taken out and `team` put in; `active`, no longer the last line, has taken a comma. The rest is the same. The unchanged lines are coloured by the demo's JSON highlighter. A wide view sets them side by side, a narrow one in one column.
 
 > "saved.json"
 "saved.json"

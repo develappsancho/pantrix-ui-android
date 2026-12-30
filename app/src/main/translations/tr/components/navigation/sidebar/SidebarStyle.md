@@ -68,3 +68,6 @@ Başlığın, grupların, sabit hedeflerin ve alt bilginin arasındaki çizgiler
 
 > The bar on the rail's edge beside the row the app is at. The primary role's `color` on the theme's own fill, and `content` on a fill of the caller's.
 Rayın kenarında, uygulamanın bulunduğu satırın yanındaki çubuk. Temanın kendi dolgusunda `primary` rolünün `color`'ı, çağıranın dolgusunda `content`.
+
+> Whether a line parts the header from the rows under it, on the column and on the rail: unspecified in the preset, which is yes. A design whose header stands over the rows with nothing between them says no; the lines over the pinned destinations and the footer are not told by it.
+Sütunda ve rayda başlığı altındaki satırlardan bir çizginin ayırıp ayırmadığı: hazır stilde verilmemiştir, yani ayırır. Başlığı satırların üstünde aralarında hiçbir şey olmadan duran bir tasarım hayır der; sabitlenen hedeflerin ve alt bölümün üstündeki çizgileri bu alan söylemez.

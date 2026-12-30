@@ -181,6 +181,31 @@ class ElasticDatePickerLayoutTest {
         )
     }
 
+    /** They go under a field they would leave no room, and stay beside a wide one and one that shows no range. */
+    @Test
+    fun the_time_window_buttons_go_under_a_field_they_would_leave_no_room() = runComposeUiTest {
+        var width by mutableStateOf(320.dp)
+        var layout by mutableStateOf(ElasticDatePickerLayout.Full)
+        show {
+            Box(Modifier.width(width)) { Picker(layout = layout, timeWindowButtons = ElasticTimeWindowButtons()) }
+        }
+
+        fun menu() = part("Button_quick_menu").getUnclippedBoundsInRoot()
+
+        fun buttons() = part("Button_window_previous").getUnclippedBoundsInRoot()
+
+        fun update(kind: String) = onNodeWithTag("${kind}_${KEY}_update").getUnclippedBoundsInRoot()
+        assertTrue(buttons().top >= menu().bottom, "under the field: ${buttons()} and ${menu()}")
+        assertTrue(update("IconButton").left - menu().right > 150.dp, "the range has the room they had")
+        width = 700.dp
+        waitForIdle()
+        assertTrue(buttons().top < menu().bottom && buttons().left >= update("Button").right, "beside a wide field")
+        width = 320.dp
+        layout = ElasticDatePickerLayout.QuickSelectOnly
+        waitForIdle()
+        assertTrue(buttons().top < menu().bottom && buttons().left >= update("IconButton").right, "with no range")
+    }
+
     @Test
     fun zoom_in_is_left_out_unless_asked_for_and_none_at_all_without_the_buttons() = runComposeUiTest {
         show { Picker(timeWindowButtons = ElasticTimeWindowButtons()) }

@@ -245,6 +245,7 @@ internal fun TreeViewOwnColors() {
             selectedContent = PantrixTheme.colors.info.onContainer,
             guide = PantrixTheme.colors.info.color
         ),
+        guides = true,
         tagKey = "info_files"
     )
 }

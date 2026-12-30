@@ -19,7 +19,7 @@ Hangi kütüphanenin alınacağı projeye göre değişir:
 | Yalnızca Android, Jetpack Compose'la | Pantrix UI Android, `com.pantrixui.android:…` |
 | Yalnızca iOS, SwiftUI'la | Pantrix UI'ın SwiftUI kütüphanesi (yazılıyor) |
 
-**Durum:** 1.0.0 ilk sürümdür. İçinde 108 bileşen, token'ları ve preset'leriyle tema, Material 3 köprüsü, bir
+**Durum:** 1.1.0 son sürümdür. İçinde 108 bileşen, token'ları ve preset'leriyle tema, Material 3 köprüsü, bir
 uygulamanın testleri için yardımcılar, detekt kuralları ve MCP sunucusuyla kodlama asistanlarının belgeleri var.
 Demo'da her bileşenin ve temelin birer sayfası bulunur, hepsi 127: APK'sı [sürümün
 sayfasındadır](https://github.com/develappsancho/pantrix-ui-android/releases). Her sürümün ne getirdiğini [değişiklik
@@ -69,7 +69,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.pantrixui.android:components:1.0.0")
+    implementation("com.pantrixui.android:components:1.1.0")
 }
 ```
 
@@ -188,6 +188,7 @@ Kütüphanenin kendi numaraları vardır. Her sürüm Compose Multiplatform küt
 
 | Pantrix UI Android | Pantrix UI (Compose Multiplatform) |
 | :--- | :--- |
+| 1.1.0 | 1.1.0 (`v1.1.0`, commit `af43e98b`) |
 | 1.0.0 | 1.0.0 (`v1.0.0`, commit `3a3cef7b`) |
 
 ## Lisans

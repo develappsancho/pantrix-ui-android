@@ -106,7 +106,7 @@ No variant is given: `Plain`, a line between the sections and nothing around the
 "Tuesday"
 
 > "14.00 Tasarım değerlendirmesi"
-"14.00 Design review"
+"14:00 Design review"
 
 > "Çarşamba"
 "Wednesday"

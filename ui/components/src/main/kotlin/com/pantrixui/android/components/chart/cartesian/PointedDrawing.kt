@@ -78,7 +78,7 @@ private fun DrawScope.drawPointedValue(
     } else if (pointed.series != null) {
         // Every bar of a place that is pointed at stands in its shaded band; one that is pointed at by itself is
         // told from its neighbours by a ring, in the colour the bar is drawn in.
-        val bar = own.bar(index, slot, slots.count, levels.from[index], to)
+        val bar = own.barOf(levels, index, slot, slots.count, to)
         // A bar that stands on nought stands on the axis: its ring stops there, and the places' names under it
         // stay clear. A bar in the middle of a stack has it all round.
         val base = when {

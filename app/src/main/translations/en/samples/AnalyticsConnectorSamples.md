@@ -111,8 +111,8 @@ Until the user says yes, the connector collects no event. Once they do, the even
 > Ağ yokken
 Offline
 
-> Ağı kapat ve düğmeye birkaç kez bas: üç olayda bir gönderim denenir, başaramaz ve bir, iki, dört saniye sonra yeniden denenir. Kuyruk altı olay tutar, dolunca en eskisi atılır. Ağı aç: bekleyenler bir sonraki denemede, oldukları sırayla gider.
-Turn the network off and press the button a few times: a send is tried every three events, fails, and is tried again after one, two, four seconds. The queue keeps six events; when it is full the oldest is dropped. Turn the network on: what waits goes at the next try, in the order it happened.
+> Ağ kapalı başlar. Düğmeye birkaç kez bas: üç olayda bir gönderim denenir, başaramaz ve bir, iki, dört saniye sonra yeniden denenir. Kuyruk altı olay tutar, dolunca en eskisi atılır. Ağı aç: bekleyenler bir sonraki denemede, oldukları sırayla gider.
+The network is off to begin with. Press the button a few times: a send is tried every three events, fails, and is tried again after one, two, four seconds. The queue keeps six events; when it is full the oldest is dropped. Turn the network on: what waits goes at the next try, in the order it happened.
 
 > Bir uygulamanın Pantrix'in olaylarını analitik ürününe bağladığı sınıf: `PantrixTheme(analytics = …)`'ya verilen bağlayıcı. Olayların hangi adla gittiği, ne zaman gönderildiği, ağ yokken ne olduğu ve içlerinde neyin asla bulunmadığı onun kararlarıdır. Bu sayfadaki bağlayıcı, samples/pantrix-analytics örneğinin `ProductAnalytics`'idir.
 The class with which an app connects Pantrix's events to its analytics product: the connector given to `PantrixTheme(analytics = …)`. Under which name the events go, when they are sent, what happens while there is no network and what is never in them are its decisions. The connector on this page is `ProductAnalytics`, from the samples/pantrix-analytics sample.

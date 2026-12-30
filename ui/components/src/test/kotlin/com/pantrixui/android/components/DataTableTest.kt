@@ -1979,6 +1979,68 @@ class DataTableTest {
         assertEquals(1, onAllNodesWithText("Grace").fetchSemanticsNodes().size, "Grace, as a screen reader reads")
     }
 
+    /**
+     * A header has its room in both its types, whichever is the wider: the column keeps its width as the rows come into
+     * its order and go out of it, and its name is never cut.
+     */
+    @Test
+    fun a_column_that_fits_its_content_has_room_for_its_header_in_both_its_types() = runComposeUiTest {
+        var small = 0.dp
+        var large = 0.dp
+        var sort by mutableStateOf(emptyList<DataTableSort>())
+        var sortedType by mutableStateOf(TextStyle(fontSize = 10.sp))
+        setContent {
+            TestTheme {
+                val measurer = rememberTextMeasurer()
+                val density = LocalDensity.current
+                val type = PantrixTheme.typography.label.copy(fontWeight = FontWeight.SemiBold)
+
+                fun width(style: TextStyle): Dp =
+                    with(density) { measurer.measure(LONG_HEADER, style).size.width.toDp() }
+                small = width(type)
+                large = width(type.copy(fontSize = 20.sp))
+                Fitting(sort = sort, sortedType = sortedType)
+            }
+        }
+
+        fun assertWide(
+            name: Dp,
+            what: String
+        ) {
+            waitForIdle()
+            val column = onNodeWithTag(header("city")).getUnclippedBoundsInRoot().width
+            assertClose(name + FIT_ARROW + FIT_PADDING * 2, column, what)
+        }
+        assertWide(small, "a sorting type smaller than the others', in no order")
+        sort = listOf(DataTableSort("city"))
+        assertWide(small, "and in the column's order")
+        sortedType = TextStyle(fontSize = 20.sp)
+        assertWide(large, "a sorting type larger than the others', in the column's order")
+        sort = emptyList()
+        assertWide(large, "and in no order")
+    }
+
+    /** Where the rows can be in the order of several columns, a header has room for its place in the order too. */
+    @Test
+    fun a_column_that_fits_its_content_has_room_for_its_place_in_the_order() = runComposeUiTest {
+        var several by mutableStateOf(false)
+        var place = 0.dp
+        setContent {
+            TestTheme {
+                val measurer = rememberTextMeasurer()
+                val type = PantrixTheme.typography.footnote
+                place = with(LocalDensity.current) { measurer.measure("2", type).size.width.toDp() }
+                Fitting(several = several)
+            }
+        }
+
+        fun width(): Dp = onNodeWithTag(header("city")).getUnclippedBoundsInRoot().width
+        val alone = width()
+        several = true
+        waitForIdle()
+        assertClose(alone + place, width(), "the header with the number after its arrow")
+    }
+
     /** A column that fits its content is no narrower than the least width it names. */
     @Test
     fun a_column_that_fits_its_content_keeps_its_least_width() = runComposeUiTest {
@@ -3202,18 +3264,27 @@ private fun header(column: String): String = "$TABLE.Header_$column"
 
 /**
  * A table [FIT_TABLE] wide of people whose names' column and city's column fit their content, the city's under a
- * header longer than anything it holds and with an arrow of [FIT_ARROW]'s room, and a column that shares the rest.
+ * header longer than anything it holds and with an arrow of [FIT_ARROW]'s room, and a column that shares the rest. The
+ * last one sorts as well where the rows can be in the order of [several] columns.
  */
 @Composable
-private fun Fitting(least: Dp) {
+private fun Fitting(
+    least: Dp = Dp.Unspecified,
+    sort: List<DataTableSort> = emptyList(),
+    sortedType: TextStyle? = null,
+    several: Boolean = false
+) {
     PantrixDataTable(
         rows = PEOPLE,
         columns = listOf(
             DataTableColumn.text<Person>(key = "name", header = "N", minWidth = least, fitsContent = true) { it.name },
             DataTableColumn.text(key = "city", header = LONG_HEADER, sortable = true, fitsContent = true) { "x" },
-            DataTableColumn.text(key = "note", header = "Note") { "" }
+            DataTableColumn.text(key = "note", header = "Note", sortable = several) { "" }
         ),
         modifier = Modifier.width(FIT_TABLE),
+        sort = sort,
+        multiSort = several,
+        sortedHeaderTextStyle = sortedType,
         style = DataTableStyle(cellPadding = FIT_PADDING, sortIconSize = IconSizeSpec.Fixed(12.dp)),
         tagKey = "people"
     )

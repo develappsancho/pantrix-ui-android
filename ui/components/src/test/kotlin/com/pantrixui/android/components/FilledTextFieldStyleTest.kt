@@ -1,6 +1,7 @@
 package com.pantrixui.android.components
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
@@ -107,6 +108,11 @@ class FilledTextFieldStyleTest {
         )
         assertEquals(BOX, BOX.merge(FilledTextFieldStyle()))
         assertSame(BOX, BOX.merge(null))
+        // The fields no preset sets: each is taken where the other gives it, and stays where the other does not.
+        val light = FilledTextFieldStyle(placeholderWeight = FontWeight.Light)
+        val rest = FilledTextFieldStyle(textWeight = FontWeight.Bold, keepsLabelRaised = true)
+        assertEquals(WRITTEN, light.merge(rest))
+        assertEquals(WRITTEN, WRITTEN.merge(FilledTextFieldStyle()))
         val empty = FilledTextFieldStyle()
         assertEquals(Dp.Unspecified to ShapeSpec.Unspecified, empty.height to empty.shape)
     }
@@ -143,6 +149,7 @@ class FilledTextFieldStyleTest {
         }
         // An override that sets one field has nothing else to scale, and a padding with no height to follow is scaled.
         assertEquals(FilledTextFieldStyle(height = 80.dp), FilledTextFieldStyle(height = 40.dp).scaled(DOUBLE))
+        assertEquals(WRITTEN, WRITTEN.scaled(DOUBLE), "a weight and where the label stands are no air")
         val padding = FilledTextFieldStyle(verticalPadding = 10.dp)
         assertEquals(FilledTextFieldStyle(verticalPadding = 20.dp), padding.scaled(DOUBLE))
     }
@@ -161,7 +168,10 @@ class FilledTextFieldStyleTest {
             FilledTextFieldStyle(iconPadding = 6.dp),
             FilledTextFieldStyle(iconSize = IconSizeRole.Large),
             FilledTextFieldStyle(borderWidth = 2.dp),
-            FilledTextFieldStyle(textRole = TypeRole.Callout)
+            FilledTextFieldStyle(textRole = TypeRole.Callout),
+            FilledTextFieldStyle(textWeight = FontWeight.Bold),
+            FilledTextFieldStyle(placeholderWeight = FontWeight.Bold),
+            FilledTextFieldStyle(keepsLabelRaised = true)
         ).forEach { change ->
             assertNotEquals(BOX, BOX.merge(change), "after $change")
             assertNotEquals(BOX.hashCode(), BOX.merge(change).hashCode(), "the hash after $change")
@@ -170,7 +180,7 @@ class FilledTextFieldStyleTest {
         assertEquals(
             "FilledTextFieldStyle(shape=Large, height=${56.dp}, minWidth=${280.dp}, horizontalPadding=${16.dp}, " +
                 "verticalPadding=${8.dp}, iconPadding=${12.dp}, iconSize=${IconSizeRole.ExtraLarge}, " +
-                "borderWidth=${1.dp}, textRole=Body)",
+                "borderWidth=${1.dp}, textRole=Body, textWeight=null, placeholderWeight=null, keepsLabelRaised=null)",
             BOX.toString()
         )
     }
@@ -187,7 +197,8 @@ class FilledTextFieldStyleTest {
                 "filledTextField.iconPadding" to 10.dp,
                 "filledTextField.iconSize" to 20.dp,
                 "filledTextField.borderWidth" to 2.dp
-            )
+            ),
+            flags = mapOf("filledTextField.keepsLabelRaised" to true)
         )
         assertEquals(
             FilledTextFieldStyle(
@@ -198,7 +209,8 @@ class FilledTextFieldStyleTest {
                 verticalPadding = 12.dp,
                 iconPadding = 10.dp,
                 iconSize = IconSizeSpec.Fixed(20.dp),
-                borderWidth = 2.dp
+                borderWidth = 2.dp,
+                keepsLabelRaised = true
             ),
             FilledTextFieldStyle.brandOverride(brand)
         )
@@ -241,6 +253,13 @@ private val BOX = FilledTextFieldStyle(
     iconSize = IconSizeRole.ExtraLarge,
     borderWidth = 1.dp,
     textRole = TypeRole.Body
+)
+
+/** The fields a preset leaves to the theme, all of them set. */
+private val WRITTEN = FilledTextFieldStyle(
+    textWeight = FontWeight.Bold,
+    placeholderWeight = FontWeight.Light,
+    keepsLabelRaised = true
 )
 
 /** The footnote role's line, which the label is set in above the text, and the body role's, which the text is in. */

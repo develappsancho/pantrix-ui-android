@@ -336,6 +336,8 @@ internal fun JsonViewControlled() {
 internal fun JsonViewSearchControlled() {
     val query = rememberTextFieldState()
     var open by rememberSaveable { mutableStateOf(jsonViewPaths(SETTINGS, depth = 1)) }
+    // Yalnızca aramanın açtıkları: basılan satır kümeye girer, bunlar girmez.
+    val found = jsonViewSearchPaths(SETTINGS, query.text.toString()) - open
     PantrixTextField(
         state = query,
         modifier = Modifier.fillMaxWidth(),
@@ -346,8 +348,8 @@ internal fun JsonViewSearchControlled() {
     )
     PantrixJsonView(
         json = SETTINGS,
-        expanded = open + jsonViewSearchPaths(SETTINGS, query.text.toString()),
-        onExpandedChange = { open = it },
+        expanded = open + found,
+        onExpandedChange = { open = it - found },
         search = query.text.toString(),
         tagKey = "searched_settings"
     )

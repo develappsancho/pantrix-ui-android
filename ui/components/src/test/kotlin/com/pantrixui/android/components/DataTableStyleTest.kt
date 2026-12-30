@@ -115,6 +115,13 @@ class DataTableStyleTest {
         assertEquals(DividerDash(dash = 3.dp, gap = 3.dp), dashed.rowDash, "a gap as long as the dash unless told")
     }
 
+    /** The preset leaves the height of a group's heading to a row's. One that is given is air, as a row's height is. */
+    @Test
+    fun a_group_s_heading_has_no_height_of_its_own_unless_given_and_follows_the_density() {
+        assertEquals(Dp.Unspecified, DataTableStyle.preset.groupMinHeight)
+        assertEquals(DataTableStyle(groupMinHeight = 48.dp), DataTableStyle(groupMinHeight = 32.dp).scaled(1.5f))
+    }
+
     /**
      * The button that opens a row stands at the row's end, where a list's chevron does, and a
      * style that says the start moves it there without touching anything else. Density leaves it where it is.
@@ -172,7 +179,7 @@ class DataTableStyleTest {
                 "cellVerticalPadding=${8.dp}, columnMinWidth=${96.dp}, sortIconSize=${IconSizeRole.Medium}, " +
                 "borderWidth=${1.dp}, compactWidth=${600.dp}, expander=End, edgePadding=${Dp.Unspecified}, " +
                 "rowDash=null, sortMark=null, sortArrowPlace=null, expanderChevron=null, accentWidth=${3.dp}, " +
-                "accentInset=${0.dp}, accentCorner=${0.dp})",
+                "accentInset=${0.dp}, accentCorner=${0.dp}, groupMinHeight=${Dp.Unspecified})",
             ANDROID.toString()
         )
     }
@@ -193,7 +200,8 @@ class DataTableStyleTest {
                 "dataTable.edgePadding" to 24.dp,
                 "dataTable.accentWidth" to 4.dp,
                 "dataTable.accentInset" to 6.dp,
-                "dataTable.accentCorner" to 2.dp
+                "dataTable.accentCorner" to 2.dp,
+                "dataTable.groupMinHeight" to 30.dp
             )
         )
         val branded = DataTableStyle(
@@ -209,7 +217,8 @@ class DataTableStyleTest {
             edgePadding = 24.dp,
             accentWidth = 4.dp,
             accentInset = 6.dp,
-            accentCorner = 2.dp
+            accentCorner = 2.dp,
+            groupMinHeight = 30.dp
         )
         assertEquals(branded, DataTableStyle.brandOverride(brand))
         // One token is enough: the other fields stay unset, and the preset keeps them.
@@ -254,7 +263,7 @@ private val ANDROID = DataTableStyle(
 /** The height of a line of the control label's type, which a cell of plain text is written in. */
 private val LINE = 20.dp
 
-/** How many of a style's fields are sizes: all but its shape. */
+/** How many of the preset's fields are sizes. */
 private const val DIMENSIONS = 11
 
 /** Each field changed by itself, by its name. */
@@ -276,7 +285,8 @@ private val CHANGES: List<Pair<String, (DataTableStyle) -> DataTableStyle>> = li
     "expanderChevron" to { it.with(expanderChevron = DataTableChevron.Along) },
     "accentWidth" to { it.with(accentWidth = 4.dp) },
     "accentInset" to { it.with(accentInset = 6.dp) },
-    "accentCorner" to { it.with(accentCorner = 2.dp) }
+    "accentCorner" to { it.with(accentCorner = 2.dp) },
+    "groupMinHeight" to { it.with(groupMinHeight = 30.dp) }
 )
 
 private fun DataTableStyle.dimensions(): List<Dp> = listOf(
@@ -313,7 +323,8 @@ private fun DataTableStyle.with(
     expanderChevron: DataTableChevron? = this.expanderChevron,
     accentWidth: Dp = this.accentWidth,
     accentInset: Dp = this.accentInset,
-    accentCorner: Dp = this.accentCorner
+    accentCorner: Dp = this.accentCorner,
+    groupMinHeight: Dp = this.groupMinHeight
 ): DataTableStyle = DataTableStyle(
     shape = shape,
     headerMinHeight = headerMinHeight,
@@ -332,5 +343,6 @@ private fun DataTableStyle.with(
     expanderChevron = expanderChevron,
     accentWidth = accentWidth,
     accentInset = accentInset,
-    accentCorner = accentCorner
+    accentCorner = accentCorner,
+    groupMinHeight = groupMinHeight
 )

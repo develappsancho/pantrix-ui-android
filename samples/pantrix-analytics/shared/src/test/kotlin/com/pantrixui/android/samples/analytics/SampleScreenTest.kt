@@ -1,8 +1,12 @@
 package com.pantrixui.android.samples.analytics
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -11,6 +15,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import com.pantrixui.android.foundation.adaptive.LocalPantrixWindow
+import com.pantrixui.android.foundation.adaptive.PantrixWindow
 import com.pantrixui.android.testing.PantrixTestTheme
 import com.pantrixui.android.testing.TestClock
 import com.pantrixui.android.testing.onPantrixNode
@@ -81,6 +89,28 @@ class SampleScreenTest {
         onNodeWithText("Send now").performClick()
         waitForIdle()
         assertEquals(listOf("checkout_pay_tapped"), sent.map { it.name }.filter { it != GENERIC_EVENT })
+    }
+
+    /** The order stays as the window gets wider and the checkout moves to the panel's side, as a phone is unfolded. */
+    @Test
+    fun the_order_stays_as_the_window_gets_wider() = runComposeUiTest {
+        var width by mutableStateOf(400.dp)
+        setContent {
+            val analytics = connector(mutableListOf())
+            PantrixTestTheme(analytics = analytics) {
+                CompositionLocalProvider(LocalPantrixWindow provides PantrixWindow(DpSize(width, 800.dp))) {
+                    SampleScreen(analytics = analytics, online = true, onOnlineChange = {}, payloads = emptyList())
+                }
+            }
+        }
+        onPantrixNode("IconButton", "more", scope = CHECKOUT).performClick()
+        onNodeWithText("Express · €9").performClick()
+        onPantrixNode("TextField", "promo", scope = CHECKOUT).performTextInput(PROMO_CODE)
+        onNodeWithText("Pay €107").assertExists()
+        width = 1200.dp
+        waitForIdle()
+        onNodeWithText("Pay €107").assertExists()
+        onNodeWithText(PROMO_CODE).assertExists()
     }
 
     /** A connector with consent given, which sends to [sent] on the screen's own thread, at once. */

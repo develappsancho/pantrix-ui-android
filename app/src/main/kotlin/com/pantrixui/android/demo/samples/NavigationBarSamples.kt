@@ -119,10 +119,10 @@ internal fun NavigationBarThreeDestinations() {
 }
 
 /**
- * Posta uygulamasının üç hedefi. "Gelen kutusu"ndaki rozet okunmamışları sayar: `ItemBadge(contentDescription,
- * count)`. Hedef açılınca sayı sıfırlanır ve rozet kalkar: sayacak bir şey kalmadığında `badge` null verilir.
- * "Yıldızlı"nın `selectedIcon`'u vardır: seçiliyken yıldızın yerine o çizilir. Bir uygulama oraya ikonun dolu hâlini
- * verir; `PantrixIcons`'ta dolu hâller olmadığı için burada başka bir ikon duruyor.
+ * Posta uygulamasının üç hedefi. "Gelen kutusu"ndaki rozet okunmamışları sayar: `ItemBadge(contentDescription, count)`.
+ * Hedef açılınca sayı sıfırlanır ve rozet kalkar: sayacak bir şey kalmadığında `badge` null verilir. "Yıldızlı"nın
+ * `selectedIcon`'u vardır: seçiliyken yıldızın yerine o çizilir. Oraya ikonun dolu hâli verilir:
+ * `PantrixIcons.StarFilled`.
  *
  * Rozetin `contentDescription`'ı zorunludur ve hedefin adından sonra okunur: "Gelen kutusu, 3 okunmamış". Tek başına
  * bir sayı neyi saydığını söylemez; null vermek, adın bunu zaten söylediği yerde verilen bir karardır.
@@ -149,7 +149,7 @@ internal fun NavigationBarBadge() {
                         key = "starred",
                         label = "Yıldızlı",
                         icon = PantrixIcons.Star,
-                        selectedIcon = PantrixIcons.Success
+                        selectedIcon = PantrixIcons.StarFilled
                     ),
                     NavigationItem(
                         key = "inbox",

@@ -282,7 +282,7 @@ private fun Modifier.sortsAtAPress(
         sorted.descending -> strings.sortedDescending
         else -> strings.sortedAscending
     }
-    val said = if (among == null) state else "$state, ${strings.sortOrder(among + 1)}"
+    val said = if (among == null) state else state + strings.listSeparator + strings.sortOrder(among + 1)
     return focusRing(source, RectangleShape, paint.ring, PantrixTheme.platform.focusRingWidth, inset = true)
         .underAPointer(source, paint.ink)
         .clickable(

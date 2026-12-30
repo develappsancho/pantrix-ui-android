@@ -510,9 +510,9 @@ internal fun SheetStartMenu() {
  * `colors` ile verilen renkler değişir, verilmeyen temanın kalır: burada zemin, başlık ve tutamak uygulamanın kendi
  * morunda, scrim temanın.
  *
- * Bu mor temanın hiçbir rolünde yok; bu yüzden üstünde okunan rengi de çağıran verir: başlığınki `colors` ile,
- * içerikteki yazınınki kendi `color`'ı ile. Zemin temanın bir rol rengi olsaydı başlık, tutamak ve kapatma ikonu o
- * rolle eşlenen rengi kendiliğinden alırdı.
+ * Bu mor temanın hiçbir rolünde yok; bu yüzden üstünde okunan rengi de çağıran verir: başlığınki `colors` ile.
+ * İçerikteki yazı kendi rengi verilmedikçe başlığınkini alır. Zemin temanın bir rol rengi olsaydı başlık, tutamak ve
+ * kapatma ikonu o rolle eşlenen rengi kendiliğinden alırdı.
  */
 @DemoExample(DemoComponent.Sheet, "Kendi renkleri")
 @Composable
@@ -540,10 +540,7 @@ internal fun SheetOwnColors() {
             modifier = Modifier.padding(horizontal = PantrixTheme.spacing.lg),
             verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.md)
         ) {
-            PantrixText(
-                text = "Sınırsız proje, paylaşılan klasörler ve öncelikli destek.",
-                color = own.onContainer
-            )
+            PantrixText(text = "Sınırsız proje, paylaşılan klasörler ve öncelikli destek.")
             PantrixButton(
                 text = "Yükselt",
                 onClick = {
@@ -559,7 +556,9 @@ internal fun SheetOwnColors() {
 /**
  * `style` yalnızca bu çağrının geometrisini değiştirir: uygulamaya bakan köşeler temanın en küçük yuvarlaklığında
  * (`ShapeRole.ExtraSmall`), sheet en fazla 420dp genişliğinde, tutamak 56dp'ye 6dp. Pencere 420dp'den genişse sheet alt
- * kenarın ortasında durur. Verilmeyen alanlar temanın stilinden gelir.
+ * kenarın ortasında durur. Verilmeyen alanlar temanın stilinden gelir. İkinci düğme bir yan sheet açar: çarpısı orta
+ * köşeli, çerçeveli bir düğmenin içindedir (`closeButtonShape`), dolgusu `SheetColors(closeContainer = …)` ile verildi;
+ * başlık ve düğme kenarlardan 20dp içeridedir (`horizontalPadding`).
  */
 @DemoExample(DemoComponent.Sheet, "Kendi stili", uses = ["SheetRow"])
 @Composable
@@ -585,6 +584,29 @@ internal fun SheetOwnStyle() {
     ) {
         EXPORT_FORMATS.forEachIndexed { index, format ->
             SheetRow(text = format, tag = "Row_export_$index", onClick = { open = false })
+        }
+    }
+    var beside by rememberSaveable { mutableStateOf(false) }
+    PantrixButton(
+        text = "Yandan aç…",
+        onClick = { beside = true },
+        variant = ButtonVariant.Outline,
+        tagKey = "open_side_export"
+    )
+    PantrixSheet(
+        visible = beside,
+        onDismissRequest = { beside = false },
+        title = "Dışa aktar",
+        edge = SheetEdge.End,
+        style = SheetStyle(horizontalPadding = 20.dp, closeButtonShape = ShapeRole.Medium),
+        colors = SheetColors(closeContainer = PantrixTheme.colors.neutral.container),
+        tagKey = "side_export"
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.md)
+        ) {
+            EXPORT_FORMATS.forEach { format -> PantrixText(text = format) }
         }
     }
 }

@@ -168,7 +168,7 @@ internal fun AutoRefreshSection(
                 showCharacterCount = false,
                 keyboardOptions = remember { numberKeyboardOptions(ImeAction.Done) },
                 style = TextFieldStyle(horizontalPadding = PantrixTheme.spacing.sm),
-                contentDescription = "${strings.refreshEvery}, ${strings.timeValue}",
+                contentDescription = strings.refreshEvery + strings.listSeparator + strings.timeValue,
                 tagKey = model.derived("auto_refresh_amount")
             )
         },
@@ -185,7 +185,7 @@ internal fun AutoRefreshSection(
                         ?.let(change)
                 },
                 enabled = enabled,
-                contentDescription = "${strings.refreshEvery}, ${strings.timeUnit}",
+                contentDescription = strings.refreshEvery + strings.listSeparator + strings.timeUnit,
                 tagKey = model.derived("auto_refresh_unit")
             )
         }
@@ -249,7 +249,7 @@ internal fun AutoRefreshBadge(
     val source = remember { MutableInteractionSource() }
     val colour = model.wordsColor(model.paint.content)
     val shape = PantrixTheme.shapes.sm
-    val name = "${strings.autoRefresh}, ${strings.inWords(refresh)}"
+    val name = strings.autoRefresh + strings.listSeparator + strings.inWords(refresh)
     Box(Modifier.width(1.dp).fillMaxHeight().background(model.paint.border))
     Row(
         modifier = Modifier

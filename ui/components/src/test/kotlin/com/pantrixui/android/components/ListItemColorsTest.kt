@@ -17,6 +17,7 @@ import com.pantrixui.android.components.data.listitem.ListItemDivider
 import com.pantrixui.android.components.data.listitem.ListItemPaint
 import com.pantrixui.android.components.data.listitem.PantrixListItem
 import com.pantrixui.android.components.data.listitem.orTheme
+import com.pantrixui.android.foundation.token.contentcolor.LocalPantrixContentColor
 import com.pantrixui.android.testing.advanceTimeBy
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -63,6 +64,46 @@ class ListItemColorsTest {
         assertEquals(TOLD_APART.textDisabled, inkOf("Off"))
         assertEquals(TOLD_APART.textDisabled, inkOf("Under off"))
     }
+
+    /** What leads the supporting text is given the colour the text is written in: at rest, chosen and closed. */
+    @Test
+    fun what_leads_the_supporting_text_is_given_the_text_s_colour() = runComposeUiTest {
+        val given = mutableMapOf<String, Color>()
+        setContent {
+            ColorPage(colors = TOLD_APART) {
+                Column(Modifier.width(200.dp)) {
+                    PantrixListItem(
+                        "Plain",
+                        supportingText = "a",
+                        supportingLeading = { given["plain"] = givenColor() }
+                    )
+                    PantrixListItem(
+                        "Chosen",
+                        supportingText = "b",
+                        selected = true,
+                        supportingLeading = { given["chosen"] = givenColor() }
+                    )
+                    PantrixListItem(
+                        "Off",
+                        supportingText = "c",
+                        enabled = false,
+                        supportingLeading = { given["off"] = givenColor() }
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        val texts = mapOf(
+            "plain" to TOLD_APART.textSecondary,
+            "chosen" to TOLD_APART.primary.onContainer,
+            "off" to TOLD_APART.textDisabled
+        )
+        assertEquals(texts, given.toMap())
+    }
+
+    /** The colour what stands here is given to be drawn in. */
+    @Composable
+    private fun givenColor(): Color = LocalPantrixContentColor.current
 
     /** A press is drawn in the row's own ink, over what it stands on. */
     @Test

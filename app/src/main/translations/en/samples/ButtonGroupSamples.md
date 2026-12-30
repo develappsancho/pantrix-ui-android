@@ -103,7 +103,7 @@ The first button has an icon before its label; the last is an icon alone and say
 "Back"
 
 > "İleri"
-"Next"
+"Forward"
 
 > "Geri al"
 "Undo"

@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.chart.common.ChartLegend
+import com.pantrixui.android.components.chart.common.ChartLegendAlignment
 import com.pantrixui.android.components.chart.common.ChartLegendPosition
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.metergroup.MeterItem
@@ -165,6 +167,28 @@ class MeterGroupTest {
                 assertTrue(entry.top >= bar.bottom + 8.dp, "under the bar, a gap from it, at $next: $entry, $bar")
             }
         }
+    }
+
+    /** The legend's entries stand along the bar where its alignment says: in the bar's middle unless told. */
+    @Test
+    fun the_legend_is_aligned_along_the_bar() = runComposeUiTest {
+        var alignment by mutableStateOf<ChartLegendAlignment?>(null)
+        setContent {
+            TestTheme { Storage(legend = alignment?.let { ChartLegend(alignment = it) } ?: ChartLegend()) }
+        }
+
+        fun room(): Pair<Dp, Dp> {
+            waitForIdle()
+            val first = onNodeWithTag("$METER.Legend_apps").getUnclippedBoundsInRoot()
+            val last = onNodeWithTag("$METER.Legend_photos").getUnclippedBoundsInRoot()
+            return first.left to WIDE - last.right
+        }
+        val (before, after) = room()
+        assertTrue(before > 8.dp && abs((before - after).value) <= 1f, "in the middle: $before before, $after after")
+        alignment = ChartLegendAlignment.Start
+        assertEquals(0.dp, room().first, "from the bar's start")
+        alignment = ChartLegendAlignment.End
+        assertEquals(0.dp, room().second, "to the bar's end")
     }
 
     /** A whole of nothing is refused, and so are two items with one key. */

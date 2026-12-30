@@ -1,5 +1,8 @@
 # samples/ButtonSamples.kt
 
+> // `show` snackbar kapanınca döner: `submit`'in içinde beklenirse düğme o ana kadar yüklenir.
+// `show` returns once the snackbar has closed: awaited inside `submit`, the button would load until then.
+
 > Varyantlar
 Variants
 

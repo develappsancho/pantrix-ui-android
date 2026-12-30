@@ -173,11 +173,17 @@ private fun DemoPages(
                 }
             }
             entry<DemoRoute.Components>(metadata = SectionSwitch) { page ->
-                PantrixPageScaffold(title = page.title.here, trailing = { DemoBarButtons(page.key) }) {
+                // Katalog da kendi tembel listesidir.
+                PantrixPageScaffold(
+                    title = page.title.here,
+                    trailing = { DemoBarButtons(page.key) },
+                    scroll = PageScroll.None
+                ) {
                     CataloguePage(
                         category = category,
                         onCategoryChange = onCategoryChange,
-                        onOpen = { backStack.open(it) }
+                        onOpen = { backStack.open(it) },
+                        contentPadding = contentPadding
                     )
                 }
             }

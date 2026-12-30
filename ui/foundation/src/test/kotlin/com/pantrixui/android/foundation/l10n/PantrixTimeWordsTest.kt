@@ -121,4 +121,36 @@ class PantrixTimeWordsTest {
         assertEquals(turkish, PantrixStrings.Turkish.timeWords)
         assertEquals(arabic, PantrixStrings.Arabic.timeWords)
     }
+
+    /** A pack given other digits counts time in those as well: a screen has one kind of number. */
+    @Test
+    fun a_pack_counts_time_in_its_own_digits() {
+        val pack = PantrixStrings.Arabic.copy { digits = PantrixStrings.English.digits }
+        val words = pack.timeWords
+        assertEquals("آخر 15 دقيقة", words.last(15, Minutes))
+        assertEquals("الـ12 ساعة القادمة", words.next(12, Hours))
+        assertEquals("قبل حوالي 5 أيام", words.ago(5, Days, approximate = true))
+        assertEquals("بعد 3 أسابيع", words.fromNow(3, Weeks, approximate = false))
+        assertEquals(arabic.ago(2, Hours, approximate = false), words.ago(2, Hours, approximate = false), "no number")
+        assertEquals(arabic.now to arabic.unit(Days, 15), words.now to words.unit(Days, 15), "no phrase that counts")
+        val turkish = PantrixStrings.Turkish.copy { digits = PantrixStrings.Arabic.digits }
+        assertEquals("Son ١٥ dakika", turkish.timeWords.last(15, Minutes))
+        // Two packs made alike say the same, and one given its language's digits back has the words themselves.
+        assertEquals(words, PantrixStrings.Arabic.copy { digits = PantrixStrings.English.digits }.timeWords)
+        assertEquals(arabic, pack.copy { digits = PantrixStrings.Arabic.digits }.timeWords)
+    }
+
+    /** How an app's own words write a number is the app's to say, whatever the digits of its pack. */
+    @Test
+    fun an_app_s_own_words_are_given_as_they_are() {
+        val own = object : PantrixTimeWords by english {
+            override fun last(
+                amount: Int,
+                unit: PantrixTimeUnit
+            ): String = "Past $amount"
+        }
+        val words = PantrixStrings.Arabic.copy { timeWords = own }.timeWords
+        assertEquals<PantrixTimeWords>(own, words)
+        assertEquals("Past 15", words.last(15, Minutes))
+    }
 }

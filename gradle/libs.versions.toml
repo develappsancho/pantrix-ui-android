@@ -34,18 +34,18 @@ androidx-testMonitor = "1.8.0"
 kotlinx-serialization = "1.13.0"
 # The MCP server of :ai:mcp: the protocol's Kotlin SDK, and an SLF4J provider that says nothing, for the logger the
 # SDK writes to. Its tests check pantrix-ui-android.json, the library as data, with a JSON Schema validator.
-mcp-kotlinSdk = "0.16.0"
+mcp-kotlinSdk = "0.17.0"
 slf4j = "2.0.20"
 networknt-jsonSchemaValidator = "3.0.9"
 junit = "4.13.2"
 robolectric = "4.18.1"
-roborazzi = "1.82.0"
+roborazzi = "1.83.0"
 detekt = "1.23.8"
 kotlinter = "6.0.0"
 kover = "0.9.11"
 # Pantrix UI's Compose Multiplatform library, the one this library follows (docs/JETPACK_COMPOSE_LIBRARY.md, 6): the
 # commit whose files the parity check reads. Nothing of that library is a dependency of this project.
-pantrix-cmpCommit = "3a3cef7b"
+pantrix-cmpCommit = "af43e98b"
 
 [libraries]
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }

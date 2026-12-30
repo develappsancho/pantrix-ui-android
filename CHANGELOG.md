@@ -14,6 +14,165 @@ What changed in Pantrix UI Android, for someone who uses the library.
 - **What gets a line:** [CONTRIBUTING.md](./CONTRIBUTING.md#the-changelog) says which changes get one, and how it is
   written.
 
+## [1.1.0] - 2026-12-30
+
+1.1.0 adds what apps built on 1.0.0 asked for, and follows the API of Pantrix UI's Compose Multiplatform library 1.1.0.
+A row of a list is a switch or a checkbox as a whole, the share sheet takes files, a data table's rows stand in groups
+under headings, and a shortcut can be the character that is typed. The sankey chart, stacked bars, the status tracker,
+the list and its detail, the navigation rail, the sidebar, the sheet and the filled text field have finer settings. Half
+a date keeps its form from being sent, TalkBack presses each series of a chart, a modal keeps the text size of the page
+it opened from, and a Turkish "fi" keeps its dot. An app on 1.0.0 compiles with it as it is, but for a `when` over
+`HapticType` with no `else`, which has a new value to name.
+
+The compiled form of these changed, so a library built on Pantrix publishes a version of its own for 1.1.0:
+`PantrixDataTable`, `PantrixListItem`, `PantrixSankeyChart` and `PantrixStatusTracker`; the constructors of
+`ChartStyle`, `DataTableStyle`, `FilledTextFieldStyle`, `ListDetailScaffoldStyle`, `NavigationRailStyle`, `SheetStyle`,
+`SidebarStyle`, `SankeyLink`, `StatusBlock` and `TestShareSheet`; the constructor and the `copy` of
+`FilledTextFieldColors` and `SheetColors`; and `PantrixShortcut`'s `keys` and `written`.
+
+### Added
+
+#### Foundation
+
+`com.pantrixui.android:foundation`
+
+- `ShareSheet.share` sends files, a picture among them, with a text beside them, and `ShareSheet.takesFiles` says
+  whether the sheet does: Android's chooser does. The library's own provider lends them to the app that is chosen: the
+  manifest of `foundation` adds it to the app, as `<the app's id>.com.pantrixui.android.shared`.
+- `PantrixShortcut('?')` is a shortcut by the character that is typed, whichever key has it: `PantrixKeycaps` draws it
+  on a cap, and `Modifier.onShortcut` runs it where no field types it.
+- `HapticType.KeyPress`, for a key of a keyboard the app draws: Android's keyboard tap. An app's own `when` over
+  `HapticType` with no `else` has to name it.
+- `PantrixStrings.spaceKey`, what the space bar is called on a keycap, and the `strings` of `PantrixShortcut.keys` and
+  `written` for it: a Turkish page says "Boşluk".
+
+#### Components
+
+`com.pantrixui.android:components`
+
+- `PantrixSankeyChart` takes `labels`: what each node counts for, after its name, as the `format` of its
+  `ChartDataLabels` writes it, such as a share of the whole. Where the two have no room the name is cut short and the
+  value kept.
+- `SankeyLink.color`, a flow's own colour, for its band and its row in a tooltip, in place of that of the node it
+  leaves.
+- `PantrixDataTable` takes `rowGroup`, the `DataTableGroup` a row is in: a heading with the group's name and its count
+  stands over each run of its rows, across the columns, in the table and in the list a narrow one becomes. `groupHeader`
+  draws what the heading holds in place of the two, and `DataTableStyle.groupMinHeight` makes it lower or taller than a
+  row.
+- `PantrixListItem` takes `supportingLeading`: a tag, a small icon or a dot before its supporting text, in the middle of
+  the text's first line. Where the two have no room the text is cut.
+- `NavigationRailStyle.indicatorHoldsLabel`, with which the pill of a `PantrixNavigationRail` goes round the icon and
+  the label of the current destination, and `indicatorShape` for the pill's shape.
+- `FilledTextFieldStyle` has `textWeight` and `placeholderWeight` for the weights of the typed text and of the
+  placeholder, and `keepsLabelRaised`, with which the label stays small over an empty field and the placeholder stands
+  under it. `FilledTextFieldColors.outline` is an outline at rest.
+- `SheetStyle` has `horizontalPadding`, how far the title and the cross stand from a sheet's sides, and
+  `closeButtonShape`, with which a side sheet's cross stands in an outlined button. `SheetColors` has `closeContainer`
+  and `closeBorder` for that button.
+- `PantrixListItem` takes `checked` and `onCheckedChange`: a row that is a switch or a checkbox as a whole
+  (`ListItemControl`), turned by a press anywhere on it, one control to TalkBack and in line with the rows that lead on.
+  `controlPosition` puts the control at the row's end or its start.
+- `StatusBlock.fraction` fills a block of a `PantrixStatusTracker` in part, and `highlighted` draws a line under a range
+  of its blocks.
+- `ChartStyle.stackGap` parts the parts of a stack of bars.
+- `ListDetailScaffoldStyle.besideFrom` is the width class the list and the detail stand side by side from, as
+  `SupportingPaneScaffoldStyle` has it: `Medium` for a tablet held upright, `Large` for one pane up to a wide room.
+- `SidebarStyle.headerDivider` leaves out the line under a `PantrixSidebar`'s header.
+
+#### Testing
+
+`com.pantrixui.android:testing`
+
+- `TestShareSheet` keeps the files a screen sent, each share with its text and title, in `sharedFiles` (`SharedFiles`),
+  and `TestShareSheet(takesFiles = false)` is a sheet that takes none. `performShortcut` types a shortcut that is a
+  character with the keys Android's own keyboard has it on.
+
+### Changed
+
+#### Components
+
+`com.pantrixui.android:components`
+
+- `PantrixElasticDatePicker`'s `timeWindowButtons` go under the field where beside it they would leave the range no room
+  for its words, as in a phone.
+- `PantrixTwoPane` tells what each pane holds the pane's room as its window: `PantrixTheme.window` and
+  `PantrixTheme.layout` answered for the whole window in a narrow pane too, as they never did in the scaffolds of panes.
+- A `PantrixListDetailScaffold` on a foldable that lies flat, with its fold upright in the room, shows the list and the
+  detail side by side from their least widths on, `minListWidth` and `minDetailWidth`: beside a rail such a screen left
+  it one pane.
+- A `PantrixCheckbox`, a `PantrixRadioButton` and a `PantrixSwitchButton` that are only read, with no `onClick` or
+  `onCheckedChange`, reserve no touch target: one in a card that is pressed itself stands where the card puts it. One
+  that is disabled keeps its target.
+
+#### Tools
+
+`com.pantrixui.android:detekt-rules`
+
+- `UntaggedControl` reports a `PantrixCard` and a `PantrixTag` that are given an `onClick` and no `tagKey`.
+- `UntaggedControl` reports a `PantrixListItem` that is given an `onCheckedChange` and no `tagKey`.
+
+#### Coding assistants
+
+`com.pantrixui.android:mcp`
+
+- `PantrixMcp.server()` gives the `Server` of the protocol's Kotlin SDK 0.17.0, in place of 0.16.0, and the jar that
+  runs by itself is 23 MB, in place of 19: it bundles what the SDK now brings, with its licences.
+
+### Fixed
+
+#### Foundation
+
+`com.pantrixui.android:foundation`
+
+- The phrases of `PantrixStrings.timeWords` count in the `digits` of their pack: an Arabic pack given the digits 0 to 9
+  wrote "15 days ago" with Arabic's own.
+- The i of an "fi" keeps its dot in a theme whose `locale` is Turkish, Azerbaijani, Crimean Tatar, Gagauz, Kazakh or
+  Tatar, on a device set to another language too: Plus Jakarta Sans, as many typefaces, draws the two as one letter with
+  a dotless i, which in those languages is another letter, and "grafik" was read "grafık". The roles of
+  `PantrixTheme.typography` ask for the letters apart with `fontFeatureSettings`, beside what a style asks for itself.
+
+#### Components
+
+`com.pantrixui.android:components`
+
+- `PantrixDateTextField`, `PantrixDateFilledTextField`, `PantrixTimeTextField` and `PantrixTimeFilledTextField` bound to
+  a form's field hold the form while what is typed makes no day or time they take: a form was submitted without the
+  date where one that may be left out was half typed or out of the field's bounds. `FormState.reset` empties such digits
+  as well.
+- A `PantrixTextArea` and a `PantrixFilledTextArea` that are not `enabled` hold no form with a text over their
+  `maxLength`: nobody could shorten it. Its error, and that of a date or a time field, goes as it is disabled.
+- A `scrollable` row of `PantrixTabs` that gets narrower, on a device that is folded or turned, keeps its selected tab
+  in sight: it was left past the row's edge.
+- A `PantrixDataTable` column with `fitsContent` has room for its header whether the rows are in its order or not, and
+  for its place in an order of several columns: a header whose `sortedHeaderTextStyle` is the narrower was cut short.
+- A calendar narrower than seven days says how tall it is when it is asked before it is laid out, as
+  `Modifier.height(IntrinsicSize.Min)` asks: it said less than it took, and ran on over what stood under it.
+- TalkBack presses each series of a place in a `PantrixChart` and in the round charts, the others by their names as
+  actions of the place, and with `ChartTooltip(shared = false)` the place it points at is that series': only the first
+  could be pressed.
+- The frame round the `selectedCell` of a `PantrixDataTable` shown as a list goes no further than the room between two
+  of a record's lines: it crossed the words above it.
+- The legend of a `PantrixMeterGroup` stands where its `ChartLegendAlignment` says along the bar, in the middle unless
+  told: it always stood at the start.
+- What a component tells TalkBack in several parts is parted by its language's own mark, `listSeparator`, in the time
+  fields, `PantrixElasticDatePicker`, a navigation destination with a badge, `PantrixDataTable`, `PantrixDiffView`, the
+  trees, `PantrixJsonView` and `PantrixGraph`: Arabic was given a Latin comma.
+- The body of a `PantrixDialog`, a `PantrixSheet` and a `PantrixPopover` shows the whole focus ring of its first control
+  and its last: the scroll cut the side of the ring at its edge.
+- What a `PantrixDialog`, a `PantrixSheet` or another modal holds is drawn by the `LocalDensity` it was opened in: a
+  font scale of the app's own was forgotten there.
+- The search field's example in `PantrixTextField`'s KDoc compiles.
+- `SupportingPaneScaffoldStyle.besideFrom` keeps the supporting pane over the main content up to the class it names, as
+  it says: a style given `Large` stood it beside in an Expanded room too. A fold that divides the room stands it beside
+  all the same.
+
+#### Tools
+
+`com.pantrixui.android:detekt-rules`
+
+- `UntaggedControl` takes a control whose `modifier` sets its tag with `Modifier.pantrixTestTag`, as it takes one tagged
+  with Compose's `testTag`: it reported the library's own.
+
 ## [1.0.0] - 2026-12-24
 
 The first release. It follows the API of Pantrix UI's Compose Multiplatform library 1.0.0.

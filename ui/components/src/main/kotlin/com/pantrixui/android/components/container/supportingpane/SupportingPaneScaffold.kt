@@ -53,7 +53,6 @@ import com.pantrixui.android.foundation.adaptive.FoldOrientation
 import com.pantrixui.android.foundation.adaptive.FoldsInNode
 import com.pantrixui.android.foundation.adaptive.PantrixWindow
 import com.pantrixui.android.foundation.adaptive.WindowWidthClass
-import com.pantrixui.android.foundation.adaptive.paneCount
 import com.pantrixui.android.foundation.adaptive.rememberFoldsInNode
 import com.pantrixui.android.foundation.testing.pantrixTestTag
 import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
@@ -553,13 +552,11 @@ private data class SupportingRules(
     val atStart: Boolean get() = style.side == SupportingPaneSide.Start
 
     /**
-     * Whether [box] has room for two panes by its width class, the style's `besideFrom` or wider, or by an upright fold
-     * that parts it.
+     * Whether the width class of [box] is the style's `besideFrom` or a wider one. A fold that divides the room places
+     * the panes at its two sides before this is asked.
      */
-    fun besideIn(box: PantrixWindow): Boolean {
-        val from = style.besideFrom ?: WindowWidthClass.Expanded
-        return box.paneCount(2) > 1 || box.widthClass.ordinal >= from.ordinal
-    }
+    fun besideIn(box: PantrixWindow): Boolean =
+        box.widthClass.ordinal >= (style.besideFrom ?: WindowWidthClass.Expanded).ordinal
 }
 
 /**

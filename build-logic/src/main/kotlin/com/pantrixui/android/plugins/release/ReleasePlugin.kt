@@ -24,7 +24,7 @@ class ReleasePlugin : Plugin<Project> {
             changelogTurkish.set(folder.file("CHANGELOG.tr.md"))
             documents.from(folder.files("README.md", "README.tr.md"))
             documents.from(folder.dir("docs/guide").asFileTree.matching { include("**/*.md") })
-            documents.from(folder.dir("ai/skills").asFileTree.matching { include("**/*.md") })
+            skill.from(folder.dir("ai/skills").asFileTree.matching { include("**/*.md") })
         }
         tasks.register<ReleaseNotesTask>("releaseNotes") {
             group = GROUP

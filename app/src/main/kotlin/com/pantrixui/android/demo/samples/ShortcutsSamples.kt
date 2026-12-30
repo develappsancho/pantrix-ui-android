@@ -3,6 +3,7 @@ package com.pantrixui.android.demo.samples
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -10,12 +11,15 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.elements.keycaps.PantrixKeycaps
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.inputs.textfield.PantrixTextField
 import com.pantrixui.android.demo.catalog.DemoExample
@@ -35,6 +39,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   tutmaz, Meta ile basılan tuş bir kısayolu çalıştırmaz.
  * - **Dinlemek.** `Modifier.onShortcut(shortcut) { … }` odak o öğede ya da içindeyken kısayolu dinler, içindeki
  *   kontrolden önce: odaktaki bir alan, çalıştırdığı kısayolun harfini yazmaz.
+ * - **Bir karakter.** `PantrixShortcut('?')` bir tuşu değil, yazılan karakteri dinler: "?" İngilizce klavyede Shift ve
+ *   /, Türkçe klavyede Shift ve *'dır. Odaktaki kontrolden sonra duyulur: bir alana yazılan "?" alanındır.
  * - **Odağın kökü.** `Modifier.shortcutRoot()` içinde hiçbir şey odakta değilken odağı kendisi tutar: bir ekranın
  *   kısayolları, bir alana basılmadan da duyulur.
  * - **Kendi tuşunu karşılayan alan.** `isPressedBy(event)` bir tuş olayının kısayolu basıp basmadığını söyler: bir
@@ -51,24 +57,35 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 internal object ShortcutsDemo
 
 /**
- * Bir kısayol: kutu `onShortcut` ile kaydetme kısayolunu dinler ve `shortcutRoot` ile, içinde bir alan odakta değilken
- * odağı kendisi tutar. Kutuya bir kez bas, sonra kısayola bas: sayı artar. Alana yazarken de duyulur, alandan önce.
- * Telefona ya da tablete bir klavye takılıysa çalışır; emülatörde bilgisayarın klavyesi de olur.
+ * İki kısayol: kutu `onShortcut` ile kaydetme kısayolunu ve yazılan "?" karakterini dinler, `shortcutRoot` ile de
+ * içinde bir alan odakta değilken odağı kendisi tutar. Bir kısayola bas: sayı artar, yardım açılır ya da kapanır. Alana
+ * yazarken kaydetme yine duyulur, alandan önce; "?" ise alana yazılır. Telefona ya da tablete bir klavye takılıysa
+ * çalışır; emülatörde bilgisayarın klavyesi de olur.
  */
-@DemoExample(DemoComponent.Shortcuts, "Bir ekranın kısayolu", uses = ["SAVE"])
+@DemoExample(DemoComponent.Shortcuts, "Bir ekranın kısayolu", uses = ["SAVE", "HELP"])
 @Composable
 internal fun ShortcutsOnAScreen() {
     var saved by remember { mutableIntStateOf(0) }
+    var help by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .widthIn(max = 400.dp)
             .border(1.dp, PantrixTheme.colors.divider, PantrixTheme.shapes.md)
             .shortcutRoot()
             .onShortcut(SAVE) { saved++ }
+            .onShortcut(HELP) { help = !help }
             .padding(PantrixTheme.spacing.md),
         verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)
     ) {
-        PantrixText(text = "Kaydetmek için ${SAVE.written()}")
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PantrixText(text = "Kaydet")
+            PantrixKeycaps(shortcut = SAVE, tagKey = "save")
+            PantrixText(text = "Yardım")
+            PantrixKeycaps(shortcut = HELP, tagKey = "help")
+        }
         PantrixTextField(
             state = rememberTextFieldState(),
             modifier = Modifier.fillMaxWidth(),
@@ -80,6 +97,12 @@ internal fun ShortcutsOnAScreen() {
             style = PantrixTheme.typography.footnote,
             color = PantrixTheme.colors.textSecondary,
             tagKey = "saved_count"
+        )
+        PantrixText(
+            text = if (help) "Yardım açık" else "Yardım kapalı",
+            style = PantrixTheme.typography.footnote,
+            color = PantrixTheme.colors.textSecondary,
+            tagKey = "help_state"
         )
     }
 }
@@ -134,6 +157,9 @@ internal fun ShortcutsInAField() {
 
 /** Kaydetme kısayolu: Ctrl ile S. */
 private val SAVE = PantrixShortcut(Key.S, ctrl = true)
+
+/** Yardımın kısayolu: hangi tuş yazarsa yazsın "?". */
+private val HELP = PantrixShortcut('?')
 
 /** Arama kısayolu: Ctrl, Shift ve F; Shift önce yazılmış, yine Ctrl'den sonra gelir. */
 private val SEARCH = PantrixShortcut(Key.F, shift = true, ctrl = true)

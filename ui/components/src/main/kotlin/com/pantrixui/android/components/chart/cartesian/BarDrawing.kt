@@ -88,7 +88,7 @@ private fun PlotGeometry.standing(
     val from = levels.from[index]
     if (to == null || (to == from && !floats)) return null
     val up = to > from
-    val bar = bar(index, slot, slots, from, to).noThinnerThanAPixel(up)
+    val bar = barOf(levels, index, slot, slots, to).noThinnerThanAPixel(up)
     // The end of a stack is round, and what is in the middle of one is not. Two round ends share a bar's length
     // between them.
     val long = if (floats) bar.height / 2f else bar.height

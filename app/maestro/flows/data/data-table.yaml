@@ -135,6 +135,16 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_datatablegroups"
+      CODE: "CodeBlock_copy_datatablegroups"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_datatableowngroupheader"
+      CODE: "CodeBlock_copy_datatableowngroupheader"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_datatableprojects"
       CODE: "CodeBlock_copy_datatableprojects"
 - runFlow:

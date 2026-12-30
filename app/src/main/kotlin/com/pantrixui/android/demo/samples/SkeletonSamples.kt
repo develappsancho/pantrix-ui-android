@@ -34,7 +34,7 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
 
 /**
  * Henüz gelmemiş içeriğin yerini tutan soluk bir blok: yüklenen bir paragrafın satırları, bir avatarın dairesi, bir
- * resmin dikdörtgeni. Gelecek içeriğin şeklini ve yerini önceden gösterir; üstünden geçen açık bir bant, bir şeyin
+ * resmin dikdörtgeni. Gelecek içeriğin şeklini ve yerini önceden gösterir; üstünden geçen bir bant, bir şeyin
  * yüklendiğini söyler.
  *
  * İki bileşendir: `PantrixSkeleton` tek bir blok, `PantrixSkeletonText` bir paragrafın satırları. Bir kartın
@@ -46,8 +46,8 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   yerinde `shapes.full` bir daire çizer.
  * - **Satırlar.** `PantrixSkeletonText` `lines` kadar satır çizer. Son satır ötekilerden kısadır: blok bir paragraf
  *   gibi okunur. `lineHeight` satırların yüksekliğidir.
- * - **Bant.** Bloğun üstünden daha açık bir bant geçer, bir uçtan ötekine gidip gelir. Android animasyonları
- *   kaldırdığında bant durur ve blok yalnızca kendi rengindedir.
+ * - **Bant.** Bloğun üstünden başka tonda bir bant geçer, bir uçtan ötekine gidip gelir: açık temada bloktan açık, koyu
+ *   temada ondan koyu. Android animasyonları kaldırdığında bant durur ve blok yalnızca kendi rengindedir.
  * - **Renkler.** `SkeletonColors` iki renktir: bloğun kendi rengi (`base`) ve üstünden geçen bant (`highlight`).
  *   Verilmeyen renk temanın rolünde kalır: `disabledContent` ve `divider`.
  * - **Dolgunun üstünde.** İskelet çevresindeki içerik rengine bakmaz: temanın zemini olmayan bir dolguda renklerini

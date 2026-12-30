@@ -30,8 +30,8 @@ Yuvasındaki bir ikonun çevresindeki boşluk.
 > The size an icon in a slot should take. A slot does not size what is put in it.
 Yuvadaki bir ikonun alması gereken boyut. Yuva, içine konanı boyutlandırmaz.
 
-> How thick the outline is that the box takes with the focus, in error and under a pointer. At rest it has none.
-Kutunun odakta, hatada ve fare üstündeyken aldığı çerçevenin kalınlığı. Dinlenirken çerçevesi yoktur.
+> How thick the outline is that the box takes with the focus, in error and under a pointer. At rest it has none, unless the field's colours have an `outline`.
+Kutunun odakta, hatada ve fare üstündeyken aldığı çerçevenin kalınlığı. Dinlenirken, alanın renklerinde bir `outline` yoksa, çerçevesi yoktur.
 
 > The role of the type scale the text is typed in, the label rests in and the placeholder is set in: the body's, 16sp, as Material 3 types a field.
 Metnin yazıldığı, etiketin dinlendiği ve yer tutucunun yazıldığı yazı ölçeği rolü: body, 16sp, Material 3'ün bir alana yazdığı gibi.
@@ -77,3 +77,15 @@ Yuvadaki bir ikonun, kendi rengini vermedikçe çizildiği renk ve temizleme dü
 
 > The bar that shows how far the text of a box of several lines is scrolled. The theme's `borderStrong`: it is a mark on the box's fill, and a box's soft edge would not be seen there.
 Birkaç satırlı bir kutunun metninin ne kadar kaydığını gösteren çubuk. Temanın `borderStrong` rengi: çubuk, kutunun dolgusunun üstünde bir işarettir ve bir kutunun yumuşak kenarı orada görünmezdi.
+
+> The weight of the typed text: medium unless given, whatever a typography of an app's own gives the `textRole`, so that the text stands out from its label.
+Yazılan metnin kalınlığı: verilmezse orta (`Medium`), uygulamanın kendi tipografisi `textRole`'e ne verirse versin; metin etiketinden böyle ayrılır.
+
+> The weight of the placeholder: its role's own unless given. The label at rest keeps its role's.
+Yer tutucunun kalınlığı: verilmezse rolünün kendi kalınlığı. Dinlenen etiket rolününkinde kalır.
+
+> Whether the label stays on its own line over an empty field too, with the placeholder under it, and does not rest in the text's place. A design whose labels are always small gives it.
+Etiketin boş bir alanın üstünde de kendi satırında durup durmadığı: yer tutucu altında kalır, etiket metnin yerinde dinlenmez. Etiketleri hep küçük olan bir tasarım bunu verir.
+
+> The outline at rest: none unless given. The other outlines take its place under a pointer, with the focus and in error.
+Dinlenirken çizilen çerçeve: verilmezse yoktur. İşaretçinin altında, odakta ve hatada yerini öteki çerçeveler alır.

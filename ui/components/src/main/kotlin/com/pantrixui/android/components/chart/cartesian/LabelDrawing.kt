@@ -251,7 +251,7 @@ private fun PlotGeometry.spotsOf(
     val to = levels.to.getOrNull(index) ?: return emptyList()
     val from = levels.from[index]
     val series = levels.run.series
-    val bar = slots.of(series.key)?.let { bar(index, it, slots.count, from, to) }
+    val bar = slots.of(series.key)?.let { barOf(levels, index, it, slots.count, to) }
     // Whether the label is at the upper end of its mark: the end the mark reaches where it goes up, and for the
     // label of where the mark starts the other one.
     val upper = (to >= from) != label.start

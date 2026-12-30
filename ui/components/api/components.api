@@ -602,8 +602,8 @@ public final class com/pantrixui/android/components/chart/common/ChartStyle : co
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/components/chart/common/ChartStyle$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (FFFFFFFFFFFLcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFFFFFFFFFFFFLjava/lang/Boolean;FFLcom/pantrixui/android/components/elements/divider/DividerDash;FIILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (FFFFFFFFFFFLcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFFFFFFFFFFFFLjava/lang/Boolean;FFLcom/pantrixui/android/components/elements/divider/DividerDash;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFFFFFFFFFLcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFFFFFFFFFFFFLjava/lang/Boolean;FFLcom/pantrixui/android/components/elements/divider/DividerDash;FFIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFFFFFFFFFLcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFFFFFFFFFFFFLjava/lang/Boolean;FFLcom/pantrixui/android/components/elements/divider/DividerDash;FFLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAreaAlpha ()F
 	public final fun getBarBandShare ()F
@@ -631,6 +631,7 @@ public final class com/pantrixui/android/components/chart/common/ChartStyle : co
 	public final fun getSelectedMarkerSize-D9Ej5fM ()F
 	public final fun getSelectedSliceOffset-D9Ej5fM ()F
 	public final fun getSliceGap-D9Ej5fM ()F
+	public final fun getStackGap-D9Ej5fM ()F
 	public final fun getSwatchGap-D9Ej5fM ()F
 	public final fun getSwatchSize-D9Ej5fM ()F
 	public final fun getTickSpacing-D9Ej5fM ()F
@@ -946,13 +947,15 @@ public final class com/pantrixui/android/components/chart/sankey/SankeyAlign : j
 }
 
 public final class com/pantrixui/android/components/chart/sankey/SankeyKt {
-	public static final fun PantrixSankeyChart (Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;Lcom/pantrixui/android/components/chart/sankey/SankeyOrder;ZLcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PantrixSankeyChart (Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/chart/sankey/SankeyAlign;Lcom/pantrixui/android/components/chart/sankey/SankeyOrder;ZLcom/pantrixui/android/components/chart/common/ChartTooltip;Lcom/pantrixui/android/components/chart/export/ChartExport;Lkotlin/jvm/functions/Function2;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lcom/pantrixui/android/components/chart/common/ChartDataLabels;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/sankey/SankeyLink {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Number;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Number;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Number;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-0d7_KjU ()J
 	public final fun getFrom ()Ljava/lang/String;
 	public final fun getTo ()Ljava/lang/String;
 	public final fun getValue ()Ljava/lang/Number;
@@ -1032,10 +1035,11 @@ public final class com/pantrixui/android/components/chart/sparkline/SparklineKt 
 
 public final class com/pantrixui/android/components/chart/statustracker/StatusBlock {
 	public static final field $stable I
-	public synthetic fun <init> (Ljava/lang/String;JLcom/pantrixui/android/components/chart/common/ChartPattern;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;JLcom/pantrixui/android/components/chart/common/ChartPattern;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;JLcom/pantrixui/android/components/chart/common/ChartPattern;FILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;JLcom/pantrixui/android/components/chart/common/ChartPattern;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getColor-0d7_KjU ()J
+	public final fun getFraction ()F
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPattern ()Lcom/pantrixui/android/components/chart/common/ChartPattern;
 	public fun hashCode ()I
@@ -1043,7 +1047,7 @@ public final class com/pantrixui/android/components/chart/statustracker/StatusBl
 }
 
 public final class com/pantrixui/android/components/chart/statustracker/StatusTrackerKt {
-	public static final fun PantrixStatusTracker (Ljava/util/List;Landroidx/compose/ui/Modifier;ZLcom/pantrixui/android/components/chart/export/ChartExport;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun PantrixStatusTracker (Ljava/util/List;Landroidx/compose/ui/Modifier;ZLcom/pantrixui/android/components/chart/export/ChartExport;Lcom/pantrixui/android/components/chart/common/ChartState;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/chart/common/ChartStyle;Lcom/pantrixui/android/components/chart/common/ChartColors;Lkotlin/ranges/IntRange;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/pantrixui/android/components/chart/treemap/TreemapItem {
@@ -1379,9 +1383,10 @@ public final class com/pantrixui/android/components/container/listdetail/ListDet
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/components/container/listdetail/ListDetailScaffoldStyle$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (FFFFFFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (FFFFFFFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFFFFFFLcom/pantrixui/android/foundation/adaptive/WindowWidthClass;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFFFFFFLcom/pantrixui/android/foundation/adaptive/WindowWidthClass;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBesideFrom ()Lcom/pantrixui/android/foundation/adaptive/WindowWidthClass;
 	public final fun getExtraWidth-D9Ej5fM ()F
 	public final fun getGap-D9Ej5fM ()F
 	public final fun getHandleHeight-D9Ej5fM ()F
@@ -2875,8 +2880,25 @@ public final class com/pantrixui/android/components/data/datatable/DataTableExpa
 	public static fun values ()[Lcom/pantrixui/android/components/data/datatable/DataTableExpansion;
 }
 
+public final class com/pantrixui/android/components/data/datatable/DataTableGroup {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Lcom/pantrixui/android/components/data/datatable/DataTableGroup;
+	public static synthetic fun copy$default (Lcom/pantrixui/android/components/data/datatable/DataTableGroup;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/pantrixui/android/components/data/datatable/DataTableGroup;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()Ljava/lang/Integer;
+	public final fun getHeader ()Ljava/lang/String;
+	public final fun getKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/pantrixui/android/components/data/datatable/DataTableKt {
-	public static final fun PantrixDataTable (Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/List;Lkotlin/jvm/functions/Function1;ZLjava/util/Set;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/data/datatable/DataTableSelection;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/data/datatable/DataTableExpansion;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;ZILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lcom/pantrixui/android/components/data/datatable/DataTableVariant;ZLcom/pantrixui/android/components/data/datatable/DataTableLayout;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/data/datatable/DataTableState;Lcom/pantrixui/android/components/data/datatable/DataTableStyle;Lcom/pantrixui/android/components/data/datatable/DataTableColors;Lcom/pantrixui/android/components/data/datatable/DataTableCell;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/text/TextStyle;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIIIII)V
+	public static final fun PantrixDataTable (Ljava/util/List;Ljava/util/List;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/List;Lkotlin/jvm/functions/Function1;ZLjava/util/Set;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/data/datatable/DataTableSelection;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Lcom/pantrixui/android/components/data/datatable/DataTableExpansion;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;ZILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lcom/pantrixui/android/components/data/datatable/DataTableVariant;ZLcom/pantrixui/android/components/data/datatable/DataTableLayout;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/data/datatable/DataTableState;Lcom/pantrixui/android/components/data/datatable/DataTableStyle;Lcom/pantrixui/android/components/data/datatable/DataTableColors;Lcom/pantrixui/android/components/data/datatable/DataTableCell;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/text/TextStyle;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIIIII)V
 }
 
 public final class com/pantrixui/android/components/data/datatable/DataTableLayout : java/lang/Enum {
@@ -2965,8 +2987,8 @@ public final class com/pantrixui/android/components/data/datatable/DataTableStyl
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/components/data/datatable/DataTableStyle$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFLcom/pantrixui/android/components/data/datatable/DataTableExpander;FLcom/pantrixui/android/components/elements/divider/DividerDash;Lcom/pantrixui/android/components/data/datatable/DataTableSortMark;Lcom/pantrixui/android/components/data/datatable/DataTableSortArrowPlace;Lcom/pantrixui/android/components/data/datatable/DataTableChevron;FFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFLcom/pantrixui/android/components/data/datatable/DataTableExpander;FLcom/pantrixui/android/components/elements/divider/DividerDash;Lcom/pantrixui/android/components/data/datatable/DataTableSortMark;Lcom/pantrixui/android/components/data/datatable/DataTableSortArrowPlace;Lcom/pantrixui/android/components/data/datatable/DataTableChevron;FFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFLcom/pantrixui/android/components/data/datatable/DataTableExpander;FLcom/pantrixui/android/components/elements/divider/DividerDash;Lcom/pantrixui/android/components/data/datatable/DataTableSortMark;Lcom/pantrixui/android/components/data/datatable/DataTableSortArrowPlace;Lcom/pantrixui/android/components/data/datatable/DataTableChevron;FFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFLcom/pantrixui/android/components/data/datatable/DataTableExpander;FLcom/pantrixui/android/components/elements/divider/DividerDash;Lcom/pantrixui/android/components/data/datatable/DataTableSortMark;Lcom/pantrixui/android/components/data/datatable/DataTableSortArrowPlace;Lcom/pantrixui/android/components/data/datatable/DataTableChevron;FFFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAccentCorner-D9Ej5fM ()F
 	public final fun getAccentInset-D9Ej5fM ()F
@@ -2979,6 +3001,7 @@ public final class com/pantrixui/android/components/data/datatable/DataTableStyl
 	public final fun getEdgePadding-D9Ej5fM ()F
 	public final fun getExpander ()Lcom/pantrixui/android/components/data/datatable/DataTableExpander;
 	public final fun getExpanderChevron ()Lcom/pantrixui/android/components/data/datatable/DataTableChevron;
+	public final fun getGroupMinHeight-D9Ej5fM ()F
 	public final fun getHeaderMinHeight-D9Ej5fM ()F
 	public final fun getRowDash ()Lcom/pantrixui/android/components/elements/divider/DividerDash;
 	public final fun getRowMinHeight-D9Ej5fM ()F
@@ -3495,6 +3518,14 @@ public final class com/pantrixui/android/components/data/listitem/ListItemColors
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/pantrixui/android/components/data/listitem/ListItemControl : java/lang/Enum {
+	public static final field Checkbox Lcom/pantrixui/android/components/data/listitem/ListItemControl;
+	public static final field Switch Lcom/pantrixui/android/components/data/listitem/ListItemControl;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/pantrixui/android/components/data/listitem/ListItemControl;
+	public static fun values ()[Lcom/pantrixui/android/components/data/listitem/ListItemControl;
+}
+
 public final class com/pantrixui/android/components/data/listitem/ListItemDivider : java/lang/Enum {
 	public static final field Full Lcom/pantrixui/android/components/data/listitem/ListItemDivider;
 	public static final field Inset Lcom/pantrixui/android/components/data/listitem/ListItemDivider;
@@ -3505,8 +3536,9 @@ public final class com/pantrixui/android/components/data/listitem/ListItemDivide
 }
 
 public final class com/pantrixui/android/components/data/listitem/ListItemKt {
-	public static final fun PantrixListItem (Landroidx/compose/ui/text/AnnotatedString;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLkotlin/jvm/functions/Function0;ZZLcom/pantrixui/android/components/data/listitem/ListItemDivider;ILcom/pantrixui/android/components/data/listitem/ListItemStyle;Lcom/pantrixui/android/components/data/listitem/ListItemColors;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/data/listitem/ListItemSize;ILjava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
-	public static final fun PantrixListItem (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLkotlin/jvm/functions/Function0;ZZLcom/pantrixui/android/components/data/listitem/ListItemDivider;ILcom/pantrixui/android/components/data/listitem/ListItemStyle;Lcom/pantrixui/android/components/data/listitem/ListItemColors;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/data/listitem/ListItemSize;ILjava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixListItem (Landroidx/compose/ui/text/AnnotatedString;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLkotlin/jvm/functions/Function0;ZZLcom/pantrixui/android/components/data/listitem/ListItemDivider;ILcom/pantrixui/android/components/data/listitem/ListItemStyle;Lcom/pantrixui/android/components/data/listitem/ListItemColors;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/data/listitem/ListItemSize;ILkotlin/jvm/functions/Function2;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixListItem (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLkotlin/jvm/functions/Function0;ZZLcom/pantrixui/android/components/data/listitem/ListItemDivider;ILcom/pantrixui/android/components/data/listitem/ListItemStyle;Lcom/pantrixui/android/components/data/listitem/ListItemColors;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/data/listitem/ListItemSize;ILkotlin/jvm/functions/Function2;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PantrixListItem (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/pantrixui/android/components/data/listitem/ListItemControl;Lcom/pantrixui/android/components/elements/selection/ControlPosition;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;ZLcom/pantrixui/android/components/data/listitem/ListItemDivider;ILcom/pantrixui/android/components/data/listitem/ListItemStyle;Lcom/pantrixui/android/components/data/listitem/ListItemColors;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;Lcom/pantrixui/android/components/data/listitem/ListItemSize;ILkotlin/jvm/functions/Function2;Ljava/lang/String;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/pantrixui/android/components/data/listitem/ListItemSize : java/lang/Enum {
@@ -5378,12 +5410,13 @@ public final class com/pantrixui/android/components/inputs/filledtextarea/Filled
 public final class com/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors {
 	public static final field $stable I
 	public fun <init> ()V
-	public synthetic fun <init> (JJJJJJJJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (JJJJJJJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJJJJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJJJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-0d7_KjU ()J
 	public final fun component10-0d7_KjU ()J
 	public final fun component11-0d7_KjU ()J
 	public final fun component12-0d7_KjU ()J
+	public final fun component13-0d7_KjU ()J
 	public final fun component2-0d7_KjU ()J
 	public final fun component3-0d7_KjU ()J
 	public final fun component4-0d7_KjU ()J
@@ -5392,8 +5425,8 @@ public final class com/pantrixui/android/components/inputs/filledtextfield/Fille
 	public final fun component7-0d7_KjU ()J
 	public final fun component8-0d7_KjU ()J
 	public final fun component9-0d7_KjU ()J
-	public final fun copy-2qZNXz8 (JJJJJJJJJJJJ)Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;
-	public static synthetic fun copy-2qZNXz8$default (Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;JJJJJJJJJJJJILjava/lang/Object;)Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;
+	public final fun copy-daRQuJA (JJJJJJJJJJJJJ)Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;
+	public static synthetic fun copy-daRQuJA$default (Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;JJJJJJJJJJJJJILjava/lang/Object;)Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldColors;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getContainer-0d7_KjU ()J
 	public final fun getCursor-0d7_KjU ()J
@@ -5403,6 +5436,7 @@ public final class com/pantrixui/android/components/inputs/filledtextfield/Fille
 	public final fun getHoveredOutline-0d7_KjU ()J
 	public final fun getIcon-0d7_KjU ()J
 	public final fun getLabel-0d7_KjU ()J
+	public final fun getOutline-0d7_KjU ()J
 	public final fun getPlaceholder-0d7_KjU ()J
 	public final fun getScrollBar-0d7_KjU ()J
 	public final fun getSupportingText-0d7_KjU ()J
@@ -5421,17 +5455,20 @@ public final class com/pantrixui/android/components/inputs/filledtextfield/Fille
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FLcom/pantrixui/android/foundation/token/typography/TypeRole;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FLcom/pantrixui/android/foundation/token/typography/TypeRole;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FLcom/pantrixui/android/foundation/token/typography/TypeRole;Landroidx/compose/ui/text/font/FontWeight;Landroidx/compose/ui/text/font/FontWeight;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FLcom/pantrixui/android/foundation/token/typography/TypeRole;Landroidx/compose/ui/text/font/FontWeight;Landroidx/compose/ui/text/font/FontWeight;Ljava/lang/Boolean;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBorderWidth-D9Ej5fM ()F
 	public final fun getHeight-D9Ej5fM ()F
 	public final fun getHorizontalPadding-D9Ej5fM ()F
 	public final fun getIconPadding-D9Ej5fM ()F
 	public final fun getIconSize ()Lcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;
+	public final fun getKeepsLabelRaised ()Ljava/lang/Boolean;
 	public final fun getMinWidth-D9Ej5fM ()F
+	public final fun getPlaceholderWeight ()Landroidx/compose/ui/text/font/FontWeight;
 	public final fun getShape ()Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;
 	public final fun getTextRole ()Lcom/pantrixui/android/foundation/token/typography/TypeRole;
+	public final fun getTextWeight ()Landroidx/compose/ui/text/font/FontWeight;
 	public final fun getVerticalPadding-D9Ej5fM ()F
 	public fun hashCode ()I
 	public fun merge (Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;)Lcom/pantrixui/android/components/inputs/filledtextfield/FilledTextFieldStyle;
@@ -5737,14 +5774,16 @@ public final class com/pantrixui/android/components/navigation/navigationrail/Na
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/components/navigation/navigationrail/NavigationRailStyle$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (FFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFFFFLcom/pantrixui/android/components/navigation/common/NavigationIndicator;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (FFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFFFFLcom/pantrixui/android/components/navigation/common/NavigationIndicator;Ljava/lang/Boolean;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFFFFLcom/pantrixui/android/components/navigation/common/NavigationIndicator;Ljava/lang/Boolean;Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFFFFLcom/pantrixui/android/components/navigation/common/NavigationIndicator;Ljava/lang/Boolean;Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;Ljava/lang/Boolean;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDivider ()Ljava/lang/Boolean;
 	public final fun getHeaderGap-D9Ej5fM ()F
 	public final fun getIconSize ()Lcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;
 	public final fun getIndicator ()Lcom/pantrixui/android/components/navigation/common/NavigationIndicator;
 	public final fun getIndicatorHeight-D9Ej5fM ()F
+	public final fun getIndicatorHoldsLabel ()Ljava/lang/Boolean;
+	public final fun getIndicatorShape ()Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;
 	public final fun getIndicatorWidth-D9Ej5fM ()F
 	public final fun getItemMinHeight-D9Ej5fM ()F
 	public final fun getItemSpacing-D9Ej5fM ()F
@@ -5839,8 +5878,8 @@ public final class com/pantrixui/android/components/navigation/sidebar/SidebarSt
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/components/navigation/sidebar/SidebarStyle$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (FFFFLcom/pantrixui/android/foundation/token/shape/ShapeSpec;FLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;Lcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFFFLjava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (FFFFLcom/pantrixui/android/foundation/token/shape/ShapeSpec;FLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;Lcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFFFLjava/lang/Boolean;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFFLcom/pantrixui/android/foundation/token/shape/ShapeSpec;FLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;Lcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFFFLjava/lang/Boolean;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFFLcom/pantrixui/android/foundation/token/shape/ShapeSpec;FLcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;Lcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;FFFFLjava/lang/Boolean;Ljava/lang/Boolean;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getChildIndent-D9Ej5fM ()F
 	public final fun getChildRowHeight-D9Ej5fM ()F
@@ -5848,6 +5887,7 @@ public final class com/pantrixui/android/components/navigation/sidebar/SidebarSt
 	public final fun getCollapsedWidth-D9Ej5fM ()F
 	public final fun getColumnMarker ()Ljava/lang/Boolean;
 	public final fun getGuideWidth-D9Ej5fM ()F
+	public final fun getHeaderDivider ()Ljava/lang/Boolean;
 	public final fun getHorizontalPadding-D9Ej5fM ()F
 	public final fun getIconGap-D9Ej5fM ()F
 	public final fun getIconSize ()Lcom/pantrixui/android/foundation/token/iconsize/IconSizeSpec;
@@ -6296,17 +6336,21 @@ public final class com/pantrixui/android/components/overlay/select/SelectStyle$C
 public final class com/pantrixui/android/components/overlay/sheet/SheetColors {
 	public static final field $stable I
 	public fun <init> ()V
-	public synthetic fun <init> (JJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (JJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-0d7_KjU ()J
 	public final fun component2-0d7_KjU ()J
 	public final fun component3-0d7_KjU ()J
 	public final fun component4-0d7_KjU ()J
 	public final fun component5-0d7_KjU ()J
 	public final fun component6-0d7_KjU ()J
-	public final fun copy-tNS2XkQ (JJJJJJ)Lcom/pantrixui/android/components/overlay/sheet/SheetColors;
-	public static synthetic fun copy-tNS2XkQ$default (Lcom/pantrixui/android/components/overlay/sheet/SheetColors;JJJJJJILjava/lang/Object;)Lcom/pantrixui/android/components/overlay/sheet/SheetColors;
+	public final fun component7-0d7_KjU ()J
+	public final fun component8-0d7_KjU ()J
+	public final fun copy-FD3wquc (JJJJJJJJ)Lcom/pantrixui/android/components/overlay/sheet/SheetColors;
+	public static synthetic fun copy-FD3wquc$default (Lcom/pantrixui/android/components/overlay/sheet/SheetColors;JJJJJJJJILjava/lang/Object;)Lcom/pantrixui/android/components/overlay/sheet/SheetColors;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCloseBorder-0d7_KjU ()J
+	public final fun getCloseContainer-0d7_KjU ()J
 	public final fun getCloseIcon-0d7_KjU ()J
 	public final fun getContainer-0d7_KjU ()J
 	public final fun getContent-0d7_KjU ()J
@@ -6335,13 +6379,15 @@ public final class com/pantrixui/android/components/overlay/sheet/SheetStyle : c
 	public static final field $stable I
 	public static final field Companion Lcom/pantrixui/android/components/overlay/sheet/SheetStyle$Companion;
 	public fun <init> ()V
-	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFLcom/pantrixui/android/foundation/token/shadow/ShadowSpec;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFLcom/pantrixui/android/foundation/token/shadow/ShadowSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFLcom/pantrixui/android/foundation/token/shadow/ShadowSpec;FLcom/pantrixui/android/foundation/token/shape/ShapeSpec;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;FFFFFFFLcom/pantrixui/android/foundation/token/shadow/ShadowSpec;FLcom/pantrixui/android/foundation/token/shape/ShapeSpec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCloseButtonShape ()Lcom/pantrixui/android/foundation/token/shape/ShapeSpec;
 	public final fun getElevation-D9Ej5fM ()F
 	public final fun getHandleHeight-D9Ej5fM ()F
 	public final fun getHandlePadding-D9Ej5fM ()F
 	public final fun getHandleWidth-D9Ej5fM ()F
+	public final fun getHorizontalPadding-D9Ej5fM ()F
 	public final fun getMargin-D9Ej5fM ()F
 	public final fun getMaxWidth-D9Ej5fM ()F
 	public final fun getShadow ()Lcom/pantrixui/android/foundation/token/shadow/ShadowSpec;

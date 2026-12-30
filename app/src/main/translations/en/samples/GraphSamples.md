@@ -1,5 +1,17 @@
 # samples/GraphSamples.kt
 
+> "level_1"
+"level_1"
+
+> "level_2"
+"level_2"
+
+> "level_3"
+"level_3"
+
+> "level_all"
+"level_all"
+
 > Bir belgenin yapısı
 A document's structure
 

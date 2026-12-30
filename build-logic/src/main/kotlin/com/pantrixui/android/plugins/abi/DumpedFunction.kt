@@ -26,23 +26,43 @@ internal data class DumpedFunction(
 /**
  * The functions of an ABI dump. The compiler's synthetic ones and the bridges that fill in default arguments are left
  * out: they follow the functions they stand for.
+ *
+ * A constructor that takes a value class, a `Color` or a `Dp`, is synthetic as well, with a marker for its last
+ * parameter, and is read here without the marker: a class that is given its first colour still has its constructor.
  */
 internal fun functionsOf(dump: String): List<DumpedFunction> {
     var owner: String? = null
     val functions = mutableListOf<DumpedFunction>()
+    val marked = mutableListOf<DumpedFunction>()
     dump.lineSequence().forEach { line ->
         CLASS.find(line)?.takeIf { !line.startsWith("\t") }?.let { owner = it.groupValues[1] }
         val function = FUNCTION.find(line) ?: return@forEach
         val name = function.groupValues[1]
-        if (" synthetic " in line || name.endsWith("\$default")) return@forEach
+        val owner = checkNotNull(owner) { "a function outside a class: $line" }
         val parameters = descriptors(function.groupValues[2])
+        if (name == CONSTRUCTOR && parameters.lastOrNull() == MARKER) {
+            marked += DumpedFunction(owner, name, parameters.dropLast(1))
+            return@forEach
+        }
+        if (" synthetic " in line || name.endsWith("\$default")) return@forEach
         val given = parameters.indexOf(COMPOSER).takeIf { it >= 0 }?.let { parameters.take(it) } ?: parameters
         // A function that takes a value class carries a hash of those parameters after its name: `PantrixLink-NpZTi58`.
-        val owner = checkNotNull(owner) { "a function outside a class: $line" }
         functions += DumpedFunction(owner, name.substringBefore('-'), given)
     }
-    return functions
+    val constructors = (functions + marked).toSet()
+    return functions + marked.filterNot { it.isDefaultsBridgeOf(constructors) }
 }
+
+/**
+ * Whether this is the constructor the compiler adds beside one of [constructors] to fill in its defaults: it takes the
+ * other's parameters, and after them one `Int` for every thirty-two of those, whose bits say which were left out.
+ */
+private fun DumpedFunction.isDefaultsBridgeOf(constructors: Set<DumpedFunction>): Boolean = (1..parameters.size)
+    .takeWhile { count -> parameters[parameters.size - count] == "I" }
+    .any { count ->
+        val own = parameters.dropLast(count)
+        count == (own.size + BITS - 1) / BITS && copy(parameters = own) in constructors
+    }
 
 /**
  * The functions of [before] that a call written against them no longer reaches in [after], by class and name: no
@@ -104,6 +124,14 @@ private fun String.readable(): String = when {
 private const val SHOWN = 4
 
 private const val COMPOSER = "Landroidx/compose/runtime/Composer;"
+
+private const val CONSTRUCTOR = "<init>"
+
+/** What tells the constructors the compiler adds from the ones a class is written with. */
+private const val MARKER = "Lkotlin/jvm/internal/DefaultConstructorMarker;"
+
+/** How many parameters one `Int` of a defaults' bridge has a bit for. */
+private const val BITS = 32
 
 /** The header of a class in a dump: `public final class com/pantrixui/android/foundation/X {`. */
 private val CLASS = Regex("""\bclass (\S+)""")

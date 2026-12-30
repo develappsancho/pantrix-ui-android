@@ -52,6 +52,7 @@ import com.pantrixui.android.foundation.token.spacing.PantrixSpacing
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.typography.PantrixTypography
 import com.pantrixui.android.foundation.token.typography.buildPantrixTypography
+import com.pantrixui.android.foundation.token.typography.writtenIn
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -226,6 +227,8 @@ class NestedThemeTest {
         }
         val scaled = platform.scaled(PantrixDensity.Spacious)
         val expected = outer?.copy(
+            // The type is the outer theme's, written in the inner one's language and not in Turkish.
+            typography = TYPE,
             platform = scaled,
             locale = PantrixLocale.Arabic,
             // A theme given another language takes that language's strings, and not the outer theme's own.
@@ -248,7 +251,7 @@ class NestedThemeTest {
         }
         val expected = outer?.copy(
             colors = TestPreset.colors(dark = false),
-            typography = buildPantrixTypography(),
+            typography = buildPantrixTypography().writtenIn(PantrixLocale.Turkish),
             shapes = PRESET_SHAPES,
             componentOverrides = PRESET_OVERRIDES
         )

@@ -63,8 +63,8 @@ Bu çağrının kendi stili: çevresindeki her stili ezer, yoğunluk ona da uygu
 > this sidebar's own colours, where they are not the theme's: the ones set here, with the theme's for the rest. What a rail's section opens is drawn in them too.
 Bu sidebar'ın, temanınkilerden farklı olan kendi renkleri: burada verilenler kullanılır, gerisi temanınki kalır. Bir rayın bölümünün açtığı kart ya da sütun da bu renklerle çizilir.
 
-> what stands above the rows and does not scroll: the app's mark, a workspace switcher. A line sets it off. It lays itself out for the width it has, by `SidebarSlotScope.collapsed`.
-Satırların üstünde durur ve kaymaz: uygulamanın işareti, bir çalışma alanı seçici. Bir çizgiyle ayrılır. `SidebarSlotScope.collapsed`'a bakarak elindeki genişliğe göre yerleşir.
+> what stands above the rows and does not scroll: the app's mark, a workspace switcher. A line sets it off, unless the style's `headerDivider` says no. It lays itself out for the width it has, by `SidebarSlotScope.collapsed`.
+Satırların üstünde durur ve kaymaz: uygulamanın işareti, bir çalışma alanı seçici. Stilin `headerDivider`'ı hayır demedikçe bir çizgiyle ayrılır. `SidebarSlotScope.collapsed`'a bakarak elindeki genişliğe göre yerleşir.
 
 > destinations pinned under the rows, below a line: settings, help. They are no sections: one that has children is refused.
 Satırların altına, bir çizgiden sonra sabitlenen hedefler: ayarlar, yardım. Bölüm olamazlar: çocuğu olan biri reddedilir.

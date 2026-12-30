@@ -75,10 +75,10 @@ public enum class DataTablePin {
  *   cells it covers are not drawn in that row, and in the list a narrow table becomes they have no line in its record.
  *   A span stays within the columns pinned to the same edge, or within the ones that scroll.
  * @property fitsContent Whether the column is as wide as what it holds, in place of a [width] or a share: its header,
- *   in the sorting header's type and with the place of its order's arrow where it sorts, and the widest of its rows'
- *   cells, with the cell's room at their sides, and no narrower than [minWidth] where that is given. A column of
- *   counts and dates is no wider than its words in every language, and leaves the rest to the columns that share. The
- *   table composes each row's cell once more to measure it, never placed and hidden from a screen reader, though a
+ *   whether the rows are in its order or not and with the place of its order's arrow where it sorts, and the widest of
+ *   its rows' cells, with the cell's room at their sides, and no narrower than [minWidth] where that is given. A column
+ *   of counts and dates is no wider than its words in every language, and leaves the rest to the columns that share.
+ *   The table composes each row's cell once more to measure it, never placed and hidden from a screen reader, though a
  *   test that reads the unmerged tree finds its texts there: a column for a page of rows, not for thousands, whose
  *   cells start nothing as they are composed.
  * @property cell What a row shows in this column. A screen reader reads it as one thing, apart from what it holds to

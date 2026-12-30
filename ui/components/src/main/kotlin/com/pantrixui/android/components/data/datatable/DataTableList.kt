@@ -293,7 +293,7 @@ internal fun <T> Record(
     val open = actions.open
     val room = look.style.cellPadding
     val paint = look.paintOf(at)
-    Column(modifier = Modifier.thenIf(at.index > 0) { lineAlong(look, top = true, between = true) }) {
+    Column(modifier = Modifier.thenIf(at.lined) { lineAlong(look, top = true, between = true) }) {
         Row(
             modifier = Modifier
                 .pantrixTestTag(look.tagAsWritten("Row", at.key))
@@ -360,7 +360,8 @@ private fun <T> RecordLine(
         modifier = Modifier
             .pantrixTestTag(look.tagAsWritten("Cell", "${at.key}/${column.key}"))
             .thenIf(!merged || chosen) { semantics(mergeDescendants = true) { if (chosen) selected = true } }
-            .thenIf(chosen) { framedAround(look.paint.cellFrame, around = look.style.cellPadding / 2) },
+            // It reaches no further up and down than the room between two lines, and leaves the words there alone.
+            .thenIf(chosen) { framedAround(look.paint.cellFrame, look.style.cellPadding / 2, over = LINE_GAP) },
         horizontalArrangement = Arrangement.spacedBy(look.style.cellPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {

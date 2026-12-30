@@ -63,8 +63,8 @@ fun OrderLine(total: Double, share: Double, due: PantrixDate) {
 Each asks Android for what it needs, and says where Android cannot give it.
 
 - **Haptics.** `PantrixTheme.haptics.perform(HapticType.Success)`: a meaning (`Selection`, `ToggleOn`, `ToggleOff`,
-  `Success`, `Warning`, `Error`, `Impact`, `LongPress`), never a vibration pattern; Android plays each by the system's
-  own constants, as the touch feedback setting allows. The components play their own.
+  `Success`, `Warning`, `Error`, `Impact`, `LongPress`, `KeyPress`), never a vibration pattern; Android plays each by
+  the system's own constants, as the touch feedback setting allows. The components play their own.
   `PantrixTheme(haptics = PantrixHaptics.NoOp)` turns them off.
 - **Clipboard.** `rememberPantrixClipboard()` and its suspending `copyText(text, label)`, which returns whether the
   text got there. On Android 13 and later the system shows what was copied itself, and
@@ -80,10 +80,12 @@ Each asks Android for what it needs, and says where Android cannot give it.
   for a new document: `FileSaveResult.Saved`, `Cancelled` or `Failed`.
 - **Sending to another app.** `rememberShareSheet()` gives Android's chooser, or null where a test or a preview gives
   none. `sheet.share(text, title) { result -> … }` answers a `ShareResult`: `Started`, since the chooser does not say
-  what was chosen, `Cancelled` or `Failed`; `Shared` is what a sheet of the app's own may say. A file to share is the
-  app's own `Intent` with a `FileProvider`.
-- **Keyboard shortcuts.** `PantrixShortcut(Key.S, ctrl = true)` is Ctrl+S; `Modifier.onShortcut(shortcut) { … }`
-  listens for it, and `Modifier.shortcutRoot()` on the window's root hears it while nothing has the focus.
+  what was chosen, `Cancelled` or `Failed`; `Shared` is what a sheet of the app's own may say. Files go with
+  `sheet.share(files = listOf(PantrixFile(name, bytes)), text = …) { … }`, and the app declares no provider; where
+  `sheet.takesFiles` is false, offer `rememberFileSaver()`.
+- **Keyboard shortcuts.** `PantrixShortcut(Key.S, ctrl = true)` is Ctrl+S, and `PantrixShortcut('?')` the character,
+  whichever key types it, heard where no field takes it. `Modifier.onShortcut(shortcut) { … }` listens for one, and
+  `Modifier.shortcutRoot()` on the window's root hears it while nothing has the focus.
   `shortcut.written()` is how Android writes it, `Ctrl+S`, and `PantrixKeycaps` puts it on caps.
 - **Pointer shapes.** `Modifier.pointerHoverIcon(PantrixPointerIcons.ResizeHorizontal)` (and `ResizeVertical`) over a
   handle that is dragged: a mouse's pointer shows it, on Android 7.0 and later.

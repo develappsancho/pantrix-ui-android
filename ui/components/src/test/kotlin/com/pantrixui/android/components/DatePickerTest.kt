@@ -296,8 +296,12 @@ class DatePickerTest {
     @Test
     fun the_arrows_of_a_narrow_calendar_keep_their_touch_target() = runComposeUiTest {
         val findings = PantrixFindings()
+        var asked by mutableStateOf(false)
         setContent {
-            TestTheme(diagnostics = findings) { Box(Modifier.width(300.dp)) { Calendar() } }
+            TestTheme(diagnostics = findings) {
+                val height = if (asked) Modifier.height(IntrinsicSize.Max) else Modifier
+                Box(Modifier.testTag("room").width(300.dp).then(height)) { Calendar() }
+            }
         }
         waitForIdle()
         advanceTimeBy(1_000)
@@ -306,6 +310,11 @@ class DatePickerTest {
         val title = onNodeWithTag(TITLE).getUnclippedBoundsInRoot()
         assertEquals(48.dp, title.height)
         assertEquals(emptyList(), findings.all.map { it.toString() })
+        // What asks the calendar how tall it is before it is laid out is told as much.
+        val tall = onNodeWithTag("room").getUnclippedBoundsInRoot().height
+        asked = true
+        waitForIdle()
+        assertEquals(tall, onNodeWithTag("room").getUnclippedBoundsInRoot().height, "as tall as it says it is")
     }
 
     /**

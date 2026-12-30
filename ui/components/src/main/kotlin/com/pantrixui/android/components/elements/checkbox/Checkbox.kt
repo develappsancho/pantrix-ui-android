@@ -46,8 +46,8 @@ import com.pantrixui.android.components.elements.form.FormField
 import com.pantrixui.android.components.elements.form.boundTo
 import com.pantrixui.android.components.elements.selection.ControlPosition
 import com.pantrixui.android.components.elements.selection.SelectionRow
+import com.pantrixui.android.components.elements.selection.touchTargetOf
 import com.pantrixui.android.foundation.a11y.focusRing
-import com.pantrixui.android.foundation.a11y.minTouchTarget
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
 import com.pantrixui.android.foundation.diagnostics.ContrastNeed
 import com.pantrixui.android.foundation.diagnostics.ContrastPair
@@ -71,9 +71,9 @@ import com.pantrixui.android.foundation.token.style.toShape
  * that says whether it is checked. The box stands on the label's first line, however many lines the label and the
  * supporting text run to. The row takes the theme's touch target, small as the box is.
  *
- * Without [onCheckedChange] the checkbox is read-only: it takes no press and no focus, and still says its name and
- * its state. [error] turns the box and the supporting text to the danger role and is announced. Checking and
- * unchecking draw the tick on and off while the fill fades in and out: at once under reduced motion.
+ * Without [onCheckedChange] the checkbox is read-only: it takes no press, no focus and no touch target, and still says
+ * its name and its state. [error] turns the box and the supporting text to the danger role and is announced. Checking
+ * and unchecking draw the tick on and off while the fill fades in and out: at once under reduced motion.
  *
  * @param checked whether the box is checked.
  * @param onCheckedChange called with the value the user asks for, the opposite of [checked]. The checkbox changes
@@ -333,8 +333,7 @@ public fun PantrixTriStateCheckbox(
                     ContrastPair("checkmark on checked", boxColors.mark, boxColors.fill, ContrastNeed.Mark)
                 )
             }
-            // The room a finger needs, around a box far smaller than it. A press beside the row still reaches it.
-            .minTouchTarget(PantrixTheme.platform.minTouchTarget)
+            .touchTargetOf(toggle)
             .then(toggled)
             .checkboxSemantics(state, strings, enabled, error, contentDescription)
             .padding(PantrixTheme.spacing.xs),
@@ -466,7 +465,7 @@ private fun rememberToggle(
  * state in the theme's language. It is set here and not left to the toggle, so that a checkbox that cannot be
  * pressed says as much as one that can.
  */
-private fun Modifier.checkboxSemantics(
+internal fun Modifier.checkboxSemantics(
     state: ToggleableState,
     strings: PantrixStrings,
     enabled: Boolean,

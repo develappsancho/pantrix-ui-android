@@ -132,8 +132,8 @@ Style: width, gaps and the label's type
 > `style` rayın ölçülerini, `labelStyle` etiketlerin yazı stilini değiştirir; yalnızca verilen alanlar değişir. İlk ray hazır hâlidir: 80dp genişliğinde, hedefleri 56dp ve 4dp arayla. İkincisi 96dp genişliğinde, hedefleri 64dp ve 12dp arayla, üstten ve alttan 16dp içeride; etiketleri `caption` ile yazılı.
 `style` changes the rail's sizes, `labelStyle` the type the labels are set in; only the fields that are given change. The first rail is the preset: 80dp wide, its destinations 56dp tall and 4dp apart. The second is 96dp wide, its destinations 64dp tall and 12dp apart, 16dp in from the top and the bottom; its labels are set in `caption`.
 
-> İkinci rayın bitiş kenarında çizgi de yok: `divider = false`.
-The second rail has no line along its end edge either: `divider = false`.
+> İkinci rayın bitiş kenarında çizgi de yok: `divider = false`. Üçüncüsünde hap ikonu ve etiketi birlikte sarar (`indicatorHoldsLabel = true`), köşeleri de temanın orta yuvarlağıdır (`indicatorShape`): etiket hapın üstünde okunan renge döner.
+The second rail has no line along its end edge either: `divider = false`. In the third the pill goes round the icon and the label together (`indicatorHoldsLabel = true`), and its corners are the theme's middle ones (`indicatorShape`): the label takes the colour that reads on the pill.
 
 > Bir rolün dolgusunda, başlığıyla
 On a role's fill, with its header

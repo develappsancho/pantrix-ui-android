@@ -1,6 +1,8 @@
 package com.pantrixui.android.components.chart.sankey
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import com.pantrixui.android.components.chart.tile.NONE
 
 /**
@@ -9,12 +11,14 @@ import com.pantrixui.android.components.chart.tile.NONE
  * @property from The node it leaves.
  * @property to The node it reaches.
  * @property amount How much flows: over nought.
+ * @property color The colour its link gives it, or unspecified where it takes that of the node it leaves.
  */
 @Immutable
 internal data class Flow(
     val from: Int,
     val to: Int,
-    val amount: Double
+    val amount: Double,
+    val color: Color = Color.Unspecified
 )
 
 /**
@@ -22,9 +26,10 @@ internal data class Flow(
  * which nodes, what each node counts for, and which column each stands in, from the nodes nothing flows into to
  * the nodes nothing flows out of.
  *
- * Links that name the same two nodes are one flow, of what they come to together; a link whose value is no number,
- * has no end or is not over nought is no flow. A link has to name two nodes the chart has, and two different ones,
- * and the links have to lead one way: a flow that came back to where it started would have no column to stand in.
+ * Links that name the same two nodes are one flow, of what they come to together, in the colour of the first of them
+ * that gives one; a link whose value is no number, has no end or is not over nought is no flow. A link has to name two
+ * nodes the chart has, and two different ones, and the links have to lead one way: a flow that came back to where it
+ * started would have no column to stand in.
  *
  * @property nodes The nodes, as the chart was given them.
  * @param align Which column a node stands in: see [SankeyAlign].
@@ -83,15 +88,23 @@ private fun flowsOf(
     links: List<SankeyLink>,
     places: Map<String, Int>
 ): List<Flow> {
-    val amounts = LinkedHashMap<Pair<Int, Int>, Double>()
+    val flows = LinkedHashMap<Pair<Int, Int>, Flow>()
     links.forEach { link ->
         val from = requireNotNull(places[link.from]) { "A link of a sankey leads from a node of it: ${link.from}" }
         val to = requireNotNull(places[link.to]) { "A link of a sankey leads to a node of it: ${link.to}" }
         require(from != to) { "A link of a sankey leads from one node to another: ${link.from}" }
         val amount = link.value.toDouble().takeIf { it.isFinite() && it > 0.0 }
-        if (amount != null) amounts[from to to] = (amounts[from to to] ?: 0.0) + amount
+        if (amount != null) {
+            val so = flows[from to to]
+            flows[from to to] = Flow(
+                from = from,
+                to = to,
+                amount = amount + (so?.amount ?: 0.0),
+                color = (so?.color ?: Color.Unspecified).takeOrElse { link.color }
+            )
+        }
     }
-    return amounts.map { (ends, amount) -> Flow(ends.first, ends.second, amount) }
+    return flows.values.toList()
 }
 
 /**

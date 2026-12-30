@@ -204,7 +204,7 @@ internal fun TextFieldIcons() {
 /**
  * `prefix` metnin önünde, `suffix` arkasında kutunun içinde duran sözlerdir: ilk alanda bir adresin baştaki parçası,
  * ikincisinde bir sayının birimi. Yer tutucunun yazısında ve renginde çizilirler ve metnin parçası değildirler:
- * kullanıcı onları yazmaz, silemez de; alanın metni yalnızca yazılandır, alttaki satır onu adresin önüne koyar.
+ * kullanıcı onları yazmaz, silemez de; alanın metni yalnızca yazılandır, alttaki satır onu adresin ardına koyar.
  * TalkBack sözleri metinle birlikte okur. Birkaç satırlık bir alan onları göstermez.
  */
 @DemoExample(DemoComponent.TextField, "Önek ve sonek")

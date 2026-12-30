@@ -19,7 +19,7 @@ Which library to take depends on the project:
 | Android alone, with Jetpack Compose | Pantrix UI Android, `com.pantrixui.android:…` |
 | iOS alone, with SwiftUI | Pantrix UI's SwiftUI library (being written) |
 
-**Status:** 1.0.0 is the first release. It holds 108 components, the theme with its tokens and presets, the bridge to
+**Status:** 1.1.0 is the latest release. It holds 108 components, the theme with its tokens and presets, the bridge to
 Material 3, helpers for an app's tests, detekt rules and the documents for coding assistants with their MCP server. The
 demo has a page for each component and foundation, 127 in all: its APK is on
 [the release's page](https://github.com/develappsancho/pantrix-ui-android/releases). [The changelog](./CHANGELOG.md)
@@ -68,7 +68,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.pantrixui.android:components:1.0.0")
+    implementation("com.pantrixui.android:components:1.1.0")
 }
 ```
 
@@ -187,6 +187,7 @@ The library has numbers of its own. Each release follows the API of a release of
 
 | Pantrix UI Android | Pantrix UI (Compose Multiplatform) |
 | :--- | :--- |
+| 1.1.0 | 1.1.0 (`v1.1.0`, commit `af43e98b`) |
 | 1.0.0 | 1.0.0 (`v1.0.0`, commit `3a3cef7b`) |
 
 ## Licence

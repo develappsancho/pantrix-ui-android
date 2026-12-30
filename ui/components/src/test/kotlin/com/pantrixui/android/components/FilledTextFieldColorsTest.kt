@@ -8,6 +8,9 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
@@ -352,6 +355,38 @@ class FilledTextFieldColorsTest {
         // A form's field is tagged by its id.
         assertEquals(OWN.text, field("city").textLayout().layoutInput.style.color)
         pixelsOf("city").assertEdge(OWN.container, OWN.container, "a form's field")
+    }
+
+    /**
+     * An outline at rest is drawn only where the colours have one. A pointer and the focus put their own in its place,
+     * and a field that is disabled, which has no fill either, has none.
+     */
+    @Test
+    fun an_outline_at_rest_is_drawn_where_the_field_has_one() = runComposeUiTest {
+        var enabled by mutableStateOf(true)
+        setContent {
+            TestTheme {
+                Page {
+                    PantrixFilledTextField(
+                        state = rememberTextFieldState(),
+                        enabled = enabled,
+                        colors = OWN.copy(outline = OWN_BROWN),
+                        tagKey = "name"
+                    )
+                }
+            }
+        }
+        pixelsOf("name").assertEdge(OWN_BROWN, OWN.container, "a field at rest")
+        field("name").performMouseInput { enter(center) }
+        waitForIdle()
+        pixelsOf("name").assertEdge(OWN.hoveredOutline, OWN.container, "a field under a pointer")
+        field("name").performMouseInput { exit() }
+        field("name").requestFocus()
+        waitForIdle()
+        pixelsOf("name").assertEdge(OWN.focusedOutline, OWN.focusedContainer, "a field with the focus")
+        enabled = false
+        waitForIdle()
+        pixelsOf("name").assertEdge(PAGE, PAGE, "a disabled field")
     }
 
     /** The field [key]. */

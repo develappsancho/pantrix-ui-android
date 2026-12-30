@@ -185,8 +185,8 @@ internal fun ChipDotFilters() {
  * okuyucu her birini bir radyo düğmesi olarak duyar; sıra `Modifier.selectableGroup()` ile tek bir grup olur. Seçili
  * çipe yeniden basmak bir şey değiştirmez.
  *
- * Çipler etiketin önüne kendi renginde bir nokta (`leading`), ardına kaç tane olduklarını (`trailing`) yazar.
- * Altındaki satır hangisinin seçili olduğunu söyler.
+ * Her biri etiketin önüne kendi renginde bir nokta (`leading`), ardına kaç tane olduklarını (`trailing`) yazar.
+ * Altlarındaki satır hangisinin seçili olduğunu söyler.
  */
 @DemoExample(DemoComponent.Chip, "Tek seçim")
 @Composable

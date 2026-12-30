@@ -36,7 +36,9 @@ import com.pantrixui.android.components.data.listitem.ListItemDivider
 import com.pantrixui.android.components.data.listitem.ListItemSize
 import com.pantrixui.android.components.data.listitem.ListItemStyle
 import com.pantrixui.android.components.data.listitem.PantrixListItem
+import com.pantrixui.android.components.data.tag.PantrixTag
 import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
+import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.a11y.PantrixPlatform
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.testing.RecordingAnalytics
@@ -370,6 +372,119 @@ class ListItemTest {
         assertTrue(right.last in end - 1..end, "to where the text starts at the right: ${right.last}, $end")
     }
 
+    /**
+     * What leads the supporting text stands before it, from where the title starts, a small step away. Each stands in
+     * the other's middle: the words beside a taller mark, and a lower mark beside the first line of the words, however
+     * many they run to.
+     */
+    @Test
+    fun what_leads_the_supporting_text_stands_before_it_in_the_middle_of_its_first_line() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Column(Modifier.width(WIDTH)) {
+                    PantrixListItem("Tall", supportingText = "By tall", supportingLeading = { Mark("tall", 40.dp) })
+                    PantrixListItem("Low", supportingText = "By low", supportingLeading = { Mark("low", 6.dp) })
+                    PantrixListItem("Two", supportingText = LONG, supportingLeading = { Mark("two", 6.dp) })
+                }
+            }
+        }
+        val step = dp(8.dp)
+        for ((key, title) in listOf("tall" to "Tall", "low" to "Low")) {
+            val mark = bounds("mark_$key")
+            val text = textBounds("By $key")
+            assertEquals(textBounds(title).left, mark.left, HALF_A_PIXEL, "$key, from where the title starts")
+            assertEquals(mark.right + step, text.left, ONE_PIXEL, "$key, a step away")
+            assertEquals(mark.center.y, text.center.y, ONE_PIXEL, "$key, in the middle")
+        }
+        assertEquals(textBounds("Tall").bottom, bounds("mark_tall").top, ONE_PIXEL, "a tall mark under the title")
+        val layout = onNodeWithText(LONG, useUnmergedTree = true).textLayout()
+        assertEquals(2, layout.lineCount)
+        val firstLine = textBounds(LONG).top + (layout.getLineTop(0) + layout.getLineBottom(0)) / 2
+        assertEquals(firstLine, bounds("mark_two").center.y, ONE_PIXEL, "beside the first of two lines")
+    }
+
+    /** Where the two have no room it is the words that are cut. */
+    @Test
+    fun the_supporting_text_is_cut_before_what_leads_it() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Column(Modifier.width(NARROW)) {
+                    PantrixListItem(
+                        "Cut",
+                        supportingText = LONG,
+                        supportingMaxLines = 1,
+                        supportingLeading = { Mark("cut", 12.dp, width = 80.dp) },
+                        tagKey = "cut"
+                    )
+                }
+            }
+        }
+        assertEquals(dp(80.dp), bounds("mark_cut").width, HALF_A_PIXEL, "whole")
+        val end = bounds("ListItem_cut").right - dp(ListItemStyle.preset.horizontalPadding)
+        assertTrue(textBounds(LONG).right <= end + ONE_PIXEL, "inside the row")
+        assertTrue(onNodeWithText(LONG, useUnmergedTree = true).textLayout().hasVisualOverflow, "the words are cut")
+    }
+
+    /** A mark with no text is a line of the row too, and one that shows nothing leaves the text where it stands. */
+    @Test
+    fun what_leads_the_supporting_text_is_a_line_alone_and_takes_no_room_where_it_is_empty() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                Column(Modifier.width(WIDTH)) {
+                    PantrixListItem("Alone", supportingLeading = { Mark("alone", 12.dp) }, tagKey = "alone")
+                    PantrixListItem("Empty", supportingText = "By nothing", supportingLeading = {}, tagKey = "empty")
+                    PantrixListItem("Plain", supportingText = "By itself", tagKey = "plain")
+                }
+            }
+        }
+        val two = ListItemStyle.preset.medium.twoLineHeight
+        assertEquals(two.value, height("ListItem_alone").value, HALF_A_PIXEL, "as tall as a row of two lines")
+        assertEquals(textBounds("Alone").bottom, bounds("mark_alone").top, ONE_PIXEL)
+        assertEquals(textBounds("By itself").left, textBounds("By nothing").left, HALF_A_PIXEL)
+        assertEquals(height("ListItem_plain"), height("ListItem_empty"))
+    }
+
+    /** TalkBack says words that lead the supporting text right before it, and a tag there on its own. */
+    @Test
+    fun a_screen_reader_hears_what_leads_the_supporting_text_before_it() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                PantrixListItem(
+                    "NullPointerException",
+                    trailingText = "1.2K",
+                    supportingText = "CartFragment",
+                    supportingLeading = { PantrixText("Back in 4.2.2") },
+                    tagKey = "crash"
+                )
+                PantrixListItem(
+                    "Budget",
+                    supportingLeading = { PantrixTag("Draft", tagKey = "draft") },
+                    tagKey = "file"
+                )
+            }
+        }
+
+        fun told(tag: String): List<String> = onNodeWithTag(tag).fetchSemanticsNode().config
+            .getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+        assertEquals(listOf("NullPointerException", "1.2K", "Back in 4.2.2", "CartFragment"), told("ListItem_crash"))
+        assertEquals(listOf("Budget"), told("ListItem_file"))
+        assertEquals(listOf("Draft"), told("Tag_draft"), "one thing to hear by itself")
+    }
+
+    /** Where the layout is read from the right, what leads the supporting text stands at its right. */
+    @Test
+    fun from_the_right_what_leads_the_supporting_text_stands_at_its_right() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    PantrixListItem("Title", supportingText = "Under", supportingLeading = { Mark("rtl", 12.dp) })
+                }
+            }
+        }
+        assertEquals(textBounds("Title").right, bounds("mark_rtl").right, ONE_PIXEL)
+        assertEquals(bounds("mark_rtl").left - dp(8.dp), textBounds("Under").right, ONE_PIXEL)
+    }
+
     /** The pixels of the row's last line that are not the surface: where the line under it is drawn. */
     private fun ComposeUiTest.lineUnder(tag: String): IntRange {
         val pixels = onNodeWithTag(tag).captureToImage().toPixelMap()
@@ -396,6 +511,16 @@ class ListItemTest {
 @Composable
 private fun Square(key: String) {
     Box(Modifier.size(24.dp).background(Color.Black).testTag("square_$key"))
+}
+
+/** What leads a supporting text: a block [height] tall, tagged `mark_<key>`. */
+@Composable
+private fun Mark(
+    key: String,
+    height: Dp,
+    width: Dp = 20.dp
+) {
+    Box(Modifier.size(width, height).background(Color.Black).testTag("mark_$key"))
 }
 
 private val WIDTH = 360.dp

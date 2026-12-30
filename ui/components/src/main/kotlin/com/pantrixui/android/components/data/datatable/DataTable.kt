@@ -123,6 +123,13 @@ import com.pantrixui.android.foundation.token.style.toShape
  * names do not fit, the strip scrolls sideways, fades towards the end it goes on past, and shows the name of the
  * column the records are ordered by. A column that is not in the list has no name there.
  *
+ * **Groups.** Rows that fall into groups, by a state, a day or a level, have a heading over each: [rowGroup] says
+ * which [DataTableGroup] a row is in, and the heading stands over the first of the rows that follow one another in it,
+ * across the columns. The rows are the caller's to put in order, their groups together first:
+ * `rows.sortedWith(compareBy<Alert> { it.closed }.then(sort.comparator(columns)))`. A heading is no row. It is not
+ * chosen, pressed, counted or measured for a column that fits its content, and where the rows scroll it stands in the
+ * place of the row under it, so that a row's place in `DataTableState.listState` stays its place in [rows].
+ *
  * **Keyboard and screen readers.** Tab goes through the headers that sort, the boxes, the chevrons, the rows that
  * can be pressed and whatever the cells hold, and the arrow keys move the focus to the nearest of them that way. A
  * cell that holds nothing to press is no stop: this is a table to read and to act on, and not a grid of cells to
@@ -198,10 +205,15 @@ import com.pantrixui.android.foundation.token.style.toShape
  *   under it has none. It marks a row narrower than [rowTone] does: a crashed session among the others, the health of
  *   each screen. The mark says nothing to someone who cannot see it, and a screen reader is told nothing of it: what
  *   it means stands in the row as words too.
+ * @param rowGroup the group a row is in, or null for a row in none: each run of rows in one group has the group's
+ *   heading over it, at least as tall as a row unless the style's `groupMinHeight` says otherwise. Rows in no group
+ *   stand under no heading of their own, and go first, or they are read as the last group's.
+ * @param groupHeader what a group's heading shows, in place of the group's name and count: it is given the group and
+ *   the rows that stand under the heading, and is read as a heading as they are.
  * @param tagKey the table's automation key: the table is `DataTable_<tagKey>`, and in it a header is
  *   `Header_<column>`, a row `Row_<row>`, a cell `Cell_<row>/<column>`, a row's box `Select_<row>`, its chevron
- *   `Toggle_<row>` and what it opens `Detail_<row>`. A press is reported as a `DataTable` event: `sort`, `select`,
- *   `selectAll`, `expand`, `collapse` and `open`.
+ *   `Toggle_<row>`, what it opens `Detail_<row>` and a group's heading `Group_<group>`. A press is reported as a
+ *   `DataTable` event: `sort`, `select`, `selectAll`, `expand`, `collapse` and `open`.
  */
 @PantrixComponent(
     name = "DataTable",
@@ -300,6 +312,8 @@ public fun <T> PantrixDataTable(
     rowFill: ((row: T) -> Color)? = null,
     sortedHeaderTextStyle: TextStyle? = null,
     rowAccent: ((row: T) -> DataTableTone?)? = null,
+    rowGroup: ((row: T) -> DataTableGroup?)? = null,
+    groupHeader: (@Composable (group: DataTableGroup, rows: List<T>) -> Unit)? = null,
     tagKey: String? = null
 ) {
     requireOneKeyEach(columns)
@@ -326,22 +340,22 @@ public fun <T> PantrixDataTable(
         onRowClick = onRowClick
     )
     val actions = rememberActions(asked, tag)
-    val slots = Slots(detail = rowDetail, record = listContent, empty = empty)
-    val traits = RowTraits(rowLabel, rowEnabled, rowTone, selectedCell, rowQuiet, rowFill, rowAccent)
+    val groups = rememberGroups(rows, rowGroup)
+    val slots = Slots(detail = rowDetail, record = listContent, empty = empty, heading = groupHeader)
+    val traits = RowTraits(rowLabel, rowEnabled, rowTone, selectedCell, rowQuiet, rowFill, rowAccent, groups)
     val content = TableContent(rows, keys, traits, asked, slots, loading, loadingRows, state)
-    val edge = resolved.shape.toShape()
     val edged = variant != DataTableVariant.Plain
     val focus = LocalFocusManager.current
     BoxWithConstraints(
         modifier = modifier
-            .pantrixTestTag(tag).checkContrast("DataTable") { paint.readablePairs() }
+            .pantrixTestTag(tag).checkContrast("DataTable") { paint.readablePairs(grouped = groups.isNotEmpty()) }
             .then(
                 AsksForItsColumns(
                     width = columns.leastWidth(resolved) + look.boxWidth * look.boxes + look.edge * 2,
-                    height = look.headerMinHeight + look.rowMinHeight * if (loading) loadingRows else rows.size
+                    height = if (loading) look.leastHeight(loadingRows) else look.leastHeight(rows.size, groups.size)
                 )
             )
-            .thenIf(edged) { edged(edge, paint, resolved.borderWidth) }
+            .thenIf(edged) { edged(resolved.shape.toShape(), paint, resolved.borderWidth) }
             .thenIf(!edged) { background(paint.container) }
     ) {
         // The table's own width decides, with the edge around it: what is inside the edge is the columns' room.
@@ -405,6 +419,7 @@ private data class Room(
  * @property quiet Whether the row is drawn fainter and opens all the same: no row is where this is null.
  * @property fill The fill of the caller's own a row lies on: none is where this is null.
  * @property accent What the mark at a row's start edge means: no row has one where this is null.
+ * @property groups What stands under a heading, by the place of its first row: see [groupRuns].
  */
 @Immutable
 private class RowTraits<T>(
@@ -414,7 +429,8 @@ private class RowTraits<T>(
     val chosenCell: DataTableCell?,
     val quiet: ((row: T) -> Boolean)?,
     val fill: ((row: T) -> Color)?,
-    val accent: ((row: T) -> DataTableTone?)?
+    val accent: ((row: T) -> DataTableTone?)?,
+    val groups: Map<Int, GroupRun<T>>
 )
 
 /**
@@ -437,6 +453,15 @@ private class TableContent<T>(
 ) {
     val sort: List<DataTableSort> get() = asked.sorting.sort
 
+    /** What stands under a heading, by the place of its first row. */
+    val groups: Map<Int, GroupRun<T>> get() = traits.groups
+
+    /** Whether the rows are in the order of several columns, or a press can put them so. */
+    val bySeveral: Boolean get() = asked.sorting.multiple || sort.size > 1
+
+    /** What a lazy list is told its item at [index] is: a row, or a row under a heading. */
+    fun kindOf(index: Int): String = if (index in groups) HEADED_ROW else ROW
+
     /** Whether there is a row for the box in the header to choose. */
     val hasRowsToChoose: Boolean get() = asked.keys.isNotEmpty()
 
@@ -454,7 +479,8 @@ private class TableContent<T>(
             chosenColumn = traits.chosenCell?.takeIf { it.row == keys[index] }?.column,
             quiet = traits.quiet?.invoke(row) ?: false,
             fill = traits.fill?.invoke(row) ?: Color.Unspecified,
-            accent = traits.accent?.invoke(row)
+            accent = traits.accent?.invoke(row),
+            lined = index > 0 || index in groups
         )
     }
 
@@ -478,12 +504,14 @@ private class TableContent<T>(
  * @property detail What an open row shows under itself.
  * @property record What a record of the list shows, in place of its columns' names and values.
  * @property empty What a table without rows shows in their place.
+ * @property heading What a group's heading shows, in place of the group's name and count.
  */
 @Immutable
 private class Slots<T>(
     val detail: (@Composable (row: T) -> Unit)?,
     val record: (@Composable (row: T) -> Unit)?,
-    val empty: (@Composable () -> Unit)?
+    val empty: (@Composable () -> Unit)?,
+    val heading: (@Composable (group: DataTableGroup, rows: List<T>) -> Unit)?
 )
 
 /** The rows: as a list of records where the table is [asList], and as the table proper with its columns fitted. */
@@ -499,7 +527,7 @@ private fun <T> ColumnScope.Body(
     if (asList) {
         Records(look, columns, content, actions, room)
     } else {
-        FittingColumns(look, columns, content.rows, scrolls = room.scrolls, fills = room.fills) { fitted ->
+        FittingColumns(look, columns, content.rows, content.bySeveral, room.scrolls, room.fills) { fitted ->
             Table(look, columns, content, actions, room, fitted)
         }
     }
@@ -600,14 +628,18 @@ private fun <T> ColumnScope.Rows(
         content.keys.isEmpty() -> NoRows(frame.look, place, content.slots.empty)
 
         room.scrolls -> LazyColumn(modifier = told, state = content.state.listState) {
-            items(count = content.rows.size, key = { content.keys[it] }, contentType = { ROW }) { index ->
+            items(content.rows.size, key = { content.keys[it] }, contentType = content::kindOf) { index ->
+                HeadingOver(index, content, frame.look, edge = frame.look.edge)
                 BodyRow(frame, content.rows[index], content.at(index), actions, content.slots.detail)
             }
         }
 
         else -> Column(modifier = told) {
             content.rows.forEachIndexed { index, row ->
-                key(content.keys[index]) { BodyRow(frame, row, content.at(index), actions, content.slots.detail) }
+                key(content.keys[index]) {
+                    HeadingOver(index, content, frame.look, edge = frame.look.edge)
+                    BodyRow(frame, row, content.at(index), actions, content.slots.detail)
+                }
             }
         }
     }
@@ -635,8 +667,9 @@ private fun <T> ColumnScope.Records(
         content.keys.isEmpty() -> NoRows(look, body, content.slots.empty)
 
         room.scrolls -> LazyColumn(modifier = body, state = content.state.listState) {
-            items(count = content.rows.size, key = { content.keys[it] }, contentType = { ROW }) { index ->
+            items(content.rows.size, key = { content.keys[it] }, contentType = content::kindOf) { index ->
                 val slots = content.slots
+                HeadingOver(index, content, look, edge = 0.dp)
                 Record(look, columns, content.rows[index], content.at(index), actions, slots.detail, slots.record)
             }
         }
@@ -644,11 +677,27 @@ private fun <T> ColumnScope.Records(
         else -> Column(modifier = body) {
             content.rows.forEachIndexed { index, row ->
                 key(content.keys[index]) {
+                    HeadingOver(index, content, look, edge = 0.dp)
                     Record(look, columns, row, content.at(index), actions, content.slots.detail, content.slots.record)
                 }
             }
         }
     }
+}
+
+/**
+ * The heading of the group that starts with the row at [index], where one does. It is part of that row's item and has
+ * none of its own, so that the items of the list are the rows, and its state counts them.
+ */
+@Composable
+private fun <T> HeadingOver(
+    index: Int,
+    content: TableContent<T>,
+    look: TableLook,
+    edge: Dp
+) {
+    val run = content.groups[index] ?: return
+    GroupHeading(look, run, below = index > 0, edge = edge, content = content.slots.heading)
 }
 
 /**
@@ -834,6 +883,12 @@ private fun DataTableColumn<*>.ask(
     )
 }
 
+/** How tall a header, [rows] rows under it and the headings of their [groups] are at their least. */
+private fun TableLook.leastHeight(
+    rows: Int,
+    groups: Int = 0
+): Dp = headerMinHeight + rowMinHeight * rows + groupMinHeight * groups
+
 /** How wide these columns are at their least: what a table that is told no width is as wide as. */
 private fun List<DataTableColumn<*>>.leastWidth(style: DataTableStyle): Dp = fold(0.dp) { sum, column ->
     sum + column.width.takeOrElse { column.minWidth.takeOrElse { style.columnMinWidth } }
@@ -918,13 +973,20 @@ private const val MOST_LINES = 3
 /** What a lazy list is told its items are, so that it uses one row's nodes for another. */
 private const val ROW = "row"
 
-/** What a data table in these colours is read by: its cells' words and marks, its header's words, and its rows. */
-private fun DataTablePaint.readablePairs(): List<ContrastPair> = listOf(
+/** The same of a row that has its group's heading over it. */
+private const val HEADED_ROW = "headedRow"
+
+/**
+ * What a data table in these colours is read by: its cells' words and marks, its header's words, its rows, and where
+ * its rows are [grouped] what their headings say.
+ */
+private fun DataTablePaint.readablePairs(grouped: Boolean): List<ContrastPair> = listOfNotNull(
     ContrastPair("content on container", ink, container, ContrastNeed.Text),
     ContrastPair("quiet text on container", quiet, container, ContrastNeed.Text),
     ContrastPair("slots on container", slots, container, ContrastNeed.Mark),
     ContrastPair("headerContent on headerContainer", headerInk, header, ContrastNeed.Text),
     ContrastPair("sortedHeaderContent on headerContainer", sortedHeaderInk, header, ContrastNeed.Text),
     ContrastPair("content on stripe", ink, stripe, ContrastNeed.Text),
-    ContrastPair("content on selected", ink, selected, ContrastNeed.Text)
+    ContrastPair("content on selected", ink, selected, ContrastNeed.Text),
+    ContrastPair("quiet text on stripe", quiet, stripe, ContrastNeed.Text).takeIf { grouped }
 )

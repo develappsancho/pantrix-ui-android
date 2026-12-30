@@ -177,8 +177,8 @@ Alanın bütününün modifier'ı.
 > given, Ctrl and Enter submit the form through the button registered with it: the form is checked, and then submitted or the focus sent to its first field in error. Enter alone starts a new line. An `onSubmit` of the caller's own takes the place of the form's submit.
 Verilince Ctrl ile Enter formu ona kayıtlı düğme üzerinden gönderir: form denetlenir, sonra gönderilir ya da odak ilk hatalı alanına gönderilir. Enter tek başına yeni satır açar. Çağıranın kendi `onSubmit`'i formun gönderilmesinin yerine geçer.
 
-> whether the field can be typed into.
-Alana yazılıp yazılamayacağı.
+> whether the field can be typed into. One that cannot leaves its limit out of the form's check: the field's own rules alone hold the form then.
+alana yazılıp yazılamadığı. Yazılamayan bir alan, sınırını formun denetimine katmaz: formu o zaman yalnızca alanın kendi kuralları tutar.
 
 > whether the text can only be read.
 Metnin salt okunur olup olmadığı.

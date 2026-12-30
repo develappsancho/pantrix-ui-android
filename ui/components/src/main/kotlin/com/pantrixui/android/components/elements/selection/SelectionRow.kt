@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -15,6 +16,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
+import com.pantrixui.android.foundation.a11y.minTouchTarget
 import com.pantrixui.android.foundation.theme.PantrixTheme
 
 /**
@@ -81,6 +83,15 @@ internal fun SelectionRow(
         }
     }
 }
+
+/**
+ * The room a finger needs around a control far smaller than it, where [press] does something: a press beside the
+ * control still reaches it. A control that is only read, with no press at all, stands in its own size.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun Modifier.touchTargetOf(press: Any?): Modifier =
+    if (press == null) this else minTouchTarget(PantrixTheme.platform.minTouchTarget)
 
 /**
  * The control on the first line of the text beside it: a blank line in [style], the type of that line, carries the

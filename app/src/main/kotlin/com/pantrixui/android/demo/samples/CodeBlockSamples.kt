@@ -49,9 +49,9 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * - **İki biçim.** `code` alan biçim bir metni gösterir. `lines` alan biçim satırları tek tek alır: her satır kendi
  *   parçalarını ve kendisi hakkında söyleneni taşır. Bir metnin satırlarını `codeLines` verir; ekran oradan başlar ve
  *   istediği satırı işaretler.
- * - **Parçalar.** Sekiz tür parça vardır: düz yazı, yorum, anahtar sözcük, tür, metin, sayı, noktalama ve bir şeyin
- *   başına yazılan adlar (`@Composable`). Renkleri temanın rollerinden gelir; yorum ayrıca eğik yazılır. İki parça
- *   aynı harflerin üstündeyse sonra verilen boyar.
+ * - **Parçalar.** On tür parça vardır: düz yazı, yorum, anahtar sözcük, tür, metin, sayı, noktalama, bir şeyin başına
+ *   yazılan adlar (`@Composable`), bir üyenin ya da bir ayarın adı ve bir işaretleme dilinin öğesi (`div`). Renkleri
+ *   temanın rollerinden gelir; yorum ayrıca eğik yazılır. İki parça aynı harflerin üstündeyse sonra verilen boyar.
  * - **Başlık.** Kodun üstünde, söyleyecek bir şey oldukça bir başlık durur: `title`, çoğu zaman bir dosyanın adı;
  *   `language`, dilin adı; `icon`; ekranın `leading` ile başına, `trailing` ile sonuna koyduğu şey. Kopyalama düğmesi
  *   başlığın sonundadır; söyleyecek başka bir şey yoksa başlık da yoktur ve düğme kodun üstünde, kendi şeridinde

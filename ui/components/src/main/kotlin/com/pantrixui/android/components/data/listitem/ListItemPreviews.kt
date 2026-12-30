@@ -23,7 +23,7 @@ private fun ListItemDarkPreview() {
 /**
  * Rows of a list: an inbox's, led by an avatar with the time at the end of its title's line, the second one chosen,
  * parted by lines from where their text starts; then a setting that leads on, led by an icon, with a value and a
- * chevron at its end.
+ * chevron at its end, and one that is a switch as a whole.
  */
 @Composable
 private fun ListItemSample(dark: Boolean) {
@@ -47,6 +47,7 @@ private fun ListItemSample(dark: Boolean) {
                 chevron = true,
                 onClick = {}
             )
+            PantrixListItem(headline = "Dark mode", checked = true, onCheckedChange = {})
         }
     }
 }

@@ -152,3 +152,6 @@ Izgaranın çizgilerinin çizildiği kesik: verilmedikçe yok, bu da onları bü
 
 > How much of a series' colour a gradient fill has at its line, from nought to one, where it is strongest: Pantrix's own share unless given.
 Bir serinin renginden, geçişli bir dolgunun en güçlü olduğu çizgisinin yanında ne kadar aldığı, sıfırdan bire: verilmedikçe Pantrix'in kendi payı.
+
+> Between two parts of a stack of bars, which lets the ground part two fills for a reader who cannot tell their colours apart: nought in the preset, where the parts touch. It is taken from the part further from nought, a thin one gives less of itself, and the stack ends where it would.
+Üst üste duran çubukların iki parçasının arası: zemin iki dolguyu, renklerini ayırt edemeyen bir okur için de ayırır. Hazır stilde sıfırdır, parçalar birbirine değer. Boşluk sıfırdan uzaktaki parçadan alınır, ince bir parça kendinden daha azını verir ve yığın biteceği yerde biter.

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -30,6 +29,7 @@ import com.pantrixui.android.components.container.surface.PantrixSurface
 import com.pantrixui.android.components.elements.icon.PantrixIcon
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.components.elements.text.TextRole
+import com.pantrixui.android.components.overlay.common.bodyScroll
 import com.pantrixui.android.components.overlay.modal.ModalHost
 import com.pantrixui.android.components.overlay.modal.ModalPlacement
 import com.pantrixui.android.foundation.analytics.PantrixUiEvent
@@ -312,7 +312,7 @@ internal fun DialogCard(
                         .thenIf(condition = named != null || icon != null) { padding(top = spacing.lg) }
                         // As wide as the card, so that a drag beside a short line of the content scrolls it too.
                         .thenIf(condition = wide) { fillMaxWidth() }
-                        .verticalScroll(rememberScrollState()),
+                        .bodyScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(spacing.lg)
                 ) {
                     if (message != null) PantrixText(text = message, style = typography.body, color = colors.message)

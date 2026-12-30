@@ -1,5 +1,47 @@
 # samples/ListItemSamples.kt
 
+> "Bütçe 2027"
+"Budget 2027"
+
+> "Elif Şahin bugün 12:40'ta değiştirdi"
+"Elif Şahin changed it today at 12:40"
+
+> "Taslak"
+"Draft"
+
+> "Sözleşme"
+"Contract"
+
+> "Favori · Mert Kaya dün değiştirdi"
+"Favourite · Mert Kaya changed it yesterday"
+
+> "Fatura"
+"Invoice"
+
+> "Dil"
+"Language"
+
+> "Türkçe"
+"Turkish"
+
+> "Koyu tema"
+"Dark mode"
+
+> "Akşamları gözü yormaz"
+"Easier on the eyes at night"
+
+> "Veri tasarrufu"
+"Data saver"
+
+> Açıklamanın başındaki işaret
+A mark before the supporting text
+
+> Açıklamanın başında kendi işareti (`supportingLeading`): paylaşılan bir dosyanın durumu bir etiketle, favori olduğu küçük bir ikonla, dosyayı kimin değiştirdiğinden önce. İşaret açıklamanın satırıyla ortalanır; dar bir ekranda önce açıklama kesilir. İkon yalnızca bir resimdir, dediğini açıklama sözle de yazar.
+A mark of the supporting text's own before it (`supportingLeading`): the state of a shared file in a tag, that it is a favourite in a small icon, before who changed the file. The mark stands in the middle of the text's line; on a narrow screen it is the text that is cut first. The icon is only a picture: the text says in words what it means.
+
+> **Açıklamanın başı.** `supportingLeading` açıklamanın satırını başlatır: bir etiket, küçük bir ikon, bir nokta. Açıklamanın ilk satırıyla ortalanır; ikisine yer yetmeyince açıklama kesilir, işaret bütün kalır.
+**Before the supporting text.** `supportingLeading` starts the supporting text's line: a tag, a small icon, a dot. It stands in the middle of the text's first line; where the two have no room the text is cut, and the mark stays whole.
+
 > Gelen kutusu
 An inbox
 
@@ -132,6 +174,12 @@ What a search found
 > Bir arama sonucu: başlıkta aranan söz kalın yazılır (`AnnotatedString` alan aşırı yükleme), açıklama nerede bulunduğunu söyler.
 A search's results: the word searched for is set in bold in the title (the overload that takes an `AnnotatedString`), and the supporting text says where it was found.
 
+> Satırın kendisi anahtar
+The row itself is the switch
+
+> Satırın kendisi bir denetim: ilk ikisi birer anahtar, altındakiler birer onay kutusu, kutuları başta (`controlPosition`). Satırın neresine basarsan bas çevrilir; yazılar, başka bir ekrana götüren üstteki satırınkiyle aynı yerden başlar. Kendi başına basılan bir anahtar için `trailing` kullanılır.
+The row itself is a control: the first two are switches, the ones under them checkboxes, their boxes at the start (`controlPosition`). Wherever on the row you press, it turns; its words start where those of the row over them, which leads to another screen, do. For a switch that is pressed by itself there is `trailing`.
+
 > Dört boyut
 Four sizes
 
@@ -158,6 +206,9 @@ A row of a list: a title, what leads it and what ends it, and a line or two unde
 
 > **Tek düğüm.** TalkBack satırı bir bütün olarak duyar: üst satır, başlık, sondaki yazı, açıklama. Sondaki bir anahtar ya da düğme kendi düğümü olarak kalır.
 **One node.** TalkBack hears the row as a whole: the overline, the title, the trailing text, the supporting text. A switch or a button at its end stays a node of its own.
+
+> **Satırın kendisi denetim.** `checked` ve `onCheckedChange` verilen satır bütünüyle bir anahtardır, `control = ListItemControl.Checkbox` ile bir onay kutusu: neresine basılsa çevrilir, TalkBack'e tek bir denetimdir ve ötekilerle aynı hizada durur. `controlPosition` denetimi sona ya da başa koyar.
+**The row itself is a control.** A row given `checked` and `onCheckedChange` is a switch as a whole, and with `control = ListItemControl.Checkbox` a checkbox: a press anywhere on it turns it, TalkBack hears one control, and it lines up with the others. `controlPosition` puts the control at the end or at the start.
 
 > **Çizgi.** `divider` satırın altına çizgi çizer: `Full` boydan boya, `Inset` yazının başladığı yerden, baştaki sütunu bölmeden.
 **The line.** `divider` draws a line under the row: `Full` from one side to the other, `Inset` from where the text starts, without cutting through the leading column.

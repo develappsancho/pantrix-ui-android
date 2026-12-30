@@ -29,3 +29,6 @@ Tutamacın dik çubuğunun ne kadar uzun olduğu: ne kadar kalın olduğu `handl
 
 > How wide the strip is that a finger, a stylus or a mouse catches the handle by, centred on the gap and over the panes' edges where the gap is narrower: Android's touch target, 48dp.
 Bir parmağın, bir kalemin ya da bir farenin tutamacı yakaladığı şeridin genişliği; boşluğun ortasında durur, boşluk daha darsa panellerin kenarlarının üstüne taşar: Android'in dokunma hedefi, 48dp.
+
+> The narrowest width class of the scaffold's room the list and the detail stand side by side in, where the room keeps both at their least: Expanded unless told. A list a tablet's Medium window keeps beside its detail gives Medium, and one that is to stand alone up to a wide window gives Large. A fold in the room stands the two side by side in a narrower one all the same, and the extra pane stands beside them from Large on at the earliest.
+İskelenin yerinin, liste ile ayrıntının yan yana durduğu en dar genişlik sınıfı, yer ikisini de en dar hâllerinde tutuyorsa: söylenmedikçe Expanded. Bir tabletin Medium penceresinin de ayrıntısının yanında tuttuğu bir liste Medium, geniş bir pencereye kadar tek başına duracak bir liste Large verir. Yerin içindeki bir kat yeri daha dar bir yerde de ikisini yan yana koyar, ekstra panel de en erken Large'dan itibaren onların yanında durur.

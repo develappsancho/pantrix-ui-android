@@ -60,6 +60,7 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -115,12 +116,103 @@ class StatusTrackerTest {
         val others = listOf(
             StatusBlock("Tuesday: up", OWN_TEAL),
             StatusBlock("Monday: up", OWN_PINK),
-            StatusBlock("Monday: up")
+            StatusBlock("Monday: up"),
+            StatusBlock("Monday: up", OWN_TEAL, fraction = 0.5f)
         )
         others.forEach { other -> assertNotEquals(block, other) }
         assertEquals(others.size + 1, (others + block).map { it.hashCode() }.toSet().size, "two of them hash alike")
         assertNotEquals<Any>(block, "Monday: up")
         assertEquals("StatusBlock(name=Monday: up)", block.toString())
+    }
+
+    /** A block is filled from nought to one, and no other amount is one. */
+    @Test
+    fun a_block_is_filled_from_nought_to_one() {
+        listOf(0f, 1f).forEach { StatusBlock("Monday", fraction = it) }
+        listOf(-0.1f, 1.1f, Float.NaN).forEach { amount ->
+            assertFailsWith<IllegalArgumentException> { StatusBlock("Monday", fraction = amount) }
+        }
+    }
+
+    /**
+     * A block that is not full is in its own colour from its foot up, as much of it as it says, and in the grid's over
+     * that, with the corners of a whole one; an empty one is in the grid's alone. Another block pointed at, both parts
+     * are fainter, and neither shows through the other.
+     */
+    @Test
+    fun a_block_that_is_not_full_is_filled_from_its_foot() = runComposeUiTest {
+        val state = ChartState()
+        val amounts = mapOf(1 to 0.25f, 2 to 0f)
+        val week = DAYS.mapIndexed { index, day -> StatusBlock(day.name, OWN_AMBER, fraction = amounts[index] ?: 1f) }
+        setContent { ColorPage(colors = TOLD_APART) { Week(blocks = week, state = state, width = 175.dp) } }
+        val drawn = blocks()
+        val quarter = assertNotNull(drawn.boundsOf(OWN_AMBER, within = IntRect(100, 0, 200, 128)))
+        assertEquals(listOf(104, 96, 196, 128), listOf(quarter.left, quarter.top, quarter.right, quarter.bottom))
+        assertClose(TOLD_APART.divider, drawn[150, 40], "over what is filled")
+        assertClose(COLOR_PAGE, drawn[105, 1], "its corner at the top")
+        assertClose(COLOR_PAGE, drawn[105, 126], "and at the foot")
+        assertClose(TOLD_APART.divider, drawn[250, 100], "an empty block")
+        assertClose(OWN_AMBER, drawn[50, 2], "a whole one is its colour to the top")
+        state.selection = ChartSelection(0)
+        waitForIdle()
+        val faint = blocks()
+        assertClose(OWN_AMBER.copy(alpha = 0.45f).compositeOver(COLOR_PAGE), faint[150, 110], "filled, and faint")
+        assertClose(TOLD_APART.divider.copy(alpha = 0.45f).compositeOver(COLOR_PAGE), faint[150, 40], "and over it")
+    }
+
+    /**
+     * A line in the first of the chart's colours runs under the blocks that are highlighted, from the first one's left
+     * to the last one's right, clear of them; a screen reader is told of each that it is selected. What the row has no
+     * blocks for is left out, and the line's room is kept as the range changes.
+     */
+    @Test
+    fun a_line_runs_under_the_blocks_that_are_highlighted() = runComposeUiTest {
+        var marked by mutableStateOf<IntRange?>(1..3)
+        setContent {
+            ColorPage(colors = TOLD_APART) {
+                Box(Modifier.width(175.dp)) {
+                    PantrixStatusTracker(blocks = DAYS, highlighted = marked, caption = false, tagKey = "week")
+                }
+            }
+        }
+        val under = assertNotNull(line())
+        // Its two ends are round: the pixel at each is half the page's.
+        assertTrue(under.left in 104..105 && under.right in 395..396, "from the second block to the fourth: $under")
+        assertEquals(listOf(140, 148), listOf(under.top, under.bottom), "two dp thick, three under the blocks")
+        assertEquals(148, blocks().height, "and the row is as much taller")
+        assertClose(OWN_TEAL, blocks()[50, 126], "the blocks are as tall as they were")
+        val selected = DAYS.indices.filter {
+            onNodeWithTag(block(it + 1)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true
+        }
+        assertEquals(listOf(1, 2, 3), selected)
+        assertEquals(32.dp, boundsOf(block(1)).let { it.bottom - it.top }, "a block's box is over the block alone")
+        marked = -5..Int.MAX_VALUE
+        waitForIdle()
+        val whole = assertNotNull(line())
+        assertTrue(whole.left in 4..5 && whole.right in 695..696, "no further than the row's blocks: $whole")
+        marked = 9..12
+        waitForIdle()
+        assertNull(line(), "none past the row")
+        assertEquals(148, blocks().height, "and its room is kept")
+        marked = null
+        waitForIdle()
+        assertEquals(128, blocks().height, "a tracker with no range has no room for one")
+    }
+
+    /** In a language read from the right the line is under the same blocks, counted from the right. */
+    @Test
+    fun from_the_right_the_line_is_under_the_same_blocks() = runComposeUiTest {
+        setContent {
+            ColorPage(colors = TOLD_APART) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(Modifier.width(175.dp)) {
+                        PantrixStatusTracker(blocks = DAYS, highlighted = 0..1, caption = false, tagKey = "week")
+                    }
+                }
+            }
+        }
+        val line = assertNotNull(line())
+        assertTrue(line.left in 504..505 && line.right in 695..696, "under the two at the right: $line")
     }
 
     /**
@@ -544,6 +636,10 @@ class StatusTrackerTest {
     private fun ComposeUiTest.row(): SemanticsNodeInteraction = onNodeWithTag(ROW)
 
     private fun ComposeUiTest.blocks(): PixelMap = drawnAs(ROW)
+
+    /** Where the line of the blocks that are highlighted is drawn: under them, in the first of the chart's colours. */
+    private fun ComposeUiTest.line(): IntRect? =
+        blocks().let { it.boundsOf(TOLD_APART.chart.first(), within = IntRect(0, 128, it.width, it.height)) }
 
     private fun ComposeUiTest.press(key: Key) {
         row().performKeyInput { pressKey(key) }

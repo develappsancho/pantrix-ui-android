@@ -42,6 +42,18 @@ tags:
 - runFlow:
     file: ../../subflows/example.yaml
     env:
+      VIEW: "SegmentButton_view_statustrackerpartlyfull"
+      CODE: "CodeBlock_copy_statustrackerpartlyfull"
+# Days half full, and the week on show
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "StatusTracker_partly_full"
+- assertVisible:
+    id: "StatusTracker_partly_full"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
       VIEW: "SegmentButton_view_statustrackerownlook"
       CODE: "CodeBlock_copy_statustrackerownlook"
 - runFlow:

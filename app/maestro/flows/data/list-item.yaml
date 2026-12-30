@@ -1,4 +1,5 @@
-# List Item: every example's card and its code, and a press on an inbox's row chooses it.
+# List Item: every example's card and its code, a press on an inbox's row chooses it, and one on a row that is a switch
+# turns it.
 appId: ${APP_ID}
 tags:
   - page
@@ -43,6 +44,31 @@ tags:
     env:
       VIEW: "SegmentButton_view_listitemfound"
       CODE: "CodeBlock_copy_listitemfound"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_listitemsupportingmark"
+      CODE: "CodeBlock_copy_listitemsupportingmark"
+- runFlow:
+    file: ../../subflows/example.yaml
+    env:
+      VIEW: "SegmentButton_view_listitemcontrols"
+      CODE: "CodeBlock_copy_listitemcontrols"
+# A row that is a switch as a whole: a press on its words turns it
+- runFlow:
+    file: ../../subflows/show_still.yaml
+    env:
+      ID: "ListItem_data_saver"
+- runFlow:
+    file: ../../subflows/assert_not_chosen.yaml
+    env:
+      ID: "ListItem_data_saver"
+- tapOn:
+    id: "ListItem_data_saver"
+- runFlow:
+    file: ../../subflows/assert_chosen.yaml
+    env:
+      ID: "ListItem_data_saver"
 - runFlow:
     file: ../../subflows/example.yaml
     env:

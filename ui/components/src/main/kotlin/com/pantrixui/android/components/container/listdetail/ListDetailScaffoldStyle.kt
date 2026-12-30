@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
+import com.pantrixui.android.foundation.adaptive.WindowWidthClass
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.PantrixStyle
 import com.pantrixui.android.foundation.token.style.PantrixStyleKey
@@ -42,7 +43,14 @@ public class ListDetailScaffoldStyle(
      * How wide the strip is that a finger, a stylus or a mouse catches the handle by, centred on the gap and over the
      * panes' edges where the gap is narrower: Android's touch target, 48dp.
      */
-    public val handleTarget: Dp = Dp.Unspecified
+    public val handleTarget: Dp = Dp.Unspecified,
+    /**
+     * The narrowest width class of the scaffold's room the list and the detail stand side by side in, where the room
+     * keeps both at their least: Expanded unless told. A list a tablet's Medium window keeps beside its detail gives
+     * Medium, and one that is to stand alone up to a wide window gives Large. A fold in the room stands the two side by
+     * side in a narrower one all the same, and the extra pane stands beside them from Large on at the earliest.
+     */
+    public val besideFrom: WindowWidthClass? = null
 ) : PantrixStyle<ListDetailScaffoldStyle> {
     override fun merge(other: ListDetailScaffoldStyle?): ListDetailScaffoldStyle = if (other == null) {
         this
@@ -55,7 +63,8 @@ public class ListDetailScaffoldStyle(
             gap = other.gap.takeOrElse { gap },
             handleWidth = other.handleWidth.takeOrElse { handleWidth },
             handleHeight = other.handleHeight.takeOrElse { handleHeight },
-            handleTarget = other.handleTarget.takeOrElse { handleTarget }
+            handleTarget = other.handleTarget.takeOrElse { handleTarget },
+            besideFrom = other.besideFrom ?: besideFrom
         )
     }
 
@@ -70,7 +79,8 @@ public class ListDetailScaffoldStyle(
             gap = gap.scaledForDensity(scale),
             handleWidth = handleWidth,
             handleHeight = handleHeight,
-            handleTarget = handleTarget
+            handleTarget = handleTarget,
+            besideFrom = besideFrom
         )
     }
 
@@ -80,7 +90,7 @@ public class ListDetailScaffoldStyle(
             listWidth == other.listWidth && minListWidth == other.minListWidth &&
             minDetailWidth == other.minDetailWidth && extraWidth == other.extraWidth && gap == other.gap &&
             handleWidth == other.handleWidth && handleHeight == other.handleHeight &&
-            handleTarget == other.handleTarget
+            handleTarget == other.handleTarget && besideFrom == other.besideFrom
     }
 
     override fun hashCode(): Int = arrayOf(
@@ -91,12 +101,13 @@ public class ListDetailScaffoldStyle(
         gap,
         handleWidth,
         handleHeight,
-        handleTarget
+        handleTarget,
+        besideFrom
     ).contentHashCode()
 
     override fun toString(): String = "ListDetailScaffoldStyle(listWidth=$listWidth, minListWidth=$minListWidth, " +
         "minDetailWidth=$minDetailWidth, extraWidth=$extraWidth, gap=$gap, handleWidth=$handleWidth, " +
-        "handleHeight=$handleHeight, handleTarget=$handleTarget)"
+        "handleHeight=$handleHeight, handleTarget=$handleTarget, besideFrom=$besideFrom)"
 
     /** The list-detail scaffold's style key: `PantrixTheme.style(ListDetailScaffoldStyle)`. */
     public companion object : PantrixStyleKey<ListDetailScaffoldStyle>("listDetailScaffold") {
@@ -110,7 +121,8 @@ public class ListDetailScaffoldStyle(
             extraWidth = 360.dp,
             handleWidth = 4.dp,
             handleHeight = 48.dp,
-            handleTarget = 48.dp
+            handleTarget = 48.dp,
+            besideFrom = WindowWidthClass.Expanded
         )
 
         override fun brandOverride(

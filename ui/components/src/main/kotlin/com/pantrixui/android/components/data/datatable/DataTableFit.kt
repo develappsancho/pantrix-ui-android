@@ -18,9 +18,13 @@ import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContent
 
 /**
  * Draws [table] with the widths of the [columns] that fit their content, in pixels by their keys: each as wide as
- * its header, in the sorting header's type and with the place of its order's arrow, and the widest cell of [rows],
- * with the cell's room at its sides, and no narrower than the column's least width where it names one. A table of no
- * such column is drawn at once, as it always was.
+ * its header, whether the rows are in its order or not, with the place of its order's arrow, and the widest cell of
+ * [rows], with the cell's room at its sides, and no narrower than the column's least width where it names one. A table
+ * of no such column is drawn at once, as it always was.
+ *
+ * Either type of the header may be the wider, the sorting one or the others', so it is measured in both, and in the
+ * order of [several] columns, where the rows can be in one, with its place in it after the arrow. The column then keeps
+ * its width as the order changes, and its name is never cut.
  *
  * The header and each row's cell are composed once more, in a part of the layout that is measured and never placed,
  * as a [MeasuredCopy]: a screen reader and a test do not meet them, their tags are not counted, and an overlay in a
@@ -34,6 +38,7 @@ internal fun <T> ColumnScope.FittingColumns(
     look: TableLook,
     columns: List<DataTableColumn<T>>,
     rows: List<T>,
+    several: Boolean,
     scrolls: Boolean,
     fills: Boolean,
     table: @Composable ColumnScope.(fitted: Map<String, Int>) -> Unit
@@ -46,8 +51,8 @@ internal fun <T> ColumnScope.FittingColumns(
     SubcomposeLayout(modifier = Modifier.thenIf(scrolls) { weight(1f, fill = fills) }) { constraints ->
         val fitted = fitting.associate { column ->
             val header = subcompose(FitSlot(column.key, header = true)) {
-                MeasuredCopy {
-                    HeaderLabel(look = look, column = column, sort = listOf(DataTableSort(column.key)), onSort = null)
+                sortsOf(column, columns, several).forEach { sort ->
+                    MeasuredCopy { HeaderLabel(look = look, column = column, sort = sort, onSort = null) }
                 }
             }
             val cells = subcompose(FitSlot(column.key, header = false)) {
@@ -69,6 +74,21 @@ internal fun <T> ColumnScope.FittingColumns(
         val height = drawn.maxOfOrNull { it.height } ?: constraints.minHeight
         layout(width, height) { drawn.forEach { it.place(0, 0) } }
     }
+}
+
+/**
+ * The orders the header of [column] is measured in: none, the column's own, and where the rows can be in the order of
+ * [several] of the [columns], the one it is the last of, since no other place in an order has more digits.
+ */
+private fun sortsOf(
+    column: DataTableColumn<*>,
+    columns: List<DataTableColumn<*>>,
+    several: Boolean
+): List<List<DataTableSort>> = buildList {
+    val own = DataTableSort(column.key)
+    add(emptyList())
+    add(listOf(own))
+    if (several) add(columns.filter { it.sorts && it.key != own.columnKey }.map { DataTableSort(it.key) } + own)
 }
 
 /**

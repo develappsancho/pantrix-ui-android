@@ -194,7 +194,8 @@ public fun PantrixMeterGroup(
     val names = legend?.let { ChartLegend(it.position, it.alignment, toggles = false) }
     val above = names?.position == ChartLegendPosition.Top || names?.position == ChartLegendPosition.Start
     val entries: @Composable () -> Unit = {
-        if (names != null) ChartLegendEntries(meter.entries, names, look, onToggle = {})
+        // Across the bar's whole width: an alignment is where in it the entries stand.
+        if (names != null) ChartLegendEntries(meter.entries, names, look, onToggle = {}, Modifier.fillMaxWidth())
     }
     val drawn = remember { DrawnSize() }
     // What the legend is written with in a file, for a group that can be taken out of the app.

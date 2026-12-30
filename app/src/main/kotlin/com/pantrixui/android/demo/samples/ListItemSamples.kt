@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -13,15 +14,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.pantrixui.android.components.data.listitem.ListItemColors
+import com.pantrixui.android.components.data.listitem.ListItemControl
 import com.pantrixui.android.components.data.listitem.ListItemDivider
 import com.pantrixui.android.components.data.listitem.ListItemSize
 import com.pantrixui.android.components.data.listitem.ListItemSizeStyle
 import com.pantrixui.android.components.data.listitem.ListItemStyle
 import com.pantrixui.android.components.data.listitem.PantrixListItem
 import com.pantrixui.android.components.data.tag.PantrixTag
+import com.pantrixui.android.components.data.tag.TagSize
 import com.pantrixui.android.components.data.tag.TagTone
 import com.pantrixui.android.components.elements.avatar.PantrixAvatar
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.selection.ControlPosition
 import com.pantrixui.android.components.elements.switchbutton.PantrixSwitchButton
 import com.pantrixui.android.demo.catalog.DemoExample
 import com.pantrixui.android.demo.catalog.DemoPage
@@ -37,6 +41,8 @@ import com.pantrixui.android.foundation.token.typography.TypeRole
  * - **Satırlar.** `headline` satırın adıdır; `supportingText` altında daha küçük ve sessiz bir iki satır,
  *   `overline` üstünde kısa bir satır, `trailingText` başlığın satırının sonunda, onun taban çizgisinde kısa bir
  *   yazıdır: bir saat, bir sayı, bir ayarın değeri. Açıklama `supportingMaxLines` satırda kesilir, varsayılanı iki.
+ * - **Açıklamanın başı.** `supportingLeading` açıklamanın satırını başlatır: bir etiket, küçük bir ikon, bir nokta.
+ *   Açıklamanın ilk satırıyla ortalanır; ikisine yer yetmeyince açıklama kesilir, işaret bütün kalır.
  * - **Başı ve sonu.** `leading` satırı başlatır (ikon, avatar, resim), `trailing` bitirir (rozet, etiket, anahtar).
  *   İkisi de satırın sessiz rengini alır. `chevron` satırın sonuna başka bir ekrana götürdüğünü söyleyen bir ok başı
  *   koyar; sağdan sola düzende döner ve okunmaz.
@@ -45,6 +51,9 @@ import com.pantrixui.android.foundation.token.typography.TypeRole
  *   rolün container rengiyle doldurur ve TalkBack'e seçili olduğunu söyler.
  * - **Tek düğüm.** TalkBack satırı bir bütün olarak duyar: üst satır, başlık, sondaki yazı, açıklama. Sondaki bir
  *   anahtar ya da düğme kendi düğümü olarak kalır.
+ * - **Satırın kendisi denetim.** `checked` ve `onCheckedChange` verilen satır bütünüyle bir anahtardır, `control =
+ *   ListItemControl.Checkbox` ile bir onay kutusu: neresine basılsa çevrilir, TalkBack'e tek bir denetimdir ve
+ *   ötekilerle aynı hizada durur. `controlPosition` denetimi sona ya da başa koyar.
  * - **Çizgi.** `divider` satırın altına çizgi çizer: `Full` boydan boya, `Inset` yazının başladığı yerden, baştaki
  *   sütunu bölmeden.
  * - **Ölçüler.** Satırlar Material 3'ünkilerdir: bir, iki ve üç satırlık satır 56, 72 ve 88dp, yanlarda 16dp. Başlık
@@ -56,7 +65,15 @@ import com.pantrixui.android.foundation.token.typography.TypeRole
  */
 @DemoPage(
     DemoComponent.ListItem,
-    api = ["PantrixListItem", "ListItemDivider", "ListItemSize", "ListItemStyle", "ListItemSizeStyle", "ListItemColors"]
+    api = [
+        "PantrixListItem",
+        "ListItemControl",
+        "ListItemDivider",
+        "ListItemSize",
+        "ListItemStyle",
+        "ListItemSizeStyle",
+        "ListItemColors"
+    ]
 )
 internal object ListItemDemo
 
@@ -176,6 +193,81 @@ internal fun ListItemFound() {
                 leading = { PantrixIcon(PantrixIcons.Search, contentDescription = null) },
                 onClick = {},
                 tagKey = "found_$index"
+            )
+        }
+    }
+}
+
+/**
+ * Açıklamanın başında kendi işareti (`supportingLeading`): paylaşılan bir dosyanın durumu bir etiketle, favori
+ * olduğu küçük bir ikonla, dosyayı kimin değiştirdiğinden önce. İşaret açıklamanın satırıyla ortalanır; dar bir
+ * ekranda önce açıklama kesilir. İkon yalnızca bir resimdir, dediğini açıklama sözle de yazar.
+ */
+@DemoExample(DemoComponent.ListItem, "Açıklamanın başındaki işaret")
+@Composable
+internal fun ListItemSupportingMark() {
+    Column {
+        PantrixListItem(
+            headline = "Bütçe 2027",
+            supportingText = "Elif Şahin bugün 12:40'ta değiştirdi",
+            supportingLeading = { PantrixTag(text = "Taslak", tone = TagTone.Warning, size = TagSize.Small) },
+            leading = { PantrixIcon(PantrixIcons.File, contentDescription = null) },
+            supportingMaxLines = 1,
+            chevron = true,
+            onClick = {},
+            divider = ListItemDivider.Inset,
+            tagKey = "file_budget"
+        )
+        PantrixListItem(
+            headline = "Sözleşme",
+            supportingText = "Favori · Mert Kaya dün değiştirdi",
+            supportingLeading = {
+                PantrixIcon(PantrixIcons.Star, contentDescription = null, size = PantrixTheme.iconSizes.xs)
+            },
+            leading = { PantrixIcon(PantrixIcons.File, contentDescription = null) },
+            supportingMaxLines = 1,
+            chevron = true,
+            onClick = {},
+            tagKey = "file_contract"
+        )
+    }
+}
+
+/**
+ * Satırın kendisi bir denetim: ilk ikisi birer anahtar, altındakiler birer onay kutusu, kutuları başta
+ * (`controlPosition`). Satırın neresine basarsan bas çevrilir; yazılar, başka bir ekrana götüren üstteki satırınkiyle
+ * aynı yerden başlar. Kendi başına basılan bir anahtar için `trailing` kullanılır.
+ */
+@DemoExample(DemoComponent.ListItem, "Satırın kendisi anahtar")
+@Composable
+internal fun ListItemControls() {
+    var dark by remember { mutableStateOf(true) }
+    var saver by remember { mutableStateOf(false) }
+    val chosen = remember { mutableStateListOf("Fatura") }
+    Column {
+        PantrixListItem(headline = "Dil", trailingText = "Türkçe", chevron = true, onClick = {}, tagKey = "language")
+        PantrixListItem(
+            headline = "Koyu tema",
+            checked = dark,
+            onCheckedChange = { dark = it },
+            supportingText = "Akşamları gözü yormaz",
+            tagKey = "dark_theme"
+        )
+        PantrixListItem(
+            headline = "Veri tasarrufu",
+            checked = saver,
+            onCheckedChange = { saver = it },
+            divider = ListItemDivider.Full,
+            tagKey = "data_saver"
+        )
+        listOf("Fatura", "Sözleşme").forEachIndexed { index, file ->
+            PantrixListItem(
+                headline = file,
+                checked = file in chosen,
+                onCheckedChange = { if (it) chosen += file else chosen -= file },
+                control = ListItemControl.Checkbox,
+                controlPosition = ControlPosition.Start,
+                tagKey = "choose_$index"
             )
         }
     }

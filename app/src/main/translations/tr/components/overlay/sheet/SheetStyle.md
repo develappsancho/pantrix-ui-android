@@ -18,8 +18,8 @@ Dar bir pencerede, `Compact` genişlik sınıfında, tam ekran bir sheet olarak 
 > `PantrixSheet`'s geometry.
 `PantrixSheet`'in geometrisi.
 
-> The space between the handle, the title and the content comes from the theme's spacing, so it follows density, and so does the room around the handle. The margin, which is a target for a tap, the widths, the corners, the shadow and the handle itself do not. A sheet's colours are not part of its style: they are the theme's, and `SheetColors` where a call has its own.
-Tutamak, başlık ve içerik arasındaki boşluk temanın boşluklarından gelir, bu yüzden yoğunluğu izler; tutamağın çevresindeki boşluk da öyle. Scrim'e bırakılan pay bir dokunma hedefidir; o, genişlikler, köşeler, gölge ve tutamağın kendisi izlemez. Bir sheet'in renkleri stilinin parçası değildir: temanın renkleridir, bir çağrının kendi renkleri varsa `SheetColors`'tan gelir.
+> The space between the handle, the title and the content comes from the theme's spacing, so it follows density, and so do the room around the handle and the one at the title's sides. The margin, which is a target for a tap, the widths, the corners, the shadow and the handle itself do not. A sheet's colours are not part of its style: they are the theme's, and `SheetColors` where a call has its own.
+Tutamak, başlık ve içerik arasındaki boşluk temanın boşluklarından gelir, bu yüzden yoğunluğu izler; tutamağın çevresindeki ve başlığın yanlarındaki boşluk da öyle. Scrim'e bırakılan pay bir dokunma hedefidir; o, genişlikler, köşeler, gölge ve tutamağın kendisi izlemez. Bir sheet'in renkleri stilinin parçası değildir: temanın renkleridir, bir çağrının kendi renkleri varsa `SheetColors`'tan gelir.
 
 > The corners that face the app: the top two of a sheet along the bottom edge, the start two of one along the end edge. The corners at the window's edge are square. Large.
 Uygulamaya bakan köşeler: alt kenardaki bir sheet'in üstteki iki köşesi, son kenardaki bir sheet'in baştaki iki köşesi. Pencerenin kenarındaki köşeler düzdür. Büyük.
@@ -71,3 +71,15 @@ Sheet'in arkasında uygulamanın üstüne serilen scrim, kendi alfasıyla birlik
 
 > What the sheet holds is written in, where it gives no colour of its own. On the theme's own grounds each thing in it keeps the theme's default; on a fill, the colour the theme pairs with it, and the `title`'s where no role has that fill.
 Sheet'in tuttuğunun, kendi rengini vermediği yerde yazıldığı renk. Temanın kendi zeminlerinde içindeki her şey temanın varsayılanında kalır; bir dolguda temanın onunla eşlediği renktir, hiçbir rolün olmayan bir dolguda da `title`'ınki.
+
+> How far the title and the close button stand from the sheet's sides: the theme's `lg` spacing unless given. What the sheet holds has its own.
+Başlığın ve kapatma düğmesinin sheet'in kenarlarından uzaklığı: verilmezse temanın `lg` boşluğu. Sheet'in içindekinin kendi boşluğu vardır.
+
+> The shape of the button the cross of a sheet along a side edge stands in, drawn as an outlined `PantrixIconButton` and as large as the theme's. Unspecified draws the cross alone.
+Yan kenardaki bir sheet'in çarpısının içinde durduğu düğmenin şekli; düğme çerçeveli bir `PantrixIconButton` gibi ve temadaki boyutunda çizilir. Belirtilmezse çarpı tek başına çizilir.
+
+> The fill of the button the cross stands in, where the style has a `closeButtonShape`: none unless given.
+Stilin bir `closeButtonShape`'i olduğunda çarpının içinde durduğu düğmenin dolgusu: verilmezse yoktur.
+
+> The edge of that button. The theme's `border`, or the colour the theme pairs with a `container` that is one of its role colours.
+O düğmenin kenarı. Temanın `border` rengi, ya da `container` temanın rol renklerinden biriyse temanın onunla eşlediği renk.

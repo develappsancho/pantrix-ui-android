@@ -18,8 +18,8 @@ Başparmak sürüklenebilir de. İzin ortasını geçip bırakılırsa anahtarı
 > The thumb slides, and the track turns to the primary role's colour with it, wherever the thumb is: under a finger that drags it too. Both happen at once under reduced motion.
 Başparmak kayar. İz de onunla birlikte, başparmak nerede olursa olsun, primary rolünün rengine döner: onu sürükleyen bir parmağın altındayken de. Azaltılmış harekette ikisi de bir anda olur.
 
-> Without `onCheckedChange` the switch is read-only: it takes no press, no drag and no focus, and still says its name and its state. `error` turns the supporting text to the danger role and is announced. The switch itself keeps its colours: a switch is a setting, and an answer that can be wrong belongs to a checkbox.
-`onCheckedChange` olmadan anahtar salt okunurdur: basış, sürükleme ve odak almaz, adını ve durumunu yine söyler. `error` yardım metnini danger rolüne çevirir ve duyurulur. Anahtarın kendisi renklerini korur: anahtar bir ayardır, yanlış olabilen bir cevap ise onay kutusunun işidir.
+> Without `onCheckedChange` the switch is read-only: it takes no press, no drag, no focus and no touch target, and still says its name and its state. `error` turns the supporting text to the danger role and is announced. The switch itself keeps its colours: a switch is a setting, and an answer that can be wrong belongs to a checkbox.
+`onCheckedChange` olmadan anahtar salt okunurdur: basış, sürükleme ve odak almaz, dokunma hedefi ayırmaz, adını ve durumunu yine söyler. `error` yardım metnini danger rolüne çevirir ve duyurulur. Anahtarın kendisi renklerini korur: anahtar bir ayardır, yanlış olabilen bir cevap ise onay kutusunun işidir.
 
 > whether the switch is on.
 Anahtarın açık olup olmadığı.

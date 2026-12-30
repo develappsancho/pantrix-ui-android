@@ -83,7 +83,7 @@ takes the doubles as parameters:
 | `TestClipboard()` | What the screen copied: `text()`, `texts()`; its `traits` play a clipboard that cannot be read or one the system announces |
 | `TestFilePicker(files)` | Answers every pick with `files` |
 | `TestFileSaver(result)` | The files the screen saved, `files`; given inside the theme through `LocalFileSaver` |
-| `TestShareSheet(result)` | The texts the screen sent to another app, `shared` (`SharedText`); given inside the theme through `LocalShareSheet`, which `null` makes a screen with no sheet |
+| `TestShareSheet(result)` | The texts the screen sent to another app, `shared` (`SharedText`), and the files, `sharedFiles` (`SharedFiles`); given inside the theme through `LocalShareSheet`, which `null` makes a screen with no sheet |
 | `TestClock(now, utcOffset)` | The screen's clock, which moves only when the test moves it: `advanceBy(…)` |
 | `PantrixFindings()` | What the diagnostics found, for `assertNoFindings` |
 

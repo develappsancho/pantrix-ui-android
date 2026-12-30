@@ -1,5 +1,8 @@
 # samples/CommandPaletteSamples.kt
 
+> // Çökmeler sunucuda aranır: yazmayı bırakınca bir an sürer ve biter.
+// Crashes are searched on the server: once the typing stops it takes a moment, and ends.
+
 > Gruplar, kısayollar ve anahtar sözcükler
 Groups, shortcuts and keywords
 

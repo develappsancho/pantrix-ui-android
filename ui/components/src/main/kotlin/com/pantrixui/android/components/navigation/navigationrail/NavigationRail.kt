@@ -49,6 +49,7 @@ import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 import com.pantrixui.android.foundation.token.contentcolor.ProvidePantrixContentColor
 import com.pantrixui.android.foundation.token.iconsize.toDp
+import com.pantrixui.android.foundation.token.style.toShape
 
 /**
  * The app's top-level destinations down the start edge of a wide window, with the one the app is at marked: the
@@ -168,7 +169,10 @@ public fun PantrixNavigationRail(
 ) {
     requireOneKeyEach(items)
     val resolved = PantrixTheme.style(NavigationRailStyle, style)
-    val paint = colors.orTheme(pill = resolved.indicator == NavigationIndicator.Pill)
+    val paint = colors.orTheme(
+        pill = resolved.indicator == NavigationIndicator.Pill,
+        holdsLabel = resolved.indicatorHoldsLabel == true
+    )
     val tag = rememberPantrixTestTag("NavigationRail", tagKey = tagKey)
     val look = DestinationLook(resolved.destination(), paint, labelStyle)
     val select = reportedSelect(component = "NavigationRail", onSelect = onSelect, tag = tag)
@@ -231,7 +235,9 @@ private fun NavigationRailStyle.destination(): DestinationGeometry = Destination
     indicatorHeight = indicatorHeight,
     iconSize = iconSize.toDp(),
     labelGap = labelGap,
-    minHeight = itemMinHeight
+    minHeight = itemMinHeight,
+    indicatorShape = indicatorShape.toShape(),
+    indicatorHoldsLabel = indicatorHoldsLabel == true
 )
 
 /**

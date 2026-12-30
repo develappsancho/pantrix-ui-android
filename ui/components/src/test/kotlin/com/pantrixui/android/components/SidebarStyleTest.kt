@@ -105,7 +105,7 @@ class SidebarStyleTest {
             "SidebarStyle(width=${248.dp}, collapsedWidth=${76.dp}, rowHeight=${44.dp}, childRowHeight=${40.dp}, " +
                 "shape=Medium, horizontalPadding=${12.dp}, iconSize=${IconSizeRole.Large}, " +
                 "collapsedIconSize=${IconSizeRole.ExtraLarge}, iconGap=${12.dp}, childIndent=${32.dp}, " +
-                "guideWidth=${1.dp}, markerSize=${4.dp}, columnMarker=null)",
+                "guideWidth=${1.dp}, markerSize=${4.dp}, columnMarker=null, headerDivider=null)",
             PHONE.toString()
         )
     }
@@ -143,6 +143,8 @@ class SidebarStyleTest {
             markerSize = 6.dp
         )
         assertEquals(branded, SidebarStyle.brandOverride(brand))
+        val flags = ComponentTokenOverrides(flags = mapOf("sidebar.headerDivider" to false))
+        assertEquals(SidebarStyle(headerDivider = false), SidebarStyle.brandOverride(flags))
         // One token is enough: the other fields stay unset, and the preset keeps them.
         val widthOnly = ComponentTokenOverrides(dimensions = mapOf("sidebar.width" to 280.dp))
         assertEquals(SidebarStyle(width = 280.dp), SidebarStyle.brandOverride(widthOnly))
@@ -285,7 +287,8 @@ private val CHANGES: List<Pair<String, (SidebarStyle) -> SidebarStyle>> = listOf
     "childIndent" to { it.with(childIndent = 48.dp) },
     "guideWidth" to { it.with(guideWidth = 3.dp) },
     "markerSize" to { it.with(markerSize = 7.dp) },
-    "columnMarker" to { it.with(columnMarker = true) }
+    "columnMarker" to { it.with(columnMarker = true) },
+    "headerDivider" to { it.with(headerDivider = false) }
 )
 
 private fun SidebarStyle.dimensions(): List<Dp> = listOf(
@@ -317,7 +320,8 @@ private fun SidebarStyle.with(
     collapsedWidth: Dp = this.collapsedWidth,
     collapsedIconSize: IconSizeSpec = this.collapsedIconSize,
     markerSize: Dp = this.markerSize,
-    columnMarker: Boolean? = this.columnMarker
+    columnMarker: Boolean? = this.columnMarker,
+    headerDivider: Boolean? = this.headerDivider
 ): SidebarStyle = SidebarStyle(
     width = width,
     collapsedWidth = collapsedWidth,
@@ -331,5 +335,6 @@ private fun SidebarStyle.with(
     childIndent = childIndent,
     guideWidth = guideWidth,
     markerSize = markerSize,
-    columnMarker = columnMarker
+    columnMarker = columnMarker,
+    headerDivider = headerDivider
 )

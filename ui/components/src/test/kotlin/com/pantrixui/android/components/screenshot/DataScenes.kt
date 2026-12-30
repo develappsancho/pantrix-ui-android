@@ -82,6 +82,7 @@ import com.pantrixui.android.components.data.jsonview.JsonViewColors
 import com.pantrixui.android.components.data.jsonview.JsonViewStyle
 import com.pantrixui.android.components.data.jsonview.PantrixJsonView
 import com.pantrixui.android.components.data.lazytreeview.PantrixLazyTreeView
+import com.pantrixui.android.components.data.listitem.ListItemControl
 import com.pantrixui.android.components.data.listitem.ListItemDivider
 import com.pantrixui.android.components.data.listitem.PantrixListItem
 import com.pantrixui.android.components.data.pagination.PaginationColors
@@ -100,6 +101,7 @@ import com.pantrixui.android.components.data.treeview.TreeSelection
 import com.pantrixui.android.components.data.treeview.TreeViewStyle
 import com.pantrixui.android.components.elements.avatar.PantrixAvatar
 import com.pantrixui.android.components.elements.icon.PantrixIcon
+import com.pantrixui.android.components.elements.selection.ControlPosition
 import com.pantrixui.android.components.elements.text.PantrixText
 import com.pantrixui.android.foundation.icons.PantrixIcons
 import com.pantrixui.android.foundation.theme.PantrixTheme
@@ -109,16 +111,12 @@ import com.pantrixui.android.foundation.token.shape.ShapeRole
 import com.pantrixui.android.foundation.token.typography.TypeRole
 
 /**
- * A carousel seven ways: four slides, the second on screen, with a dot for each and no buttons, as a swipe turns them;
+ * A carousel five ways: four slides, the second on screen, with a dot for each and no buttons, as a swipe turns them;
  * cards whose neighbours show at the sides, counted, with the buttons and the first of them at rest on the first
  * slide; twelve slides, more than a row of dots tells, counted without buttons;
- * one on the brand's colour, its dots and buttons written in what the theme pairs with it; one in colours of its
- * own on its last slide; a gallery that goes round by itself, its buttons at the slides' sides and its dots at
- * their foot, on the carousel's own fill, with the button that stops it; and one that turns by itself with that
- * button under the slides, beside the dots.
- *
- * The last two are drawn where the theme moves, which a scene's theme does not: a carousel does not turn by itself
- * where motion is reduced, and has no button to stop it. They stay a minute on a slide, and are not caught turning.
+ * one on the brand's colour, its dots and buttons written in what the theme pairs with it; and one in colours of its
+ * own on its last slide. Those that turn by themselves have a scene of their own, [CarouselTurningScene]: a picture is
+ * as tall as its window, and all seven do not fit in one.
  */
 @Composable
 internal fun CarouselScene() {
@@ -161,6 +159,20 @@ internal fun CarouselScene() {
                 control = colors.danger.color
             )
         ) { index -> Slide(index) }
+    }
+}
+
+/**
+ * A carousel that turns by itself, two ways: a gallery that goes round, its buttons at the slides' sides and its dots
+ * at their foot, on the carousel's own fill, with the button that stops it; and one with that button under the slides,
+ * beside the dots.
+ *
+ * They are drawn where the theme moves, which a scene's theme does not: a carousel does not turn by itself where
+ * motion is reduced, and has no button to stop it. They stay a minute on a slide, and are not caught turning.
+ */
+@Composable
+internal fun CarouselTurningScene() {
+    PageFrame {
         CompositionLocalProvider(LocalPantrixMotion provides PantrixMotion(reduceMotion = false)) {
             PantrixCarousel(
                 pageCount = 4,
@@ -551,8 +563,9 @@ private val TREE_PERMISSIONS = listOf(
 /**
  * Rows of a list: an inbox's, each led by an avatar with the time at the end of its title's line, the second one
  * chosen, parted by lines from where their text starts; settings that lead on, led by an icon, with a value and a
- * chevron at their end and a line across; a row of three lines with a tag at its end, read and not pressed; and a
- * row that cannot be pressed.
+ * chevron at their end and a line across, and one that is a switch as a whole; a row to be chosen, a checkbox as a
+ * whole with its box at the start; a row of three lines with a tag at its end, read and not pressed; and a row that
+ * cannot be pressed.
  */
 @Composable
 internal fun ListItemScene() {
@@ -575,6 +588,22 @@ internal fun ListItemScene() {
                 leading = { PantrixIcon(PantrixIcons.Download, contentDescription = null) },
                 chevron = true,
                 onClick = {},
+                divider = ListItemDivider.Full
+            )
+            PantrixListItem(
+                headline = "Dark mode",
+                checked = true,
+                onCheckedChange = {},
+                supportingText = "Easier on the eyes at night",
+                leading = { PantrixIcon(PantrixIcons.Moon, contentDescription = null) },
+                divider = ListItemDivider.Full
+            )
+            PantrixListItem(
+                headline = "Invoice",
+                checked = true,
+                onCheckedChange = {},
+                control = ListItemControl.Checkbox,
+                controlPosition = ControlPosition.Start,
                 divider = ListItemDivider.Full
             )
             PantrixListItem(

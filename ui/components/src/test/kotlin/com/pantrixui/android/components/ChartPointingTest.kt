@@ -17,6 +17,8 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsActions.CustomActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -445,6 +447,43 @@ class ChartPointingTest {
         waitForIdle()
         val actions = onNodeWithTag(chartPlace(3)).fetchSemanticsNode().config
         assertTrue(SemanticsActions.OnClick !in actions, "a place of a chart that hands no presses over is pressed")
+    }
+
+    /**
+     * A finger presses the series whose value is nearest to it. A screen reader has the first of a place's by a press
+     * on the place, and each of the others by an action of the place, called by the series. What it presses is pointed
+     * at: the one series where the tooltip tells them apart, and the place where it does not.
+     */
+    @Test
+    fun a_screen_reader_presses_each_series_of_a_place() = runComposeUiTest {
+        val pressed = mutableListOf<ChartPoint>()
+        var shared by mutableStateOf(false)
+        var asks by mutableStateOf(true)
+        val state = ChartState()
+        setContent {
+            TestTheme {
+                val onSelect: (ChartPoint) -> Unit = { pressed += it }
+                Visits(tooltip = ChartTooltip(shared = shared), state = state, onSelect = onSelect.takeIf { asks })
+            }
+        }
+
+        fun actions() = onNodeWithTag(chartPlace(3)).fetchSemanticsNode().config.getOrNull(CustomActions).orEmpty()
+        onNodeWithTag(chartPlace(3)).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(ChartSelection("Mar", series = "desktop"), state.selection)
+        assertEquals(listOf("Mobile"), actions().map { it.label })
+        runOnIdle { assertTrue(actions().single().action()) }
+        waitForIdle()
+        assertEquals(ChartSelection("Mar", series = "mobile"), state.selection)
+        shared = true
+        waitForIdle()
+        runOnIdle { assertTrue(actions().single().action()) }
+        waitForIdle()
+        assertEquals(ChartSelection("Mar"), state.selection, "a place whose series are pointed at together")
+        assertEquals(listOf("desktop", "mobile", "mobile"), pressed.map { it.series })
+        asks = false
+        waitForIdle()
+        assertEquals(emptyList(), actions(), "a chart that hands no presses over")
     }
 
     /**

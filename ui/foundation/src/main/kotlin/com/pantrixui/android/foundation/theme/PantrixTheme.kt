@@ -93,6 +93,7 @@ import com.pantrixui.android.foundation.token.typography.LocalPantrixTextStyle
 import com.pantrixui.android.foundation.token.typography.LocalPantrixTypography
 import com.pantrixui.android.foundation.token.typography.PantrixTypography
 import com.pantrixui.android.foundation.token.typography.rememberPantrixTypography
+import com.pantrixui.android.foundation.token.typography.writtenIn
 
 /**
  * The theme built on [preset], a brand's look in one place: light or dark as the system is.
@@ -123,7 +124,8 @@ import com.pantrixui.android.foundation.token.typography.rememberPantrixTypograp
  * @param locale the language the components speak and lay out in: an enclosing theme's, or the system's. Its
  *   `layoutDirection` alone is the direction everything inside the theme is laid out in, over a `LocalLayoutDirection`
  *   provided around the theme: a layout from the right is asked for with a locale written from the right, such as
- *   `PantrixLocale("en", LayoutDirection.Rtl)`.
+ *   `PantrixLocale("en", LayoutDirection.Rtl)`. In a language that has both a dotless ı and an i, as Turkish has,
+ *   [typography] draws no two letters as one, so that the i of an "fi" keeps its dot.
  * @param strings the components' own words: an enclosing theme's where it speaks [locale]'s language, or Pantrix's pack
  *   for that language.
  * @param testTagPolicy whether the components put their automation tags into the semantics tree: an enclosing theme's,
@@ -227,7 +229,8 @@ public fun PantrixTheme(
  * @param locale the language the components speak and lay out in: an enclosing theme's, or the system's. Its
  *   `layoutDirection` alone is the direction everything inside the theme is laid out in, over a `LocalLayoutDirection`
  *   provided around the theme: a layout from the right is asked for with a locale written from the right, such as
- *   `PantrixLocale("en", LayoutDirection.Rtl)`.
+ *   `PantrixLocale("en", LayoutDirection.Rtl)`. In a language that has both a dotless ı and an i, as Turkish has,
+ *   [typography] draws no two letters as one, so that the i of an "fi" keeps its dot.
  * @param strings the components' own words: an enclosing theme's where it speaks [locale]'s language, or Pantrix's pack
  *   for that language.
  * @param testTagPolicy whether the components put their automation tags into the semantics tree: an enclosing theme's,
@@ -250,7 +253,7 @@ public fun PantrixTheme(
 public fun PantrixTheme(
     darkTheme: Boolean = inheritedDarkThemeOrSystem(),
     colors: PantrixColors = inheritedColorsOrOwn(darkTheme),
-    typography: PantrixTypography = inheritedOr(LocalPantrixTypography) { rememberPantrixTypography() },
+    typography: PantrixTypography = inheritedTypographyOr { rememberPantrixTypography() },
     density: PantrixDensity = inheritedOr(LocalPantrixDensity) { rememberPantrixDensity() },
     shapes: PantrixShapes = inheritedOr(LocalPantrixShapes) { rememberPantrixShapes() },
     motion: PantrixMotion = inheritedOr(LocalPantrixMotion) { rememberSystemMotion() },
@@ -331,8 +334,12 @@ private fun ProvidePantrixTheme(
     val scaledSpacing = remember(spacing, density) { spacing.scaled(density.scale) }
     val scaledLayouts = remember(layouts, density) { layouts.scaled(density.scale) }
     val scaledPlatform = remember(platform, density) { platform.scaled(density) }
-    // The three as they were given: a theme inside this one scales them by its own density, and not a second time.
-    val asGiven = remember(spacing, layouts, platform, preset) { ThemeAsGiven(spacing, layouts, platform, preset) }
+    val written = remember(typography, locale) { typography.writtenIn(locale) }
+    // As they were given: a theme inside this one scales the three by its own density, and not a second time, and
+    // writes the type in its own language.
+    val asGiven = remember(spacing, layouts, platform, typography, written, preset) {
+        ThemeAsGiven(spacing, layouts, platform, typography, written, preset)
+    }
     // Read before this theme provides its own: whether a theme around this one shows the tags to automation already.
     val tagsShownAround = inherited(LocalTestTagPolicy) == TestTagPolicy.Stable
     // The outermost theme stands for the window its content is drawn in: the modal overlays opened in it are its own,
@@ -353,8 +360,8 @@ private fun ProvidePantrixTheme(
 
     CompositionLocalProvider(
         LocalPantrixColors provides colors,
-        LocalPantrixTypography provides typography,
-        LocalPantrixTextStyle provides typography.label,
+        LocalPantrixTypography provides written,
+        LocalPantrixTextStyle provides written.label,
         // No content colour at the root: Unspecified means "the component's own default" (PantrixContentColor),
         // which is how a spinner on its own gets the brand's colour. A colour seeded here hid every such default.
         LocalPantrixDensity provides density,

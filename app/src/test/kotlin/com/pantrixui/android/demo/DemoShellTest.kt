@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
@@ -47,6 +49,7 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.math.ceil
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertTrue
 
 /**
@@ -160,11 +163,18 @@ class DemoShellTest {
     fun a_page_s_category_opens_the_catalogue_at_that_category() = narrow(DemoComponent.Badge) {
         onNodeWithTag("Chip_category").performClick()
         onNodeWithTag("Chip_elements").assertIsSelected()
-        onNodeWithTag("Card_badge").assertExists()
-        onNodeWithTag("Card_carousel").assertDoesNotExist()
+        // Katalog tembel bir listedir: aşağıdaki bir kart ancak oraya kaydırılınca kurulur.
+        val catalogue = onNodeWithTag("Page_catalogue")
+        catalogue.performScrollToNode(hasTestTag("Card_badge"))
+        assertFails("the catalogue has a page of another category") {
+            catalogue.performScrollToNode(hasTestTag("Card_carousel"))
+        }
         // "Tümü" süzgeci kaldırır.
+        catalogue.performScrollToNode(hasTestTag("Chip_all"))
         onNodeWithTag("Chip_all").performClick()
-        onNodeWithTag("Card_carousel").assertExists()
+        onNodeWithTag("Card_carousel").assertDoesNotExist()
+        catalogue.performScrollToNode(hasTestTag("Card_carousel"))
+        onNodeWithTag("Card_colors").assertDoesNotExist()
     }
 
     @Test

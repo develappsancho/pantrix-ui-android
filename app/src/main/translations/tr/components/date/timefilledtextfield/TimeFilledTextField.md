@@ -135,8 +135,8 @@ alanın otomasyon anahtarı; bir değerin `PantrixTimeFilledTextField`'ı onu na
 > A time field bound to a form's field: its time, its error and its name come from `field`.
 Bir formun alanına bağlı bir saat alanı: saati, hatası ve adı `field`'dan gelir.
 
-> The field's value is the time the time field holds, null while it holds none, and a change made to the value in code, a reset among them, is written in. When the user leaves the field, the picker not counting as leaving it, the field is marked touched and checked. While it is in error its message takes the place of `supportingText`, and of the time field's own error. Digits that make no time leave the value null: give the field a rule for null where a time is required, `Rules.required`, and its message is shown once the user has left. The field's id is the automation key, `TimeFilledTextField_<id>`, and the form can send the focus here.
-Alanın değeri saat alanının tuttuğu saattir, hiçbirini tutmazken null; değere kodda yapılan bir değişiklik, aralarında bir sıfırlama da, alana yazılır. Kullanıcı alandan çıkınca, seçiciye geçmek çıkmak sayılmadan, alan dokunulmuş olarak işaretlenir ve denetlenir. Hatalıyken mesajı `supportingText`'in ve saat alanının kendi hatasının yerini alır. Saat etmeyen rakamlar değeri null bırakır: bir saatin gerektiği yerde alana null için bir kural verin, `Rules.required`; mesajı kullanıcı çıkınca görünür. Alanın id'si otomasyon anahtarıdır, `TimeFilledTextField_<id>`, ve form odağı buraya gönderebilir.
+> The field's value is the time the time field holds, null while it holds none, and a change made to the value in code, a reset among them, is written in. When the user leaves the field, the picker not counting as leaving it, the field is marked touched and checked. While it is in error its message takes the place of `supportingText`, and of the time field's own error. Digits that make no time the field takes hold the form, whether a time is required or not: it is not submitted with half a time, and the message is the time field's own. Give the field a rule for null where a time is required, `Rules.required`, and its message is shown once the user has left. The field's id is the automation key, `TimeFilledTextField_<id>`, and the form can send the focus here.
+Alanın değeri saat alanının tuttuğu saattir, hiçbirini tutmazken null; değere kodda yapılan bir değişiklik, aralarında bir sıfırlama da, alana yazılır. Kullanıcı alandan çıkınca, seçiciye geçmek çıkmak sayılmadan, alan dokunulmuş olarak işaretlenir ve denetlenir. Hatalıyken mesajı `supportingText`'in ve saat alanının kendi hatasının yerini alır. Alanın kabul ettiği bir saat etmeyen rakamlar, saat zorunlu olsun olmasın, formu tutar: form yarım bir saatle gönderilmez; mesaj saat alanının kendi mesajıdır. Bir saatin gerektiği yerde alana null için bir kural verin, `Rules.required`; mesajı kullanıcı çıkınca görünür. Alanın id'si otomasyon anahtarıdır, `TimeFilledTextField_<id>`, ve form odağı buraya gönderebilir.
 
 > the form's field the time field shows and changes.
 saat alanının gösterdiği ve değiştirdiği formun alanı.
@@ -147,8 +147,8 @@ bütün alanın modifier'ı.
 > given, the keyboard's action key submits the form through the button registered with it.
 verilirse klavyenin eylem tuşu formu ona kayıtlı düğme üzerinden gönderir.
 
-> whether the field can be used.
-alanın kullanılıp kullanılamayacağı.
+> whether the field can be used. One that cannot leaves what is typed in it out of the form's check: the field's own rules alone hold the form then.
+alanın kullanılıp kullanılamadığı. Kullanılamayan bir alan, içine yazılanı formun denetimine katmaz: formu o zaman yalnızca alanın kendi kuralları tutar.
 
 > whether the time can only be chosen from the picker.
 saatin yalnız seçiciden seçilip seçilemeyeceği.

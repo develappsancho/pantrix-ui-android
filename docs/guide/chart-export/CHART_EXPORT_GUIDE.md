@@ -4,7 +4,7 @@ English: [CHART_EXPORT_GUIDE.en.md](./CHART_EXPORT_GUIDE.en.md)
 
 Bu belge, bir Pantrix grafiğinin PNG, SVG ve PDF olarak nasıl dışa aktarıldığını, kütüphanenin neyi yapıp neyi uygulamaya bıraktığını, üretilen dosyanın kullanıcıya Android'de nasıl ulaştırılacağını ve üç dosya türünün sınırlarını açıklar.
 
-Grafik dosyayı **üretir** ve uygulamaya **verir**; kaydetmez, paylaşmaz, indirmez. Kullanıcıya foundation'ın `FileSaver`'ı verir, sistemin yeni belge penceresiyle (3. bölüm); bir dosyanın paylaşım sayfası uygulamanındır. Bir metni ya da bir bağlantıyı foundation'ın `ShareSheet`'i gönderir ([paylaşma rehberi](../sharing/SHARING_GUIDE.md)).
+Grafik dosyayı **üretir** ve uygulamaya **verir**; kaydetmez, paylaşmaz, indirmez. Kullanıcıya foundation'ın `FileSaver`'ı verir, sistemin yeni belge penceresiyle (3. bölüm); başka bir uygulamaya foundation'ın `ShareSheet`'i gönderir ([paylaşma rehberi](../sharing/SHARING_GUIDE.md), 3.2).
 
 Burada kütüphane hakkında söylenen her şey bu depoda koşan testlerde ya da üretilen dosyalara bakılarak görülmüştür; hangisinin nerede görüldüğü 6. bölümde yazılıdır. 3. bölümdeki paylaşım parçası kütüphanenin değil, bir uygulamanın kendi kodudur; nerede denendiği 6. bölümdedir.
 
@@ -72,9 +72,9 @@ PDF'te Helvetica, Batı Avrupa dillerinin ve Türkçenin harflerini yazar (Türk
 | Yol | Nedir | Ne ister |
 | :--- | :--- | :--- |
 | Kaydetmek | "Farklı kaydet" (`ACTION_CREATE_DOCUMENT`), `FileSaver`'ın yolu | Kütüphanenin istediği bir `Activity` sonucu |
-| Paylaşmak | Paylaşım sayfası (`Intent.ACTION_SEND`) | Uygulamanın manifestinde bir `FileProvider` |
+| Paylaşmak | Paylaşım sayfası (`Intent.ACTION_SEND`), `ShareSheet`'in yolu | Bir `FileProvider`, kütüphaneninki |
 
-`FileSaver` paylaşım sayfasını açmaz: Android'de paylaşmak bir `FileProvider` ve bir yol dosyası ister, ve kütüphane onları kendi manifestinde tanımlasa kütüphaneyi kullanan her uygulamaya bir sağlayıcı eklenirdi. Dosyayı bir mesaja ya da bir e-postaya vermek isteyen uygulama sayfayı kendisi açar, aşağıdaki parça gibi.
+Dosyayı bir mesaja ya da bir e-postaya veren `ShareSheet`'tir: `sheet.share(listOf(PantrixFile(file.name, file.bytes, file.mimeType))) { … }`. Android'in istediği `FileProvider` kütüphanenindir, uygulama bir şey bildirmez ([paylaşma rehberi](../sharing/SHARING_GUIDE.md), 3.2).
 
 Grafik örneklerindeki dışa aktarma örneği (`ChartExported`) üretilen dosyayı önce gösterir, "Dosyayı kaydet" düğmesiyle de kütüphanenin kaydedicisine verir:
 
@@ -88,7 +88,7 @@ PantrixLineChart(
 )
 ```
 
-Aşağıdaki parça, dosyayı paylaşmak isteyen bir uygulamanın kendi kodudur.
+Aşağıdaki parça, dosyayı kütüphanesiz paylaşan bir uygulamanın kendi kodudur.
 
 ### Android: paylaşım sayfası
 

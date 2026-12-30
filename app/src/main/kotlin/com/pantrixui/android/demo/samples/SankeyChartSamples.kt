@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartStyle
 import com.pantrixui.android.components.chart.common.ChartTooltip
 import com.pantrixui.android.components.chart.export.ChartExport
@@ -40,6 +41,10 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  *   olabildiğince kesişmeyecek sıraya dizilir; `order = SankeyOrder.Given` verildikleri sırada bırakır.
  * - **Ölçü.** Bir düğüm, içine akanla dışına akanın büyüğü kadar yüksektir; bir bant, akan miktar kadar geniştir.
  *   Düğümün genişliği ve bir kolonun iki düğümü arası `ChartStyle`'ın `nodeWidth`'i ve `nodeGap`'idir.
+ * - **Değerler ve paylar.** `labels = ChartDataLabels()` her düğümün saydığı miktarı adından sonra yazar;
+ *   `format`'ı onu bir paya da çevirebilir. İkisine birden yer yoksa ad kısalır, değer durur.
+ * - **Akışın rengi.** Bir akış çıktığı düğümün rengindedir; `SankeyLink`'in `color`'ı onu ötekilerden ayırır,
+ *   bandını da tooltip'teki satırını da.
  * - **Gösterilen düğüm.** Dokunulan düğüm ya da bir fareyle üstüne gelinen düğüm bir halkayla işaretlenir, akışları
  *   belirginleşir, ötekiler soluklaşır. Tooltip düğümü ve her akışını, öbür ucundaki düğümün adıyla yazar. Takılı bir
  *   klavyede oklar gösterdikleri yöndeki en yakın düğüme gider.
@@ -106,6 +111,26 @@ internal fun SankeyChartBudget() {
         tooltip = ChartTooltip(format = { strings.compact(it) + " TL" }),
         description = "Bir ayın gelirleri ve harcandıkları yerler",
         tagKey = "budget"
+    )
+}
+
+/**
+ * Her düğümün payı adından sonra yazılıyor (`labels`): `format` düğümün saydığını haftanın bin ziyaretçisine bölüyor.
+ * Sığmayan bir ad kısalır, pay durur. Ayrılanlara giden akış, çıktığı düğümün değil kendi renginde, gri
+ * (`SankeyLink`'in `color`'ı); ona dokun: tooltip'teki satırı da o renkte.
+ */
+@DemoExample(DemoComponent.SankeyChart, "Paylar ve ayrılanların akışı", uses = ["VISITOR_NODES", "VISITOR_LINKS"])
+@Composable
+internal fun SankeyChartShares() {
+    val strings = PantrixTheme.strings
+    val gone = PantrixTheme.colors.textDisabled
+    PantrixSankeyChart(
+        nodes = VISITOR_NODES,
+        links = VISITOR_LINKS.map { if (it.to == "left") SankeyLink(it.from, it.to, it.value, color = gone) else it },
+        modifier = Modifier.height(280.dp),
+        description = "Ziyaretçilerin geldiği kaynaklar, sitede yaptıkları ve vardıkları son",
+        labels = ChartDataLabels(format = { strings.percent(it / 1000) }),
+        tagKey = "shares"
     )
 }
 

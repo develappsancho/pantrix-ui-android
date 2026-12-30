@@ -99,8 +99,8 @@ okurun ayarlayabileceği en kısa otomatik yenileme: daha kısası miktarını y
 > what the field shows: the range, the quick menu's button alone, or the refresh by itself alone.
 alanın ne gösterdiği: aralığı, yalnız hızlı menünün düğmesini ya da yalnız otomatik yenilemeyi.
 
-> Elastic UI's buttons beside the field that move the range by its length and zoom it, or null for none.
-Elastic UI'ın alanın yanındaki, aralığı uzunluğu kadar kaydıran ve yakınlaştırıp uzaklaştıran düğmeleri; hiçbiri için null.
+> Elastic UI's buttons that move the range by its length and zoom it, beside the field or under a narrow one, or null for none.
+Elastic UI'ın, aralığı uzunluğu kadar kaydıran ve yakınlaştırıp uzaklaştıran düğmeleri, alanın yanında ya da dar bir alanın altında; hiçbiri için null.
 
 > panels of the caller's own in the quick menu, after the ranges used lately.
 hızlı menüde çağıranın kendi panelleri, son kullanılan aralıklardan sonra.
@@ -117,8 +117,8 @@ anların bir anda okunup yazıldığı UTC farkı; ekranın saatininki (`LocalPa
 > what a picker that takes no choice shows in the place of its range; null for the range.
 seçim almayan bir seçicinin aralığının yerinde gösterdiği yazı; aralık için null.
 
-> the picker's automation key: it is `ElasticDatePicker_<tagKey>`, its parts `.Button_quick_menu`, `.Button_name`, `.Button_start`, `.Button_end`, `.Button_auto_refresh`, the time window buttons `.Button_window_previous`, `.Button_window_zoom_in`, `.Button_window_zoom_out` and `.Button_window_next`, and the button beside the field `Button_<tagKey>_update`.
-seçicinin otomasyon anahtarı: `ElasticDatePicker_<tagKey>` olur, parçaları `.Button_quick_menu`, `.Button_name`, `.Button_start`, `.Button_end`, `.Button_auto_refresh`, zaman penceresi düğmeleri `.Button_window_previous`, `.Button_window_zoom_in`, `.Button_window_zoom_out` ve `.Button_window_next`, alanın yanındaki düğme `Button_<tagKey>_update`.
+> the picker's automation key: it is `ElasticDatePicker_<tagKey>`, its parts `.Button_quick_menu`, `.Button_name`, `.Button_start`, `.Button_end`, `.Button_auto_refresh`, the time window buttons `.Button_window_previous`, `.Button_window_zoom_in`, `.Button_window_zoom_out` and `.Button_window_next`, and the button beside the field `Button_<tagKey>_update`, or `IconButton_<tagKey>_update` where the picker is narrower than 400dp and the button is its icon alone.
+seçicinin otomasyon anahtarı: `ElasticDatePicker_<tagKey>` olur, parçaları `.Button_quick_menu`, `.Button_name`, `.Button_start`, `.Button_end`, `.Button_auto_refresh`, zaman penceresi düğmeleri `.Button_window_previous`, `.Button_window_zoom_in`, `.Button_window_zoom_out` ve `.Button_window_next`, alanın yanındaki düğme `Button_<tagKey>_update`, seçicinin 400dp'den dar olduğu ve düğmenin yalnızca ikonu olduğu yerde `IconButton_<tagKey>_update`.
 
 > The button beside an elastic date picker's field.
 Bir elastic date picker'ın alanının yanındaki düğme.

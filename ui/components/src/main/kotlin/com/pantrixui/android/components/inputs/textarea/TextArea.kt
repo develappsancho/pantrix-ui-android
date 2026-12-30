@@ -396,7 +396,8 @@ public fun PantrixTextArea(
  * @param form given, Ctrl and Enter submit the form through the button registered with it: the form is checked, and
  *   then submitted or the focus sent to its first field in error. Enter alone starts a new line. An [onSubmit] of the
  *   caller's own takes the place of the form's submit.
- * @param enabled whether the field can be typed into.
+ * @param enabled whether the field can be typed into. One that cannot leaves its limit out of the form's check: the
+ *   field's own rules alone hold the form then.
  * @param readOnly whether the text can only be read.
  * @param label what the field is for, written above the box: the field's name for a screen reader.
  * @param optional whether the field may stay empty: the theme's word for it, `Optional`, stands at the end of the
@@ -460,7 +461,7 @@ public fun PantrixTextArea(
     val limited = rememberLimited(inputTransformation, maxLength.takeIf { overLimit == TextLimit.Block })
     val sync = rememberFieldText(field)
     val tooLong = PantrixTheme.strings.tooLong
-    BindsTheLimit(field, maxLength, overLimit, tooLong)
+    BindsTheLimit(field, maxLength, overLimit, tooLong, enabled)
     val past = rememberPastTheLimit(sync.state, maxLength)
     val formSubmit = form?.let { submitted ->
         {

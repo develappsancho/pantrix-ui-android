@@ -87,8 +87,8 @@ class ChartStyleTest {
         val air = listOf(12.dp, 66.dp, 12.dp, 24.dp, 16.dp, 9.dp, 18.dp, 12.dp, 24.dp)
         assertEquals(
             listOf(220.dp, 2.dp, 8.dp, 10.dp, 1.dp) + air + listOf(3.dp, 3.dp, 40.dp, 4.dp, 3.dp) + ROUND +
-                // A sankey's node is as wide as ever, and two of a column are further apart.
-                listOf(1.dp, 12.dp, 12.dp),
+                // A sankey's node is as wide as ever, and two of a column are further apart. No gap stays none.
+                listOf(1.dp, 12.dp, 12.dp, 0.dp),
             scaled.dimensions()
         )
         assertEquals(PHONE.tooltipShape, scaled.tooltipShape)
@@ -101,7 +101,7 @@ class ChartStyleTest {
     /** A style that sets one field is still a style that sets one field after it is scaled. */
     @Test
     fun what_a_style_does_not_set_stays_unset_when_it_is_scaled() {
-        val scaledOnes = setOf(5, 6, 7, 8, 10, 12, 13, 14, 16, 19, 32)
+        val scaledOnes = setOf(5, 6, 7, 8, 10, 12, 13, 14, 16, 19, 32, 33)
         CHANGES.forEachIndexed { index, one ->
             val scaled = one.scaled(2f)
             val unset = scaled.fields().withIndex().filter { it.index != index }.map { it.value }
@@ -133,7 +133,8 @@ class ChartStyleTest {
                 "sliceGap=${2.dp}, selectedSliceOffset=${4.dp}, gaugeWidth=${16.dp}, " +
                 "meterHeight=${8.dp}, trackerHeight=${32.dp}, bubbleMinSize=${8.dp}, bubbleMaxSize=${40.dp}, " +
                 "navigatorHeight=${44.dp}, barBandShare=0.7, markLineWidth=${1.dp}, markBandAlpha=0.12, " +
-                "patterns=null, nodeWidth=${12.dp}, nodeGap=${8.dp}, gridDash=null, areaAlpha=NaN)",
+                "patterns=null, nodeWidth=${12.dp}, nodeGap=${8.dp}, gridDash=null, areaAlpha=NaN, " +
+                "stackGap=${0.dp})",
             PHONE.toString()
         )
     }
@@ -169,7 +170,8 @@ class ChartStyleTest {
             "navigatorHeight",
             "markLineWidth",
             "nodeWidth",
-            "nodeGap"
+            "nodeGap",
+            "stackGap"
         )
         val sizes = names.mapIndexed { index, name -> "chart.$name" to (index + 31).dp }.toMap()
         val brand = ComponentTokenOverrides(shapes = mapOf("chart.tooltipShape" to ShapeRole.Full), dimensions = sizes)
@@ -230,14 +232,15 @@ private val PHONE = ChartStyle(
     markLineWidth = 1.dp,
     markBandAlpha = 0.12f,
     nodeWidth = 12.dp,
-    nodeGap = 8.dp
+    nodeGap = 8.dp,
+    stackGap = 0.dp
 )
 
 /** The sizes of the round and the small charts' own marks and of the bubbles, which density leaves as they are. */
 private val ROUND = listOf(4.dp, 16.dp, 8.dp, 32.dp, 8.dp, 40.dp, 44.dp)
 
 /** How many of a style's fields are sizes: all but its tooltip's shape and its two shares. */
-private const val DIMENSIONS = 29
+private const val DIMENSIONS = 30
 
 /** Each field set by itself, to a value no preset has, in the order the style declares its fields. */
 private val CHANGES: List<ChartStyle> = listOf(
@@ -273,7 +276,8 @@ private val CHANGES: List<ChartStyle> = listOf(
     ChartStyle(markBandAlpha = 0.3f),
     ChartStyle(patterns = true),
     ChartStyle(nodeWidth = 73.dp),
-    ChartStyle(nodeGap = 79.dp)
+    ChartStyle(nodeGap = 79.dp),
+    ChartStyle(stackGap = 83.dp)
 )
 
 /** A style's fields in the order it declares them. */
@@ -310,7 +314,8 @@ private fun ChartStyle.fields(): List<Any?> = listOf(
     markBandAlpha,
     patterns,
     nodeWidth,
-    nodeGap
+    nodeGap,
+    stackGap
 )
 
 /** A style's sizes: its fields but its tooltip's shape and its shares. */

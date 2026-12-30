@@ -159,8 +159,9 @@ import java.util.Locale
  *   change.
  * @param colors this sidebar's own colours, where they are not the theme's: the ones set here, with the theme's for
  *   the rest. What a rail's section opens is drawn in them too.
- * @param header what stands above the rows and does not scroll: the app's mark, a workspace switcher. A line sets
- *   it off. It lays itself out for the width it has, by [SidebarSlotScope.collapsed].
+ * @param header what stands above the rows and does not scroll: the app's mark, a workspace switcher. A line sets it
+ *   off, unless the style's `headerDivider` says no. It lays itself out for the width it has, by
+ *   [SidebarSlotScope.collapsed].
  * @param footerItems destinations pinned under the rows, below a line: settings, help. They are no sections: one
  *   that has children is refused.
  * @param footer what stands at the very bottom and does not scroll, below [footerItems] and a line: an account, a
@@ -419,7 +420,7 @@ private fun SidebarLayout(
             parts.header?.let { header ->
                 val scope = remember(this, collapsed) { SlotScope(this, collapsed) }
                 ProvidePantrixContentColor(paint.slots) { scope.header() }
-                PantrixDivider(color = paint.divider)
+                if (look.style.headerDivider != false) PantrixDivider(color = paint.divider)
             }
             // The rows that scroll and the pinned ones under them are walked as one by the arrow keys.
             Column(modifier = Modifier.weight(1f).walkedByArrows(Orientation.Vertical)) {

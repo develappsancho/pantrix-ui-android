@@ -6,6 +6,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
@@ -47,9 +48,15 @@ import com.pantrixui.android.foundation.token.typography.get
  * @property iconPadding The room around an icon in its slot.
  * @property iconSize The size an icon in a slot should take. A slot does not size what is put in it.
  * @property borderWidth How thick the outline is that the box takes with the focus, in error and under a pointer. At
- *   rest it has none.
+ *   rest it has none, unless the field's colours have an `outline`.
  * @property textRole The role of the type scale the text is typed in, the label rests in and the placeholder is set in:
  *   the body's, 16sp, as Material 3 types a field.
+ * @property textWeight The weight of the typed text: medium unless given, whatever a typography of an app's own gives
+ *   the [textRole], so that the text stands out from its label.
+ * @property placeholderWeight The weight of the placeholder: its role's own unless given. The label at rest keeps its
+ *   role's.
+ * @property keepsLabelRaised Whether the label stays on its own line over an empty field too, with the placeholder
+ *   under it, and does not rest in the text's place. A design whose labels are always small gives it.
  */
 @Immutable
 public class FilledTextFieldStyle(
@@ -61,7 +68,10 @@ public class FilledTextFieldStyle(
     public val iconPadding: Dp = Dp.Unspecified,
     public val iconSize: IconSizeSpec = IconSizeSpec.Unspecified,
     public val borderWidth: Dp = Dp.Unspecified,
-    public val textRole: TypeRole? = null
+    public val textRole: TypeRole? = null,
+    public val textWeight: FontWeight? = null,
+    public val placeholderWeight: FontWeight? = null,
+    public val keepsLabelRaised: Boolean? = null
 ) : PantrixStyle<FilledTextFieldStyle> {
     override fun merge(other: FilledTextFieldStyle?): FilledTextFieldStyle = if (other == null) {
         this
@@ -75,7 +85,10 @@ public class FilledTextFieldStyle(
             iconPadding = other.iconPadding.takeOrElse { iconPadding },
             iconSize = other.iconSize.takeOrElse { iconSize },
             borderWidth = other.borderWidth.takeOrElse { borderWidth },
-            textRole = other.textRole ?: textRole
+            textRole = other.textRole ?: textRole,
+            textWeight = other.textWeight ?: textWeight,
+            placeholderWeight = other.placeholderWeight ?: placeholderWeight,
+            keepsLabelRaised = other.keepsLabelRaised ?: keepsLabelRaised
         )
     }
 
@@ -105,7 +118,10 @@ public class FilledTextFieldStyle(
             iconPadding = iconPadding.scaledForDensity(scale),
             iconSize = iconSize,
             borderWidth = borderWidth,
-            textRole = textRole
+            textRole = textRole,
+            textWeight = textWeight,
+            placeholderWeight = placeholderWeight,
+            keepsLabelRaised = keepsLabelRaised
         )
     }
 
@@ -120,7 +136,10 @@ public class FilledTextFieldStyle(
             iconPadding == other.iconPadding &&
             iconSize == other.iconSize &&
             borderWidth == other.borderWidth &&
-            textRole == other.textRole
+            textRole == other.textRole &&
+            textWeight == other.textWeight &&
+            placeholderWeight == other.placeholderWeight &&
+            keepsLabelRaised == other.keepsLabelRaised
     }
 
     override fun hashCode(): Int = arrayOf(
@@ -132,12 +151,16 @@ public class FilledTextFieldStyle(
         iconPadding,
         iconSize,
         borderWidth,
-        textRole
+        textRole,
+        textWeight,
+        placeholderWeight,
+        keepsLabelRaised
     ).contentHashCode()
 
     override fun toString(): String = "FilledTextFieldStyle(shape=$shape, height=$height, minWidth=$minWidth, " +
         "horizontalPadding=$horizontalPadding, verticalPadding=$verticalPadding, iconPadding=$iconPadding, " +
-        "iconSize=$iconSize, borderWidth=$borderWidth, textRole=$textRole)"
+        "iconSize=$iconSize, borderWidth=$borderWidth, textRole=$textRole, textWeight=$textWeight, " +
+        "placeholderWeight=$placeholderWeight, keepsLabelRaised=$keepsLabelRaised)"
 
     /** The filled text field's style key: `PantrixTheme.style(FilledTextFieldStyle)`. */
     public companion object : PantrixStyleKey<FilledTextFieldStyle>("filledTextField") {
@@ -163,7 +186,8 @@ public class FilledTextFieldStyle(
                     verticalPadding = overrides.dimension("filledTextField.verticalPadding"),
                     iconPadding = overrides.dimension("filledTextField.iconPadding"),
                     iconSize = overrides.iconSize("filledTextField.iconSize"),
-                    borderWidth = overrides.dimension("filledTextField.borderWidth")
+                    borderWidth = overrides.dimension("filledTextField.borderWidth"),
+                    keepsLabelRaised = overrides.flag("filledTextField.keepsLabelRaised")
                 )
             } else {
                 null
@@ -179,6 +203,10 @@ public class FilledTextFieldStyle(
 @Composable
 @ReadOnlyComposable
 internal fun FilledTextFieldStyle.typed(): TextStyle = PantrixTheme.typography[textRole ?: TypeRole.Body]
+
+/** [type], a placeholder's, in the weight this style gives it, or in its own where the style gives none. */
+internal fun FilledTextFieldStyle.placeholderIn(type: TextStyle): TextStyle =
+    placeholderWeight?.let { type.copy(fontWeight = it) } ?: type
 
 /**
  * What [PantrixFilledTextField] is painted with, for a field that does not take the theme's: a colour that is set is
@@ -211,6 +239,8 @@ internal fun FilledTextFieldStyle.typed(): TextStyle = PantrixTheme.typography[t
  * @property cursor The caret, and with it the handles and the highlight of a selection. The theme's `primary`.
  * @property scrollBar The bar that shows how far the text of a box of several lines is scrolled. The theme's
  *   `borderStrong`: it is a mark on the box's fill, and a box's soft edge would not be seen there.
+ * @property outline The outline at rest: none unless given. The other outlines take its place under a pointer, with the
+ *   focus and in error.
  */
 @Immutable
 public data class FilledTextFieldColors(
@@ -225,7 +255,8 @@ public data class FilledTextFieldColors(
     public val supportingText: Color = Color.Unspecified,
     public val icon: Color = Color.Unspecified,
     public val cursor: Color = Color.Unspecified,
-    public val scrollBar: Color = Color.Unspecified
+    public val scrollBar: Color = Color.Unspecified,
+    public val outline: Color = Color.Unspecified
 )
 
 /** These colours with the theme's roles where one is not set: what a field is drawn in. */
@@ -246,6 +277,8 @@ internal fun FilledTextFieldColors?.orTheme(): FilledTextFieldColors {
         supportingText = own.supportingText.takeOrElse { theme.textSecondary },
         icon = own.icon.takeOrElse { theme.textSecondary },
         cursor = own.cursor.takeOrElse { theme.primary.color },
-        scrollBar = own.scrollBar.takeOrElse { theme.borderStrong }
+        scrollBar = own.scrollBar.takeOrElse { theme.borderStrong },
+        // No role stands for it: a box has no outline at rest unless its caller gives one.
+        outline = own.outline
     )
 }

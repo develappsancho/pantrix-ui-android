@@ -9,4 +9,3 @@ PantrixCommandPalette*.png # Android writes a command's shortcut as Ctrl, Alt an
 # What this library has not, or Compose draws otherwise.
 PantrixNavigationBarUpright*.png # A bar stands upright only in iOS's vertical bar: there is no such scene here
 PantrixFileDrop*.png # Compose for Android cuts a long name in its middle itself, a letter shorter than the other library's own cut
-PantrixDatePicker*.png # The row of the month and its arrows does not shrink with a narrow calendar, so that the arrows keep the 48dp Android asks: 5dp taller at 360dp. The other library has the same fault written in its open items

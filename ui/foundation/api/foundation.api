@@ -745,18 +745,22 @@ public final class com/pantrixui/android/foundation/keyboard/ClearFocusOnTapKt {
 
 public final class com/pantrixui/android/foundation/keyboard/PantrixShortcut {
 	public static final field $stable I
+	public fun <init> (C)V
 	public synthetic fun <init> (JZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (JZZZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAlt ()Z
+	public final fun getCharacter ()Ljava/lang/Character;
 	public final fun getCtrl ()Z
 	public final fun getKey-EK5gGoQ ()J
 	public final fun getShift ()Z
 	public fun hashCode ()I
 	public final fun isPressedBy-ZmokQxo (Landroid/view/KeyEvent;)Z
-	public final fun keys ()Ljava/util/List;
+	public final fun keys (Lcom/pantrixui/android/foundation/l10n/PantrixStrings;)Ljava/util/List;
+	public static synthetic fun keys$default (Lcom/pantrixui/android/foundation/keyboard/PantrixShortcut;Lcom/pantrixui/android/foundation/l10n/PantrixStrings;ILjava/lang/Object;)Ljava/util/List;
 	public fun toString ()Ljava/lang/String;
-	public final fun written ()Ljava/lang/String;
+	public final fun written (Lcom/pantrixui/android/foundation/l10n/PantrixStrings;)Ljava/lang/String;
+	public static synthetic fun written$default (Lcom/pantrixui/android/foundation/keyboard/PantrixShortcut;Lcom/pantrixui/android/foundation/l10n/PantrixStrings;ILjava/lang/Object;)Ljava/lang/String;
 }
 
 public final class com/pantrixui/android/foundation/keyboard/ShortcutsKt {
@@ -1029,6 +1033,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings {
 	public final fun getSortOrderTemplate ()Ljava/lang/String;
 	public final fun getSortedAscending ()Ljava/lang/String;
 	public final fun getSortedDescending ()Ljava/lang/String;
+	public final fun getSpaceKey ()Ljava/lang/String;
 	public final fun getStartDate ()Ljava/lang/String;
 	public final fun getStatusBar ()Ljava/lang/String;
 	public final fun getSupportingPaneWidth ()Ljava/lang/String;
@@ -1311,6 +1316,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings$Words {
 	public final fun getSortOrderTemplate ()Ljava/lang/String;
 	public final fun getSortedAscending ()Ljava/lang/String;
 	public final fun getSortedDescending ()Ljava/lang/String;
+	public final fun getSpaceKey ()Ljava/lang/String;
 	public final fun getStartDate ()Ljava/lang/String;
 	public final fun getStatusBar ()Ljava/lang/String;
 	public final fun getSupportingPaneWidth ()Ljava/lang/String;
@@ -1538,6 +1544,7 @@ public final class com/pantrixui/android/foundation/l10n/PantrixStrings$Words {
 	public final fun setSortOrderTemplate (Ljava/lang/String;)V
 	public final fun setSortedAscending (Ljava/lang/String;)V
 	public final fun setSortedDescending (Ljava/lang/String;)V
+	public final fun setSpaceKey (Ljava/lang/String;)V
 	public final fun setStartDate (Ljava/lang/String;)V
 	public final fun setStatusBar (Ljava/lang/String;)V
 	public final fun setSupportingPaneWidth (Ljava/lang/String;)V
@@ -1630,6 +1637,7 @@ public final class com/pantrixui/android/foundation/platform/ClipboardTraits {
 public final class com/pantrixui/android/foundation/platform/HapticType : java/lang/Enum {
 	public static final field Error Lcom/pantrixui/android/foundation/platform/HapticType;
 	public static final field Impact Lcom/pantrixui/android/foundation/platform/HapticType;
+	public static final field KeyPress Lcom/pantrixui/android/foundation/platform/HapticType;
 	public static final field LongPress Lcom/pantrixui/android/foundation/platform/HapticType;
 	public static final field Selection Lcom/pantrixui/android/foundation/platform/HapticType;
 	public static final field Success Lcom/pantrixui/android/foundation/platform/HapticType;
@@ -1704,7 +1712,16 @@ public final class com/pantrixui/android/foundation/platform/ShareResult : java/
 }
 
 public abstract interface class com/pantrixui/android/foundation/platform/ShareSheet {
+	public fun getTakesFiles ()Z
 	public abstract fun share (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public fun share (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun share$default (Lcom/pantrixui/android/foundation/platform/ShareSheet;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class com/pantrixui/android/foundation/platform/ShareSheet$DefaultImpls {
+	public static fun getTakesFiles (Lcom/pantrixui/android/foundation/platform/ShareSheet;)Z
+	public static fun share (Lcom/pantrixui/android/foundation/platform/ShareSheet;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun share$default (Lcom/pantrixui/android/foundation/platform/ShareSheet;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 }
 
 public final class com/pantrixui/android/foundation/platform/ShareSheetKt {

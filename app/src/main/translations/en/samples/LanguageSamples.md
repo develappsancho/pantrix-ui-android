@@ -76,7 +76,7 @@ The words of time in three languages: a range ("last 15 minutes"), an approximat
 A date and a list
 
 > Bir tarih ve birkaç ad, her paketin kendi kalıbıyla: `fullDate` haftanın günü olmadan ayın adıyla yazar ("28 Ekim 2026", "October 28, 2026"), `list` adları dilin bağlacıyla bir cümlede birleştirir ("Ada, Grace ve Alan"). Adlardan biri kastedildiğinde `ListConjunction.Or` dilin "veya"sını koyar ("Ada, Grace veya Alan"); `listWithMore` söylemediği adları sonda sayar ("Ada ve 2 tane daha"). Arapça kendi virgülünü ve bağlacını kullanır.
-A date and a few names, each in its pack's own pattern: `fullDate` writes the month by its name with no day of the week ("28 Ekim 2026", "October 28, 2026"), and `list` joins names in one sentence with the language's conjunction ("Ada, Grace and Alan"). Where one of the names is meant, `ListConjunction.Or` puts the language's "or" ("Ada, Grace or Alan"); `listWithMore` counts the names it does not say at the end ("Ada and 2 more"). Arabic uses its own comma and its own conjunction.
+A date and a few names, each in its pack's own pattern: `fullDate` writes the month by its name with no day of the week ("28 Ekim 2026", "October 28, 2026"), and `list` joins names in one sentence with the language's conjunction ("Ada, Grace, and Alan"). Where one of the names is meant, `ListConjunction.Or` puts the language's "or" ("Ada, Grace, or Alan"); `listWithMore` counts the names it does not say at the end ("Ada and 2 more"). Arabic uses its own comma and its own conjunction.
 
 > Dilin harfleriyle arama
 Searching by a language's letters

@@ -10,9 +10,11 @@ import com.pantrixui.android.foundation.date.PantrixTimeUnit
  * their own, a noun's form follows the number by each language's rules of plurals, and Arabic says two of something by
  * a dual that takes no number. Each function writes its number in the language's own digits.
  *
- * [English], [Turkish] and [Arabic] come with their packs. An app with words of its own, or a fourth language, writes
- * one and gives it with its strings: `PantrixStrings.English.copy { timeWords = MyTimeWords }`. An amount is a count
- * of units and never less than nought; the phrase says which way it goes.
+ * [English], [Turkish] and [Arabic] come with their packs. A pack given other digits, as
+ * `PantrixStrings.Arabic.copy { digits = PantrixStrings.English.digits }`, counts time in those. An app with words of
+ * its own, or a fourth language, writes one and gives it with its strings:
+ * `PantrixStrings.English.copy { timeWords = MyTimeWords }`; its numbers stay in the digits it writes them in. An
+ * amount is a count of units and never less than nought; the phrase says which way it goes.
  */
 @Immutable
 public interface PantrixTimeWords {
@@ -434,9 +436,54 @@ internal fun arabicPlural(count: Int): ArabicPlural {
 }
 
 /** [number] in Arabic's own digits. */
-private fun arabic(number: Int): String = number.toString().map { it.digitToIntOrNull()?.let(ARABIC_DIGITS::get) ?: it }
-    .joinToString("")
+private fun arabic(number: Int): String = number.toString().inDigits(ARABIC_DIGITS)
 
 private fun tilde(approximate: Boolean): String = if (approximate) "~ " else ""
+
+/**
+ * These words as a pack whose digits are [digits] says them. The library's own are given back as they are where they
+ * count in those digits already, and an app's always are: how it writes a number is its own to say.
+ */
+internal fun PantrixTimeWords.writtenIn(digits: String): PantrixTimeWords = when (this) {
+    PantrixTimeWords.Arabic -> if (digits == ARABIC_DIGITS) this else TimeWordsInDigits(this, digits)
+
+    PantrixTimeWords.English, PantrixTimeWords.Turkish ->
+        if (digits == WESTERN_DIGITS) this else TimeWordsInDigits(this, digits)
+
+    else -> this
+}
+
+/** [words] with the numbers of their phrases in [digits]. Equal where both are, as two packs of the same words are. */
+private data class TimeWordsInDigits(
+    private val words: PantrixTimeWords,
+    private val digits: String
+) : PantrixTimeWords by words {
+    override fun last(
+        amount: Int,
+        unit: PantrixTimeUnit
+    ): String = words.last(amount, unit).inDigits(digits)
+
+    override fun next(
+        amount: Int,
+        unit: PantrixTimeUnit
+    ): String = words.next(amount, unit).inDigits(digits)
+
+    override fun ago(
+        amount: Int,
+        unit: PantrixTimeUnit,
+        approximate: Boolean
+    ): String = words.ago(amount, unit, approximate).inDigits(digits)
+
+    override fun fromNow(
+        amount: Int,
+        unit: PantrixTimeUnit,
+        approximate: Boolean
+    ): String = words.fromNow(amount, unit, approximate).inDigits(digits)
+}
+
+/** This with every digit in it, whatever script it is in, as [digits] writes it. */
+private fun String.inDigits(digits: String): String = buildString {
+    for (sign in this@inDigits) append(sign.digitToIntOrNull()?.let(digits::get) ?: sign)
+}
 
 private const val ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"

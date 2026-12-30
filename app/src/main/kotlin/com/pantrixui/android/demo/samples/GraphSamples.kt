@@ -90,11 +90,11 @@ internal fun GraphDocument() {
     var open by remember { mutableStateOf(expandedToLevel(ORDER_NODES, ORDER_LINKS, level = 3)) }
     Column(verticalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)) {
         PantrixButtonGroup(
-            buttons = LEVELS.map { (name, level) ->
+            buttons = LEVELS.map { (name, level, tagKey) ->
                 GroupButton(
                     text = name,
                     onClick = { open = expandedToLevel(ORDER_NODES, ORDER_LINKS, level) },
-                    tagKey = "level_$name"
+                    tagKey = tagKey
                 )
             },
             size = ButtonSize.Small
@@ -401,7 +401,12 @@ private val ORDER_LINKS = listOf(
 )
 
 /** Düzey düğmeleri: adları ve açtıkları düzey. */
-private val LEVELS = listOf("1" to 1, "2" to 2, "3" to 3, "Tümü" to Int.MAX_VALUE)
+private val LEVELS = listOf(
+    Triple("1", 1, "level_1"),
+    Triple("2", 2, "level_2"),
+    Triple("3", 3, "level_3"),
+    Triple("Tümü", Int.MAX_VALUE, "level_all")
+)
 
 /** Ekipten biri: otomasyon anahtarı, adı, görevi ve yöneticisinin anahtarı. */
 private class Person(

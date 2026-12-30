@@ -59,7 +59,7 @@ Bağımlılıklar becerinin [kurulum sayfasındadır](../../../ai/skills/pantrix
 
 *   Sürüm kökteki `version.properties`'tedir. Bir derleme `-PPANTRIX_VERSION=<sürüm>` ile başka bir sürüm adıyla yayımlayabilir.
 *   Demo'nun ve örneklerin sürümü kütüphaneninkidir; Android'in sürüm kodu ondan hesaplanır (1.2.3 → 10203).
-*   `./gradlew changeVersion -Ppantrix.release.to=<sürüm>` sürümü her yerde birlikte değiştirir: `version.properties`, iki değişiklik günlüğünün başlığı, README'lerin, rehberlerin ve becerinin kod blokları.
+*   `./gradlew changeVersion -Ppantrix.release.to=<sürüm>` sürümü her yerde birlikte değiştirir: `version.properties`, iki değişiklik günlüğünün başlığı, README'lerin, rehberlerin ve becerinin kod blokları. Yapılmakta olan bir sürüme (`-SNAPSHOT`) geçerken README'ler ve rehberler son yayımlanan sürümde kalır: depo açıktır ve onları izleyen bir uygulama yayımlanmış bir sürüm almalıdır.
 
 ## 5. Bir Sürümü Yayımlamak
 
@@ -86,6 +86,15 @@ Depodan bağımsız bir uygulamada denendi (2026-12-24): paketler boş bir Maven
 | `detekt-rules` ile detekt | Koştu |
 | R8 ile küçültülmüş release derlemesi, bir telefonda (Galaxy S10e, Android 12) | Açıldı, düğmesi çalıştı; APK 1,02 MB |
 
+1.0.0 yayımlandıktan sonra (2026-12-24):
+
+| Ne | Sonuç |
+| :--- | :--- |
+| README'deki depo bloğuyla, anahtarsız, yeni bir uygulama | GitHub Pages'ten aldı, derlendi, testi geçti |
+| GitHub Packages | Yedi paket de orada ve açık |
+| Sürüm sayfasının üç dosyası | İndirilenler gönderilenlerle aynı |
+
 ### Doğrulanmayanlar
 
-*   GitHub Packages'a ve GitHub Pages'e yayın, ve oradan alma: ilk sürümle birlikte. Pages'in deposu yerel bir klasöre iki sürümle yazılarak denendi: ikincisi birincinin yanına girdi ve `maven-metadata.xml` ikisini de saydı.
+*   GitHub Packages'tan bir uygulamanın alması: yayın denendi, okuma denenmedi.
+*   Pages'in deposuna ikinci bir sürüm: yerel bir klasörde denendi, ikincisi birincinin yanına girdi ve `maven-metadata.xml` ikisini de saydı.

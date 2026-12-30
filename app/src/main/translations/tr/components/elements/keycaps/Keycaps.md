@@ -9,6 +9,9 @@ klavye kısayolu, tuş kapağı, kbd, kısayol tuşu, tuş birleşimi, hızland�
 > The keys of a `shortcut`, each on a cap of its own, as a menu, a list of shortcuts or a hint writes one: `Ctrl` `K`, in the order and by the names Android writes them with a keyboard attached (`PantrixShortcut.keys`).
 Bir `shortcut`'ın tuşları, her biri kendi kapağında, bir menünün, bir kısayol listesinin ya da bir ipucunun bir kısayolu yazdığı gibi: `Ctrl` `K`; Android'in, takılı bir klavyeyle, yazdığı sırayla ve adlarla (`PantrixShortcut.keys`).
 
+> The names are those on the keys themselves, in every language; the space bar, which has none on it, is called what the theme's language calls it. A shortcut that is a character, `PantrixShortcut('?')`, is a cap with it.
+Adlar her dilde tuşların kendi üstünde yazanlardır; üstünde adı olmayan boşluk tuşu, temanın dilinin ona verdiği adla anılır. Bir karakter olan kısayol, `PantrixShortcut('?')`, üstünde o karakter yazan bir kapaktır.
+
 > A screen reader hears the shortcut once, as it is written (`PantrixShortcut.written`): "Ctrl+K". The caps are not pressed and take no stop of Tab: what the shortcut does is the app's, and the keys run it.
 Ekran okuyucu kısayolu bir kez, yazıldığı gibi duyar (`PantrixShortcut.written`): "Ctrl+K". Kapaklar basılmaz ve Tab'ın bir durağı değildir: kısayolun yaptığı uygulamanındır, onu tuşlar çalıştırır.
 

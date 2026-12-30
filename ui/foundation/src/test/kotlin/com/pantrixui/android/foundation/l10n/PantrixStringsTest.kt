@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 class PantrixStringsTest {
     private companion object {
         /** How many things a pack says. A new one is added here, and to the two packs that are not English. */
-        const val FIELDS = 227
+        const val FIELDS = 228
     }
 
     @Test
@@ -914,6 +914,13 @@ class PantrixStringsTest {
             listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic).map { it.minusSign }
         )
         assertEquals("−5", PantrixStrings.English.copy { minusSign = "−" }.decimal(-5))
+    }
+
+    /** The space bar, the one key with no name on it, is called what each language calls it. */
+    @Test
+    fun the_space_bar_is_called_what_each_language_calls_it() {
+        val packs = listOf(PantrixStrings.English, PantrixStrings.Turkish, PantrixStrings.Arabic)
+        assertEquals(listOf("Space", "Boşluk", "مسافة"), packs.map { it.spaceKey })
     }
 
     /**

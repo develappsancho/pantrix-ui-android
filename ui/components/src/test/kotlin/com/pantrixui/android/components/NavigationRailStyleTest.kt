@@ -8,6 +8,8 @@ import com.pantrixui.android.components.navigation.navigationrail.NavigationRail
 import com.pantrixui.android.foundation.token.density.PantrixDensity
 import com.pantrixui.android.foundation.token.iconsize.IconSizeRole
 import com.pantrixui.android.foundation.token.iconsize.IconSizeSpec
+import com.pantrixui.android.foundation.token.shape.ShapeRole
+import com.pantrixui.android.foundation.token.shape.ShapeSpec
 import com.pantrixui.android.foundation.token.style.ComponentTokenOverrides
 import com.pantrixui.android.foundation.token.style.pantrixStyles
 import org.junit.runner.RunWith
@@ -72,6 +74,8 @@ class NavigationRailStyleTest {
         assertEquals(List(DIMENSIONS) { Dp.Unspecified }, unset.dimensions())
         assertNull(unset.indicator)
         assertNull(unset.divider)
+        assertEquals(ShapeSpec.Unspecified, unset.indicatorShape)
+        assertNull(unset.indicatorHoldsLabel)
     }
 
     /** The rail's width, a destination's height and the gaps are air. A pill and an icon are marks. */
@@ -82,6 +86,8 @@ class NavigationRailStyleTest {
         assertEquals(listOf(120.dp, 56.dp, 28.dp, 20.dp, 6.dp, 84.dp, 6.dp, 12.dp, 12.dp), scaled.dimensions())
         assertEquals(ALL.indicator, scaled.indicator)
         assertEquals(ALL.divider, scaled.divider)
+        assertEquals(ALL.indicatorShape, scaled.indicatorShape)
+        assertEquals(ALL.indicatorHoldsLabel, scaled.indicatorHoldsLabel)
         PantrixDensity.entries.forEach { density ->
             val resolved = NavigationRailStyle.resolve(density = density)
             assertEquals(ALL.scaled(density.scale), resolved, "at $density")
@@ -121,7 +127,8 @@ class NavigationRailStyleTest {
         assertEquals(
             "NavigationRailStyle(width=${80.dp}, indicatorWidth=${56.dp}, indicatorHeight=${28.dp}, " +
                 "iconSize=${IconSizeRole.Large}, labelGap=${4.dp}, itemMinHeight=${56.dp}, itemSpacing=${4.dp}, " +
-                "headerGap=${8.dp}, verticalPadding=${8.dp}, indicator=Pill, divider=true)",
+                "headerGap=${8.dp}, verticalPadding=${8.dp}, indicator=Pill, divider=true, " +
+                "indicatorShape=Full, indicatorHoldsLabel=false)",
             ALL.toString()
         )
     }
@@ -139,7 +146,9 @@ class NavigationRailStyleTest {
                 "navigationRail.itemSpacing" to 2.dp,
                 "navigationRail.headerGap" to 10.dp,
                 "navigationRail.verticalPadding" to 12.dp
-            )
+            ),
+            shapes = mapOf("navigationRail.indicatorShape" to ShapeRole.Medium),
+            flags = mapOf("navigationRail.divider" to false, "navigationRail.indicatorHoldsLabel" to true)
         )
         val branded = NavigationRailStyle(
             width = 88.dp,
@@ -150,7 +159,10 @@ class NavigationRailStyleTest {
             itemMinHeight = 60.dp,
             itemSpacing = 2.dp,
             headerGap = 10.dp,
-            verticalPadding = 12.dp
+            verticalPadding = 12.dp,
+            divider = false,
+            indicatorShape = ShapeRole.Medium,
+            indicatorHoldsLabel = true
         )
         assertEquals(branded, NavigationRailStyle.brandOverride(brand))
         // One token is enough: the other fields stay unset, and the preset keeps them.
@@ -191,13 +203,15 @@ private val ALL = NavigationRailStyle(
     headerGap = 8.dp,
     verticalPadding = 8.dp,
     indicator = NavigationIndicator.Pill,
-    divider = true
+    divider = true,
+    indicatorShape = ShapeRole.Full,
+    indicatorHoldsLabel = false
 )
 
 /** A line of the type a label is set in unless it is given another: the theme's footnote. */
 private val LABEL_LINE = 16.dp
 
-/** How many of a style's fields are sizes: all but what marks the current destination and the line. */
+/** How many of a style's fields are sizes: all but what marks the current destination, its shape and the line. */
 private const val DIMENSIONS = 9
 
 /** Each field changed by itself, by its name. */
@@ -212,7 +226,9 @@ private val CHANGES: List<Pair<String, (NavigationRailStyle) -> NavigationRailSt
     "headerGap" to { it.with(headerGap = 10.dp) },
     "verticalPadding" to { it.with(verticalPadding = 12.dp) },
     "indicator" to { it.with(indicator = NavigationIndicator.None) },
-    "divider" to { it.with(divider = false) }
+    "divider" to { it.with(divider = false) },
+    "indicatorShape" to { it.with(indicatorShape = ShapeRole.Medium) },
+    "indicatorHoldsLabel" to { it.with(indicatorHoldsLabel = true) }
 )
 
 private fun NavigationRailStyle.dimensions(): List<Dp> = listOf(
@@ -240,7 +256,9 @@ private fun NavigationRailStyle.with(
     headerGap: Dp = this.headerGap,
     verticalPadding: Dp = this.verticalPadding,
     indicator: NavigationIndicator? = this.indicator,
-    divider: Boolean? = this.divider
+    divider: Boolean? = this.divider,
+    indicatorShape: ShapeSpec = this.indicatorShape,
+    indicatorHoldsLabel: Boolean? = this.indicatorHoldsLabel
 ): NavigationRailStyle = NavigationRailStyle(
     width = width,
     indicatorWidth = indicatorWidth,
@@ -252,5 +270,7 @@ private fun NavigationRailStyle.with(
     headerGap = headerGap,
     verticalPadding = verticalPadding,
     indicator = indicator,
-    divider = divider
+    divider = divider,
+    indicatorShape = indicatorShape,
+    indicatorHoldsLabel = indicatorHoldsLabel
 )

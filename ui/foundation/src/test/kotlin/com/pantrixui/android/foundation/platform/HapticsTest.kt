@@ -32,7 +32,8 @@ class HapticsTest {
                 HapticType.Warning to HapticFeedbackConstants.LONG_PRESS,
                 HapticType.Error to HapticFeedbackConstants.REJECT,
                 HapticType.Impact to HapticFeedbackConstants.CONTEXT_CLICK,
-                HapticType.LongPress to HapticFeedbackConstants.LONG_PRESS
+                HapticType.LongPress to HapticFeedbackConstants.LONG_PRESS,
+                HapticType.KeyPress to HapticFeedbackConstants.KEYBOARD_TAP
             ),
             playedForEachKind()
         )

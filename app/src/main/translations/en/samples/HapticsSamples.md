@@ -24,8 +24,8 @@ The app's own haptic: when a job is done or an error happens the app asks from t
 > Dokunsal geri bildirim: bir bileşen titreşim deseni değil, ne söylediğini ister: bir seçim, açılan ya da kapanan bir anahtar, bir başarı, bir hata. Android o anlamın kendi desenini çalar.
 Haptic feedback: a component asks not for a vibration pattern but for what it means: a selection, a switch turned on or off, a success, an error. Android plays its own pattern for that meaning.
 
-> **Anlamlar.** `HapticType` söylenenin adıdır: `Selection`, `ToggleOn`, `ToggleOff`, `Success`, `Warning`, `Error`, `Impact`, `LongPress`.
-**Meanings.** `HapticType` is the name of what is said: `Selection`, `ToggleOn`, `ToggleOff`, `Success`, `Warning`, `Error`, `Impact`, `LongPress`.
+> **Anlamlar.** `HapticType` söylenenin adıdır: `Selection`, `ToggleOn`, `ToggleOff`, `Success`, `Warning`, `Error`, `Impact`, `LongPress`, `KeyPress`: sonuncusu uygulamanın kendi çizdiği bir klavyenin tuşudur.
+**Meanings.** `HapticType` is the name of what is said: `Selection`, `ToggleOn`, `ToggleOff`, `Success`, `Warning`, `Error`, `Impact`, `LongPress`, `KeyPress`: the last is a key of a keyboard the app draws itself.
 
 > **Cihazın desenleri.** `rememberPlatformHaptics()` cihazın kendi titreşimidir: her anlam Android'in kendi desenini çalar. Bir test ya da önizleme hiçbir şey çalmayanı alır (`PantrixHaptics.NoOp`).
 **The device's patterns.** `rememberPlatformHaptics()` is the device's own vibration: each meaning plays Android's own pattern. A test or a preview takes the one that plays nothing (`PantrixHaptics.NoOp`).

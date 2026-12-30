@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -38,6 +39,9 @@ import androidx.core.view.WindowCompat
  * click outside it and its animation. The content fills the window, so Pantrix draws the scrim, places the content and
  * animates it.
  *
+ * What it holds is drawn by the caller's density. A window has the system's of its own, and an app that writes its text
+ * larger than the system does would write it so on its page and not in its sheets.
+ *
  * @param onBack called for back and Escape; `null` ignores both.
  * @param scrimColor what the content draws over the app. The window draws nothing itself; the colour decides which
  *   icons read in the system bars the window lies over.
@@ -48,6 +52,7 @@ internal fun ModalWindow(
     scrimColor: Color,
     content: @Composable () -> Unit
 ) {
+    val density = LocalDensity.current
     Dialog(
         onDismissRequest = { onBack?.invoke() },
         properties = modalWindowProperties(dismissOnBack = onBack != null)
@@ -58,7 +63,11 @@ internal fun ModalWindow(
             statusBarGround = grounds.statusBar,
             navigationBarGround = grounds.navigationBar
         )
-        CompositionLocalProvider(LocalModalBarGrounds provides grounds, content = content)
+        CompositionLocalProvider(
+            LocalDensity provides density,
+            LocalModalBarGrounds provides grounds,
+            content = content
+        )
     }
 }
 

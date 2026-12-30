@@ -24,8 +24,10 @@ com/pantrixui/android/foundation/platform/PlatformDetectionKt :: public static f
 com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun getCommand ()Z # A shortcut leads with Ctrl, Android's key: ctrl, not command
 com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun getCtrl ()Z # A shortcut leads with Ctrl, Android's key: ctrl, not command
 com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun isPressedBy-* # A shortcut is pressed on Android, with no system given
-com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun keys ()* # A shortcut is written as Android writes it: keys(), not keysOn(system)
-com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun written ()* # A shortcut is written as Android writes it: written(), not writtenOn(system)
+com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun keys (* # A shortcut is written as Android writes it: keys(), not keysOn(system)
+com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public static synthetic fun keys$default (* # A shortcut is written as Android writes it: keys(), not keysOn(system)
+com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public final fun written (* # A shortcut is written as Android writes it: written(), not writtenOn(system)
+com/pantrixui/android/foundation/keyboard/PantrixShortcut :: public static synthetic fun written$default (* # A shortcut is written as Android writes it: written(), not writtenOn(system)
 
 # APIs that do nothing on Android, for the web, the desktop or iOS alone (the owner, 2026-11-05).
 com/pantrixui/android/foundation/platform/PantrixWindowTitleKt # Android shows its user no window's title

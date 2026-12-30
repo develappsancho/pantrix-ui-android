@@ -77,5 +77,25 @@ internal fun PlotGeometry.bar(
     return Rect(left, minOf(start, end), left + if (slot == WHOLE) across else width, maxOf(start, end))
 }
 
-/** The most of a bar's own room that the gap beside it takes. */
+/**
+ * The bar of the series of [levels] at the place [index], in the [slot] of [slots], up or down to the level [to]. A
+ * part of a stack that stands on another leaves the style's gap between the two, and less where it is thin: a value
+ * shows, however small it is. It gives the gap up at the end it stands on, so that the stack ends at what it comes to.
+ */
+internal fun PlotGeometry.barOf(
+    levels: RunLevels,
+    index: Int,
+    slot: Int,
+    slots: Int,
+    to: Double
+): Rect {
+    val from = levels.from[index]
+    val bar = bar(index, slot, slots, from, to)
+    val standsOnAnother = levels.run.series.pile != null && from != 0.0
+    if (!standsOnAnother) return bar
+    val gap = floor(minOf(metrics.stackGap, bar.height * GAP_SHARE))
+    return if (to >= from) bar.copy(bottom = bar.bottom - gap) else bar.copy(top = bar.top + gap)
+}
+
+/** The most of a bar's own room that the gap beside it takes, or the one it stands on in a stack. */
 private const val GAP_SHARE = 0.25f

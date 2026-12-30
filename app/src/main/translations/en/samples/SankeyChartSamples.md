@@ -1,5 +1,17 @@
 # samples/SankeyChartSamples.kt
 
+> Paylar ve ayrılanların akışı
+Shares, and the flow of those who left
+
+> Her düğümün payı adından sonra yazılıyor (`labels`): `format` düğümün saydığını haftanın bin ziyaretçisine bölüyor. Sığmayan bir ad kısalır, pay durur. Ayrılanlara giden akış, çıktığı düğümün değil kendi renginde, gri (`SankeyLink`'in `color`'ı); ona dokun: tooltip'teki satırı da o renkte.
+Each node's share is written after its name (`labels`): `format` divides what the node counts for by the week's thousand visitors. A name with no room is cut short, and the share stays. The flow to those who left is in a colour of its own, grey (`color` of `SankeyLink`), and not in that of the node it leaves; touch it: its row in the tooltip is in that colour too.
+
+> **Değerler ve paylar.** `labels = ChartDataLabels()` her düğümün saydığı miktarı adından sonra yazar; `format`'ı onu bir paya da çevirebilir. İkisine birden yer yoksa ad kısalır, değer durur.
+**Values and shares.** `labels = ChartDataLabels()` writes what each node counts for after its name; its `format` can turn that into a share as well. Where the two have no room together the name is cut short and the value stays.
+
+> **Akışın rengi.** Bir akış çıktığı düğümün rengindedir; `SankeyLink`'in `color`'ı onu ötekilerden ayırır, bandını da tooltip'teki satırını da.
+**A flow's colour.** A flow is in the colour of the node it leaves; `color` of `SankeyLink` sets it apart from the others, its band and its row in the tooltip alike.
+
 > Ziyaretçiler nereden gelip nereye gidiyor
 Where visitors come from and where they go
 

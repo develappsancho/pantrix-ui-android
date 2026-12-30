@@ -396,7 +396,7 @@ private fun JsonLine.spoken(): String {
         said,
         strings.itemCount(count).takeIf { kind == JsonLineKind.Folded },
         strings.level(level + 1)
-    ).joinToString()
+    ).joinToString(strings.listSeparator)
 }
 
 /**

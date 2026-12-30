@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -292,11 +293,13 @@ internal fun FilledTextFieldTransferForm() {
         text = "Gönder",
         onClick = {
             scope.launch {
+                var sent: String? = null
                 form.submit {
                     // Açıklama, kullanılacağı anda durumdan okunur.
-                    val sent = if (note.text.isBlank()) "Para gönderildi" else "Para gönderildi: ${note.text}"
-                    snackbars?.show(message = sent, tagKey = "transfer_sent")
+                    sent = if (note.text.isBlank()) "Para gönderildi" else "Para gönderildi: ${note.text}"
                 }
+                // `show` snackbar kapanınca döner: `submit` onu beklemez, düğme de o ana kadar yüklenmez.
+                sent?.let { snackbars?.show(message = it, tagKey = "transfer_sent") }
             }
         },
         form = form,
@@ -403,8 +406,10 @@ internal fun FilledTextFieldOwnColors() {
  * `style` bu çağrının kendi stilidir: yalnızca verdiği alanlar değişir, gerisi temanın stilinden gelir.
  *
  * İlk alanın kutusu tam yuvarlaktır: `FilledTextFieldStyle(shape = ShapeRole.Full)`. İkincinin köşeleri küçüktür ve
- * `borderWidth = 2.dp` ile çerçevesi kalındır. Çerçeve odakta, hatada ve fare üstündeyken görünür; dinlenirken
- * kutunun çerçevesi yoktur.
+ * `borderWidth = 2.dp` ile çerçevesi kalındır. Çerçeve odakta, hatada ve fare üstündeyken görünür; dinlenirken kutunun
+ * çerçevesi yoktur. Üçüncüde vardır: `FilledTextFieldColors(outline = …)`. Onun etiketi alan boşken de yukarıda, küçük
+ * durur (`keepsLabelRaised = true`), yer tutucu altındadır; yazılan yarı kalın, yer tutucu incedir (`textWeight`,
+ * `placeholderWeight`).
  */
 @DemoExample(DemoComponent.FilledTextField, "Kendi stili")
 @Composable
@@ -422,6 +427,19 @@ internal fun FilledTextFieldOwnStyle() {
         label = "Küçük köşeler, kalın çerçeve",
         style = FilledTextFieldStyle(shape = ShapeRole.Small, borderWidth = 2.dp),
         tagKey = "small_corners"
+    )
+    PantrixFilledTextField(
+        state = rememberTextFieldState(),
+        modifier = Modifier.fillMaxWidth(),
+        label = "Şirket",
+        placeholder = "Faturada yazacak ad",
+        style = FilledTextFieldStyle(
+            textWeight = FontWeight.SemiBold,
+            placeholderWeight = FontWeight.Light,
+            keepsLabelRaised = true
+        ),
+        colors = FilledTextFieldColors(outline = PantrixTheme.colors.border),
+        tagKey = "raised"
     )
 }
 

@@ -2,7 +2,9 @@ package com.pantrixui.android.components.chart.sankey
 
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.IntSize
+import com.pantrixui.android.components.chart.common.ChartDataLabels
 import com.pantrixui.android.components.chart.common.ChartLook
 import com.pantrixui.android.components.chart.common.ChartPattern
 import com.pantrixui.android.components.chart.common.ChartPoint
@@ -23,16 +25,27 @@ import com.pantrixui.android.foundation.l10n.PantrixStrings
  * @property names Whether the nodes' names are written beside them.
  * @property rtl Whether the chart is read from the right: a flow's name then has its arrow point to the left, the
  *   way the chart's columns go, from the node it leaves, written first and so at the right, to the one it reaches.
+ * @property labels How what a node counts for is written after its name, or null where it is not.
  */
 @Stable
 internal class SankeyWords(
     val strings: PantrixStrings,
     val format: ((Double) -> String)?,
     val names: Boolean,
-    val rtl: Boolean
+    val rtl: Boolean,
+    val labels: ChartDataLabels? = null
 ) {
     /** [amount] as the sankey writes it: as the tooltip says, or else in the theme's language. */
     fun written(amount: Double): String = format?.invoke(amount) ?: strings.decimal(amount)
+
+    /**
+     * [amount] as it stands beside a node: as the labels write it, or short in the theme's language where they do not
+     * say. Null where no value stands there, and where the labels write nothing for this one.
+     */
+    fun beside(amount: Double): String? {
+        val asked = labels ?: return null
+        return (asked.format?.invoke(amount) ?: strings.compact(amount)).ifEmpty { null }
+    }
 }
 
 /**
@@ -59,20 +72,21 @@ internal class SankeyParts(
     /**
      * The value [index] as it is handed to a tooltip and to a press. A node: what it counts for, as the sankey writes
      * it. A flow, counted after the nodes: the node it leaves is its `series`, the node it reaches its `x`, and it is
-     * called by the two, the way it flows; it is in the colour of the node it leaves.
+     * called by the two, the way it flows; it is in its own colour, or that of the node it leaves.
      */
     override fun pointAt(index: Int): ChartPoint? {
         val flow = flowAt(index) ?: return nodeAt(index)
         val from = model.nodes[flow.from]
         val to = model.nodes[flow.to]
         val name = "${from.name} ${if (words.rtl) BACK else ON} ${to.name}"
-        return ChartPoint(from.key, name, to.key, name, flow.amount, words.written(flow.amount), colorOf(flow.from))
+        return ChartPoint(from.key, name, to.key, name, flow.amount, words.written(flow.amount), colorOf(flow))
     }
 
     /**
      * The rows of the tooltip of the node [index]: the node with what it counts for, then each flow into it, named
      * by the node it comes from, and each flow out of it, named by the node it goes to. A flow's row is in the
-     * colour of the node at its other end. A flow's tooltip has its own row alone: no flow comes into a flow.
+     * flow's own colour, or in that of the node at its other end where it has none. A flow's tooltip has its own row
+     * alone: no flow comes into a flow.
      */
     override fun rowsOf(index: Int): List<ChartPoint> {
         val node = pointAt(index) ?: return emptyList()
@@ -118,6 +132,9 @@ internal class SankeyParts(
     ): TileGeometry = layNodes(size, room)
 }
 
+/** The colour [flow] is drawn in: its own, or that of the node it leaves. */
+internal fun SankeyParts.colorOf(flow: Flow): Color = flow.color.takeOrElse { colorOf(flow.from) }
+
 /** The flow that is the value [index], counted after the nodes, or null where it is a node or nothing. */
 private fun SankeyParts.flowAt(index: Int): Flow? =
     if (index < model.nodes.size) null else model.flows.getOrNull(index - model.nodes.size)
@@ -137,7 +154,8 @@ private fun SankeyParts.flowOf(
 ): ChartPoint {
     val end = model.nodes[other]
     val text = words.written(flow.amount)
-    return ChartPoint(end.key, name(end.name), end.key, end.name, flow.amount, text, colorOf(other))
+    val color = flow.color.takeOrElse { colorOf(other) }
+    return ChartPoint(end.key, name(end.name), end.key, end.name, flow.amount, text, color)
 }
 
 /**

@@ -1,5 +1,35 @@
 # samples/DataTableSamples.kt
 
+> "Açık siparişler"
+"Open orders"
+
+> "Sonuçlananlar"
+"Settled"
+
+> "${orders.sumOf { it.total }} ₺"
+"${orders.sumOf { it.total }} ₺"
+
+> Satır grupları
+Groups of rows
+
+> Kendi grup başlığı
+A group heading of its own
+
+> Siparişler iki gruba ayrılır: açık olanlar ve sonuçlananlar. `rowGroup` her satırın grubunu bir `DataTableGroup` ile söyler: anahtarı (`key`), adı (`header`) ve sayısı (`count`). Tablo, art arda gelen satırların üstüne grubun başlığını kendisi yazar. Sayıyı uygulama verir: gösterilen satırlar bir sayfa olabilir.
+The orders fall into two groups: the open ones and the settled ones. `rowGroup` says each row's group with a `DataTableGroup`: its key (`key`), its name (`header`) and its count (`count`). The table writes the group's heading itself, over the rows that follow one another. The count is the app's to give: the rows shown may be one page of them.
+
+> Satırları gruplarına göre dizmek uygulamanın işidir. Burada önce açık olanlar gelir (`compareBy`), grubun içini basılan başlık dizer (`then`): Tutar'a bas, iki grup da kendi içinde sıralanır. Başlıktaki kutu satırları seçer, grupların başlıklarını değil. Dar bir ekranda, kayıtların listesinde de aynı başlıklar durur.
+Putting the rows in the order of their groups is the app's work. Here the open ones come first (`compareBy`), and the header that is pressed orders each group inside (`then`): press Total, and each of the two is ordered by itself. The box in the header chooses the rows, and not the groups' headings. On a narrow screen the list of records has the same headings.
+
+> Başlığın içini uygulama çizer (`groupHeader`): güne göre ayrılmış siparişlerin üstünde günün adı ve o günün toplamı durur. Slot grubu ve başlığın altındaki satırları alır; ne çizerse çizsin TalkBack onu başlık olarak okur.
+The app draws what the heading holds (`groupHeader`): over orders parted by their day stand the day's name and its total. The slot is given the group and the rows under the heading; whatever it draws, TalkBack reads it as a heading.
+
+> Başlık en az bir satır kadar yüksektir; burada stilin `groupMinHeight`'ı onu alçaltır, satırlar yerinde kalır. Tablonun yüksekliği söylendiği için satırlar tablonun içinde kayar ve grupların başlıkları onlarla birlikte gider.
+A heading is at least as tall as a row; here the style's `groupMinHeight` makes it lower, and the rows stay as they are. The table is told a height, so its rows scroll inside it, and the groups' headings go with them.
+
+> **Satır grupları.** `rowGroup` bir satırın hangi grupta olduğunu bir `DataTableGroup` ile söyler: anahtarı, adı ve istenirse sayısı. Art arda gelen satırların üstünde grubun başlığı durur, tabloyu boydan boya geçer. Başlık bir satır değildir: seçilmez, sıralanmaz, sayılmaz; TalkBack onu başlık olarak okur. `groupHeader` başlığın içini uygulamaya çizdirir.
+**Groups of rows.** `rowGroup` says which group a row is in with a `DataTableGroup`: its key, its name and, if wanted, its count. Over rows that follow one another stands their group's heading, across the whole table. A heading is no row: it is not chosen, sorted or counted, and TalkBack reads it as a heading. `groupHeader` lets the app draw what the heading holds.
+
 > Satırlar ve kolonlar
 Rows and columns
 
@@ -231,8 +261,8 @@ While "One row" is on, radio buttons take the boxes' place (`DataTableSelection.
 > Açılan ve basılan satırlar
 Rows that open and rows that are pressed
 
-> `rowDetail` ve `onExpandedChange` verilen tablonun her satırının başında bir ok vardır. Oka bas: satırın altında, tablonun genişliğinde ayrıntısı açılır ve ok döner; yeniden basınca kapanır. Açık satırların anahtarları ekranın durumudur (`expanded`): ekran bir satırı kendisi de açabilir.
-A table given `rowDetail` and `onExpandedChange` has a chevron at the start of every row. Press a chevron: the row's detail opens under it, as wide as the table, and the chevron turns; another press closes it. The keys of the open rows are the screen's state (`expanded`): the screen can open a row itself.
+> `rowDetail` ve `onExpandedChange` verilen tablonun her satırının sonunda bir ok vardır. Oka bas: satırın altında, tablonun genişliğinde ayrıntısı açılır ve ok döner; yeniden basınca kapanır. Açık satırların anahtarları ekranın durumudur (`expanded`): ekran bir satırı kendisi de açabilir.
+A table given `rowDetail` and `onExpandedChange` has a chevron at the end of every row. Press a chevron: the row's detail opens under it, as wide as the table, and the chevron turns; another press closes it. The keys of the open rows are the screen's state (`expanded`): the screen can open a row itself.
 
 > `onRowClick` satırın kendisini de bir düğme yapar: satıra basınca hangi siparişin açıldığı kartın "Son olay" satırına yazılır. Ok ve satır ayrı ayrı basılır.
 `onRowClick` makes the row itself a button too: a press on a row writes which order was opened on the card's "Last event" line. The chevron and the row are pressed apart.
@@ -243,8 +273,8 @@ Pinned columns and scrolling sideways
 > Yedi kolonun her birine genişlik verildi ve toplamları tablodan geniş: tablo yana kayar. Parmakla sürükle ya da, bir fare bağlıyken, satırların altındaki çubuğu sürükle.
 Each of the seven columns is given a width, and together they are wider than the table: the table scrolls sideways. Drag it with a finger or, with a mouse plugged in, drag the bar under the rows.
 
-> Müşteri kolonu başa, düğmenin kolonu sona sabitlendi (`pin`): ötekiler onların altından kayar ve bir şey altlarına girdiğinde kenarlarında birer çizgi belirir. Dik tutulan bir telefonda sabit kolonlar tablonun yarısından çoğunu tutardı: orada onlar da ötekilerle kayar.
-The customer's column is pinned at the start and the button's at the end (`pin`): the others scroll under them, and a line appears at their edges while something is under them. On a phone held upright the pinned columns would take more than half the table: there they scroll with the others.
+> Müşteri kolonu başa, düğmenin kolonu sona sabitlendi (`pin`): ötekiler onların altından kayar ve bir şey altlarına girdiğinde kenarlarında birer çizgi belirir. Dik tutulan bir telefonda sabit kolonlar tablonun beşte üçünden çoğunu tutardı: orada onlar da ötekilerle kayar.
+The customer's column is pinned at the start and the button's at the end (`pin`): the others scroll under them, and a line appears at their edges while something is under them. On a phone held upright the pinned columns would take more than three fifths of the table: there they scroll with the others.
 
 > Şehir ve Durum kolonlarının başlıklarının sonu fareyle sürüklenir (`resizable`): kolon genişler ya da daralır ve tablo o genişliği tutar. Klavyeyle: Tab ile başlığın sonuna gel, sağ ve sol ok tuşlarıyla genişlet ya da daralt. Tab ile düğmelere git: odağı alan düğme, sabit bir kolonun altında kalmışsa, görünür yere kaydırılır.
 The ends of the City and Status headers are dragged with a mouse (`resizable`): the column grows wider or narrower, and the table keeps that width. With the keyboard: come to the header's end with Tab, and make the column wider or narrower with the right and left arrow keys. Go to the buttons with Tab: a button that takes the focus under a pinned column is scrolled into view.
@@ -369,8 +399,8 @@ The rows are the caller's. The table shows the rows given with `rows` in the ord
 > **Yana kaydırma.** Kolonlar en dar hâlleriyle de tabloya sığmıyorsa tablo yana kayar: parmakla sürükleyerek, bir fareyle satırların altındaki çubukla ve klavyeyle: odağı alan hücre görünür yere getirilir.
 **Scrolling sideways.** Where the columns do not fit the table even at their least widths, the table scrolls sideways: by a drag of a finger, by the bar under the rows with a mouse, and by the keyboard: the cell that takes the focus is brought into view.
 
-> **Sabit kolonlar.** `pin = DataTablePin.Start` kolonu tablonun başında, `DataTablePin.End` sonunda tutar: ötekiler onların altından kayar. Kayan bir tablonun yarısından çoğu yerinde duracaksa sabit kolonlar da ötekilerle kayar, yalnızca kutular yerinde kalır.
-**Pinned columns.** `pin = DataTablePin.Start` keeps a column at the table's start, `DataTablePin.End` at its end: the others scroll under them. Where more than half of a table that scrolls would stay in place, the pinned columns scroll with the others, and only the boxes stay.
+> **Sabit kolonlar.** `pin = DataTablePin.Start` kolonu tablonun başında, `DataTablePin.End` sonunda tutar: ötekiler onların altından kayar. Kayan bir tablonun genişliğinin beşte üçünden çoğu yerinde duracaksa sabit kolonlar da ötekilerle kayar, yalnızca kutular yerinde kalır.
+**Pinned columns.** `pin = DataTablePin.Start` keeps a column at the table's start, `DataTablePin.End` at its end: the others scroll under them. Where more than three fifths of a scrolling table's width would stay in place, the pinned columns scroll with the others, and only the boxes stay.
 
 > **Sıralama.** `sortable = true` olan ya da bir `comparator` verilen kolonun başlığı bir düğmedir. İlk basış küçükten büyüğe, ikincisi büyükten küçüğe sıralar, üçüncüsü sırayı kaldırır. Ok yukarıyı gösteriyorsa küçük olan öndedir. `multiSort = true` basılan kolonu sıraya ekler: satırlar ilk kolona göre dizilir, onun eşit saydıklarını sonraki ayırır; başlıklarda kolonun sıradaki yeri yazar. Satırları sıralamak çağıranın işidir: `sort.comparator(columns)` kolonların karşılaştırıcılarından tek bir karşılaştırıcı kurar. Yazı kolonu, dilin alfabesine göre sıralansın diye `textOrder` alır: `rememberTextOrder()` temanın dilininkini verir.
 **Sorting.** The header of a column with `sortable = true`, or one given a `comparator`, is a button. The first press orders smallest first, the second largest first, and the third takes the order away. An arrow that points up means the smallest comes first. `multiSort = true` adds the pressed column to the order: the rows are put in the first column's order, and the next settles the ones it holds equal; a header shows its column's place in the order. Ordering the rows is the caller's work: `sort.comparator(columns)` makes one comparator out of the columns' own. A column of text takes a `textOrder` to be ordered by the language's alphabet: `rememberTextOrder()` gives the one of the theme's language.
@@ -441,5 +471,5 @@ The rows are the caller's. The table shows the rows given with `rows` in the ord
 > **Ekran okuyucu.** Bir başlık, başlık olduğunu ve kolonuna göre nasıl sıralandığını söyler. `rowLabel` verilirse bir satırın kutusu satırın adıyla okunur: "Ada Lovelace satırını seç". Bir hücre kaçıncı satırda ve kolonda olduğunu söyler.
 **Screen reader.** A header says that it is a header and how the rows are ordered by its column. Where `rowLabel` is given a row's box is read by the row's name: "Select Ada Lovelace". A cell says which row and column it is in.
 
-> **Otomasyon.** `tagKey` verilen tablo `DataTable_<tagKey>` olur ve parçaları onun içinde adlandırılır: `Header_<kolon>`, `Row_<satır>`, `Cell_<satır>/<kolon>`, `Select_<satır>`, `Toggle_<satır>`, `Detail_<satır>`. Basışlar `DataTable` olayı olarak bildirilir: `sort`, `select`, `selectAll`, `expand`, `collapse`, `open`.
-**Automation.** A table given a `tagKey` is `DataTable_<tagKey>`, and its parts are named inside it: `Header_<column>`, `Row_<row>`, `Cell_<row>/<column>`, `Select_<row>`, `Toggle_<row>`, `Detail_<row>`. Presses are reported as a `DataTable` event: `sort`, `select`, `selectAll`, `expand`, `collapse`, `open`.
+> **Otomasyon.** `tagKey` verilen tablo `DataTable_<tagKey>` olur ve parçaları onun içinde adlandırılır: `Header_<kolon>`, `Row_<satır>`, `Cell_<satır>/<kolon>`, `Select_<satır>`, `Toggle_<satır>`, `Detail_<satır>`, `Group_<grup>`. Basışlar `DataTable` olayı olarak bildirilir: `sort`, `select`, `selectAll`, `expand`, `collapse`, `open`.
+**Automation.** A table given a `tagKey` is `DataTable_<tagKey>`, and its parts are named inside it: `Header_<column>`, `Row_<row>`, `Cell_<row>/<column>`, `Select_<row>`, `Toggle_<row>`, `Detail_<row>`, `Group_<group>`. Presses are reported as a `DataTable` event: `sort`, `select`, `selectAll`, `expand`, `collapse`, `open`.

@@ -37,7 +37,10 @@ public enum class HapticType {
      * A press that has been held long enough to mean something of its own: a tooltip that comes up under the finger,
      * a menu a held press opens. It tells the finger that its lifting will not be a tap.
      */
-    LongPress
+    LongPress,
+
+    /** A key of a keyboard the app draws itself, going down under the finger: a game's letters, a pin's digits. */
+    KeyPress
 }
 
 /**
@@ -94,6 +97,7 @@ private class AndroidHaptics(private val view: View) : PantrixHaptics {
         HapticType.Error -> reject()
         HapticType.Impact -> HapticFeedbackConstants.CONTEXT_CLICK
         HapticType.LongPress -> HapticFeedbackConstants.LONG_PRESS
+        HapticType.KeyPress -> HapticFeedbackConstants.KEYBOARD_TAP
     }
 
     private fun confirm(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

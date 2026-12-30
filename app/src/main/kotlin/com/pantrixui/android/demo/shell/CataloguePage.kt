@@ -2,10 +2,22 @@ package com.pantrixui.android.demo.shell
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.minus
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import com.pantrixui.android.components.container.alert.AlertTone
 import com.pantrixui.android.components.container.alert.PantrixAlert
@@ -30,7 +43,10 @@ import com.pantrixui.android.demo.catalog.here
 import com.pantrixui.android.demo.catalog.said
 import com.pantrixui.android.demo.navigation.DemoCategory
 import com.pantrixui.android.demo.navigation.DemoComponent
+import com.pantrixui.android.foundation.a11y.scrollPadding
 import com.pantrixui.android.foundation.icons.PantrixIcons
+import com.pantrixui.android.foundation.testing.pantrixTestTag
+import com.pantrixui.android.foundation.testing.rememberPantrixTestTag
 import com.pantrixui.android.foundation.theme.PantrixTheme
 
 /**
@@ -44,15 +60,22 @@ import com.pantrixui.android.foundation.theme.PantrixTheme
  * Bir kartın tamamı tek bir düğmedir ([PantrixCard]'ın `onClick`'i): ekran okuyucu sayfanın adını ve özetini bir kez,
  * düğme olarak okur. Sondaki ok süstür, okunmaz.
  *
+ * Katalog tembel bir listedir: yalnızca ekrandaki kartlar kurulur. Compose, bir erişilebilirlik hizmeti ekranı okurken
+ * ağacın tamamını her değişiklikte dolaşır; yüzden çok kartın hepsi birden kurulu olsaydı kaydırma onu beklerdi.
+ *
  * @param category süzülen bölüm, ya da hepsi için null. Durumu uygulama tutar: genel bakıştaki bir bölüm kartı ve bir
  *   sayfadaki ekmek kırıntısı kataloğu süzülmüş olarak açar.
+ * @param contentPadding listenin kenarlarında bırakacağı yer: sayfa iskeletinin verdiği, bar'ın ve klavyenin yeri.
+ * @param state listenin kaydırması.
  */
 @Composable
 internal fun CataloguePage(
     category: DemoCategory?,
     onCategoryChange: (DemoCategory?) -> Unit,
     onOpen: (DemoComponent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+    state: LazyListState = rememberLazyListState()
 ) {
     val spacing = PantrixTheme.spacing
     var query by rememberSaveable { mutableStateOf("") }
@@ -63,62 +86,115 @@ internal fun CataloguePage(
             .associateWith { group -> group.components.filter { it.matches(query, language) } }
             .filterValues { it.isNotEmpty() }
     }
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
-        PantrixTextField(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = said(
-                tr = "Bileşen, özellik ya da API adı ara",
-                en = "Search a component, a feature or an API name"
-            ),
-            leadingIcon = { PantrixIcon(imageVector = PantrixIcons.Search, contentDescription = null) },
-            showClearButton = true,
-            contentDescription = said(tr = "Sayfalarda ara", en = "Search the pages"),
-            tagKey = "search"
-        )
-        // Etiketler tek satırdadır ve dar pencerede yana kayar: telefonda üç satıra bölünen dokuz etiket, altındaki
-        // listeyi ekranın yarısına iter.
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm)
+    // Odağı alan bir kart, kenarlardaki bar'ların altında kalmayacak kadar kaydırılır. Klavye açıkken liste onun
+    // üstünde biter ve alttaki bar arkasındadır: klavyenin payı çıkarılır.
+    val clear = Modifier.scrollPadding(contentPadding - WindowInsets.ime.asPaddingValues())
+    val sides = LocalLayoutDirection.current.let {
+        contentPadding.calculateStartPadding(it) + contentPadding.calculateEndPadding(it)
+    }
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val columns = demoGridColumns(maxWidth - sides, gap = spacing.md)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().pantrixTestTag(rememberPantrixTestTag("Page", tagKey = "catalogue")),
+            state = state,
+            contentPadding = contentPadding
         ) {
-            PantrixChip(
-                label = said(tr = "Tümü", en = "All"),
-                selected = category == null,
-                onSelectedChange = { onCategoryChange(null) },
-                tagKey = "all"
-            )
-            DemoCategory.entries.forEach { group ->
-                PantrixChip(
-                    label = group.title.here,
-                    selected = category == group,
-                    // Seçili etikete yeniden basmak süzgeci kaldırır.
-                    onSelectedChange = { selected -> onCategoryChange(group.takeIf { selected }) },
-                    tagKey = group.name
-                )
+            item(key = SEARCH) { SearchField(query, onQueryChange = { query = it }, modifier = clear) }
+            item(key = CHIPS) {
+                CategoryChips(category, onCategoryChange, Modifier.padding(top = spacing.lg).then(clear))
             }
-        }
-        if (found.isEmpty()) {
-            PantrixAlert(
-                message = said(
-                    tr = "Başka bir sözcük dene ya da bölüm süzgecini kaldır.",
-                    en = "Try another word, or clear the section filter."
-                ),
-                tone = AlertTone.Neutral,
-                title = said(tr = "\"$query\" ile eşleşen bir sayfa yok", en = "No page matches \"$query\""),
-                tagKey = "no_results"
-            )
-        }
-        found.forEach { (group, components) ->
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-                SectionTitle(title = group.title.here, summary = group.summary.here)
-                DemoGrid(items = components) { component, fill ->
-                    ComponentCard(component = component, onClick = { onOpen(component) }, modifier = fill)
+            if (found.isEmpty()) {
+                item(key = NOTHING) { NothingFound(query, Modifier.padding(top = spacing.lg).then(clear)) }
+            }
+            found.forEach { (group, components) ->
+                // "Form" hem bir bölümün hem bir sayfanın adıdır: bölümün anahtarı bölüm olduğunu da söyler.
+                item(key = "$SECTION ${group.name}", contentType = SECTION) {
+                    SectionTitle(
+                        title = group.title.here,
+                        modifier = Modifier.padding(top = spacing.lg).then(clear),
+                        summary = group.summary.here
+                    )
+                }
+                items(components.chunked(columns), key = { it.first().name }, contentType = { CARDS }) { row ->
+                    DemoGridRow(row, columns, Modifier.padding(top = spacing.md).then(clear)) { component, fill ->
+                        ComponentCard(component = component, onClick = { onOpen(component) }, modifier = fill)
+                    }
                 }
             }
         }
     }
+}
+
+/** Sayfalarda arayan alan. */
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    PantrixTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.fillMaxWidth(),
+        placeholder = said(
+            tr = "Bileşen, özellik ya da API adı ara",
+            en = "Search a component, a feature or an API name"
+        ),
+        leadingIcon = { PantrixIcon(imageVector = PantrixIcons.Search, contentDescription = null) },
+        showClearButton = true,
+        contentDescription = said(tr = "Sayfalarda ara", en = "Search the pages"),
+        tagKey = "search"
+    )
+}
+
+/**
+ * Bölümlerin etiketleri, tek satırda; dar pencerede yana kayarlar. Telefonda üç satıra bölünen dokuz etiket altındaki
+ * listeyi ekranın yarısına iterdi.
+ */
+@Composable
+private fun CategoryChips(
+    category: DemoCategory?,
+    onCategoryChange: (DemoCategory?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(PantrixTheme.spacing.sm)
+    ) {
+        PantrixChip(
+            label = said(tr = "Tümü", en = "All"),
+            selected = category == null,
+            onSelectedChange = { onCategoryChange(null) },
+            tagKey = "all"
+        )
+        DemoCategory.entries.forEach { group ->
+            PantrixChip(
+                label = group.title.here,
+                selected = category == group,
+                // Seçili etikete yeniden basmak süzgeci kaldırır.
+                onSelectedChange = { selected -> onCategoryChange(group.takeIf { selected }) },
+                tagKey = group.name
+            )
+        }
+    }
+}
+
+/** Aramaya ve süzgece uyan bir sayfa olmadığını söyleyen uyarı. */
+@Composable
+private fun NothingFound(
+    query: String,
+    modifier: Modifier = Modifier
+) {
+    PantrixAlert(
+        message = said(
+            tr = "Başka bir sözcük dene ya da bölüm süzgecini kaldır.",
+            en = "Try another word, or clear the section filter."
+        ),
+        modifier = modifier,
+        tone = AlertTone.Neutral,
+        title = said(tr = "\"$query\" ile eşleşen bir sayfa yok", en = "No page matches \"$query\""),
+        tagKey = "no_results"
+    )
 }
 
 /** Bir sayfanın kartı: adı, özetinin başı ve sonunda, kartın bir sayfa açtığını gösteren ok. */
@@ -184,3 +260,10 @@ private fun DemoComponent.matches(
 }
 
 private const val SUMMARY_LINES = 3
+
+/** Listenin satırlarının anahtarları ve türleri: aynı türden bir satır, ekrandan çıkanın yerine kurulur. */
+private const val SEARCH = "search"
+private const val CHIPS = "chips"
+private const val NOTHING = "nothing"
+private const val SECTION = "section"
+private const val CARDS = "cards"
