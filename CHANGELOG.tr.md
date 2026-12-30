@@ -14,7 +14,22 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 - **Neyin satır aldığı:** [CONTRIBUTING.tr.md](./CONTRIBUTING.tr.md#değişiklik-günlüğü) hangi değişikliğin satır
   aldığını ve satırın nasıl yazıldığını söyler.
 
-## [Yayınlanmamış]
+## [1.1.0] - 2026-12-30
+
+1.1.0, 1.0.0 üstüne kurulan uygulamaların istediklerini getirir ve Pantrix UI'ın Compose Multiplatform kütüphanesinin
+1.1.0'ının API'sini izler. Bir listenin satırı bütünüyle bir anahtar ya da onay kutusu olabiliyor, paylaşım sayfası
+dosya alıyor, bir veri tablosunun satırları başlıkların altında gruplar hâlinde duruyor ve bir kısayol, yazılan karakter
+olabiliyor. Sankey grafiğinin, yığılmış çubukların, durum izleyicinin, liste ve ayrıntının, gezinme rayının, kenar
+çubuğunun, sheet'in ve dolgulu metin alanının daha ince ayarları var. Yarım bir tarih formun gönderilmesini engelliyor,
+TalkBack bir grafiğin her serisine basıyor, bir modal açıldığı sayfanın yazı boyunu koruyor ve Türkçe bir "fi" noktasını
+koruyor. 1.0.0'daki bir uygulama onunla olduğu gibi derlenir; yalnızca `HapticType` üzerindeki `else`'siz bir `when`
+yeni bir değeri saymalıdır.
+
+Şunların derlenmiş biçimi değişti, bu yüzden Pantrix üstüne kurulu bir kütüphane 1.1.0 için kendi sürümünü yayımlar:
+`PantrixDataTable`, `PantrixListItem`, `PantrixSankeyChart` ve `PantrixStatusTracker`; `ChartStyle`, `DataTableStyle`,
+`FilledTextFieldStyle`, `ListDetailScaffoldStyle`, `NavigationRailStyle`, `SheetStyle`, `SidebarStyle`, `SankeyLink`,
+`StatusBlock` ve `TestShareSheet`'in kurucuları; `FilledTextFieldColors` ve `SheetColors`'ın kurucusu ve `copy`'si; ve
+`PantrixShortcut`'ın `keys` ve `written`'ı.
 
 ### Eklenenler
 

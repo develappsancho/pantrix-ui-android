@@ -86,7 +86,7 @@ detekt {
 }
 
 dependencies {
-    detektPlugins("com.pantrixui.android:detekt-rules:1.0.0")
+    detektPlugins("com.pantrixui.android:detekt-rules:1.1.0")
 }
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {

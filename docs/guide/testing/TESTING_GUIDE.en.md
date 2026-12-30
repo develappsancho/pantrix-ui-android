@@ -48,7 +48,7 @@ The test module `ui/testing` is published as `com.pantrixui.android:testing`; it
 
 ```kotlin
 dependencies {
-    testImplementation("com.pantrixui.android:testing:1.0.0")
+    testImplementation("com.pantrixui.android:testing:1.1.0")
     // The activity a test draws in: an app takes manifests from what its debug build has, and not from its tests.
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("org.robolectric:robolectric:4.18.1")

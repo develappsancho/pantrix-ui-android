@@ -14,7 +14,21 @@ What changed in Pantrix UI Android, for someone who uses the library.
 - **What gets a line:** [CONTRIBUTING.md](./CONTRIBUTING.md#the-changelog) says which changes get one, and how it is
   written.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-30
+
+1.1.0 adds what apps built on 1.0.0 asked for, and follows the API of Pantrix UI's Compose Multiplatform library 1.1.0.
+A row of a list is a switch or a checkbox as a whole, the share sheet takes files, a data table's rows stand in groups
+under headings, and a shortcut can be the character that is typed. The sankey chart, stacked bars, the status tracker,
+the list and its detail, the navigation rail, the sidebar, the sheet and the filled text field have finer settings. Half
+a date keeps its form from being sent, TalkBack presses each series of a chart, a modal keeps the text size of the page
+it opened from, and a Turkish "fi" keeps its dot. An app on 1.0.0 compiles with it as it is, but for a `when` over
+`HapticType` with no `else`, which has a new value to name.
+
+The compiled form of these changed, so a library built on Pantrix publishes a version of its own for 1.1.0:
+`PantrixDataTable`, `PantrixListItem`, `PantrixSankeyChart` and `PantrixStatusTracker`; the constructors of
+`ChartStyle`, `DataTableStyle`, `FilledTextFieldStyle`, `ListDetailScaffoldStyle`, `NavigationRailStyle`, `SheetStyle`,
+`SidebarStyle`, `SankeyLink`, `StatusBlock` and `TestShareSheet`; the constructor and the `copy` of
+`FilledTextFieldColors` and `SheetColors`; and `PantrixShortcut`'s `keys` and `written`.
 
 ### Added
 
