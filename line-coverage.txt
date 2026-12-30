@@ -1,4 +1,4 @@
 # The library's line coverage: the lines its tests ran, and all its lines.
 # Written by ./gradlew :updateLineCoverage from Kover's report of the merged modules, which measures the
 # tests that run on Robolectric. The demo's overview shows it.
-51831 52954
+51854 52977

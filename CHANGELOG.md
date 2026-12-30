@@ -62,7 +62,7 @@ What changed in Pantrix UI Android, for someone who uses the library.
   of its blocks.
 - `ChartStyle.stackGap` parts the parts of a stack of bars.
 - `ListDetailScaffoldStyle.besideFrom` is the width class the list and the detail stand side by side from, as
-  `SupportingPaneScaffoldStyle` has it: `Medium` for a tablet held upright.
+  `SupportingPaneScaffoldStyle` has it: `Medium` for a tablet held upright, `Large` for one pane up to a wide room.
 - `SidebarStyle.headerDivider` leaves out the line under a `PantrixSidebar`'s header.
 
 #### Testing
@@ -112,6 +112,10 @@ What changed in Pantrix UI Android, for someone who uses the library.
 
 - The phrases of `PantrixStrings.timeWords` count in the `digits` of their pack: an Arabic pack given the digits 0 to 9
   wrote "15 days ago" with Arabic's own.
+- The i of an "fi" keeps its dot in a theme whose `locale` is Turkish, Azerbaijani, Crimean Tatar, Gagauz, Kazakh or
+  Tatar, on a device set to another language too: Plus Jakarta Sans, as many typefaces, draws the two as one letter with
+  a dotless i, which in those languages is another letter, and "grafik" was read "grafık". The roles of
+  `PantrixTheme.typography` ask for the letters apart with `fontFeatureSettings`, beside what a style asks for itself.
 
 #### Components
 
@@ -144,6 +148,9 @@ What changed in Pantrix UI Android, for someone who uses the library.
 - What a `PantrixDialog`, a `PantrixSheet` or another modal holds is drawn by the `LocalDensity` it was opened in: a
   font scale of the app's own was forgotten there.
 - The search field's example in `PantrixTextField`'s KDoc compiles.
+- `SupportingPaneScaffoldStyle.besideFrom` keeps the supporting pane over the main content up to the class it names, as
+  it says: a style given `Large` stood it beside in an Expanded room too. A fold that divides the room stands it beside
+  all the same.
 
 #### Tools
 

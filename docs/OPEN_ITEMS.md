@@ -502,6 +502,9 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Ne: öteki 101 akış 1.0.0'a eşitlemeden sonra geçti; bunlar sahibinin kararıyla atlandı. Sayfaları Robolectric'te
         iki dilde sınanıyor.
     *   Öneri: 1.1.0'dan önce, bilgisayar boşken bütün takımı bir kez koşturmak.
+    *   1.1.0'da (2026-12-30): sahibinin kararıyla yine atlandı ("bu adımı atlayalım"). 1.1.0'ın hiçbir değişikliği bir
+        cihazda ya da emülatörde koşmadı; değişen üç akış da (`data/list-item`, `charts/status-tracker`,
+        `platform/clipboard`) yeni hâliyle denenmedi.
 
 *   [x] **1.0.0'ın iOS kütüphanesi yazılırken bulunan hataları burada da var; 1.1.0'da Compose Multiplatform 1.1.0'a
     eşitlenerek düzelecek (2026-12-29).**
@@ -579,7 +582,17 @@ yarım kalan ya da doğrulanamayan bir şey.
         sabitleme `af43e98b`'de (`v1.1.0`) ve hepsi geçti. Geçmeyen: Pantrix Symbols'ün okları; bu kütüphane o yazı tipini
         taşımaz, okları sistemin yazı tipi çizer.
 
-*   [ ] **`besideFrom`'a `Large` ya da `ExtraLarge` vermek hiçbir şey değiştirmiyor (2026-12-30, 1.1.0'a eşitlenirken
+*   [x] **Türkçe bir temada "fi"nin i'si noktasını kaybediyor (2026-12-30, Compose Multiplatform'un oturumu buldu).**
+    *   Nerede: `foundation/theme/PantrixTheme.kt`; yazı tipi, `res/font/plus_jakarta_sans.ttf`, `f` ile `i`'yi noktasız
+        tek bir harfle çiziyor.
+    *   Ne: yazı tipi Türkçe bir metinde noktayı koruyor, ama Android ona temanın değil cihazın dilini söylüyor:
+        İngilizce bir cihazda Türkçe bir tema "grafik"i "grafık" diye yazıyordu. 1.0.0'da da böyleydi; bir testle
+        görüldü.
+    *   Tamamlandı (2026-12-30, sahibinin sözü: "Android 1.1.0'da mı düzelsin"): dilinde noktasız ı olan bir temanın
+        yazısı harfleri ayrı istiyor (`LettersApart.kt`, `LettersApartTest`). Compose Multiplatform'da 1.2.0'da
+        (`334e06c4`), aynı yolla.
+
+*   [x] **`besideFrom`'a `Large` ya da `ExtraLarge` vermek hiçbir şey değiştirmiyor (2026-12-30, 1.1.0'a eşitlenirken
     görüldü).**
     *   Nerede: `container/listdetail/ListDetailScaffold.kt`, `standBesideIn`, ve
         `container/supportingpane/SupportingPaneScaffold.kt`, `besideIn`: ikisi de `paneCount`'un `Expanded`'dan başlayan
@@ -587,6 +600,10 @@ yarım kalan ya da doğrulanamayan bir şey.
     *   Ne: KDoc "yan yana durdukları en dar genişlik sınıfı" diyor; `Large` veren bir uygulama `Expanded` bir yerde de iki
         panel görüyor. Kod okunarak bulundu. Compose Multiplatform 1.1.0'da da aynı kod var.
     *   Öneri: iki kütüphanede birlikte: ya sayım `besideFrom`'a uysun, ya KDoc yalnızca daraltabildiğini söylesin.
+    *   Tamamlandı (2026-12-30, sahibinin kararı, Compose Multiplatform'un oturumunda: "Düzelt"): iki iskele de adı
+        verilen sınıfa kadar tek panelde kalıyor; bir kat yeri yine iki panel yapıyor. `ListDetailScaffoldTest`,
+        `a_style_keeps_one_pane_up_to_a_wider_class`, ve `SupportingPaneScaffoldTest`,
+        `a_style_keeps_the_pane_over_the_main_content_up_to_a_wider_class`. Compose Multiplatform'da 1.2.0'da.
 
 *   [ ] **Yarıda kesilen bir dönüşten sonra açılan sayfa, o bir geçişte alttan gelebilir (2026-12-29).**
     *   Nerede: demo'nun `app/src/main/kotlin/com/pantrixui/android/demo/navigation/PageTransitions.kt`'si; hata

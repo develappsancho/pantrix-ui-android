@@ -30,8 +30,8 @@ Bir parmağın, bir kalemin ya da bir farenin tutamacı yakaladığı şeridin g
 > Which side of the main content the supporting pane stands at: the end, the right in a language read from the left, unless told. A list of what the main content shows, as a chat's conversations, stands at the start. The pane's side sheet comes from that side too, and in the main content's place it slides in from there.
 Destek panelinin ana içeriğin hangi yanında durduğu: söylenmedikçe sonda, soldan okunan bir dilde sağda. Ana içeriğin gösterdiklerinin bir listesi, bir sohbetin konuşmaları gibi, başta durur. Panelin yan sheet'i de o yandan gelir, ana içeriğin yerinde de oradan kayarak girer.
 
-> The narrowest width class of the scaffold's room the supporting pane stands beside the main content in, where the room keeps both at their least: Expanded unless told. A pane a tablet's Medium window keeps beside its main content gives Medium.
-İskelenin yerinin, destek panelinin ana içeriğin yanında durduğu en dar genişlik sınıfı, yer ikisini de en darlarında tuttuğu sürece: söylenmedikçe Expanded. Bir tabletin Medium penceresinin ana içeriğinin yanında tuttuğu bir panel Medium verir.
+> The narrowest width class of the scaffold's room the supporting pane stands beside the main content in, where the room keeps both at their least: Expanded unless told. A pane a tablet's Medium window keeps beside its main content gives Medium, and one that is to stay over it up to a wide window gives Large. A fold that divides the room stands it beside in a narrower one all the same.
+İskelenin yerinin, destek panelinin ana içeriğin yanında durduğu en dar genişlik sınıfı, yer ikisini de en darlarında tuttuğu sürece: söylenmedikçe Expanded. Bir tabletin Medium penceresinin ana içeriğinin yanında tuttuğu bir panel Medium, geniş bir pencereye kadar onun üstünde kalacak bir panel Large verir. Yeri bölen bir kat yeri onu daha dar bir yerde de yanına koyar.
 
 > Which side of the main content a `PantrixSupportingPaneScaffold`'s supporting pane stands at.
 Bir `PantrixSupportingPaneScaffold`'un destek panelinin ana içeriğin hangi yanında durduğu.

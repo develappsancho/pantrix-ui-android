@@ -278,6 +278,54 @@ class ListDetailScaffoldTest {
         assertFalse(beside(828.dp, null), "two from Expanded on where the style says nothing")
     }
 
+    /**
+     * A style that names a wider class than Expanded keeps one pane until the room is of it, however many its width
+     * would hold: two from there on, and the extra pane with them. A fold that divides the room makes two before that.
+     */
+    @Test
+    fun a_style_keeps_one_pane_up_to_a_wider_class() = runComposeUiTest {
+        val state = ListDetailState(initialSelectedKey = "a")
+        var width by mutableStateOf(900.dp)
+        var from by mutableStateOf(WindowWidthClass.Large)
+        var divided by mutableStateOf(false)
+        setContent {
+            TestTheme {
+                val size = DpSize(width, 600.dp)
+                val fold = with(LocalDensity.current) {
+                    WindowFold(
+                        bounds = Rect((width / 2).toPx(), 0f, (width / 2).toPx(), 600.dp.toPx()),
+                        orientation = FoldOrientation.Vertical,
+                        isHalfOpened = true,
+                        isSeparating = true,
+                        isOccluding = false
+                    )
+                }
+                val window = PantrixWindow(size, posture = WindowPosture(if (divided) listOf(fold) else emptyList()))
+                PantrixWindowFrame(window, Modifier.size(size)) {
+                    Scaffold(state, size, withExtra = true, besideFrom = from)
+                }
+            }
+        }
+
+        fun listIsBeside(
+            room: Dp,
+            fold: Boolean = false
+        ): Boolean {
+            width = room
+            divided = fold
+            waitForIdle()
+            assertTrue(isPlaced(detailOf("a")), "the detail is always shown")
+            return isPlaced(LIST)
+        }
+        assertFalse(listIsBeside(900.dp), "an Expanded room is one pane")
+        assertTrue(listIsBeside(900.dp, fold = true), "but where a fold divides it")
+        assertFalse(listIsBeside(1199.dp), "the widest Expanded room")
+        assertTrue(listIsBeside(1200.dp), "a Large room")
+        assertEquals("3 false false", onNodeWithTag(SCOPE).fetchText())
+        from = WindowWidthClass.ExtraLarge
+        assertFalse(listIsBeside(1200.dp), "a Large room is not of the class named")
+    }
+
     /** Read from the right, the list is at the right and the detail at its left. */
     @Test
     fun from_the_right_the_list_is_at_the_right() = runComposeUiTest {

@@ -210,6 +210,37 @@ class SupportingPaneScaffoldTest {
         assertEquals("Beside true", onNodeWithTag(SCOPE).fetchText())
     }
 
+    /**
+     * A style that names a wider class than Expanded keeps the pane over the main content until the room is of it. A
+     * fold that divides the room stands it beside before that.
+     */
+    @Test
+    fun a_style_keeps_the_pane_over_the_main_content_up_to_a_wider_class() = runComposeUiTest {
+        val state = SupportingPaneState()
+        val large = SupportingPaneScaffoldStyle(gap = 16.dp, besideFrom = WindowWidthClass.Large)
+        var width by mutableStateOf(900.dp)
+        var divided by mutableStateOf(false)
+        setContent {
+            TestTheme {
+                val size = DpSize(width, 600.dp)
+                if (divided) {
+                    Folded(size, FoldOrientation.Vertical) { Scaffold(state, size, style = large) }
+                } else {
+                    Scaffold(state, size, style = large)
+                }
+            }
+        }
+        waitForIdle()
+        assertFalse(isPlaced(SUPPORTING), "an Expanded room keeps it closed")
+        width = 1200.dp
+        waitForIdle()
+        assertTrue(isPlaced(SUPPORTING), "a Large room stands it beside")
+        width = 900.dp
+        divided = true
+        waitForIdle()
+        assertTrue(isPlaced(SUPPORTING), "and so does a fold that divides a narrower one")
+    }
+
     /** In a Medium room the sheet comes from the end, as wide as the style's supporting width. */
     @Test
     fun a_medium_room_opens_it_in_a_sheet_from_the_end() = runComposeUiTest {

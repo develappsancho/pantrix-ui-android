@@ -87,6 +87,9 @@ code.
 - **A variable font** is one file, given once for each weight it is drawn in. Android draws a variable font's weights
   from API 26; below it, `rememberPantrixFontFamily` registers the file once, at its normal weight, and Android makes
   the heavier weights bold itself.
+- **"fi" in Turkish.** Many typefaces draw the two as one letter whose i has no dot, another letter in Turkish. In a
+  theme whose `locale` is Turkish, or another language with a dotless ı, the scale's roles draw them apart. A
+  `TextStyle` written from nothing asks for it itself: `fontFeatureSettings = "liga 0"`.
 - **Characters a brand's fonts lack** are drawn in the system's fonts: an Arabic letter in a Latin typeface needs no
   font of the app's own.
 

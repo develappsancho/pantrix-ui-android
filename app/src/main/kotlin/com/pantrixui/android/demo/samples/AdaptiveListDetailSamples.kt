@@ -67,9 +67,9 @@ import kotlin.math.roundToInt
  * başlatılınca da kaybolmaz. Liste bir öğeyi `select(key)` ile açar, ayrıntı `back()` ile kapanır.
  *
  * - **Kaç panel.** `Compact` ve `Medium` bir yerde bir panel, `Expanded`'dan itibaren iki, `Large`'dan itibaren ekstra
- *   panel verilmişse üç. Stilin `besideFrom`'u ikisini daha dar bir sınıftan başlatır: `WindowWidthClass.Medium` bir
- *   tabletin dik ekranında da yan yana tutar, ikisi en dar hâllerine sığıyorsa. Kitap gibi tutulan bir katlanabilirde
- *   her genişlikte iki: liste ve ayrıntı kat yerinde buluşur.
+ *   panel verilmişse üç. Stilin `besideFrom`'u ikisini başka bir sınıftan başlatır: `WindowWidthClass.Medium` bir
+ *   tabletin dik ekranında da yan yana tutar, ikisi en dar hâllerine sığıyorsa; `Large` geniş bir yere kadar tek
+ *   panelde bırakır. Kitap gibi tutulan bir katlanabilirde her genişlikte iki: liste ve ayrıntı kat yerinde buluşur.
  * - **Tek panelde geri.** Ayrıntı açıkken geri tuşu, geri hareketi ve Escape `back()`'i çağırır. Geri hareketi
  *   sürerken ayrıntı parmakla birlikte kayar; yarıda bırakılırsa yerine döner. Klavyenin odağı gösterilen panelle
  *   gider: listeden açılan öğenin ayrıntısına, geri dönünce de o öğeye.

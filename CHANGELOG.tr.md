@@ -60,7 +60,8 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
   aralığının altına çizgi çiziyor.
 - `ChartStyle.stackGap` yığılmış çubukların parçalarını birbirinden ayırıyor.
 - `ListDetailScaffoldStyle.besideFrom`, `SupportingPaneScaffoldStyle`'daki gibi, listeyle ayrıntının hangi genişlik
-  sınıfından başlayarak yan yana durduğu: dik tutulan bir tablet için `Medium`.
+  sınıfından başlayarak yan yana durduğu: dik tutulan bir tablet için `Medium`, geniş bir yere kadar tek panel için
+  `Large`.
 - `SidebarStyle.headerDivider` bir `PantrixSidebar`'ın başlığının altındaki çizgiyi kaldırıyor.
 
 #### Testler
@@ -110,6 +111,11 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 
 - `PantrixStrings.timeWords`'ün sözleri paketlerinin `digits`'iyle sayıyor: 0–9 rakamları verilen bir Arapça paket "15
   gün önce"yi Arapçanın kendi rakamlarıyla yazıyordu.
+- `locale`'i Türkçe, Azerbaycanca, Kırım Tatarcası, Gagavuzca, Kazakça ya da Tatarca olan bir temada "fi"nin i'si, başka
+  bir dile ayarlı bir cihazda da, noktasını koruyor: Plus Jakarta Sans, birçok yazı tipi gibi, ikisini noktasız bir
+  i'yle tek harf olarak çiziyor; o dillerde bu başka bir harf ve "grafik", "grafık" diye okunuyordu.
+  `PantrixTheme.typography`'nin rolleri harflerin ayrı çizilmesini `fontFeatureSettings` ile istiyor, bir stilin kendi
+  istediğinin yanında.
 
 #### Bileşenler
 
@@ -142,6 +148,9 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 - Bir `PantrixDialog`'un, `PantrixSheet`'in ya da başka bir modalın içindekiler açıldığı yerin `LocalDensity`'siyle
   çiziliyor: uygulamanın kendi yazı ölçeği orada unutuluyordu.
 - `PantrixTextField`'ın KDoc'undaki arama alanı örneği derleniyor.
+- `SupportingPaneScaffoldStyle.besideFrom` destek panelini, dediği gibi, adını verdiği sınıfa kadar ana içeriğin üstünde
+  tutuyor: `Large` verilen bir stil onu Expanded bir yerde de yanına koyuyordu. Yeri bölen bir kat yeri onu yine yanına
+  koyuyor.
 
 #### Araçlar
 

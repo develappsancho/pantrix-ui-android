@@ -89,10 +89,11 @@ public interface ListDetailScope {
  *
  * - **How many panes.** The scaffold counts its own room, not the window's: one pane in a Compact or Medium room, two
  *   from Expanded on, three from Large on where an [extra] pane is given. The style's `besideFrom` starts the two from
- *   a narrower class, where each has its least width. A fold that divides the room upright, a foldable held like a
- *   book, makes two panes at any width, and the list and the detail meet at the fold. One that lies flat, a foldable
- *   opened all the way, makes two where each has its least width, the style's `minListWidth` and `minDetailWidth`:
- *   beside a rail such a screen leaves the scaffold less than an Expanded room.
+ *   another class: a narrower one, where each has its least width, or a wider one, up to which there is one pane. A
+ *   fold that divides the room upright, a foldable held like a book, makes two panes at any width, and the list and
+ *   the detail meet at the fold. One that lies flat, a foldable opened all the way, makes two where each has its least
+ *   width, the style's `minListWidth` and `minDetailWidth`: beside a rail such a screen leaves the scaffold less than
+ *   an Expanded room.
  * - **One pane.** No item open shows the list; [ListDetailState.select] opens the detail in its place, sliding in from
  *   the end. The back button, the back gesture and Escape call [ListDetailState.back]: the detail slides away,
  *   following the back gesture's progress as the finger moves, and the list comes back. Of several scaffolds on one
@@ -214,12 +215,11 @@ public fun PantrixListDetailScaffold(
     BoxWithPantrixWindow(modifier = modifier.then(folds.modifier).pantrixTestTag(tag)) { box ->
         val upright = folds.separatingFold?.orientation == FoldOrientation.Vertical
         val gap = resolved.gap.takeOrElse { PantrixTheme.layout.gutter }
-        val byWidth = box.paneCount(if (extra != null) THREE_PANES else 2)
-        val beside = box.size.width >= resolved.minListWidth + gap + resolved.minDetailWidth &&
-            standBesideIn(box, folds, resolved)
+        // Where each of the two has its least width.
+        val roomy = box.size.width >= resolved.minListWidth + gap + resolved.minDetailWidth
         ScaffoldPanes(
             state = state,
-            panes = if (upright || beside) maxOf(byWidth, 2) else byWidth,
+            panes = panesIn(box, folds, resolved, roomy, most = if (extra != null) THREE_PANES else 2),
             box = box,
             folds = folds,
             style = resolved,
@@ -236,16 +236,22 @@ public fun PantrixListDetailScaffold(
 }
 
 /**
- * Whether the list and the detail stand side by side in [box] where both have their least widths: from the style's
- * `besideFrom` on, or on an upright fold that lies flat in it. Such a fold divides nothing, and asks for no more.
+ * How many panes stand side by side in [box], [most] at the most: one up to the style's `besideFrom`, and from there on
+ * as many as its class says, and two at the least where it is [roomy]. An upright fold makes two at the least whatever
+ * the class: one that divides the room, at any width; one that lies flat and divides nothing, where it is [roomy].
  */
-private fun standBesideIn(
+private fun panesIn(
     box: PantrixWindow,
     folds: FoldsInNode,
-    style: ListDetailScaffoldStyle
-): Boolean {
+    style: ListDetailScaffoldStyle,
+    roomy: Boolean,
+    most: Int
+): Int {
     val from = style.besideFrom ?: WindowWidthClass.Expanded
-    return box.widthClass.ordinal >= from.ordinal || folds.folds.any { it.orientation == FoldOrientation.Vertical }
+    val wide = box.widthClass.ordinal >= from.ordinal
+    val folded = folds.folds.any { it.orientation == FoldOrientation.Vertical && (it.isSeparating || roomy) }
+    val byClass = if (wide) box.paneCount(most) else 1
+    return if (folded || (wide && roomy)) maxOf(byClass, 2) else byClass
 }
 
 /**

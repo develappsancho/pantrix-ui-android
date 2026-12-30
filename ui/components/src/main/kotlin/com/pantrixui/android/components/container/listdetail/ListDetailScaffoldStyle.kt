@@ -47,7 +47,8 @@ public class ListDetailScaffoldStyle(
     /**
      * The narrowest width class of the scaffold's room the list and the detail stand side by side in, where the room
      * keeps both at their least: Expanded unless told. A list a tablet's Medium window keeps beside its detail gives
-     * Medium. The extra pane stands beside them from Large on all the same.
+     * Medium, and one that is to stand alone up to a wide window gives Large. A fold in the room stands the two side by
+     * side in a narrower one all the same, and the extra pane stands beside them from Large on at the earliest.
      */
     public val besideFrom: WindowWidthClass? = null
 ) : PantrixStyle<ListDetailScaffoldStyle> {

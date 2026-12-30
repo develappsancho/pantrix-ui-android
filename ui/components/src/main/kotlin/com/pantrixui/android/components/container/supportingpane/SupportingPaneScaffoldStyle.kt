@@ -55,7 +55,8 @@ public class SupportingPaneScaffoldStyle(
     /**
      * The narrowest width class of the scaffold's room the supporting pane stands beside the main content in, where
      * the room keeps both at their least: Expanded unless told. A pane a tablet's Medium window keeps beside its main
-     * content gives Medium.
+     * content gives Medium, and one that is to stay over it up to a wide window gives Large. A fold that divides the
+     * room stands it beside in a narrower one all the same.
      */
     public val besideFrom: WindowWidthClass? = null
 ) : PantrixStyle<SupportingPaneScaffoldStyle> {
