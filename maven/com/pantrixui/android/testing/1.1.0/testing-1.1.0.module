@@ -1,0 +1,148 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.pantrixui.android",
+    "module": "testing",
+    "version": "1.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.pantrixui.android",
+          "module": "foundation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "androidx.compose.ui",
+          "module": "ui-test",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "testing-1.1.0.aar",
+          "url": "testing-1.1.0.aar",
+          "size": 45115,
+          "sha512": "6243c61faabb0df8c988b6a65504427d320b3239977e66fb0dd30714bf287604d83e21e67c128560320ad260a2bc2fc63ddf55adca92a00c8f7c3c899d4e0d03",
+          "sha256": "938d2260b2e50ebcca88c3ce6a5381119ae24ad348c3a6d159b004c0207d2824",
+          "sha1": "b09b509f319ee0682a8514c533cc1b2be89d88a0",
+          "md5": "c5c527c559a58cd0648cf91f138bcce3"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2026.12.00"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          }
+        },
+        {
+          "group": "androidx.test",
+          "module": "monitor",
+          "version": {
+            "requires": "1.8.0"
+          }
+        },
+        {
+          "group": "androidx.compose.ui",
+          "module": "ui-test-manifest",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "com.pantrixui.android",
+          "module": "foundation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "androidx.compose.ui",
+          "module": "ui-test",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "testing-1.1.0.aar",
+          "url": "testing-1.1.0.aar",
+          "size": 45115,
+          "sha512": "6243c61faabb0df8c988b6a65504427d320b3239977e66fb0dd30714bf287604d83e21e67c128560320ad260a2bc2fc63ddf55adca92a00c8f7c3c899d4e0d03",
+          "sha256": "938d2260b2e50ebcca88c3ce6a5381119ae24ad348c3a6d159b004c0207d2824",
+          "sha1": "b09b509f319ee0682a8514c533cc1b2be89d88a0",
+          "md5": "c5c527c559a58cd0648cf91f138bcce3"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "testing-1.1.0-sources.jar",
+          "url": "testing-1.1.0-sources.jar",
+          "size": 18721,
+          "sha512": "612aa9a394baa4cae439e26ba65dd65bbb7bf2904e8cca97f00463f9d0fd1f4bfe9c342ee50d33c992ac7a0963e7ff6f72defbfa688c0d2f0fb7d5cb9db2e057",
+          "sha256": "f8b10e26f909ede3c89e3d3ef6490e58e01f98b11090eb6cb625cddd7dc0dd34",
+          "sha1": "87de8277fc65f6b324c6264d22eb285c71895aca",
+          "md5": "a0ef1e3aad7332acc058cb5099d6f94f"
+        }
+      ]
+    }
+  ]
+}

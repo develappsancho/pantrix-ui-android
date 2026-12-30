@@ -1,0 +1,148 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.pantrixui.android",
+    "module": "foundation",
+    "version": "1.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "androidx.compose.animation",
+          "module": "animation-core",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "foundation-1.1.0.aar",
+          "url": "foundation-1.1.0.aar",
+          "size": 872579,
+          "sha512": "1b1dd7ec7ba948083db416526c9d87019a24db238c9399b795b41cf32e75a39bf4c3bd574af25911a6658ae1d2e046e945909ce23318c8bbb1c08eb07ce7820f",
+          "sha256": "86183e34625ae5bdcaa2236846e5fa1e0bb209ba1f7afba7395f29334e6b1eed",
+          "sha1": "3b7c83588684361a1c16a5691ed3751c30b439ce",
+          "md5": "75144e356351b1da3334ee08d139b82f"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2026.12.00"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          }
+        },
+        {
+          "group": "androidx.window",
+          "module": "window",
+          "version": {
+            "requires": "1.5.1"
+          }
+        },
+        {
+          "group": "androidx.activity",
+          "module": "activity",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "androidx.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "androidx.compose.animation",
+          "module": "animation-core",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "foundation-1.1.0.aar",
+          "url": "foundation-1.1.0.aar",
+          "size": 872579,
+          "sha512": "1b1dd7ec7ba948083db416526c9d87019a24db238c9399b795b41cf32e75a39bf4c3bd574af25911a6658ae1d2e046e945909ce23318c8bbb1c08eb07ce7820f",
+          "sha256": "86183e34625ae5bdcaa2236846e5fa1e0bb209ba1f7afba7395f29334e6b1eed",
+          "sha1": "3b7c83588684361a1c16a5691ed3751c30b439ce",
+          "md5": "75144e356351b1da3334ee08d139b82f"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "foundation-1.1.0-sources.jar",
+          "url": "foundation-1.1.0-sources.jar",
+          "size": 220531,
+          "sha512": "0b330414b42bf56174f30ea85c96380c546db50d88dc7c10282c43e57ae6075ca6cb3fdff76a7acd7f33de3c495407652ecf8866c26326858e300dbed78b27a1",
+          "sha256": "231b31bc1377e5668b00512255d6ea7dde327c95f1300aba11b8e35fd8bb2242",
+          "sha1": "22e950b8d65b3e9016a1d8da7fb950055254f982",
+          "md5": "ecc47611b9f5e77c7ceb0b01963980a9"
+        }
+      ]
+    }
+  ]
+}

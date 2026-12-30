@@ -1,0 +1,134 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.pantrixui.android",
+    "module": "material3",
+    "version": "1.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.pantrixui.android",
+          "module": "foundation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "androidx.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.5.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "material3-1.1.0.aar",
+          "url": "material3-1.1.0.aar",
+          "size": 14774,
+          "sha512": "bf48e2b9bb0b224aeab1d32a76ed0a3cf05bcb45e8dbf46ee13b784fe7fcd6ba045cfd67b1cd6ef6ed52fdfe5aaeca6260fc4102efe583a73f49519570830081",
+          "sha256": "3a0d0013e5b03bbb20c7af2cdbaaae632fe5733f86e96eb717e710945ddf7174",
+          "sha1": "dd026d0a1d6d77510e751fe63ab931aa7673c98e",
+          "md5": "6588481f02b67c034f33b20c38547609"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2026.12.00"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          }
+        },
+        {
+          "group": "com.pantrixui.android",
+          "module": "foundation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "androidx.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.5.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "material3-1.1.0.aar",
+          "url": "material3-1.1.0.aar",
+          "size": 14774,
+          "sha512": "bf48e2b9bb0b224aeab1d32a76ed0a3cf05bcb45e8dbf46ee13b784fe7fcd6ba045cfd67b1cd6ef6ed52fdfe5aaeca6260fc4102efe583a73f49519570830081",
+          "sha256": "3a0d0013e5b03bbb20c7af2cdbaaae632fe5733f86e96eb717e710945ddf7174",
+          "sha1": "dd026d0a1d6d77510e751fe63ab931aa7673c98e",
+          "md5": "6588481f02b67c034f33b20c38547609"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "material3-1.1.0-sources.jar",
+          "url": "material3-1.1.0-sources.jar",
+          "size": 6550,
+          "sha512": "5c7f185ea6c18c2a8a7d62d7e3c3adb1f30da871c6378b25f52f009c6da457c6b8945b8ffaa629c6fe44f7811bcd6e11fd57ebf420ccf5e46dc569c315eece27",
+          "sha256": "0d275aec8fefc760c27b95bbc11cdba67f6f64faec669f3628c33c0d8e5b0060",
+          "sha1": "260629418cd019413912bfe9a89e6314ce292d97",
+          "md5": "d2ffbe0347eb4439d9535c95a9204e38"
+        }
+      ]
+    }
+  ]
+}

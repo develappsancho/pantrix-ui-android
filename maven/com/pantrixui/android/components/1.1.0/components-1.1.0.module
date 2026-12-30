@@ -1,0 +1,155 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.pantrixui.android",
+    "module": "components",
+    "version": "1.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "com.pantrixui.android",
+          "module": "foundation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "com.pantrixui.android",
+          "module": "annotations",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "components-1.1.0.aar",
+          "url": "components-1.1.0.aar",
+          "size": 8672155,
+          "sha512": "7616e4349d58a3f3a429caf6c36196beda67105357bedcfa8e0e02e7adeae246a302e08d8fb0de2aa75ea03244be794a3cd6da6bd3790a7e09ca32df7faadb0b",
+          "sha256": "04293f51935967c567bbc76cdb805d363f4e11fc171ce2408a8837ecadb8c593",
+          "sha1": "fee9bf76bfb468d1cd997b99127d796ea327d380",
+          "md5": "e3ef8e7c1099e8f85336a0906953aa67"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2026.12.00"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          }
+        },
+        {
+          "group": "androidx.core",
+          "module": "core",
+          "version": {
+            "requires": "1.20.0"
+          }
+        },
+        {
+          "group": "androidx.navigationevent",
+          "module": "navigationevent-compose",
+          "version": {
+            "requires": "1.2.0"
+          }
+        },
+        {
+          "group": "androidx.compose.ui",
+          "module": "ui-tooling-preview",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "com.pantrixui.android",
+          "module": "foundation",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "com.pantrixui.android",
+          "module": "annotations",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "components-1.1.0.aar",
+          "url": "components-1.1.0.aar",
+          "size": 8672155,
+          "sha512": "7616e4349d58a3f3a429caf6c36196beda67105357bedcfa8e0e02e7adeae246a302e08d8fb0de2aa75ea03244be794a3cd6da6bd3790a7e09ca32df7faadb0b",
+          "sha256": "04293f51935967c567bbc76cdb805d363f4e11fc171ce2408a8837ecadb8c593",
+          "sha1": "fee9bf76bfb468d1cd997b99127d796ea327d380",
+          "md5": "e3ef8e7c1099e8f85336a0906953aa67"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "components-1.1.0-sources.jar",
+          "url": "components-1.1.0-sources.jar",
+          "size": 1872145,
+          "sha512": "992d14f0cc58a15b10b156988a5d89f7ef4069802c1c9a3ac060755a291a5c48d9fde57479d9bdbf8b3a46b0ed23cfef0f629c887e1cf579b5ff40299af6aed9",
+          "sha256": "d648570cf8c6312cf85098529241c8bd6b035d2454f1e9d956ce02d25c836357",
+          "sha1": "5cc0f51ce41d50d0cfd43787d8cf965b20440931",
+          "md5": "015a5b1b1555994015de319ecebd18d4"
+        }
+      ]
+    }
+  ]
+}
