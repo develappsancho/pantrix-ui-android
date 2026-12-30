@@ -67,7 +67,7 @@ Betik [`tooling/release/release.sh`](../../../tooling/release/release.sh)'tir. C
 
 1.  **Hazırlık:** `tooling/release/release.sh prepare 1.1.0`. Değişen dosyalar okunur; README'nin sürüm tablosuna yeni satır elle eklenir.
 2.  **Sahibi:** `[RELEASE][Prepare 1.1.0]` commit'i, `v1.1.0` etiketi, ikisinin gönderilmesi.
-3.  **Kuru koşu:** `tooling/release/release.sh publish 1.1.0 --dry-run`. Her şeyi denetler ve derler, hiçbir şey göndermez; gönderilecekleri yazar.
+3.  **Kuru koşu:** `tooling/release/release.sh publish 1.1.0 --dry-run`. Etiketten önce de koşar: bir sorun çıkarsa etiket geri alınmaz. Her şeyi denetler ve derler, hiçbir şey göndermez; gönderilecekleri yazar.
 4.  **Yayın:** `tooling/release/release.sh publish 1.1.0`. Paketler GitHub Packages'a ve `gh-pages` dalına; sürüm sayfası notlarıyla, demo'nun APK'sıyla, MCP sunucusunun JAR'ıyla ve beceriyle GitHub Releases'e gider.
 5.  **Sonrası:** `tooling/release/release.sh next 1.2.0-SNAPSHOT` ve sahibinin commit'i.
 
@@ -94,7 +94,17 @@ Depodan bağımsız bir uygulamada denendi (2026-12-24): paketler boş bir Maven
 | GitHub Packages | Yedi paket de orada ve açık |
 | Sürüm sayfasının üç dosyası | İndirilenler gönderilenlerle aynı |
 
+1.1.0 yayımlandıktan sonra (2026-12-30), kuru koşu etiketten önce yapılarak:
+
+| Ne | Sonuç |
+| :--- | :--- |
+| Pages'in deposuna ikinci bir sürüm | 1.1.0, 1.0.0'ın yanına girdi; `maven-metadata.xml` ikisini de sayıyor. Dosyalar, listede göründükten bir iki dakika sonra gelmeye başladı |
+| Anahtarsız, yeni bir uygulama, yalnızca GitHub Pages'e, Google'a ve Maven Central'a bakarak | 1.1.0'ı aldı, derlendi, testi geçti; R8 ile küçültülmüş APK 1,13 MB. Bir cihazda açılmadı |
+| GitHub Packages | Yedi paket de orada |
+| Sürüm sayfasının üç dosyası | GitHub'ın SHA-256'ları gönderilenlerinkiyle aynı |
+| Demo'nun APK'sı | 1.0.0'ınkiyle aynı anahtarla imzalı, sürüm kodu 10100 |
+
 ### Doğrulanmayanlar
 
 *   GitHub Packages'tan bir uygulamanın alması: yayın denendi, okuma denenmedi.
-*   Pages'in deposuna ikinci bir sürüm: yerel bir klasörde denendi, ikincisi birincinin yanına girdi ve `maven-metadata.xml` ikisini de saydı.
+*   Demo'nun 1.1.0'ı, telefondaki 1.0.0'ın üstüne: kurulmadı.

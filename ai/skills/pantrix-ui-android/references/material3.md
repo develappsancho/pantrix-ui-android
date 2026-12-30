@@ -6,7 +6,7 @@ module of the library depends on it, and the library itself has no Material.
 
 ```kotlin
 dependencies {
-    implementation("com.pantrixui.android:material3:1.1.0")
+    implementation("com.pantrixui.android:material3:1.2.0-SNAPSHOT")
 }
 ```
 

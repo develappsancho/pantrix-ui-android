@@ -14,6 +14,8 @@ What changed in Pantrix UI Android, for someone who uses the library.
 - **What gets a line:** [CONTRIBUTING.md](./CONTRIBUTING.md#the-changelog) says which changes get one, and how it is
   written.
 
+## [Unreleased]
+
 ## [1.1.0] - 2026-12-30
 
 1.1.0 adds what apps built on 1.0.0 asked for, and follows the API of Pantrix UI's Compose Multiplatform library 1.1.0.

@@ -35,8 +35,8 @@ The app module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.pantrixui.android:components:1.1.0")
-    testImplementation("com.pantrixui.android:testing:1.1.0")
+    implementation("com.pantrixui.android:components:1.2.0-SNAPSHOT")
+    testImplementation("com.pantrixui.android:testing:1.2.0-SNAPSHOT")
     // The activity a test draws in: an app takes manifests from what its debug build has, and not from its tests.
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     // The tests draw on Robolectric's Android, with Google's Compose test rule and kotlin.test's JUnit 4 annotations.
@@ -111,7 +111,7 @@ The rules of [SKILL.md](../SKILL.md) that a machine can check are published as d
 
 ```kotlin
 dependencies {
-    detektPlugins("com.pantrixui.android:detekt-rules:1.1.0")
+    detektPlugins("com.pantrixui.android:detekt-rules:1.2.0-SNAPSHOT")
 }
 ```
 

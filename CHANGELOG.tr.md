@@ -14,6 +14,8 @@ Pantrix UI Android'de nelerin değiştiği, kütüphaneyi kullanan biri için.
 - **Neyin satır aldığı:** [CONTRIBUTING.tr.md](./CONTRIBUTING.tr.md#değişiklik-günlüğü) hangi değişikliğin satır
   aldığını ve satırın nasıl yazıldığını söyler.
 
+## [Yayınlanmamış]
+
 ## [1.1.0] - 2026-12-30
 
 1.1.0, 1.0.0 üstüne kurulan uygulamaların istediklerini getirir ve Pantrix UI'ın Compose Multiplatform kütüphanesinin
